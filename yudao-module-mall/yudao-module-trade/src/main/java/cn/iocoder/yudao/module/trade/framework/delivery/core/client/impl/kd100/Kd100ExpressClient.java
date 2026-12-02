@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressT
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.kd100.Kd100ExpressQueryReqDTO;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.kd100.Kd100ExpressQueryRespDTO;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -31,7 +30,6 @@ import static cn.iocoder.yudao.module.trade.framework.delivery.core.client.conve
  *
  * @author jason
  */
-@Slf4j
 @AllArgsConstructor
 public class Kd100ExpressClient implements ExpressClient {
 
@@ -86,12 +84,10 @@ public class Kd100ExpressClient implements ExpressClient {
         requestBody.add("customer", config.getCustomer());
         requestBody.add("sign", sign);
         requestBody.add("param", param);
-        log.debug("[httpRequest][请求参数({})]", requestBody);
 
         // 发送请求
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(requestBody, headers);
         ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
-        log.debug("[httpRequest][的响应结果({})]", responseEntity);
         // 处理响应
         if (!responseEntity.getStatusCode().is2xxSuccessful()) {
             throw exception(EXPRESS_API_QUERY_ERROR);

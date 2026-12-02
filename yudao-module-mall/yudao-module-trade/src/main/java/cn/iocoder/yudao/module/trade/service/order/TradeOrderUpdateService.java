@@ -68,6 +68,11 @@ public interface TradeOrderUpdateService {
     void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO);
 
     /**
+     * 快递平台确认揽收后回写待发货订单。
+     */
+    void deliveryOrderByShipment(TradeOrderDeliveryReqVO deliveryReqVO);
+
+    /**
      * 【会员】收货交易订单
      *
      * @param userId 用户编号

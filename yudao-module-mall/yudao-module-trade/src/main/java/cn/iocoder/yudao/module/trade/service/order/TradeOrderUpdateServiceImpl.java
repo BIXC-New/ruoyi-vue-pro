@@ -47,6 +47,9 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
+import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
+import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryAutoStatusEnum;
 import cn.iocoder.yudao.module.trade.dal.redis.no.TradeNoRedisDAO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.order.*;
@@ -98,6 +101,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
     @Resource
     private TradeOrderMapper tradeOrderMapper;
+    @Resource
+    private DeliveryAutoLogMapper deliveryAutoLogMapper;
     @Resource
     private TradeOrderItemMapper tradeOrderItemMapper;
     @Resource
@@ -382,8 +387,22 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.ADMIN_DELIVERY)
     public void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO) {
-        // 1.1 校验并获得交易订单（可发货）
-        TradeOrderDO order = validateOrderDeliverable(deliveryReqVO.getId());
+        deliveryOrder(validateOrderExists(deliveryReqVO.getId()), deliveryReqVO, false);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_DELIVERY)
+    public void deliveryOrderByShipment(TradeOrderDeliveryReqVO deliveryReqVO) {
+        TradeOrderDO order = getOrderForDelivery(deliveryReqVO.getId());
+        if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())) {
+            throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
+        }
+        deliveryOrder(order, deliveryReqVO, true);
+    }
+
+    private void deliveryOrder(TradeOrderDO order, TradeOrderDeliveryReqVO deliveryReqVO, boolean automatic) {
+        validateOrderDeliverable(order);
         // 1.2 校验 deliveryType 是否为快递，是快递才可以发货
         if (ObjectUtil.notEqual(order.getDeliveryType(), DeliveryTypeEnum.EXPRESS.getType())) {
             throw exception(ORDER_DELIVERY_FAIL_DELIVERY_TYPE_NOT_EXPRESS);
@@ -399,6 +418,12 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         } else {
             // 2.2 无需发货
             updateOrderObj.setLogisticsId(0L).setLogisticsNo("");
+        }
+        if (!automatic) {
+            // 原有校验结束后再锁订单，与寄件占用串行，同时保留原有状态的乐观锁校验。
+            TradeOrderDO lockedOrder = getOrderForDelivery(order.getId());
+            validateNoActiveShipment(lockedOrder.getId());
+            validateDeliveryRefundStatus(lockedOrder);
         }
         // 执行更新：以读取时的状态作为乐观锁条件，避免并发收货、取消后被覆盖
         updateOrderObj.setStatus(TradeOrderStatusEnum.DELIVERED.getStatus()).setDeliveryTime(LocalDateTime.now());
@@ -448,21 +473,37 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @param id 交易订单编号
      * @return 交易订单
      */
-    private TradeOrderDO validateOrderDeliverable(Long id) {
-        TradeOrderDO order = validateOrderExists(id);
+    private void validateOrderDeliverable(TradeOrderDO order) {
         // 1.1 校验订单状态：仅待发货、已发货（修改物流信息）可发货，见 https://github.com/YunaiV/ruoyi-vue-pro/issues/1310
         if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())
                 && !TradeOrderStatusEnum.isDelivered(order.getStatus())) {
             throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
         }
-        // 1.2 校验订单是否未退款
-        if (ObjectUtil.notEqual(TradeOrderRefundStatusEnum.NONE.getStatus(), order.getRefundStatus())) {
-            throw exception(ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE);
-        }
+        validateDeliveryRefundStatus(order);
 
         // 2. 执行 TradeOrderHandler 前置处理
         tradeOrderHandlers.forEach(handler -> handler.beforeDeliveryOrder(order));
+    }
+
+    private void validateDeliveryRefundStatus(TradeOrderDO order) {
+        if (ObjectUtil.notEqual(TradeOrderRefundStatusEnum.NONE.getStatus(), order.getRefundStatus())) {
+            throw exception(ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE);
+        }
+    }
+
+    private TradeOrderDO getOrderForDelivery(Long id) {
+        TradeOrderDO order = tradeOrderMapper.selectByIdForUpdate(id);
+        if (order == null) {
+            throw exception(ORDER_NOT_FOUND);
+        }
         return order;
+    }
+
+    private void validateNoActiveShipment(Long orderId) {
+        DeliveryAutoLogDO shipment = deliveryAutoLogMapper.selectLatest(orderId, true);
+        if (shipment != null && DeliveryAutoStatusEnum.valueOf(shipment.getStatus()).blocksManualDelivery()) {
+            throw exception(DELIVERY_AUTO_ORDER_IN_PROGRESS);
+        }
     }
 
     @NotNull
@@ -797,10 +838,12 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.ADMIN_UPDATE_ADDRESS)
     public void updateOrderAddress(TradeOrderUpdateAddressReqVO reqVO) {
-        // 校验交易订单
-        TradeOrderDO order = validateOrderExists(reqVO.getId());
+        // 与寄件任务共用订单行锁，确保平台使用已确认的收件地址。
+        TradeOrderDO order = getOrderForDelivery(reqVO.getId());
+        validateNoActiveShipment(order.getId());
         // 只有待发货状态，才可以修改订单收货地址；
         if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())) {
             throw exception(ORDER_UPDATE_ADDRESS_FAIL_STATUS_NOT_DELIVERED);
@@ -861,7 +904,13 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     // =================== Order Item ===================
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateOrderItemWhenAfterSaleCreate(Long id, Long afterSaleId) {
+        TradeOrderItemDO item = tradeOrderItemMapper.selectById(id);
+        if (item != null) {
+            // 与发货回写串行，保留先发生的售后申请。
+            tradeOrderMapper.selectByIdForUpdate(item.getOrderId());
+        }
         // 更新订单项
         updateOrderItemAfterSaleStatus(id, TradeOrderItemAfterSaleStatusEnum.NONE.getStatus(),
                 TradeOrderItemAfterSaleStatusEnum.APPLY.getStatus(), afterSaleId);

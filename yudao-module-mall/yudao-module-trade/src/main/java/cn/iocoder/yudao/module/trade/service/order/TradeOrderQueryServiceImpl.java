@@ -20,9 +20,14 @@ import cn.iocoder.yudao.module.trade.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderRefundStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.client.ExpressClient;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.ExpressClientFactory;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressTrackQueryReqDTO;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressTrackRespDTO;
+import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
+import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryAutoStatusEnum;
+import cn.iocoder.yudao.module.trade.service.delivery.DeliveryAutoConfigService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import jakarta.annotation.Resource;
 import org.springframework.cache.annotation.Cacheable;
@@ -45,6 +50,10 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
 
     @Resource
     private ExpressClientFactory expressClientFactory;
+    @Resource
+    private DeliveryAutoConfigService deliveryAutoConfigService;
+    @Resource
+    private DeliveryAutoLogMapper deliveryAutoLogMapper;
 
     @Resource
     private TradeOrderMapper tradeOrderMapper;
@@ -194,7 +203,8 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      * @return 物流轨迹
      */
     private List<ExpressTrackRespDTO> getExpressTrackList(TradeOrderDO order) {
-        if (order.getLogisticsId() == null) {
+        if (order.getLogisticsId() == null || TradeOrderDO.LOGISTICS_ID_NULL.equals(order.getLogisticsId())
+                || StrUtil.isBlank(order.getLogisticsNo())) {
             return Collections.emptyList();
         }
         // 查询物流公司
@@ -203,7 +213,12 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
             throw exception(EXPRESS_NOT_EXISTS);
         }
         // 查询物流轨迹
-        return getSelf().getExpressTrackList(express.getCode(), order.getLogisticsNo(), order.getReceiverMobile());
+        DeliveryAutoLogDO shipment = deliveryAutoLogMapper.selectLatest(order.getId(), false);
+        boolean automatic = shipment != null && DeliveryAutoStatusEnum.SHIPPED.name().equals(shipment.getStatus())
+                && order.getLogisticsId().equals(shipment.getExpressId())
+                && order.getLogisticsNo().equals(shipment.getLogisticsNo());
+        return getSelf().getExpressTrackList(automatic ? shipment.getExpressCode() : express.getCode(),
+                order.getLogisticsNo(), order.getReceiverMobile(), automatic ? shipment.getProvider() : null);
     }
 
     /**
@@ -216,10 +231,16 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      * @param receiverMobile 收、寄件人的电话号码
      * @return 物流轨迹
      */
-    @Cacheable(cacheNames = RedisKeyConstants.EXPRESS_TRACK, key = "#code + '-' + #logisticsNo + '-' + #receiverMobile",
+    @Cacheable(cacheNames = RedisKeyConstants.EXPRESS_TRACK,
+            key = "'' + T(cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder).getTenantId()"
+                    + " + ':' + #provider + ':' + #code + '-' + #logisticsNo + '-' + #receiverMobile",
             unless = "#result == null")
-    public List<ExpressTrackRespDTO> getExpressTrackList(String code, String logisticsNo, String receiverMobile) {
-        return expressClientFactory.getDefaultExpressClient().getExpressTrackList(new ExpressTrackQueryReqDTO()
+    public List<ExpressTrackRespDTO> getExpressTrackList(String code, String logisticsNo, String receiverMobile, String provider) {
+        ExpressClient client = deliveryAutoConfigService.getTrackClient(provider);
+        if (client == null) {
+            client = expressClientFactory.getDefaultExpressClient();
+        }
+        return client.getExpressTrackList(new ExpressTrackQueryReqDTO()
                 .setExpressCode(code).setLogisticsNo(logisticsNo).setPhone(receiverMobile));
     }
 

@@ -81,6 +81,10 @@ public interface ErrorCodeConstants {
     ErrorCode EXPRESS_CLIENT_NOT_PROVIDE = new ErrorCode(1_011_004_002, "需要接入快递服务商，比如【快递100】");
     ErrorCode EXPRESS_STATUS_NOT_ENABLE = new ErrorCode(1_011_004_003, "快递公司未启用");
 
+    ErrorCode DELIVERY_AUTO_CONFIG_INVALID = new ErrorCode(1_011_004_110, "自动发货配置无效：{}");
+    ErrorCode DELIVERY_AUTO_ORDER_IN_PROGRESS = new ErrorCode(1_011_004_111, "订单已有正在处理或待核实的寄件任务，请在寄件日志中处理");
+    ErrorCode DELIVERY_AUTO_ORDER_NOT_ELIGIBLE = new ErrorCode(1_011_004_112, "订单当前不可自动寄件");
+    ErrorCode DELIVERY_AUTO_LOG_NOT_OPERABLE = new ErrorCode(1_011_004_113, "寄件记录不存在或当前状态不支持该操作");
     ErrorCode EXPRESS_API_QUERY_ERROR = new ErrorCode(1_011_004_101, "快递查询接口异常");
     ErrorCode EXPRESS_API_QUERY_FAILED = new ErrorCode(1_011_004_102, "快递查询返回失败，原因：{}");
 

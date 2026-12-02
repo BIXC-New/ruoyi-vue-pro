@@ -7,6 +7,9 @@ import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderPageReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.AppTradeOrderPageReqVO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
+import cn.iocoder.yudao.module.trade.enums.order.TradeOrderRefundStatusEnum;
+import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -18,6 +21,24 @@ import java.util.Set;
 
 @Mapper
 public interface TradeOrderMapper extends BaseMapperX<TradeOrderDO> {
+
+    default TradeOrderDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<TradeOrderDO>()
+                .eq(TradeOrderDO::getId, id).last("FOR UPDATE"));
+    }
+
+    default List<TradeOrderDO> selectAutoDeliveryCandidates(long afterId) {
+        return selectList(new LambdaQueryWrapperX<TradeOrderDO>()
+                .select(TradeOrderDO::getId)
+                .gt(TradeOrderDO::getId, afterId)
+                .eq(TradeOrderDO::getStatus, TradeOrderStatusEnum.UNDELIVERED.getStatus())
+                .eq(TradeOrderDO::getPayStatus, true)
+                .eq(TradeOrderDO::getDeliveryType, DeliveryTypeEnum.EXPRESS.getType())
+                .eq(TradeOrderDO::getRefundStatus, TradeOrderRefundStatusEnum.NONE.getStatus())
+                .notExists("SELECT 1 FROM trade_delivery_auto_log shipment "
+                        + "WHERE shipment.order_id = trade_order.id AND shipment.deleted = FALSE")
+                .orderByAsc(TradeOrderDO::getId).last("LIMIT 50"));
+    }
 
     default int updateByIdAndStatus(Long id, Integer status, TradeOrderDO update) {
         return update(update, new LambdaUpdateWrapper<TradeOrderDO>()
