@@ -32,6 +32,11 @@ public interface PayOrderService {
     PayOrderDO getOrder(Long id);
 
     /**
+     * 在渠道同步后读取最新的支付单。
+     */
+    PayOrderDO getLatestOrder(Long id);
+
+    /**
      * 获得支付订单
      *
      * @param no 支付订单号

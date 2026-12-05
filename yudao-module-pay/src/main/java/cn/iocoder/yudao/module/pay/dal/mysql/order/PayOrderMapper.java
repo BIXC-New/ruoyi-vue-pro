@@ -7,7 +7,11 @@ import cn.iocoder.yudao.module.pay.controller.admin.order.vo.PayOrderExportReqVO
 import cn.iocoder.yudao.module.pay.controller.admin.order.vo.PayOrderPageReqVO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,6 +50,21 @@ public interface PayOrderMapper extends BaseMapperX<PayOrderDO> {
     default PayOrderDO selectByAppIdAndMerchantOrderId(Long appId, String merchantOrderId) {
         return selectOne(PayOrderDO::getAppId, appId,
                 PayOrderDO::getMerchantOrderId, merchantOrderId);
+    }
+
+    /**
+     * 渠道补偿在独立事务提交后，绕开调用方的 MyBatis 一级缓存。
+     */
+    @Select("SELECT * FROM pay_order WHERE id = #{id} AND deleted = 0")
+    @Options(flushCache = Options.FlushCachePolicy.TRUE, useCache = false)
+    PayOrderDO selectLatestById(@Param("id") Long id);
+
+    default int incrementRefundPrice(Long id, Integer amount, Integer successStatus, Integer refundStatus) {
+        return update(new PayOrderDO().setStatus(refundStatus), new LambdaUpdateWrapper<PayOrderDO>()
+                .eq(PayOrderDO::getId, id)
+                .in(PayOrderDO::getStatus, successStatus, refundStatus)
+                .apply("refund_price + {0} <= price", amount)
+                .setSql("refund_price = refund_price + {0}", amount));
     }
 
     default PayOrderDO selectByNo(String no) {

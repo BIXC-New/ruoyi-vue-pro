@@ -31,6 +31,8 @@ import cn.iocoder.yudao.module.pay.service.notify.PayNotifyService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -1158,7 +1160,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.CLOSED.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1176,7 +1178,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1208,7 +1210,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus())
-                        .setNo("P110")
+                        .setNo("P110").setChannelId(10L)
                         .setOrderId(order.getId()));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
@@ -1224,16 +1226,17 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         assertPojoEquals(orderExtension, orderExtensionMapper.selectOne(null));
     }
 
-    @Test
-    public void testNotifyOrderSuccess_order_paid() {
+    @ParameterizedTest
+    @ValueSource(ints = {10, 20})
+    public void testNotifyOrderSuccess_order_paid(int status) {
         // mock 数据（PayOrderDO）
         PayOrderDO order = randomPojo(PayOrderDO.class,
-                o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus()));
+                o -> o.setStatus(status));
         orderMapper.insert(order);
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus())
-                        .setNo("P110")
+                        .setNo("P110").setChannelId(10L)
                         .setOrderId(order.getId()));
         orderExtensionMapper.insert(orderExtension);
         // 重要：需要将 order 的 extensionId 更新下
@@ -1265,7 +1268,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setNo("P110")
+                        .setNo("P110").setChannelId(10L)
                         .setOrderId(order.getId()));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
@@ -1273,7 +1276,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
                 .setFeeRate(10D));
         PayOrderRespDTO notify = randomPojo(PayOrderRespDTO.class,
                 o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus())
-                        .setOutTradeNo("P110"));
+                        .setOutTradeNo("P110").setPaidPrice(10));
 
         // 调用，并断言异常
         orderService.notifyOrder(channel, notify);
@@ -1296,6 +1299,26 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
     }
 
     @Test
+    public void testNotifyOrderSuccessRejectsDifferentChannelAmount() {
+        PayOrderDO order = randomPojo(PayOrderDO.class,
+                value -> value.setStatus(PayOrderStatusEnum.WAITING.getStatus()).setPrice(100));
+        orderMapper.insert(order);
+        PayOrderExtensionDO extension = randomPojo(PayOrderExtensionDO.class, value -> value
+                .setStatus(PayOrderStatusEnum.WAITING.getStatus())
+                .setNo("P110").setChannelId(10L).setOrderId(order.getId()));
+        orderExtensionMapper.insert(extension);
+        PayChannelDO channel = randomPojo(PayChannelDO.class, value -> value.setId(10L));
+        PayOrderRespDTO callback = PayOrderRespDTO.successOf("channel-1", null, LocalDateTime.now(), "P110", null)
+                .setPaidPrice(99);
+
+        assertServiceException(() -> orderService.notifyOrder(channel, callback), PAY_ORDER_PAID_PRICE_MISMATCH);
+
+        assertPojoEquals(order, orderMapper.selectById(order.getId()));
+        assertPojoEquals(extension, orderExtensionMapper.selectById(extension.getId()));
+        verify(notifyService, never()).createPayNotifyTask(anyInt(), anyLong());
+    }
+
+    @Test
     public void testNotifyOrderClosed_orderExtension_notFound() {
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1312,7 +1335,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.CLOSED.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1331,7 +1354,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.SUCCESS.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1350,7 +1373,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.REFUND.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1368,7 +1391,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderExtensionDO）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setNo("P110"));
+                        .setNo("P110").setChannelId(10L));
         orderExtensionMapper.insert(orderExtension);
         // 准备参数
         PayChannelDO channel = randomPojo(PayChannelDO.class, o -> o.setId(10L));
@@ -1588,7 +1611,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderDO）
         PayOrderDO order = randomPojo(PayOrderDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setExpireTime(addTime(Duration.ofMinutes(-1))));
+                        .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
         orderMapper.insert(order);
         // mock 数据（PayOrderExtensionDO 已支付）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
@@ -1612,7 +1635,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderDO）
         PayOrderDO order = randomPojo(PayOrderDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setExpireTime(addTime(Duration.ofMinutes(-1))));
+                        .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
         orderMapper.insert(order);
         // mock 数据（PayOrderExtensionDO 等待中）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
@@ -1634,7 +1657,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
         // mock 数据（PayOrderDO）
         PayOrderDO order = randomPojo(PayOrderDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setExpireTime(addTime(Duration.ofMinutes(-1))));
+                        .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
         orderMapper.insert(order);
         // mock 数据（PayOrderExtensionDO 等待中）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
@@ -1668,7 +1691,7 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
             // mock 数据（PayOrderDO）
             PayOrderDO order = randomPojo(PayOrderDO.class,
                     o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                            .setExpireTime(addTime(Duration.ofMinutes(-1))));
+                            .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
             orderMapper.insert(order);
             // mock 数据（PayOrderExtensionDO 等待中）
             PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,
@@ -1698,11 +1721,32 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
     }
 
     @Test
+    public void testExpireOrderDoesNotCloseWhenChannelStillWaiting() {
+        PayOrderDO order = randomPojo(PayOrderDO.class, value -> value
+                .setStatus(PayOrderStatusEnum.WAITING.getStatus())
+                .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
+        orderMapper.insert(order);
+        PayOrderExtensionDO extension = randomPojo(PayOrderExtensionDO.class, value -> value
+                .setStatus(PayOrderStatusEnum.WAITING.getStatus())
+                .setOrderId(order.getId()).setNo("P110").setChannelId(10L));
+        orderExtensionMapper.insert(extension);
+        PayClient<?> client = mock(PayClient.class);
+        when(channelService.getPayClient(10L)).thenReturn(client);
+        PayOrderRespDTO waiting = PayOrderRespDTO.waitingOf(null, null, "P110", null);
+        when(client.getOrder("P110")).thenReturn(waiting);
+        when(client.closeOrder("P110")).thenReturn(waiting);
+
+        assertEquals(0, orderService.expireOrder());
+        assertPojoEquals(order, orderMapper.selectById(order.getId()));
+        assertPojoEquals(extension, orderExtensionMapper.selectById(extension.getId()));
+    }
+
+    @Test
     public void testExpireOrder_success() {
         // mock 数据（PayOrderDO）
         PayOrderDO order = randomPojo(PayOrderDO.class,
                 o -> o.setStatus(PayOrderStatusEnum.WAITING.getStatus())
-                        .setExpireTime(addTime(Duration.ofMinutes(-1))));
+                        .setExpireTime(addTime(Duration.ofMinutes(-1)).withNano(0)));
         orderMapper.insert(order);
         // mock 数据（PayOrderExtensionDO 等待中）
         PayOrderExtensionDO orderExtension = randomPojo(PayOrderExtensionDO.class,

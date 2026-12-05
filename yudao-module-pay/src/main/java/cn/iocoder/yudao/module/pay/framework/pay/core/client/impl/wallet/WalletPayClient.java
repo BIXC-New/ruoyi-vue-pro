@@ -75,7 +75,7 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
                     reqDTO.getOutTradeNo(), reqDTO.getPrice());
             return PayOrderRespDTO.successOf(transaction.getNo(), transaction.getCreator(),
                     transaction.getCreateTime(),
-                    reqDTO.getOutTradeNo(), transaction);
+                    reqDTO.getOutTradeNo(), transaction).setPaidPrice(-transaction.getPrice());
         } catch (Throwable ex) {
             log.error("[doUnifiedOrder][reqDTO({}) 异常]", reqDTO, ex);
             Integer errorCode = INTERNAL_SERVER_ERROR.getCode();
@@ -111,38 +111,26 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
             return PayOrderRespDTO.closedOf(orderExtension.getChannelErrorCode(),
                     orderExtension.getChannelErrorMsg(), outTradeNo, "");
         }
-        // 成功状态
-        if (PayOrderStatusEnum.isSuccess(orderExtension.getStatus())) {
-            PayWalletTransactionDO walletTransaction = walletTransactionService.getWalletTransaction(
-                    String.valueOf(orderExtension.getOrderId()), PayWalletBizTypeEnum.PAYMENT);
-            Assert.notNull(walletTransaction, "支付单 {} 钱包流水不能为空", outTradeNo);
-            return PayOrderRespDTO.successOf(walletTransaction.getNo(), walletTransaction.getCreator(),
-                    walletTransaction.getCreateTime(), outTradeNo, walletTransaction);
+        // 扣款已提交但支付状态更新失败时，以钱包流水补偿。
+        PayWalletTransactionDO transaction = walletTransactionService.getWalletTransaction(
+                String.valueOf(orderExtension.getOrderId()), PayWalletBizTypeEnum.PAYMENT);
+        if (transaction != null) {
+            return PayOrderRespDTO.successOf(transaction.getNo(), transaction.getCreator(),
+                    transaction.getCreateTime(), outTradeNo, transaction).setPaidPrice(-transaction.getPrice());
         }
-        // 其它状态为无效状态
-        log.error("[doGetOrder] 支付单 {} 的状态不正确", outTradeNo);
-        throw new IllegalStateException(String.format("支付单[%s] 状态不正确", outTradeNo));
+        if (PayOrderStatusEnum.isWaiting(orderExtension.getStatus())) {
+            return PayOrderRespDTO.waitingOf(null, null, outTradeNo, null);
+        }
+        throw new IllegalStateException(String.format("支付单[%s]缺少钱包扣款流水", outTradeNo));
     }
 
     @Override
     protected PayOrderRespDTO doCloseOrder(String outTradeNo) {
-        if (orderService == null) {
-            orderService = SpringUtil.getBean(PayOrderService.class);
+        PayOrderRespDTO response = doGetOrder(outTradeNo);
+        if (PayOrderStatusEnum.isWaiting(response.getStatus())) {
+            return PayOrderRespDTO.closedOf(null, null, outTradeNo, null);
         }
-        // 待支付状态：钱包支付为同步扣款，没有渠道侧的待支付单，所以以钱包流水判断是否已扣款
-        // 补充说明：存在扣款成功，但是 notifyOrder 更新支付拓展单失败的情况，此时不能直接关闭
-        PayOrderExtensionDO orderExtension = orderService.getOrderExtensionByNo(outTradeNo);
-        if (orderExtension != null && PayOrderStatusEnum.isWaiting(orderExtension.getStatus())) {
-            PayWalletTransactionDO walletTransaction = walletTransactionService.getWalletTransaction(
-                    String.valueOf(orderExtension.getOrderId()), PayWalletBizTypeEnum.PAYMENT);
-            if (walletTransaction == null) {
-                return PayOrderRespDTO.closedOf(null, null, outTradeNo, "");
-            }
-            return PayOrderRespDTO.successOf(walletTransaction.getNo(), walletTransaction.getCreator(),
-                    walletTransaction.getCreateTime(), outTradeNo, walletTransaction);
-        }
-        // 其它状态：以本地支付状态为准
-        return doGetOrder(outTradeNo);
+        return response;
     }
 
     @Override

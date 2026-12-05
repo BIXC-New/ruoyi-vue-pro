@@ -5,7 +5,10 @@ import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.convert.order.PayOrderConvert;
 import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import cn.iocoder.yudao.module.pay.service.order.PayOrderService;
+import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 
@@ -28,6 +31,20 @@ public class PayOrderApiImpl implements PayOrderApi {
     @Override
     public PayOrderRespDTO getOrder(Long id) {
         PayOrderDO order = payOrderService.getOrder(id);
+        return PayOrderConvert.INSTANCE.convert2(order);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public PayOrderRespDTO getOrder(Long id, boolean syncChannel) {
+        if (id == null) {
+            return null;
+        }
+        PayOrderDO order = payOrderService.getOrder(id);
+        if (order != null && syncChannel && PayOrderStatusEnum.isWaiting(order.getStatus())) {
+            payOrderService.syncOrderQuietly(id);
+            order = payOrderService.getLatestOrder(id);
+        }
         return PayOrderConvert.INSTANCE.convert2(order);
     }
 

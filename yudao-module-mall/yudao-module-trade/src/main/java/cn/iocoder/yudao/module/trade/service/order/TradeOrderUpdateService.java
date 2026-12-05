@@ -52,13 +52,12 @@ public interface TradeOrderUpdateService {
     /**
      * 同步订单的支付状态
      *
-     * 1. Quietly 表示，即使同步失败，也不会抛出异常
-     * 2. 什么时候回出现异常？因为是主动同步，可能和支付模块的回调通知 {@link #updateOrderPaid(Long, Long)} 存在并发冲突，导致抛出异常
-     *
      * @param id 订单编号
      * @param payOrderId 支付订单编号
+     * @param syncChannel 是否查询支付渠道
+     * @return 查询到的支付状态。交易更新失败时，仍返回支付单的状态。
      */
-    void syncOrderPayStatusQuietly(Long id, Long payOrderId);
+    Integer syncOrderPayStatusQuietly(Long id, Long payOrderId, boolean syncChannel);
 
     /**
      * 【管理员】发货交易订单

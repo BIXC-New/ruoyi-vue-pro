@@ -30,6 +30,11 @@ public interface PayOrderApi {
     PayOrderRespDTO getOrder(Long id);
 
     /**
+     * 查询支付单，必要时向渠道同步。同步在调用方事务之外执行。
+     */
+    PayOrderRespDTO getOrder(Long id, boolean syncChannel);
+
+    /**
      * 关闭支付单
      *
      * @param id 支付单编号

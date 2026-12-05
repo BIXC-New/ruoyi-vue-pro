@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS "trade_order"
     "adjust_price"            int      NOT NULL,
     "pay_price"               int      NOT NULL,
     "delivery_type"           int      NOT NULL,
+    "local_delivery_dispatch" text     NULL,
     "pay_order_id"            bigint,
     "pay_channel_code"        varchar,
     "delivery_template_id"    bigint,

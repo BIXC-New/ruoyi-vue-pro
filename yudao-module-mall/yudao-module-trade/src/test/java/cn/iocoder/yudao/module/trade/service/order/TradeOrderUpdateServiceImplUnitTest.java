@@ -147,6 +147,35 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
         assertNoSideEffect();
     }
 
+    @Test
+    public void testUpdateOrderPaid_afterCancelDoesNotFulfill() {
+        mockOrder(TradeOrderStatusEnum.CANCELED, false, PAY_ORDER_ID);
+        when(payOrderApi.getOrder(PAY_ORDER_ID)).thenReturn(buildPayOrder());
+
+        assertServiceException(() -> tradeOrderUpdateService.updateOrderPaid(ORDER_ID, PAY_ORDER_ID),
+                ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
+
+        verify(tradeOrderMapper).selectById(ORDER_ID);
+        verifyNoMoreInteractions(tradeOrderMapper);
+        verifyNoInteractions(tradeOrderItemMapper, tradeOrderHandler);
+        tradeOrderLogUtilsMockedStatic.verifyNoInteractions();
+    }
+
+    @Test
+    public void testCancelOrderByMemberChecksChannelBeforeCancel() {
+        TradeOrderDO order = new TradeOrderDO().setId(ORDER_ID).setUserId(ORDER_USER_ID)
+                .setStatus(TradeOrderStatusEnum.UNPAID.getStatus()).setPayOrderId(PAY_ORDER_ID);
+        when(tradeOrderMapper.selectOrderByIdAndUserId(ORDER_ID, ORDER_USER_ID)).thenReturn(order);
+        when(payOrderApi.getOrder(PAY_ORDER_ID, true)).thenReturn(buildPayOrder());
+
+        assertServiceException(() -> tradeOrderUpdateService.cancelOrderByMember(ORDER_USER_ID, ORDER_ID),
+                ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
+
+        verify(tradeOrderMapper).selectOrderByIdAndUserId(ORDER_ID, ORDER_USER_ID);
+        verifyNoMoreInteractions(tradeOrderMapper);
+        verifyNoInteractions(tradeOrderItemMapper, tradeOrderHandler);
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidPayOrders")
     public void testUpdateOrderPaid_payOrderInvalid(String name, UnaryOperator<PayOrderRespDTO> payOrderModifier,

@@ -23,6 +23,11 @@ public class PayOrderRespDTO {
     private Integer status;
 
     /**
+     * 渠道返回的订单金额，单位分。用于核对已收款的渠道订单。
+     */
+    private Integer paidPrice;
+
+    /**
      * 外部订单号
      *
      * 对应 PayOrderExtensionDO 的 no 字段

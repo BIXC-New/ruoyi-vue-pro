@@ -12,6 +12,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import cn.iocoder.yudao.module.member.api.address.MemberAddressApi;
@@ -145,6 +146,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
     @Override
     public AppTradeOrderSettlementRespVO settlementOrder(Long userId, AppTradeOrderSettlementReqVO settlementReqVO) {
+        if (settlementReqVO.getDeliveryType() != null && !DeliveryTypeEnum.EXPRESS.getType().equals(settlementReqVO.getDeliveryType())) {
+            throw exception(ORDER_CHECKOUT_EXPRESS_ONLY);
+        }
         // 1. 获得收货地址
         MemberAddressRespDTO address = getAddress(userId, settlementReqVO.getAddressId());
         if (address != null) {
@@ -195,6 +199,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.MEMBER_CREATE)
     public TradeOrderDO createOrder(Long userId, AppTradeOrderCreateReqVO createReqVO) {
+        if (!DeliveryTypeEnum.EXPRESS.getType().equals(createReqVO.getDeliveryType())) {
+            throw exception(ORDER_CHECKOUT_EXPRESS_ONLY);
+        }
         // 1.1 价格计算
         TradePriceCalculateRespBO calculateRespBO = calculatePrice(userId, createReqVO);
         // 1.2 构建订单
@@ -314,31 +321,28 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     public void updateOrderPaid(Long id, Long payOrderId) {
         // 1.1 校验订单是否存在
         TradeOrderDO order = validateOrderExists(id);
-        // 1.2 校验订单已支付
-        if (!TradeOrderStatusEnum.isUnpaid(order.getStatus()) || order.getPayStatus()) {
-            // 特殊：支付单号相同，直接返回，说明重复回调
-            if (ObjectUtil.equals(order.getPayOrderId(), payOrderId)) {
-                log.warn("[updateOrderPaid][order({}) 已支付，且支付单号相同({})，直接返回]", order, payOrderId);
-                return;
-            }
-            log.error("[updateOrderPaid][order({}) 支付单不匹配({})，请进行处理！order 数据是：{}]",
-                    id, payOrderId, JsonUtils.toJsonString(order));
-            throw exception(ORDER_UPDATE_PAID_FAIL_PAY_ORDER_ID_ERROR);
-        }
-        // 1.3 校验支付单号，与订单绑定的支付单号一致。避免其它支付应用中，相同商户订单编号、金额的支付单被用于串单
-        if (ObjectUtil.notEqual(order.getPayOrderId(), payOrderId)) {
-            log.error("[updateOrderPaid][order({}) 绑定的支付单({}) 与回调的支付单({}) 不匹配，请进行处理！]",
+        if (payOrderId == null || ObjectUtil.notEqual(order.getPayOrderId(), payOrderId)) {
+            log.warn("[updateOrderPaid][orderId({}) expectedPayOrderId({}) payOrderId({}) 支付单不匹配]",
                     id, order.getPayOrderId(), payOrderId);
             throw exception(ORDER_UPDATE_PAID_FAIL_PAY_ORDER_ID_ERROR);
         }
+        if (Boolean.TRUE.equals(order.getPayStatus())) {
+            return;
+        }
 
-        // 2. 校验支付订单的合法性
         PayOrderRespDTO payOrder = validatePayOrderPaid(order, payOrderId);
+        if (!TradeOrderStatusEnum.isUnpaid(order.getStatus())) {
+            // 保留失败的支付通知任务，供运营核对资金。已关闭订单不得再次履约。
+            log.error("[trade_payment_received_after_close][tenantId({}) orderId({}) payOrderId({}) status({})]",
+                    TenantContextHolder.getTenantId(), id, payOrderId, order.getStatus());
+            throw exception(ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
+        }
 
         // 3. 更新 TradeOrderDO 状态为已支付，等待发货
         int updateCount = tradeOrderMapper.updateByIdAndStatus(id, order.getStatus(),
                 new TradeOrderDO().setStatus(TradeOrderStatusEnum.UNDELIVERED.getStatus()).setPayStatus(true)
-                        .setPayTime(LocalDateTime.now()).setPayChannelCode(payOrder.getChannelCode()));
+                        .setPayTime(payOrder.getSuccessTime() != null ? payOrder.getSuccessTime() : LocalDateTime.now())
+                        .setPayChannelCode(payOrder.getChannelCode()));
         if (updateCount == 0) {
             throw exception(ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
         }
@@ -353,19 +357,19 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     }
 
     @Override
-    public void syncOrderPayStatusQuietly(Long id, Long payOrderId) {
-        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+    public Integer syncOrderPayStatusQuietly(Long id, Long payOrderId, boolean syncChannel) {
+        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId, syncChannel);
         if (payOrder == null) {
-            return;
+            return null;
         }
-        if (!PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
-            return;
+        if (PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
+            try {
+                getSelf().updateOrderPaid(id, payOrderId);
+            } catch (Exception e) {
+                log.warn("[trade_payment_sync_pending][orderId({}) payOrderId({})]", id, payOrderId, e);
+            }
         }
-        try {
-            getSelf().updateOrderPaid(id, payOrderId);
-        } catch (Throwable e) {
-            log.warn("[syncOrderPayStatusQuietly][id({}) payOrderId({}) 同步支付状态失败]", id, payOrderId, e);
-        }
+        return payOrder.getStatus();
     }
 
     /**
@@ -385,20 +389,20 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
         // 2.1 校验支付单已支付
         if (!PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
-            log.error("[validatePayOrderPaid][order({}) payOrder({}) 未支付，请进行处理！payOrder 数据是：{}]",
-                    order.getId(), payOrderId, JsonUtils.toJsonString(payOrder));
+            log.warn("[validatePayOrderPaid][orderId({}) payOrderId({}) paymentStatus({}) 未确认付款]",
+                    order.getId(), payOrderId, payOrder.getStatus());
             throw exception(ORDER_UPDATE_PAID_FAIL_PAY_ORDER_STATUS_NOT_SUCCESS);
         }
         // 2.2 校验支付金额一致
         if (ObjectUtil.notEqual(payOrder.getPrice(), order.getPayPrice())) {
-            log.error("[validatePayOrderPaid][order({}) payOrder({}) 支付金额不匹配，请进行处理！order 数据是：{}，payOrder 数据是：{}]",
-                    order.getId(), payOrderId, JsonUtils.toJsonString(order), JsonUtils.toJsonString(payOrder));
+            log.error("[validatePayOrderPaid][orderId({}) payOrderId({}) expectedAmount({}) actualAmount({})]",
+                    order.getId(), payOrderId, order.getPayPrice(), payOrder.getPrice());
             throw exception(ORDER_UPDATE_PAID_FAIL_PAY_PRICE_NOT_MATCH);
         }
         // 2.2 校验支付订单匹配（二次）
         if (ObjectUtil.notEqual(payOrder.getMerchantOrderId(), order.getId().toString())) {
-            log.error("[validatePayOrderPaid][order({}) 支付单不匹配({})，请进行处理！payOrder 数据是：{}]",
-                    order.getId(), payOrderId, JsonUtils.toJsonString(payOrder));
+            log.error("[validatePayOrderPaid][orderId({}) payOrderId({}) 商户订单不匹配]",
+                    order.getId(), payOrderId);
             throw exception(ORDER_UPDATE_PAID_FAIL_PAY_ORDER_ID_ERROR);
         }
         return payOrder;
@@ -669,13 +673,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         if (ObjectUtil.notEqual(order.getStatus(), TradeOrderStatusEnum.UNPAID.getStatus())) {
             throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
         }
-        // 1.3 校验是否支持延迟（不允许取消）
-        if (TradeOrderStatusEnum.isUnpaid(order.getStatus())) {
-            PayOrderRespDTO payOrder = payOrderApi.getOrder(order.getPayOrderId());
-            if (payOrder != null && PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
-                log.warn("[cancelOrderByMember][order({}) 支付单已支付（支付回调延迟），不支持取消]", order.getId());
-                throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
-            }
+        if (isPaymentReceivedBeforeCancel(order)) {
+            throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
         }
 
         // 2. 取消订单
@@ -696,8 +695,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         int count = 0;
         for (TradeOrderDO order : orders) {
             try {
-                getSelf().cancelOrderBySystem(order);
-                count++;
+                if (getSelf().cancelOrderBySystem(order)) {
+                    count++;
+                }
             } catch (Throwable e) {
                 log.error("[cancelOrderBySystem][order({}) 过期订单异常]", order.getId(), e);
             }
@@ -712,17 +712,25 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      */
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_CANCEL)
-    public void cancelOrderBySystem(TradeOrderDO order) {
-        // 校验是否支持延迟（不允许取消）
-        if (TradeOrderStatusEnum.isUnpaid(order.getStatus())) {
-            PayOrderRespDTO payOrder = payOrderApi.getOrder(order.getPayOrderId());
-            if (payOrder != null && PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
-                log.warn("[cancelOrderBySystem][order({}) 支付单已支付（支付回调延迟），不支持取消]", order.getId());
-                return;
-            }
+    public boolean cancelOrderBySystem(TradeOrderDO order) {
+        if (isPaymentReceivedBeforeCancel(order)) {
+            return false;
         }
-
         cancelOrder0(order, TradeOrderCancelTypeEnum.PAY_TIMEOUT);
+        return true;
+    }
+
+    private boolean isPaymentReceivedBeforeCancel(TradeOrderDO order) {
+        if (order.getPayOrderId() == null) {
+            return false;
+        }
+        PayOrderRespDTO payOrder = payOrderApi.getOrder(order.getPayOrderId(), true);
+        boolean received = payOrder != null && PayOrderStatusEnum.isSuccessOrRefund(payOrder.getStatus());
+        if (received) {
+            log.info("[trade_cancel_payment_received][orderId({}) payOrderId({}) paymentStatus({})]",
+                    order.getId(), order.getPayOrderId(), payOrder.getStatus());
+        }
+        return received;
     }
 
     /**

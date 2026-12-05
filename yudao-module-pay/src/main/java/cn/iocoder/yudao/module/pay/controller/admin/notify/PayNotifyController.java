@@ -68,7 +68,6 @@ public class PayNotifyController {
                               @RequestParam(required = false) Map<String, String> params,
                               @RequestBody(required = false) String body,
                               @RequestHeader Map<String, String> headers) {
-        log.info("[notifyOrder][channelId({}) 回调数据({}/{})]", channelId, params, body);
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
         if (payClient == null) {
@@ -78,6 +77,8 @@ public class PayNotifyController {
 
         // 2. 解析通知数据
         PayOrderRespDTO notify = payClient.parseOrderNotify(params, body, headers);
+        log.info("[notifyOrder][channelId({}) channelReference({}) status({})]",
+                channelId, notify.getOutTradeNo(), notify.getStatus());
         orderService.notifyOrder(channelId, notify);
         return "success";
     }
@@ -90,7 +91,6 @@ public class PayNotifyController {
                                @RequestParam(required = false) Map<String, String> params,
                                @RequestBody(required = false) String body,
                                @RequestHeader Map<String, String> headers) {
-        log.info("[notifyRefund][channelId({}) 回调数据({}/{})]", channelId, params, body);
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
         if (payClient == null) {
@@ -100,6 +100,8 @@ public class PayNotifyController {
 
         // 2. 解析通知数据
         PayRefundRespDTO notify = payClient.parseRefundNotify(params, body, headers);
+        log.info("[notifyRefund][channelId({}) channelReference({}) status({})]",
+                channelId, notify.getOutRefundNo(), notify.getStatus());
         refundService.notifyRefund(channelId, notify);
         return "success";
     }
