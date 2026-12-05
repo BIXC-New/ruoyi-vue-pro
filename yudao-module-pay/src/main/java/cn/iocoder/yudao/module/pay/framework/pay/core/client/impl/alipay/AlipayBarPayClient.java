@@ -4,6 +4,7 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.pay.enums.PayChannelEnum;
+import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import cn.iocoder.yudao.module.pay.framework.pay.core.client.dto.order.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.framework.pay.core.client.dto.order.PayOrderUnifiedReqDTO;
 import cn.iocoder.yudao.module.pay.framework.pay.core.enums.PayOrderDisplayModeEnum;
@@ -76,6 +77,7 @@ public class AlipayBarPayClient extends AbstractAlipayPayClient {
             LocalDateTime successTime = LocalDateTimeUtil.of(response.getGmtPayment());
             return PayOrderRespDTO.successOf(response.getTradeNo(), response.getBuyerUserId(), successTime,
                             response.getOutTradeNo(), response)
+                    .setPaidPrice(parsePaidPrice(PayOrderStatusEnum.SUCCESS.getStatus(), response.getTotalAmount()))
                     .setDisplayMode(displayMode).setDisplayContent("");
         }
         // 大额支付，需要用户输入密码，所以返回 waiting。此时，前端一般会进行轮询

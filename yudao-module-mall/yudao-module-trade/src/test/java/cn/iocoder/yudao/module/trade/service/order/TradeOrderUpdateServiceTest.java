@@ -10,6 +10,8 @@ import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.pay.framework.pay.core.client.impl.NonePayClientConfig;
+import cn.iocoder.yudao.module.pay.framework.pay.core.client.impl.mock.MockPayClient;
 import cn.iocoder.yudao.module.product.api.comment.ProductCommentApi;
 import cn.iocoder.yudao.module.promotion.api.combination.CombinationRecordApi;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
@@ -20,6 +22,7 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.cart.CartDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryExpressDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
+import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
 import cn.iocoder.yudao.module.trade.dal.redis.no.TradeNoRedisDAO;
@@ -60,6 +63,7 @@ import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.bui
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomPojo;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_CHECKOUT_EXPRESS_ONLY;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED;
 import static org.junit.jupiter.api.Assertions.*;
@@ -98,6 +102,8 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     @MockitoBean
     private DeliveryExpressService deliveryExpressService;
     @MockitoBean
+    private DeliveryAutoLogMapper deliveryAutoLogMapper;
+    @MockitoBean
     private TradeMessageService tradeMessageService;
     @MockitoBean
     private DeliveryPickUpStoreService pickUpStoreService;
@@ -128,6 +134,19 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         RequestContextHolder.resetRequestAttributes();
         // 清理订单日志的上下文，单测没有 TradeOrderLogAspect 切面清理
         ReflectionTestUtils.invokeMethod(TradeOrderLogAspect.class, "clear");
+    }
+
+    @Test
+    public void testCheckoutRejectsDeferredDeliveryTypes() {
+        for (DeliveryTypeEnum type : List.of(DeliveryTypeEnum.PICK_UP, DeliveryTypeEnum.LOCAL)) {
+            AppTradeOrderCreateReqVO request = new AppTradeOrderCreateReqVO();
+            request.setDeliveryType(type.getType());
+            assertServiceException(() -> tradeOrderUpdateService.settlementOrder(100L, request),
+                    ORDER_CHECKOUT_EXPRESS_ONLY);
+            assertServiceException(() -> tradeOrderUpdateService.createOrder(100L, request),
+                    ORDER_CHECKOUT_EXPRESS_ONLY);
+        }
+        verifyNoInteractions(tradePriceService, payOrderApi, tradeOrderHandler);
     }
 
     @Test
@@ -233,6 +252,27 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         verify(tradeOrderHandler).beforeOrderCreate(any(), any());
         verify(tradeOrderHandler).afterOrderCreate(any(), any());
         verify(cartService).deleteCart(eq(userId), eq(asSet(1L, 2L)));
+
+        var mockPayment = new MockPayClient(1L, new NonePayClientConfig()).getOrder("P0-EXPRESS-001");
+        when(payOrderApi.getOrder(1000L)).thenReturn(new PayOrderRespDTO()
+                .setMerchantOrderId(order.getId().toString()).setPrice(160)
+                .setStatus(mockPayment.getStatus()).setSuccessTime(mockPayment.getSuccessTime()).setChannelCode("mock"));
+        tradeOrderUpdateService.updateOrderPaid(order.getId(), 1000L);
+        assertEquals(TradeOrderStatusEnum.UNDELIVERED.getStatus(),
+                tradeOrderMapper.selectById(order.getId()).getStatus());
+
+        when(deliveryExpressService.validateDeliveryExpress(20L)).thenReturn(
+                new DeliveryExpressDO().setId(20L).setName("验收快递"));
+        tradeOrderUpdateService.deliveryOrder(new TradeOrderDeliveryReqVO()
+                .setId(order.getId()).setLogisticsId(20L).setLogisticsNo("P0-EXPRESS-001"));
+        TradeOrderDO shipped = tradeOrderMapper.selectById(order.getId());
+        assertEquals(TradeOrderStatusEnum.DELIVERED.getStatus(), shipped.getStatus());
+        assertEquals(20L, shipped.getLogisticsId());
+        assertEquals("P0-EXPRESS-001", shipped.getLogisticsNo());
+
+        tradeOrderUpdateService.receiveOrderByMember(userId, order.getId());
+        assertEquals(TradeOrderStatusEnum.COMPLETED.getStatus(),
+                tradeOrderMapper.selectById(order.getId()).getStatus());
     }
 
     private static void assertOrderItem(TradeOrderItemDO orderItem, TradeOrderDO order,

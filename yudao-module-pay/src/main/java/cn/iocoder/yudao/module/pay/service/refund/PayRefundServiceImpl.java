@@ -10,6 +10,7 @@ import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.module.pay.framework.pay.core.client.PayClient;
 import cn.iocoder.yudao.module.pay.framework.pay.core.client.dto.refund.PayRefundRespDTO;
 import cn.iocoder.yudao.module.pay.framework.pay.core.client.dto.refund.PayRefundUnifiedReqDTO;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundCreateReqDTO;
 import cn.iocoder.yudao.module.pay.controller.admin.refund.vo.PayRefundExportReqVO;
@@ -68,6 +69,7 @@ public class PayRefundServiceImpl implements PayRefundService {
      * @see <a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/1290">#1290</a>
      */
     private static final Duration RETRY_WAITING_INTERVAL = Duration.ofMinutes(10);
+    private static final Duration REFUND_PENDING_WARNING_AGE = Duration.ofMinutes(30);
 
     @Resource
     private PayProperties payProperties;
@@ -466,16 +468,16 @@ public class PayRefundServiceImpl implements PayRefundService {
                 PayRefundStatusEnum.WAITING.getStatus()) > 0) {
             throw exception(REFUND_HAS_REFUNDING);
         }
-        PayRefundDO refund = refundMapper.selectByAppIdAndMerchantRefundId(appId, reqDTO.getMerchantRefundId());
-        if (refund == null) {
-            return null;
+        PayRefundDO refund = refundMapper.selectLatestByMerchantRefundId(appId, reqDTO.getMerchantRefundId());
+        if (refund != null) {
+            // 只有退款失败的退款单才能按原退款单号重新发起。
+            if (!PayRefundStatusEnum.isFailure(refund.getStatus())) {
+                throw exception(REFUND_EXISTS);
+            }
+            validateRefundConsistent(refund, reqDTO, order);
         }
-        // 只有退款失败的退款单，才能再次发起退款
-        if (!PayRefundStatusEnum.isFailure(refund.getStatus())) {
-            throw exception(REFUND_EXISTS);
-        }
-        // 校验参数是否一致
-        validateRefundConsistent(refund, reqDTO, order);
+        // 前一次退款可能在等待锁期间已成功。锁内最新读已清除一级缓存，重新校验剩余金额。
+        validatePayOrderCanRefund(reqDTO, appId);
         return refund;
     }
 
@@ -663,10 +665,15 @@ public class PayRefundServiceImpl implements PayRefundService {
         if (CollUtil.isEmpty(refunds)) {
             return 0;
         }
-        // 2. 遍历执行
+        LocalDateTime warningBefore = LocalDateTime.now().minus(REFUND_PENDING_WARNING_AGE);
         int count = 0;
         for (PayRefundDO refund : refunds) {
-            count += syncRefund(refund) ? 1 : 0;
+            if (syncRefund(refund)) {
+                count++;
+            } else if (refund.getCreateTime() != null && refund.getCreateTime().isBefore(warningBefore)) {
+                log.warn("[pay_refund_pending][tenantId({}) payOrderId({}) refundId({})]",
+                        TenantContextHolder.getTenantId(), refund.getOrderId(), refund.getId());
+            }
         }
         return count;
     }

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.trade.controller.app.order;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayOrderNotifyReqDTO;
+import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.*;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderItemCommentCreateReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderItemRespVO;
@@ -96,21 +97,28 @@ public class AppTradeOrderController {
     @Operation(summary = "获得交易订单")
     @Parameters({
             @Parameter(name = "id", description = "交易订单编号"),
-            @Parameter(name = "sync", description = "是否同步支付状态", example = "true")
+            @Parameter(name = "sync", description = "是否同步支付状态", example = "true"),
+            @Parameter(name = "syncChannel", description = "同步时是否查询渠道", example = "false")
     })
     public CommonResult<AppTradeOrderDetailRespVO> getOrderDetail(@RequestParam("id") Long id,
-                                                                  @RequestParam(value = "sync", required = false) Boolean sync) {
+                                                                  @RequestParam(value = "sync", required = false) Boolean sync,
+                                                                  @RequestParam(value = "syncChannel", defaultValue = "false") boolean syncChannel) {
         // 1.1 查询订单
         TradeOrderDO order = tradeOrderQueryService.getOrder(getLoginUserId(), id);
         if (order == null) {
             return success(null);
         }
-        // 1.2 sync 仅在等待支付
+        Integer payOrderStatus = null;
         if (Boolean.TRUE.equals(sync)
-                && TradeOrderStatusEnum.isUnpaid(order.getStatus()) && !order.getPayStatus()) {
-            tradeOrderUpdateService.syncOrderPayStatusQuietly(order.getId(), order.getPayOrderId());
-            // 重新查询，因为同步后，可能会有变化
-            order = tradeOrderQueryService.getOrder(id);
+                && TradeOrderStatusEnum.isUnpaid(order.getStatus()) && !Boolean.TRUE.equals(order.getPayStatus())) {
+            payOrderStatus = tradeOrderUpdateService.syncOrderPayStatusQuietly(
+                    order.getId(), order.getPayOrderId(), syncChannel);
+            if (PayOrderStatusEnum.isSuccess(payOrderStatus)) {
+                order = tradeOrderQueryService.getOrder(getLoginUserId(), id);
+                if (order == null) {
+                    return success(null);
+                }
+            }
         }
 
         // 2.1 查询订单项
@@ -121,6 +129,7 @@ public class AppTradeOrderController {
         // 2.3 最终组合
         AppTradeOrderDetailRespVO response = TradeOrderConvert.INSTANCE.convert02(order, orderItems,
                 tradeOrderProperties, express);
+        response.setPayOrderStatus(payOrderStatus);
         if (DeliveryTypeEnum.isLocal(order.getDeliveryType())) {
             DeliveryAutoLogDO entry = localDeliveryService.getLatestLogs(List.of(order.getId())).get(order.getId());
             response.setLocalDelivery(localDeliveryService.getDeliveryView(order, entry));

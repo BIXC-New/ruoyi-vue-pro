@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -75,14 +76,14 @@ public class AppPayOrderController {
         if (Boolean.TRUE.equals(sync) && PayOrderStatusEnum.isWaiting(order.getStatus())) {
             payOrderService.syncOrderQuietly(order.getId());
             // 重新查询，因为同步后，可能会有变化
-            order = payOrderService.getOrder(order.getId());
+            order = payOrderService.getLatestOrder(order.getId());
         }
         return success(BeanUtils.toBean(order, PayOrderRespVO.class));
     }
 
     @PostMapping("/submit")
     @Operation(summary = "提交支付订单")
-    public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@RequestBody AppPayOrderSubmitReqVO reqVO) {
+    public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@Valid @RequestBody AppPayOrderSubmitReqVO reqVO) {
         // 1. 重要：校验订单是否是当前用户，避免越权
         PayOrderDO order = payOrderService.getOrder(reqVO.getId());
         if (order == null || !isLoginUserOrder(order)) {
@@ -112,9 +113,10 @@ public class AppPayOrderController {
      * @return 是否属于
      */
     private boolean isLoginUserOrder(PayOrderDO order) {
-        // 特殊：早期订单未存储 userId、userType，所以忽略
-        return (order.getUserId() == null || ObjUtil.equal(order.getUserId(), getLoginUserId()))
-                && (order.getUserType() == null || ObjUtil.equal(order.getUserType(), getLoginUserType()));
+        // 缺少归属的早期支付单不能在会员端仅凭支付单号读取或提交。
+        return order.getUserId() != null && order.getUserType() != null
+                && ObjUtil.equal(order.getUserId(), getLoginUserId())
+                && ObjUtil.equal(order.getUserType(), getLoginUserType());
     }
 
 }

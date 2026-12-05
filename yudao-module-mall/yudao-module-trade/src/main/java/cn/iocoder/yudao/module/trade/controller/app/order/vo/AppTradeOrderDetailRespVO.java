@@ -129,6 +129,9 @@ public class AppTradeOrderDetailRespVO {
     @Schema(description = "退款金额，单位：分", example = "100")
     private Integer refundPrice;
 
+    @Schema(description = "同步查到的支付单状态，未查询时为空", example = "10")
+    private Integer payOrderStatus;
+
     // ========== 营销基本信息 ==========
 
     @Schema(description = "优惠劵编号", example = "1024")

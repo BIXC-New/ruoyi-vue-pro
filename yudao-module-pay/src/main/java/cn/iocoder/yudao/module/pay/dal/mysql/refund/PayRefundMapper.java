@@ -30,6 +30,14 @@ public interface PayRefundMapper extends BaseMapperX<PayRefundDO> {
                 .eq(PayRefundDO::getMerchantRefundId, merchantRefundId));
     }
 
+    /**
+     * 退款单串行创建时，读取锁内的最新记录，避免复用锁外查询的空结果。
+     */
+    @Select("SELECT * FROM pay_refund WHERE app_id = #{appId} AND merchant_refund_id = #{merchantRefundId} AND deleted = 0")
+    @Options(flushCache = Options.FlushCachePolicy.TRUE, useCache = false)
+    PayRefundDO selectLatestByMerchantRefundId(@Param("appId") Long appId,
+                                               @Param("merchantRefundId") String merchantRefundId);
+
     default Long selectCountByAppIdAndOrderId(Long appId, Long orderId, Integer status) {
         return selectCount(new LambdaQueryWrapperX<PayRefundDO>()
                 .eq(PayRefundDO::getAppId, appId)
