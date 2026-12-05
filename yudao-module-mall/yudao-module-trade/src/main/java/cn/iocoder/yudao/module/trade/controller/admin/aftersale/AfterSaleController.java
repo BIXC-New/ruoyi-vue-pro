@@ -61,7 +61,7 @@ public class AfterSaleController {
         // 查询售后
         PageResult<AfterSaleDO> pageResult = afterSaleService.getAfterSalePage(pageVO);
         if (CollUtil.isEmpty(pageResult.getList())) {
-            return success(PageResult.empty());
+            return success(PageResult.empty(pageResult.getTotal()));
         }
 
         // 查询会员

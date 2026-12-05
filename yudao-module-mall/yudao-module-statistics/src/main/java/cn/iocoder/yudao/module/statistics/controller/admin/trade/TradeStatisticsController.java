@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -106,10 +107,20 @@ public class TradeStatisticsController {
         Long pickUpCount = tradeOrderStatisticsService.getCountByStatusAndDeliveryType(
                 TradeOrderStatusEnum.DELIVERED.getStatus(), DeliveryTypeEnum.PICK_UP.getType());
         // 售后统计
-        Long afterSaleApplyCount = afterSaleStatisticsService.getCountByStatus(AfterSaleStatusEnum.APPLY);
+        Map<Integer, Long> afterSaleCounts = afterSaleStatisticsService.getCountMapByStatuses(AfterSaleStatusEnum.MERCHANT_PENDING_STATUSES);
+        Long afterSaleApplyCount = afterSaleCounts.getOrDefault(AfterSaleStatusEnum.APPLY.getStatus(), 0L);
         Long auditingWithdrawCount = brokerageStatisticsService.getWithdrawCountByStatus(BrokerageWithdrawStatusEnum.AUDITING);
-        // 拼接返回
-        return success(TradeStatisticsConvert.INSTANCE.convert(undeliveredCount, pickUpCount, afterSaleApplyCount, auditingWithdrawCount));
+        Long afterSaleReceiveCount = afterSaleCounts.getOrDefault(AfterSaleStatusEnum.BUYER_DELIVERY.getStatus(), 0L);
+        Long afterSaleRefundCount = afterSaleCounts.getOrDefault(AfterSaleStatusEnum.WAIT_REFUND.getStatus(), 0L);
+        return success(new TradeOrderCountRespVO()
+                .setUndelivered(undeliveredCount)
+                .setPickUp(pickUpCount)
+                .setAuditingWithdraw(auditingWithdrawCount)
+                .setAfterSaleApply(afterSaleApplyCount)
+                .setAfterSaleAudit(afterSaleApplyCount)
+                .setAfterSaleReceive(afterSaleReceiveCount)
+                .setAfterSaleRefund(afterSaleRefundCount)
+                .setAfterSalePending(afterSaleApplyCount + afterSaleReceiveCount + afterSaleRefundCount));
     }
 
     @GetMapping("/order-comparison")

@@ -4,6 +4,8 @@ import cn.iocoder.yudao.module.statistics.service.trade.bo.AfterSaleSummaryRespB
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 售后统计 Service 接口
@@ -22,11 +24,8 @@ public interface AfterSaleStatisticsService {
     AfterSaleSummaryRespBO getAfterSaleSummary(LocalDateTime beginTime, LocalDateTime endTime);
 
     /**
-     * 获取指定状态的售后订单数量
-     *
-     * @param status 售后状态
-     * @return 售后订单数量
+     * 一次查询多个状态的售后单数量。没有数据的状态不出现在结果中。
      */
-    Long getCountByStatus(AfterSaleStatusEnum status);
+    Map<Integer, Long> getCountMapByStatuses(List<AfterSaleStatusEnum> statuses);
 
 }

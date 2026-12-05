@@ -8,6 +8,9 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 售后统计 Service 实现类
@@ -27,8 +30,15 @@ public class AfterSaleStatisticsServiceImpl implements AfterSaleStatisticsServic
     }
 
     @Override
-    public Long getCountByStatus(AfterSaleStatusEnum status) {
-        return afterSaleStatisticsMapper.selectCountByStatus(status.getStatus());
+    public Map<Integer, Long> getCountMapByStatuses(List<AfterSaleStatusEnum> statuses) {
+        if (statuses.isEmpty()) {
+            return Map.of();
+        }
+        List<Integer> statusCodes = statuses.stream().map(AfterSaleStatusEnum::getStatus).distinct().toList();
+        Map<Integer, Long> counts = new HashMap<>();
+        afterSaleStatisticsMapper.selectCountGroupByStatus(statusCodes)
+                .forEach(row -> counts.put(row.getStatus(), row.getCount()));
+        return counts;
     }
 
 }

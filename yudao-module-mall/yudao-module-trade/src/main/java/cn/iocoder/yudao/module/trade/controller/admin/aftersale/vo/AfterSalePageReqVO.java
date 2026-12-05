@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleWayEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -30,6 +32,14 @@ public class AfterSalePageReqVO extends PageParam {
     @Schema(description = "售后状态", example = "10")
     @InEnum(value = AfterSaleStatusEnum.class, message = "售后状态必须是 {value}")
     private Integer status;
+
+    @Schema(description = "仅查询商家待处理售后")
+    private Boolean pendingOnly;
+
+    @Schema(description = "仅查询当前商家处理阶段等待达到指定小时数的售后")
+    @Min(1)
+    @Max(8760)
+    private Integer pendingHours;
 
     @Schema(description = "售后类型", example = "20")
     @InEnum(value = AfterSaleTypeEnum.class, message = "售后类型必须是 {value}")

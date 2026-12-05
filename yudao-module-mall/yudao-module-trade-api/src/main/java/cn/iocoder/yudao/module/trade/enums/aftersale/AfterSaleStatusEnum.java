@@ -6,6 +6,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
 import static cn.hutool.core.util.ArrayUtil.firstMatch;
 
@@ -53,6 +54,10 @@ public enum AfterSaleStatusEnum implements ArrayValuable<Integer> {
      */
     SELLER_REFUSE(63,"卖家拒绝收货", "商家拒绝收货"), // 有赞的状态提示：商家拒绝收货，不同意退款
     ;
+
+    /** 需要商家跟进的阶段，供后台分页与统计共用。 */
+    public static final List<AfterSaleStatusEnum> MERCHANT_PENDING_STATUSES =
+            List.of(APPLY, BUYER_DELIVERY, WAIT_REFUND);
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(AfterSaleStatusEnum::getStatus).toArray(Integer[]::new);
 
