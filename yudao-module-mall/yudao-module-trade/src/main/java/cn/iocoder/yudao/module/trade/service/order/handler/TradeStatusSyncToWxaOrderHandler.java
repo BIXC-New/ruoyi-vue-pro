@@ -86,6 +86,8 @@ public class TradeStatusSyncToWxaOrderHandler implements TradeOrderHandler {
             reqDTO.setLogisticsType(SocialWxaOrderUploadShippingInfoReqDTO.LOGISTICS_TYPE_EXPRESS)
                     .setExpressCompany(expressService.getDeliveryExpress(order.getLogisticsId()).getCode())
                     .setLogisticsNo(order.getLogisticsNo());
+        } else if (DeliveryTypeEnum.isLocal(order.getDeliveryType())) {
+            reqDTO.setLogisticsType(SocialWxaOrderUploadShippingInfoReqDTO.LOGISTICS_TYPE_LOCAL);
         } else if (DeliveryTypeEnum.PICK_UP.getType().equals(order.getDeliveryType())) {
             reqDTO.setLogisticsType(SocialWxaOrderUploadShippingInfoReqDTO.LOGISTICS_TYPE_PICK_UP);
         } else {

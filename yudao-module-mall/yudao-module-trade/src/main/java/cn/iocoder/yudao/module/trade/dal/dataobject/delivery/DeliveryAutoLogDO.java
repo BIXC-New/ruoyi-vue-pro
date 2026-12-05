@@ -19,6 +19,26 @@ public class DeliveryAutoLogDO extends TenantBaseDO {
     private Long orderId;
     private String orderNo;
     private String provider;
+
+    /**
+     * 配送方式，快递寄件为 1，同城配送为 3
+     */
+    private Integer deliveryType;
+
+    /**
+     * 同城配送状态与接口操作的历史记录
+     */
+    private String localDeliveryHistory;
+
+    /**
+     * 同城配送最新服务商进度及骑手信息
+     */
+    private String localDeliveryProgress;
+
+    /**
+     * 同城配送状态同步租约到期时间
+     */
+    private LocalDateTime localSyncLeaseUntil;
     private String requestNo;
     private String status;
     private Long expressId;

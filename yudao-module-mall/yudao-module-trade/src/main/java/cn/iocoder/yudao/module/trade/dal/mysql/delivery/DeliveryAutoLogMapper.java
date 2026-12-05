@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.auto.DeliveryAutoLogPageReqVO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryAutoStatusEnum;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -26,15 +27,58 @@ public interface DeliveryAutoLogMapper extends BaseMapperX<DeliveryAutoLogDO> {
                 .eqIfPresent(DeliveryAutoLogDO::getOrderId, reqVO.getOrderId())
                 .eqIfPresent(DeliveryAutoLogDO::getOrderNo, reqVO.getOrderNo())
                 .eqIfPresent(DeliveryAutoLogDO::getProvider, reqVO.getProvider())
+                .eqIfPresent(DeliveryAutoLogDO::getDeliveryType, reqVO.getDeliveryType())
+                .eqIfPresent(DeliveryAutoLogDO::getPlatformOrderId, reqVO.getPlatformOrderId())
+                .betweenIfPresent(DeliveryAutoLogDO::getCreateTime, reqVO.getCreateTime())
                 .eqIfPresent(DeliveryAutoLogDO::getStatus, reqVO.getStatus() == null ? null : reqVO.getStatus().name())
                 .orderByDesc(DeliveryAutoLogDO::getId));
     }
 
     default List<DeliveryAutoLogDO> selectDue(LocalDateTime now) {
         return selectList(new LambdaQueryWrapperX<DeliveryAutoLogDO>()
+                .eq(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.EXPRESS.getType())
                 .in(DeliveryAutoLogDO::getStatus, List.of("PROCESSING", "ACCEPTED", "UNKNOWN"))
                 .le(DeliveryAutoLogDO::getNextSyncTime, now)
                 .orderByAsc(DeliveryAutoLogDO::getNextSyncTime).last("LIMIT 20"));
+    }
+
+    default List<DeliveryAutoLogDO> selectDueLocal(LocalDateTime now) {
+        return selectList(new LambdaQueryWrapperX<DeliveryAutoLogDO>()
+                .eq(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.LOCAL.getType())
+                .in(DeliveryAutoLogDO::getStatus, List.of("PROCESSING", "ACCEPTED", "UNKNOWN"))
+                .le(DeliveryAutoLogDO::getNextSyncTime, now)
+                .and(query -> query.isNull(DeliveryAutoLogDO::getLocalSyncLeaseUntil)
+                        .or().le(DeliveryAutoLogDO::getLocalSyncLeaseUntil, now))
+                .orderByAsc(DeliveryAutoLogDO::getNextSyncTime).last("LIMIT 20"));
+    }
+
+    default DeliveryAutoLogDO selectLocalByRequestNo(String requestNo) {
+        return selectOne(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.LOCAL.getType(),
+                DeliveryAutoLogDO::getRequestNo, requestNo);
+    }
+
+    default List<DeliveryAutoLogDO> selectLocalByOrderIds(List<Long> orderIds) {
+        return selectList(new LambdaQueryWrapperX<DeliveryAutoLogDO>()
+                .eq(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.LOCAL.getType())
+                .in(DeliveryAutoLogDO::getOrderId, orderIds)
+                .orderByDesc(DeliveryAutoLogDO::getId));
+    }
+
+    default boolean claimLocalSync(Long id, LocalDateTime now, LocalDateTime lease) {
+        return update(new LambdaUpdateWrapper<DeliveryAutoLogDO>()
+                .eq(DeliveryAutoLogDO::getId, id)
+                .eq(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.LOCAL.getType())
+                .in(DeliveryAutoLogDO::getStatus, List.of("PROCESSING", "ACCEPTED", "UNKNOWN", "CONFLICT"))
+                .and(query -> query.isNull(DeliveryAutoLogDO::getLocalSyncLeaseUntil)
+                        .or().le(DeliveryAutoLogDO::getLocalSyncLeaseUntil, now))
+                .set(DeliveryAutoLogDO::getLocalSyncLeaseUntil, lease)) == 1;
+    }
+
+    default void completeLocalSync(DeliveryAutoLogDO update, LocalDateTime lease) {
+        update(update, new LambdaUpdateWrapper<DeliveryAutoLogDO>()
+                .eq(DeliveryAutoLogDO::getId, update.getId())
+                .eq(DeliveryAutoLogDO::getLocalSyncLeaseUntil, lease)
+                .set(DeliveryAutoLogDO::getLocalSyncLeaseUntil, null));
     }
 
     default boolean leaseSync(DeliveryAutoLogDO log, LocalDateTime expires) {

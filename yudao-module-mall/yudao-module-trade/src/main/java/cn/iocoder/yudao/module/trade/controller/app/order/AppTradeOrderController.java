@@ -8,12 +8,15 @@ import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderI
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderItemRespVO;
 import cn.iocoder.yudao.module.trade.convert.order.TradeOrderConvert;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryExpressDO;
+import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import cn.iocoder.yudao.module.trade.framework.order.config.TradeOrderProperties;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
+import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderQueryService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderUpdateService;
 import cn.iocoder.yudao.module.trade.service.price.TradePriceService;
@@ -49,6 +52,8 @@ public class AppTradeOrderController {
     private TradeOrderQueryService tradeOrderQueryService;
     @Resource
     private DeliveryExpressService deliveryExpressService;
+    @Resource
+    private LocalDeliveryService localDeliveryService;
     @Resource
     private AfterSaleService afterSaleService;
     @Resource
@@ -114,7 +119,13 @@ public class AppTradeOrderController {
         DeliveryExpressDO express = order.getLogisticsId() != null && order.getLogisticsId() > 0 ?
                 deliveryExpressService.getDeliveryExpress(order.getLogisticsId()) : null;
         // 2.3 最终组合
-        return success(TradeOrderConvert.INSTANCE.convert02(order, orderItems, tradeOrderProperties, express));
+        AppTradeOrderDetailRespVO response = TradeOrderConvert.INSTANCE.convert02(order, orderItems,
+                tradeOrderProperties, express);
+        if (DeliveryTypeEnum.isLocal(order.getDeliveryType())) {
+            DeliveryAutoLogDO entry = localDeliveryService.getLatestLogs(List.of(order.getId())).get(order.getId());
+            response.setLocalDelivery(localDeliveryService.getDeliveryView(order, entry));
+        }
+        return success(response);
     }
 
     @GetMapping("/get-express-track-list")
@@ -134,7 +145,19 @@ public class AppTradeOrderController {
         List<TradeOrderItemDO> orderItems = tradeOrderQueryService.getOrderItemListByOrderId(
                 convertSet(pageResult.getList(), TradeOrderDO::getId));
         // 最终组合
-        return success(TradeOrderConvert.INSTANCE.convertPage02(pageResult, orderItems));
+        PageResult<AppTradeOrderPageItemRespVO> response = TradeOrderConvert.INSTANCE.convertPage02(pageResult, orderItems);
+        List<Long> localOrderIds = pageResult.getList().stream()
+                .filter(order -> DeliveryTypeEnum.isLocal(order.getDeliveryType()))
+                .map(TradeOrderDO::getId).toList();
+        if (!localOrderIds.isEmpty()) {
+            Map<Long, DeliveryAutoLogDO> entries = localDeliveryService.getLatestLogs(localOrderIds);
+            Map<Long, TradeOrderDO> orders = cn.iocoder.yudao.framework.common.util.collection.CollectionUtils
+                    .convertMap(pageResult.getList(), TradeOrderDO::getId);
+            response.getList().stream().filter(order -> DeliveryTypeEnum.isLocal(order.getDeliveryType()))
+                    .forEach(order -> order.setLocalDeliveryStatus(localDeliveryService
+                            .getDeliveryStatus(orders.get(order.getId()), entries.get(order.getId()))));
+        }
+        return success(response);
     }
 
     @GetMapping("/get-count")

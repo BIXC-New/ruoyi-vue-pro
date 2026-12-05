@@ -82,6 +82,9 @@ public class AppTradeOrderDetailRespVO {
     @Schema(description = "配送方式", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer deliveryType;
 
+    @Schema(description = "同城配送状态及配送时间线")
+    private cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryService.DeliveryView localDelivery;
+
     @Schema(description = "发货物流公司编号", example = "10")
     private Long logisticsId;
 

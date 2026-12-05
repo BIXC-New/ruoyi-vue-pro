@@ -17,6 +17,11 @@ public class SocialWxaOrderUploadShippingInfoReqDTO {
      * 物流模式 - 实体物流配送采用快递公司进行实体物流配送形式
      */
     public static final Integer LOGISTICS_TYPE_EXPRESS = 1;
+
+    /**
+     * 同城配送
+     */
+    public static final Integer LOGISTICS_TYPE_LOCAL = 2;
     /**
      * 物流模式 - 虚拟商品，虚拟商品，例如话费充值，点卡等，无实体配送形式
      */

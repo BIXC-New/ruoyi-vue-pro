@@ -28,12 +28,16 @@ public interface TradeOrderMapper extends BaseMapperX<TradeOrderDO> {
     }
 
     default List<TradeOrderDO> selectAutoDeliveryCandidates(long afterId) {
+        return selectAutoDeliveryCandidates(afterId, DeliveryTypeEnum.EXPRESS);
+    }
+
+    default List<TradeOrderDO> selectAutoDeliveryCandidates(long afterId, DeliveryTypeEnum deliveryType) {
         return selectList(new LambdaQueryWrapperX<TradeOrderDO>()
                 .select(TradeOrderDO::getId)
                 .gt(TradeOrderDO::getId, afterId)
                 .eq(TradeOrderDO::getStatus, TradeOrderStatusEnum.UNDELIVERED.getStatus())
                 .eq(TradeOrderDO::getPayStatus, true)
-                .eq(TradeOrderDO::getDeliveryType, DeliveryTypeEnum.EXPRESS.getType())
+                .eq(TradeOrderDO::getDeliveryType, deliveryType.getType())
                 .eq(TradeOrderDO::getRefundStatus, TradeOrderRefundStatusEnum.NONE.getStatus())
                 .notExists("SELECT 1 FROM trade_delivery_auto_log shipment "
                         + "WHERE shipment.order_id = trade_order.id AND shipment.deleted = FALSE")

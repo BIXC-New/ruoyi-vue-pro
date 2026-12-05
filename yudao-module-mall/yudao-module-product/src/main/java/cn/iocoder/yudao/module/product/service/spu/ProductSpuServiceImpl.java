@@ -24,6 +24,8 @@ import cn.iocoder.yudao.module.product.service.brand.ProductBrandService;
 import cn.iocoder.yudao.module.product.service.category.ProductCategoryService;
 import cn.iocoder.yudao.module.product.service.sku.ProductSkuService;
 import cn.iocoder.yudao.module.product.service.source.ProductSourcePlatformService;
+import cn.iocoder.yudao.module.trade.api.delivery.LocalDeliveryStoreApi;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import com.google.common.collect.Maps;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
@@ -60,6 +62,10 @@ public class ProductSpuServiceImpl implements ProductSpuService {
     @Resource
     private ProductSourcePlatformService sourcePlatformService;
 
+    @Resource
+    @Lazy
+    private LocalDeliveryStoreApi localDeliveryStoreApi;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createSpu(ProductSpuSaveReqVO createReqVO) {
@@ -71,6 +77,7 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         productSkuService.validateSkuList(skuSaveReqList, createReqVO.getSpecType());
 
         ProductSpuDO spu = BeanUtils.toBean(createReqVO, ProductSpuDO.class);
+        validateLocalDelivery(spu);
         initAndValidateSource(spu);
         // 初始化 SPU 中 SKU 相关属性
         initSpuFromSkus(spu, skuSaveReqList);
@@ -96,11 +103,23 @@ public class ProductSpuServiceImpl implements ProductSpuService {
 
         // 更新 SPU
         ProductSpuDO updateObj = BeanUtils.toBean(updateReqVO, ProductSpuDO.class).setStatus(spu.getStatus());
+        validateLocalDelivery(updateObj);
         initAndValidateSource(updateObj);
         initSpuFromSkus(updateObj, skuSaveReqList);
         productSpuMapper.updateById(updateObj);
+        if (updateObj.getLocalDeliveryStoreId() == null && spu.getLocalDeliveryStoreId() != null) {
+            productSpuMapper.clearLocalDeliveryStore(spu.getId());
+        }
         // 批量更新 SKU
         productSkuService.updateSkuList(updateObj.getId(), updateReqVO.getSkus());
+    }
+
+    private void validateLocalDelivery(ProductSpuDO spu) {
+        if (CollUtil.contains(spu.getDeliveryTypes(), DeliveryTypeEnum.LOCAL.getType())) {
+            localDeliveryStoreApi.validateLocalDeliveryStore(spu.getLocalDeliveryStoreId());
+        } else {
+            spu.setLocalDeliveryStoreId(null);
+        }
     }
 
     /**

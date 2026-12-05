@@ -52,6 +52,8 @@ import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryAutoStatusEnum;
 import cn.iocoder.yudao.module.trade.dal.redis.no.TradeNoRedisDAO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Dispatch;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Status;
 import cn.iocoder.yudao.module.trade.enums.order.*;
 import cn.iocoder.yudao.module.trade.framework.order.config.TradeOrderProperties;
 import cn.iocoder.yudao.module.trade.framework.order.core.annotations.TradeOrderLog;
@@ -78,6 +80,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -200,6 +203,11 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
         // 2. 订单创建前的逻辑
         tradeOrderHandlers.forEach(handler -> handler.beforeOrderCreate(order, orderItems));
+        if (DeliveryTypeEnum.isLocal(order.getDeliveryType()) && order.getPayPrice() == 0
+                && !Boolean.TRUE.equals(order.getPayStatus())) {
+            order.setPayStatus(true).setPayTime(LocalDateTime.now())
+                    .setStatus(TradeOrderStatusEnum.UNDELIVERED.getStatus());
+        }
 
         // 3. 保存订单
         tradeOrderMapper.insert(order);
@@ -227,7 +235,20 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         order.setRefundStatus(TradeOrderRefundStatusEnum.NONE.getStatus()).setRefundPrice(0);
         // 物流信息
         order.setDeliveryType(createReqVO.getDeliveryType());
-        if (Objects.equals(createReqVO.getDeliveryType(), DeliveryTypeEnum.EXPRESS.getType())) {
+        if (Objects.equals(createReqVO.getDeliveryType(), DeliveryTypeEnum.LOCAL.getType())) {
+            Dispatch dispatch = calculateRespBO.getLocalDeliveryDispatch();
+            if (dispatch == null) {
+                throw exception(DELIVERY_LOCAL_UNAVAILABLE, calculateRespBO.getLocalDeliveryUnavailableReason());
+            }
+            if (!Objects.equals(createReqVO.getExpectedLocalDeliveryFee(), dispatch.quote().fee())) {
+                throw exception(DELIVERY_LOCAL_PRICE_CHANGED);
+            }
+            order.setReceiverName(dispatch.route().receiver().name())
+                    .setReceiverMobile(dispatch.route().receiver().mobile())
+                    .setReceiverAreaId(dispatch.route().receiver().areaId())
+                    .setReceiverDetailAddress(dispatch.route().receiver().detail())
+                    .setLocalDeliveryDispatch(JsonUtils.toJsonString(dispatch));
+        } else if (Objects.equals(createReqVO.getDeliveryType(), DeliveryTypeEnum.EXPRESS.getType())) {
             MemberAddressRespDTO address = addressApi.getAddress(createReqVO.getAddressId(), userId);
             Assert.notNull(address, "地址({}) 不能为空", createReqVO.getAddressId()); // 价格计算时，已经计算
             order.setReceiverName(address.getName()).setReceiverMobile(address.getMobile())
@@ -401,6 +422,29 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         deliveryOrder(order, deliveryReqVO, true);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_DELIVERY)
+    public void deliveryLocalOrder(Long orderId, String platformOrderId) {
+        TradeOrderDO order = getOrderForDelivery(orderId);
+        if (!DeliveryTypeEnum.isLocal(order.getDeliveryType())
+                || !TradeOrderStatusEnum.isUndelivered(order.getStatus())) {
+            throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
+        }
+        LocalDateTime deliveryTime = LocalDateTime.now();
+        int updated = tradeOrderMapper.updateByIdAndStatus(orderId, order.getStatus(), new TradeOrderDO()
+                .setStatus(TradeOrderStatusEnum.DELIVERED.getStatus()).setDeliveryTime(deliveryTime));
+        if (updated == 0) {
+            throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
+        }
+        TradeOrderLogUtils.setOrderInfo(orderId, order.getStatus(), TradeOrderStatusEnum.DELIVERED.getStatus(),
+                Map.of("expressName", "同城配送", "logisticsNo", platformOrderId));
+        tradeMessageService.sendMessageWhenDeliveryOrder(new TradeOrderMessageWhenDeliveryOrderReqBO()
+                .setOrderId(orderId).setUserId(order.getUserId()).setMessage(null));
+        order.setStatus(TradeOrderStatusEnum.DELIVERED.getStatus()).setDeliveryTime(deliveryTime);
+        tradeOrderHandlers.forEach(handler -> handler.afterDeliveryOrder(order));
+    }
+
     private void deliveryOrder(TradeOrderDO order, TradeOrderDeliveryReqVO deliveryReqVO, boolean automatic) {
         validateOrderDeliverable(order);
         // 1.2 校验 deliveryType 是否为快递，是快递才可以发货
@@ -567,6 +611,13 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @param order 订单
      */
     private void receiveOrder0(TradeOrderDO order) {
+        if (DeliveryTypeEnum.isLocal(order.getDeliveryType())) {
+            DeliveryAutoLogDO delivery = deliveryAutoLogMapper.selectLatest(order.getId(), false);
+            if (delivery == null || !Status.DELIVERED.name().equals(delivery.getPlatformStatus())) {
+                throw exception(DELIVERY_LOCAL_UNAVAILABLE, "骑手尚未确认送达");
+            }
+        }
+
         // 1. 更新 TradeOrderDO 状态为已完成
         LocalDateTime receiveTime = LocalDateTime.now();
         int updateCount = tradeOrderMapper.updateByIdAndStatus(order.getId(), order.getStatus(),
@@ -843,6 +894,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     public void updateOrderAddress(TradeOrderUpdateAddressReqVO reqVO) {
         // 与寄件任务共用订单行锁，确保平台使用已确认的收件地址。
         TradeOrderDO order = getOrderForDelivery(reqVO.getId());
+        if (DeliveryTypeEnum.isLocal(order.getDeliveryType())) {
+            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "同城配送订单已核验路线，修改地址请取消后重新下单");
+        }
         validateNoActiveShipment(order.getId());
         // 只有待发货状态，才可以修改订单收货地址；
         if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())) {

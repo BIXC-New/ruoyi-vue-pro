@@ -35,10 +35,14 @@ public class DeliveryPickUpStoreServiceImpl implements DeliveryPickUpStoreServic
     @Resource
     private AdminUserApi adminUserApi;
 
+    @Resource
+    private LocalDeliveryCheckoutService localDeliveryCheckoutService;
+
     @Override
     public Long createDeliveryPickUpStore(DeliveryPickUpStoreCreateReqVO createReqVO) {
         // 插入
         DeliveryPickUpStoreDO deliveryPickUpStore = DeliveryPickUpStoreConvert.INSTANCE.convert(createReqVO);
+        localDeliveryCheckoutService.validateStoreConfig(deliveryPickUpStore);
         deliveryPickUpStoreMapper.insert(deliveryPickUpStore);
         // 返回
         return deliveryPickUpStore.getId();
@@ -50,6 +54,7 @@ public class DeliveryPickUpStoreServiceImpl implements DeliveryPickUpStoreServic
         validateDeliveryPickUpStoreExists(updateReqVO.getId());
         // 更新
         DeliveryPickUpStoreDO updateObj = DeliveryPickUpStoreConvert.INSTANCE.convert(updateReqVO);
+        localDeliveryCheckoutService.validateStoreConfig(updateObj);
         deliveryPickUpStoreMapper.updateById(updateObj);
     }
 

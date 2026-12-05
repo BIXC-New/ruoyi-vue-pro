@@ -13,6 +13,9 @@ public class AppTradeOrderCreateReqVO extends AppTradeOrderSettlementReqVO {
     @Schema(description = "备注", example = "这个是我的订单哟")
     private String remark;
 
+    @Schema(description = "用户确认的同城配送费，单位分", example = "500")
+    private Integer expectedLocalDeliveryFee;
+
     @AssertTrue(message = "配送方式不能为空")
     @JsonIgnore
     public boolean isDeliveryTypeNotNull() {

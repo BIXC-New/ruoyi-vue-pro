@@ -71,6 +71,7 @@ public interface TradeOrderConvert {
             @Mapping(source = "calculateRespBO.price.vipPrice", target = "vipPrice"),
             @Mapping(source = "calculateRespBO.price.payPrice", target = "payPrice")
     })
+    @Mapping(target = "localDeliveryDispatch", ignore = true)
     TradeOrderDO convert(Long userId, AppTradeOrderCreateReqVO createReqVO, TradePriceCalculateRespBO calculateRespBO);
 
     TradeOrderRespDTO convert(TradeOrderDO orderDO);
@@ -246,6 +247,9 @@ public interface TradeOrderConvert {
 
     default AppTradeOrderSettlementRespVO convert(TradePriceCalculateRespBO calculate, MemberAddressRespDTO address) {
         AppTradeOrderSettlementRespVO respVO = convert0(calculate, address);
+        if (calculate.getLocalDeliveryDispatch() != null) {
+            respVO.setLocalDeliveryEstimatedArrival(calculate.getLocalDeliveryDispatch().quote().estimatedArrival());
+        }
         if (address != null) {
             respVO.getAddress().setAreaName(AreaUtils.format(address.getAreaId()));
         }

@@ -73,6 +73,11 @@ public interface TradeOrderUpdateService {
     void deliveryOrderByShipment(TradeOrderDeliveryReqVO deliveryReqVO);
 
     /**
+     * 服务商确认骑手已取货或送达后，将同城配送订单更新为待收货。
+     */
+    void deliveryLocalOrder(Long orderId, String platformOrderId);
+
+    /**
      * 【会员】收货交易订单
      *
      * @param userId 用户编号

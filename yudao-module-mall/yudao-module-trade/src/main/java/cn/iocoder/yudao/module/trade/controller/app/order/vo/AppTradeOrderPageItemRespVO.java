@@ -45,6 +45,9 @@ public class AppTradeOrderPageItemRespVO {
     @Schema(description = "配送方式", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer deliveryType;
 
+    @Schema(description = "同城配送进度状态")
+    private String localDeliveryStatus;
+
     /**
      * 订单项数组
      */

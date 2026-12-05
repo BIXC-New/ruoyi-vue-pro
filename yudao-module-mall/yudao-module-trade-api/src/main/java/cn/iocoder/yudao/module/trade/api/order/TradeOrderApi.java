@@ -29,6 +29,11 @@ public interface TradeOrderApi {
     TradeOrderRespDTO getOrder(Long id);
 
     /**
+     * 通知交易模块，关联业务已满足订单履约条件。
+     */
+    void notifyOrdersFulfillable(Collection<Long> orderIds);
+
+    /**
      * 取消支付订单
      *
      * @param userId 用户编号

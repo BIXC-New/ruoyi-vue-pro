@@ -20,6 +20,12 @@ import java.util.Set;
 @Mapper
 public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
 
+    default void clearLocalDeliveryStore(Long id) {
+        update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<ProductSpuDO>()
+                .eq(ProductSpuDO::getId, id)
+                .set(ProductSpuDO::getLocalDeliveryStoreId, null));
+    }
+
     /**
      * 查询商品 SPU（包含已删除）
      * 注意：使用 @Results 手动指定 typeHandler，否则 @Select 不会应用 autoResultMap，sliderPicUrls，deliveryTypes 字段无法解析 JSON

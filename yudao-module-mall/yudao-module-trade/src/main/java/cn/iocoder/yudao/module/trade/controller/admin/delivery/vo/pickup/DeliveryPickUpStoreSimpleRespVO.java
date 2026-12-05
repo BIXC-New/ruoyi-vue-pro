@@ -34,4 +34,7 @@ public class DeliveryPickUpStoreSimpleRespVO {
     @Schema(description = "绑定用户编号组数", requiredMode = Schema.RequiredMode.REQUIRED, example = "23128")
     private List<Long> verifyUserIds;
 
+    @Schema(description = "是否可作为同城配送发货门店")
+    private Boolean localDeliveryEnabled;
+
 }

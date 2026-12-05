@@ -21,6 +21,8 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryExpressMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Event;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.shipment.DeliveryShipmentClient;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.shipment.DeliveryShipmentClient.Parcel;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.shipment.DeliveryShipmentClient.Quote;
@@ -72,18 +74,30 @@ public class DeliveryAutoService {
     @Resource
     private List<DeliveryShipmentClient> shipmentClients;
 
+    @Resource
+    private LocalDeliveryService localDeliveryService;
+
     public PageResult<DeliveryAutoLogRespVO> getLogPage(DeliveryAutoLogPageReqVO req) {
-        return BeanUtils.toBean(logMapper.selectPage(req), DeliveryAutoLogRespVO.class);
+        PageResult<DeliveryAutoLogDO> page = logMapper.selectPage(req);
+        return new PageResult<>(page.getList().stream().map(this::toLogResponse).toList(), page.getTotal());
     }
 
     public OrderShipmentStatus getOrderStatus(Long orderId) {
         DeliveryAutoConfigDO config = configService.getCurrent();
         DeliveryAutoLogDO latest = logMapper.selectLatest(orderId, false);
         return new OrderShipmentStatus(config != null && Boolean.TRUE.equals(config.getEnabled()),
-                BeanUtils.toBean(latest, DeliveryAutoLogRespVO.class));
+                toLogResponse(latest));
     }
 
     public record OrderShipmentStatus(boolean enabled, DeliveryAutoLogRespVO latest) {
+    }
+
+    private DeliveryAutoLogRespVO toLogResponse(DeliveryAutoLogDO entry) {
+        DeliveryAutoLogRespVO response = BeanUtils.toBean(entry, DeliveryAutoLogRespVO.class);
+        if (entry != null && DeliveryTypeEnum.isLocal(entry.getDeliveryType())) {
+            response.setLocalEvents(JsonUtils.parseArray(entry.getLocalDeliveryHistory(), Event.class));
+        }
+        return response;
     }
 
     public DeliveryAutoLogRespVO submit(Long orderId) {
@@ -199,6 +213,10 @@ public class DeliveryAutoService {
 
     public void refresh(Long id) {
         DeliveryAutoLogDO row = logMapper.selectById(id);
+        if (row != null && DeliveryTypeEnum.isLocal(row.getDeliveryType())) {
+            localDeliveryService.refresh(row);
+            return;
+        }
         if (row == null || StrUtil.isBlank(row.getPlatformTaskId())
                 || !List.of(ACCEPTED.name(), UNKNOWN.name(), CONFLICT.name()).contains(row.getStatus())) {
             throw exception(DELIVERY_AUTO_LOG_NOT_OPERABLE);
@@ -212,6 +230,10 @@ public class DeliveryAutoService {
     }
 
     public void release(Long id) {
+        DeliveryAutoLogDO row = logMapper.selectById(id);
+        if (row != null && DeliveryTypeEnum.isLocal(row.getDeliveryType())) {
+            throw exception(DELIVERY_AUTO_LOG_NOT_OPERABLE);
+        }
         transactions.releaseAfterReconciliation(id);
     }
 
@@ -220,7 +242,8 @@ public class DeliveryAutoService {
             return false;
         }
         DeliveryAutoLogDO row = logMapper.selectById(id);
-        if (row == null || !Kd100DeliveryShipmentClient.PROVIDER.equals(row.getProvider())
+        if (row == null || DeliveryTypeEnum.isLocal(row.getDeliveryType())
+                || !Kd100DeliveryShipmentClient.PROVIDER.equals(row.getProvider())
                 || !Kd100DeliveryShipmentClient.verifyCallback(param, signature, row.getCallbackSalt())) {
             return false;
         }

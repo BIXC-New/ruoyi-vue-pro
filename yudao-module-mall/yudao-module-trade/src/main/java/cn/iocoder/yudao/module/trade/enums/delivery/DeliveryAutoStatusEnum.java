@@ -7,7 +7,8 @@ public enum DeliveryAutoStatusEnum {
     SHIPPED,
     FAILED,
     UNKNOWN,
-    CONFLICT;
+    CONFLICT,
+    CANCELLED;
 
     public boolean blocksManualDelivery() {
         return this == PROCESSING || this == ACCEPTED || this == UNKNOWN || this == CONFLICT;

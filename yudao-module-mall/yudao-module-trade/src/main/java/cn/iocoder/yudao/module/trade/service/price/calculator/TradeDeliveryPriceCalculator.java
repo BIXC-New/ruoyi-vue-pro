@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.module.member.api.address.MemberAddressApi;
 import cn.iocoder.yudao.module.member.api.address.dto.MemberAddressRespDTO;
@@ -11,9 +12,11 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.config.TradeConfigDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryPickUpStoreDO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryExpressChargeModeEnum;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Dispatch;
 import cn.iocoder.yudao.module.trade.service.config.TradeConfigService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressTemplateService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryPickUpStoreService;
+import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryCheckoutService;
 import cn.iocoder.yudao.module.trade.service.delivery.bo.DeliveryExpressTemplateRespBO;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateReqBO;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO;
@@ -50,10 +53,16 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
     private DeliveryExpressTemplateService deliveryExpressTemplateService;
     @Resource
     private TradeConfigService tradeConfigService;
+    @Resource
+    private LocalDeliveryCheckoutService localDeliveryCheckoutService;
 
     @Override
     public void calculate(TradePriceCalculateReqBO param, TradePriceCalculateRespBO result) {
         if (param.getDeliveryType() == null) {
+            return;
+        }
+        if (DeliveryTypeEnum.LOCAL.getType().equals(param.getDeliveryType())) {
+            calculateLocal(param, result);
             return;
         }
         // 校验是不是存在商品不能门店自提，或者不能快递发货的情况。就是说，配送方式不匹配哈
@@ -66,6 +75,41 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
         } else if (DeliveryTypeEnum.EXPRESS.getType().equals(param.getDeliveryType())) {
             calculateExpress(param, result);
         }
+    }
+
+    private void calculateLocal(TradePriceCalculateReqBO param, TradePriceCalculateRespBO result) {
+        List<OrderItem> items = filterList(result.getItems(), OrderItem::getSelected);
+        if (items.isEmpty() || items.stream().anyMatch(item ->
+                !CollUtil.contains(item.getDeliveryTypes(), DeliveryTypeEnum.LOCAL.getType()))) {
+            result.setLocalDeliveryUnavailableReason("订单中有商品不支持同城配送");
+            return;
+        }
+        MemberAddressRespDTO address = param.getAddressId() == null ? null
+                : addressApi.getAddress(param.getAddressId(), param.getUserId());
+        Dispatch dispatch;
+        try {
+            dispatch = localDeliveryCheckoutService.quote(items, address);
+        } catch (ServiceException ex) {
+            if (!DELIVERY_LOCAL_UNAVAILABLE.getCode().equals(ex.getCode())) {
+                throw ex;
+            }
+            result.setLocalDeliveryUnavailableReason(ex.getMessage());
+            return;
+        }
+
+        // 按件数分摊配送费，尾项吸收分摊余数，供按商品退款使用。
+        int totalCount = items.stream().mapToInt(OrderItem::getCount).sum();
+        int totalFee = dispatch.quote().fee();
+        int remainingFee = totalFee;
+        for (int i = 0; i < items.size(); i++) {
+            OrderItem item = items.get(i);
+            int fee = i == items.size() - 1 ? remainingFee : (int) ((long) totalFee * item.getCount() / totalCount);
+            remainingFee -= fee;
+            item.setDeliveryPrice(fee);
+            TradePriceCalculatorHelper.recountPayPrice(item);
+        }
+        result.setLocalDeliveryDispatch(dispatch);
+        TradePriceCalculatorHelper.recountAllPrice(result);
     }
 
     private void calculateByPickUp(TradePriceCalculateReqBO param) {

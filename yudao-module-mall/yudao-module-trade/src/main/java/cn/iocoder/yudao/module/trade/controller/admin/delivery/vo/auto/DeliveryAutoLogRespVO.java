@@ -4,6 +4,8 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Event;
 
 @Data
 public class DeliveryAutoLogRespVO {
@@ -12,6 +14,10 @@ public class DeliveryAutoLogRespVO {
     private Long orderId;
     private String orderNo;
     private String provider;
+
+    private Integer deliveryType;
+
+    private List<Event> localEvents;
     private String requestNo;
     private String status;
     private String expressName;

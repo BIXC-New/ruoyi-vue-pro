@@ -26,6 +26,12 @@ public class AppTradeOrderSettlementRespVO {
     @Schema(description = "费用", requiredMode = Schema.RequiredMode.REQUIRED)
     private Price price;
 
+    @Schema(description = "同城配送不可用原因，空表示未选择或可用")
+    private String localDeliveryUnavailableReason;
+
+    @Schema(description = "同城配送预计送达时间")
+    private LocalDateTime localDeliveryEstimatedArrival;
+
     @Schema(description = "收件地址", requiredMode = Schema.RequiredMode.REQUIRED)
     private Address address;
 
@@ -74,6 +80,9 @@ public class AppTradeOrderSettlementRespVO {
 
         @Schema(description = "购买数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Integer count;
+
+        @Schema(description = "商品支持的配送方式，1 快递、2 自提、3 同城配送")
+        private List<Integer> deliveryTypes;
 
     }
 

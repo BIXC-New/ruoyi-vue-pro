@@ -10,6 +10,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
+import java.util.List;
 
 /**
 * 自提门店 Base VO，提供给添加、修改、详细的子 VO 使用
@@ -64,5 +65,20 @@ public class DeliveryPickUpStoreBaseVO {
     @NotNull(message = "门店状态不能为空")
     @InEnum(CommonStatusEnum.class)
     private Integer status;
+
+    @Schema(description = "是否可作为同城配送发货门店")
+    private Boolean localDeliveryEnabled;
+
+    @Schema(description = "配送范围：CITY 全市、DISTRICT 指定区县、RADIUS 同城且限距")
+    private String localDeliveryScope;
+
+    @Schema(description = "可配送的区县编号")
+    private List<Long> localDeliveryAreaIds;
+
+    @Schema(description = "最大直线配送距离，单位米")
+    private Integer localDeliveryRadius;
+
+    @Schema(description = "同城配送服务商编码")
+    private String localDeliveryProvider;
 
 }

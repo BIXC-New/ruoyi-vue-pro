@@ -196,6 +196,13 @@ public class TradeOrderDO extends BaseDO {
      * 枚举 {@link DeliveryTypeEnum}
      */
     private Integer deliveryType;
+
+    /**
+     * 同城配送路线及报价快照，订单创建后用于履约
+     */
+    @lombok.ToString.Exclude
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String localDeliveryDispatch;
     /**
      * 发货物流公司编号
      *

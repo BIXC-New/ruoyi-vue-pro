@@ -11,8 +11,12 @@ import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.auto.DeliveryA
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.auto.DeliveryAutoConfigRespVO;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.auto.DeliveryAutoLogPageReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.auto.DeliveryAutoLogRespVO;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryAutoConfigService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryAutoService;
+import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryCheckoutService;
+import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryProviderConfigService.ProviderOption;
+import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -25,6 +29,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -41,6 +46,12 @@ public class DeliveryAutoController {
     private DeliveryAutoConfigService configService;
     @Resource
     private DeliveryAutoService autoService;
+
+    @Resource
+    private LocalDeliveryService localDeliveryService;
+
+    @Resource
+    private LocalDeliveryCheckoutService localDeliveryCheckoutService;
 
     @GetMapping("/config-page")
     @Operation(summary = "分页查询自动寄件配置")
@@ -63,6 +74,14 @@ public class DeliveryAutoController {
     @PreAuthorize("@ss.hasAnyPermissions('trade:delivery:auto-config:query', 'trade:delivery:auto-log:query', 'trade:order:query')")
     public CommonResult<List<DeliveryAutoConfigService.ProviderOption>> getProviders() {
         return success(configService.getProviders());
+    }
+
+    @GetMapping("/local-providers")
+    @Operation(summary = "查询同城配送服务商选项")
+    @PreAuthorize("@ss.hasAnyPermissions('trade:delivery:pick-up-store:query', 'trade:delivery:pick-up-store:create',"
+            + " 'trade:delivery:pick-up-store:update', 'trade:delivery:auto-log:query', 'trade:order:query')")
+    public CommonResult<List<ProviderOption>> getLocalProviders() {
+        return success(localDeliveryCheckoutService.getProviders());
     }
 
     @PostMapping("/config")
@@ -113,7 +132,12 @@ public class DeliveryAutoController {
     @PostMapping("/submit")
     @Operation(summary = "立即向快递平台提交寄件")
     @PreAuthorize("@ss.hasPermission('trade:order:update')")
-    public CommonResult<DeliveryAutoLogRespVO> submit(@RequestParam("orderId") Long orderId) {
+    public CommonResult<DeliveryAutoLogRespVO> submit(@RequestParam("orderId") Long orderId,
+                                                       @RequestParam(value = "deliveryType", required = false) Integer deliveryType) {
+        if (DeliveryTypeEnum.isLocal(deliveryType)) {
+            localDeliveryService.submit(orderId, true);
+            return success(autoService.getOrderStatus(orderId).latest());
+        }
         return success(autoService.submit(orderId));
     }
 
@@ -158,6 +182,22 @@ public class DeliveryAutoController {
                     ex.getClass().getSimpleName());
             return new CallbackResponse(false, "500", "回调暂时无法处理");
         }
+    }
+
+    @PostMapping("/local-callback/{tenantId}/{requestNo}")
+    @Operation(summary = "接收同城配送服务商回调")
+    @PermitAll
+    @TenantIgnore
+    @ApiAccessLog(requestEnable = false)
+    public CommonResult<Boolean> receiveLocalCallback(@PathVariable("tenantId") Long tenantId,
+                                                       @PathVariable("requestNo") String requestNo,
+                                                       @RequestHeader Map<String, String> headers,
+                                                       @RequestBody String body) {
+        if (!requestNo.matches("[a-fA-F0-9]{32}") || body.length() > 32768) {
+            return success(false);
+        }
+        return success(TenantUtils.execute(tenantId,
+                () -> localDeliveryService.acknowledgeCallback(requestNo, headers, body)));
     }
 
     public record CallbackResponse(boolean result, String returnCode, String message) {

@@ -95,4 +95,30 @@ public class DeliveryPickUpStoreDO extends BaseDO {
      */
     private Integer status;
 
+    /**
+     * 是否可作为同城配送发货门店
+     */
+    private Boolean localDeliveryEnabled;
+
+    /**
+     * 配送范围：CITY 全市、DISTRICT 指定区县、RADIUS 同城且限距
+     */
+    private String localDeliveryScope;
+
+    /**
+     * 可配送的区县编号
+     */
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> localDeliveryAreaIds;
+
+    /**
+     * 最大直线配送距离，单位米
+     */
+    private Integer localDeliveryRadius;
+
+    /**
+     * 同城配送服务商编码
+     */
+    private String localDeliveryProvider;
+
 }

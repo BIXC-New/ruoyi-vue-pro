@@ -228,6 +228,7 @@ public class CombinationRecordServiceImpl implements CombinationRecordService {
         // 3. 拼团成功发送订阅消息
         if (updateSuccess && isFull) {
             records.forEach(item -> getSelf().sendCombinationResultMessage(item));
+            notifyOrdersFulfillable(records);
         }
     }
 
@@ -293,6 +294,12 @@ public class CombinationRecordServiceImpl implements CombinationRecordService {
             return Collections.emptyList();
         }
         return combinationRecordMapper.selectByIds(ids);
+    }
+
+    private void notifyOrdersFulfillable(List<CombinationRecordDO> records) {
+        List<Long> orderIds = records.stream().map(CombinationRecordDO::getOrderId)
+                .filter(id -> id != null && id > 0).toList();
+        tradeOrderApi.notifyOrdersFulfillable(orderIds);
     }
 
     @Override
@@ -367,7 +374,8 @@ public class CombinationRecordServiceImpl implements CombinationRecordService {
         // 1. 团员补齐
         combinationRecordMapper.insertBatch(CombinationActivityConvert.INSTANCE.convertVirtualRecordList(headRecord));
         // 2. 更新拼团记录
-        updateBatchCombinationRecords(headRecord, CombinationRecordStatusEnum.SUCCESS);
+        List<CombinationRecordDO> records = updateBatchCombinationRecords(headRecord, CombinationRecordStatusEnum.SUCCESS);
+        notifyOrdersFulfillable(records);
     }
 
     /**

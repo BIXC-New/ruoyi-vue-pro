@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.trade.service.price.bo;
 import cn.iocoder.yudao.module.product.api.property.dto.ProductPropertyValueDetailRespDTO;
 import cn.iocoder.yudao.module.promotion.enums.common.PromotionTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -32,6 +33,16 @@ public class TradePriceCalculateRespBO {
      * 订单价格
      */
     private Price price;
+
+    /**
+     * 已校验的同城配送路线和报价
+     */
+    private LocalDeliveryClient.Dispatch localDeliveryDispatch;
+
+    /**
+     * 同城配送不可用的原因
+     */
+    private String localDeliveryUnavailableReason;
 
     /**
      * 订单项数组
@@ -249,6 +260,11 @@ public class TradePriceCalculateRespBO {
          * 对应 TradeDeliveryExpressTemplateDO 的 id 编号
          */
         private Long deliveryTemplateId;
+
+        /**
+         * 同城配送发货门店编号
+         */
+        private Long localDeliveryStoreId;
 
         // ========== 商品 SKU 信息 ==========
         /**

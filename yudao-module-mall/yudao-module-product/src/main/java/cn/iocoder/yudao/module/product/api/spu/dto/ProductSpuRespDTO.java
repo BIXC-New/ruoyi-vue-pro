@@ -84,6 +84,11 @@ public class ProductSpuRespDTO {
      */
     private Long deliveryTemplateId;
 
+    /**
+     * 同城配送发货门店编号
+     */
+    private Long localDeliveryStoreId;
+
     // ========== 营销相关字段 =========
 
     /**
