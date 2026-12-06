@@ -157,6 +157,8 @@ public interface TradeOrderConvert {
     }
     List<TradeOrderDetailRespVO.OrderLog> convertList03(List<TradeOrderLogDO> orderLogs);
 
+    @Mapping(target = "canSyncPaid", ignore = true)
+    @Mapping(target = "verifiedPayRefundId", ignore = true)
     TradeOrderDetailRespVO convert2(TradeOrderDO order, List<TradeOrderItemDO> items);
 
     MemberUserRespVO convert(MemberUserRespDTO bean);

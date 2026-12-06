@@ -76,6 +76,14 @@ public class ProductSpuController {
         return success(true);
     }
 
+    @PutMapping("/batch-update-status")
+    @Operation(summary = "批量更新商品 SPU 状态")
+    @PreAuthorize("@ss.hasPermission('product:spu:update')")
+    public CommonResult<ProductSpuBatchUpdateStatusRespVO> batchUpdateStatus(
+            @Valid @RequestBody ProductSpuBatchUpdateStatusReqVO reqVO) {
+        return success(productSpuService.batchUpdateSpuStatus(reqVO));
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除商品 SPU")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

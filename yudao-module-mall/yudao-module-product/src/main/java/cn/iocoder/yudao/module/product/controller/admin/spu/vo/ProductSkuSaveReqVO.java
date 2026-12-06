@@ -43,6 +43,10 @@ public class ProductSkuSaveReqVO {
     @NotNull(message = "库存不能为空")
     private Integer stock;
 
+    private Long id;
+    private Boolean stockChanged;
+    private Integer expectedStock;
+
     @Schema(description = "商品重量,单位：kg 千克", example = "1.2")
     private Double weight;
 

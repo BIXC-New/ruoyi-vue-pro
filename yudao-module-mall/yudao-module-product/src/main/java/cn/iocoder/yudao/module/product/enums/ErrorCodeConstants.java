@@ -33,6 +33,9 @@ public interface ErrorCodeConstants {
     ErrorCode PROPERTY_VALUE_EXISTS = new ErrorCode(1_008_004_001, "属性值的名称已存在");
 
     // ========== 商品 SPU 1-008-005-000 ==========
+    ErrorCode SKU_STOCK_EVENT_CONFLICT = new ErrorCode(1_008_006_090, "库存流水与已入账记录不一致");
+    ErrorCode SKU_STOCK_EDIT_CONFLICT = new ErrorCode(1_008_006_091, "库存已变化，请刷新商品后重试");
+    ErrorCode SPU_BATCH_RECYCLED = new ErrorCode(1_008_005_090, "回收站商品不能批量上下架");
     ErrorCode SPU_NOT_EXISTS = new ErrorCode(1_008_005_000, "商品 SPU 不存在");
     ErrorCode SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR = new ErrorCode(1_008_005_001, "商品分类不正确，原因：必须使用第二级的商品分类及以下");
     ErrorCode SPU_SAVE_FAIL_COUPON_TEMPLATE_NOT_EXISTS = new ErrorCode(1_008_005_002, "商品 SPU 保存失败，原因：优惠劵不存在");

@@ -28,6 +28,11 @@ public interface TradeOrderItemMapper extends BaseMapperX<TradeOrderItemDO> {
         return selectList(TradeOrderItemDO::getOrderId, orderId);
     }
 
+    default List<TradeOrderItemDO> selectListByOrderIdForUpdate(Long orderId) {
+        return selectList(new LambdaQueryWrapperX<TradeOrderItemDO>()
+                .eq(TradeOrderItemDO::getOrderId, orderId).orderByAsc(TradeOrderItemDO::getId).last("FOR UPDATE"));
+    }
+
     default List<TradeOrderItemDO> selectListByOrderId(Collection<Long> orderIds) {
         return selectList(TradeOrderItemDO::getOrderId, orderIds);
     }

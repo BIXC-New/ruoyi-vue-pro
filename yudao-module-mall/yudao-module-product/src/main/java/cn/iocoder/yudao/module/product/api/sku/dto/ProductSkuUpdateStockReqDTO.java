@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.product.api.sku.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -15,7 +14,6 @@ import java.util.List;
  */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class ProductSkuUpdateStockReqDTO {
 
     /**
@@ -23,6 +21,31 @@ public class ProductSkuUpdateStockReqDTO {
      */
     @NotNull(message = "商品 SKU 不能为空")
     private List<Item> items;
+
+    public ProductSkuUpdateStockReqDTO(List<Item> items) {
+        this.items = items;
+    }
+
+    private EventType eventType;
+    private Long orderId;
+    private String orderNo;
+    private Long afterSaleId;
+    private String afterSaleNo;
+    private Integer afterSaleWay;
+
+    public enum EventType {
+        ORDER_DEDUCT(1), ORDER_CANCEL_RESTORE(2), AFTER_SALE_RESTORE(3);
+
+        private final int code;
+
+        EventType(int code) {
+            this.code = code;
+        }
+
+        public int getCode() {
+            return code;
+        }
+    }
 
     @Data
     public static class Item {
@@ -32,6 +55,7 @@ public class ProductSkuUpdateStockReqDTO {
          */
         @NotNull(message = "商品 SKU 编号不能为空")
         private Long id;
+        private Long orderItemId;
 
         /**
          * 库存变化数量

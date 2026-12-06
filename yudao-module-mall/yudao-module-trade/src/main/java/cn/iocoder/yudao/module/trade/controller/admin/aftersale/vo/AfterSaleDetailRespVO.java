@@ -14,6 +14,8 @@ import java.util.List;
 @Data
 public class AfterSaleDetailRespVO extends AfterSaleBaseVO {
 
+    private Boolean canSyncRefunded;
+
     @Schema(description = "售后编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 

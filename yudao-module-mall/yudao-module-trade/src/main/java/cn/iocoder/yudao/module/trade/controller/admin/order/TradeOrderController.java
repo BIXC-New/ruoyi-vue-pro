@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.trade.controller.admin.order;
 
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionService;
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.*;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -17,6 +19,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -77,11 +80,15 @@ public class TradeOrderController {
         return success(tradeOrderQueryService.getOrderSummary(reqVO));
     }
 
+    @Resource
+    private TradeOrderExceptionService exceptionService;
+
     @GetMapping("/get-detail")
     @Operation(summary = "获得交易订单详情")
     @Parameter(name = "id", description = "订单编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:order:query')")
-    public CommonResult<TradeOrderDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
+    public CommonResult<TradeOrderDetailRespVO> getOrderDetail(@RequestParam("id") Long id,
+                                                               @RequestParam(required = false) Long refundId) {
         // 查询订单
         TradeOrderDO order = tradeOrderQueryService.getOrder(id);
         if (order == null) {
@@ -95,7 +102,16 @@ public class TradeOrderController {
         MemberUserRespDTO brokerageUser = order.getBrokerageUserId() != null ?
                 memberUserApi.getUser(order.getBrokerageUserId()) : null;
         List<TradeOrderLogDO> orderLogs = tradeOrderLogService.getOrderLogListByOrderId(id);
-        return success(TradeOrderConvert.INSTANCE.convert(order, orderItems, orderLogs, user, brokerageUser));
+        TradeOrderDetailRespVO detail = TradeOrderConvert.INSTANCE.convert(order, orderItems, orderLogs, user, brokerageUser);
+        detail.setCanSyncPaid(exceptionService.canSyncPaid(order));
+        detail.setVerifiedPayRefundId(exceptionService.verifiedOrderRefund(id, refundId));
+        return success(detail);
+    }
+
+    @PutMapping("/sync-paid")
+    @PreAuthorize("@ss.hasPermission('trade:order:query') and @ss.hasPermission('trade:order:update')")
+    public CommonResult<PaidResult> syncPaid(@Valid @RequestBody SyncRequest request) {
+        return success(exceptionService.syncPaid(request.id()));
     }
 
     @GetMapping("/get-express-track-list")

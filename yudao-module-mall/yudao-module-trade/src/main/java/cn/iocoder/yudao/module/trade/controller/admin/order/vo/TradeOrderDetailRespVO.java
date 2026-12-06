@@ -12,6 +12,9 @@ import java.util.List;
 @Data
 public class TradeOrderDetailRespVO extends TradeOrderBaseVO {
 
+    private Boolean canSyncPaid;
+    private Long verifiedPayRefundId;
+
     /**
      * 订单项列表
      */

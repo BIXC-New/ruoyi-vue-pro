@@ -5,6 +5,8 @@ import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuSaveReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuUpdateStatusReqVO;
+import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuBatchUpdateStatusReqVO;
+import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuBatchUpdateStatusRespVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import jakarta.validation.Valid;
@@ -116,6 +118,8 @@ public interface ProductSpuService {
      * @param updateReqVO 更新请求
      */
     void updateSpuStatus(ProductSpuUpdateStatusReqVO updateReqVO);
+
+    ProductSpuBatchUpdateStatusRespVO batchUpdateSpuStatus(@Valid ProductSpuBatchUpdateStatusReqVO reqVO);
 
     /**
      * 获取 SPU 列表标签对应的 Count 数量（支持按 name/categoryId/createTime 筛选）

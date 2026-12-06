@@ -2,7 +2,10 @@ package cn.iocoder.yudao.module.trade.service.order.handler;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.product.api.sku.ProductSkuApi;
-import cn.iocoder.yudao.module.trade.convert.order.TradeOrderConvert;
+import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuUpdateStockReqDTO;
+import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuUpdateStockReqDTO.EventType;
+import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
+import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleMapper;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import org.springframework.stereotype.Component;
@@ -23,9 +26,12 @@ public class TradeProductSkuOrderHandler implements TradeOrderHandler {
     @Resource
     private ProductSkuApi productSkuApi;
 
+    @Resource
+    private AfterSaleMapper afterSaleMapper;
+
     @Override
-    public void beforeOrderCreate(TradeOrderDO order, List<TradeOrderItemDO> orderItems) {
-        productSkuApi.updateSkuStock(TradeOrderConvert.INSTANCE.convertNegative(orderItems));
+    public void afterOrderPersist(TradeOrderDO order, List<TradeOrderItemDO> orderItems) {
+        productSkuApi.updateSkuStock(stockRequest(order, orderItems, EventType.ORDER_DEDUCT));
     }
 
     @Override
@@ -35,12 +41,23 @@ public class TradeProductSkuOrderHandler implements TradeOrderHandler {
         if (CollUtil.isEmpty(orderItems)) {
             return;
         }
-        productSkuApi.updateSkuStock(TradeOrderConvert.INSTANCE.convert(orderItems));
+        productSkuApi.updateSkuStock(stockRequest(order, orderItems, EventType.ORDER_CANCEL_RESTORE));
     }
 
     @Override
     public void afterCancelOrderItem(TradeOrderDO order, TradeOrderItemDO orderItem) {
-        productSkuApi.updateSkuStock(TradeOrderConvert.INSTANCE.convert(singletonList(orderItem)));
+        AfterSaleDO afterSale = afterSaleMapper.selectById(orderItem.getAfterSaleId());
+        ProductSkuUpdateStockReqDTO request = stockRequest(order, singletonList(orderItem), EventType.AFTER_SALE_RESTORE)
+                .setAfterSaleId(afterSale.getId()).setAfterSaleNo(afterSale.getNo()).setAfterSaleWay(afterSale.getWay());
+        productSkuApi.updateSkuStock(request);
+    }
+
+    private ProductSkuUpdateStockReqDTO stockRequest(TradeOrderDO order, List<TradeOrderItemDO> items, EventType type) {
+        int direction = type == EventType.ORDER_DEDUCT ? -1 : 1;
+        return new ProductSkuUpdateStockReqDTO(items.stream()
+                .map(item -> new ProductSkuUpdateStockReqDTO.Item().setId(item.getSkuId())
+                        .setOrderItemId(item.getId()).setIncrCount(direction * item.getCount()))
+                .toList()).setEventType(type).setOrderId(order.getId()).setOrderNo(order.getNo());
     }
 
 }

@@ -42,13 +42,13 @@ public interface ProductSkuMapper extends BaseMapperX<ProductSkuDO> {
      * @param id        编号
      * @param incrCount 增加库存（正数）
      */
-    default void updateStockIncr(Long id, Integer incrCount) {
+    default int updateStockIncr(Long id, Integer incrCount) {
         Assert.isTrue(incrCount > 0);
         LambdaUpdateWrapper<ProductSkuDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<ProductSkuDO>()
                 .setSql(" stock = stock + " + incrCount
                     + ", sales_count = sales_count - " + incrCount)
                 .eq(ProductSkuDO::getId, id);
-        update(null, lambdaUpdateWrapper);
+        return update(null, lambdaUpdateWrapper);
     }
 
     /**

@@ -11,6 +11,13 @@ import cn.iocoder.yudao.module.product.dal.dataobject.property.ProductPropertyDO
 import cn.iocoder.yudao.module.product.dal.dataobject.property.ProductPropertyValueDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.sku.ProductSkuDO;
 import cn.iocoder.yudao.module.product.dal.mysql.sku.ProductSkuMapper;
+import cn.iocoder.yudao.module.product.dal.mysql.sku.ProductSkuStockLogMapper;
+import cn.iocoder.yudao.module.product.dal.mysql.spu.ProductSpuMapper;
+import cn.iocoder.yudao.module.product.dal.dataobject.sku.ProductSkuStockLogDO;
+import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
+import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import lombok.extern.slf4j.Slf4j;
 import cn.iocoder.yudao.module.product.service.property.ProductPropertyService;
 import cn.iocoder.yudao.module.product.service.property.ProductPropertyValueService;
 import cn.iocoder.yudao.module.product.service.spu.ProductSpuService;
@@ -27,6 +34,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getRequiredTenantId;
 
 /**
  * 商品 SKU Service 实现类
@@ -35,10 +43,15 @@ import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@Slf4j
 public class ProductSkuServiceImpl implements ProductSkuService {
 
     @Resource
     private ProductSkuMapper productSkuMapper;
+    @Resource
+    private ProductSpuMapper productSpuMapper;
+    @Resource
+    private ProductSkuStockLogMapper stockLogMapper;
 
     @Resource
     @Lazy // 循环依赖，避免报错
@@ -220,8 +233,30 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSkuList(Long spuId, List<ProductSkuSaveReqVO> skus) {
         // 构建属性与 SKU 的映射关系;
-        Map<String, Long> existsSkuMap = convertMap(productSkuMapper.selectListBySpuId(spuId),
-                ProductSkuConvert.INSTANCE::buildPropertyKey, ProductSkuDO::getId);
+        Map<String, ProductSkuDO> existing = convertMap(productSkuMapper.selectList(new LambdaQueryWrapperX<ProductSkuDO>()
+                        .eq(ProductSkuDO::getSpuId, spuId).orderByAsc(ProductSkuDO::getId).last("FOR UPDATE")),
+                ProductSkuConvert.INSTANCE::buildPropertyKey);
+        for (ProductSkuSaveReqVO sku : skus) {
+            ProductSkuDO current = existing.get(ProductSkuConvert.INSTANCE.buildPropertyKey(
+                    BeanUtils.toBean(sku, ProductSkuDO.class)));
+            if (current == null) {
+                if (sku.getStockChanged() != null && sku.getId() != null) {
+                    throw exception(SKU_STOCK_EDIT_CONFLICT);
+                }
+                continue;
+            }
+            if (sku.getStockChanged() != null && sku.getId() != null && !Objects.equals(current.getId(), sku.getId())) {
+                throw exception(SKU_STOCK_EDIT_CONFLICT);
+            }
+            if (Boolean.FALSE.equals(sku.getStockChanged())) {
+                sku.setStock(current.getStock());
+            } else if (Boolean.TRUE.equals(sku.getStockChanged())
+                    && !Objects.equals(sku.getExpectedStock(), current.getStock())) {
+                throw exception(SKU_STOCK_EDIT_CONFLICT);
+            }
+        }
+        Map<String, Long> existsSkuMap = new HashMap<>();
+        existing.forEach((key, sku) -> existsSkuMap.put(key, sku.getId()));
 
         // 拆分三个集合，新插入的、需要更新的、需要删除的
         List<ProductSkuDO> insertSkus = new ArrayList<>();
@@ -237,6 +272,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
                 return;
             }
             // 2、找不到，进行插入
+            sku.setId(null);
             sku.setSpuId(spuId);
             insertSkus.add(sku);
         });
@@ -256,6 +292,10 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSkuStock(ProductSkuUpdateStockReqDTO updateStockReqDTO) {
+        if (updateStockReqDTO.getEventType() != null) {
+            updateTradeStock(updateStockReqDTO);
+            return;
+        }
         // 更新 SKU 库存
         updateStockReqDTO.getItems().forEach(item -> {
             if (item.getIncrCount() > 0) {
@@ -274,6 +314,77 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         Map<Long, Integer> spuStockIncrCounts = ProductSkuConvert.INSTANCE.convertSpuStockMap(
                 updateStockReqDTO.getItems(), skus);
         productSpuService.updateSpuStock(spuStockIncrCounts);
+    }
+
+    private void updateTradeStock(ProductSkuUpdateStockReqDTO request) {
+        var type = request.getEventType();
+        boolean deduct = type == ProductSkuUpdateStockReqDTO.EventType.ORDER_DEDUCT;
+        if (request.getOrderId() == null || request.getOrderNo() == null
+                || (type == ProductSkuUpdateStockReqDTO.EventType.AFTER_SALE_RESTORE
+                    && (request.getAfterSaleId() == null || request.getAfterSaleNo() == null
+                        || request.getAfterSaleWay() == null))
+                || request.getItems().stream().anyMatch(item -> item.getOrderItemId() == null
+                        || item.getId() == null || item.getIncrCount() == null)) {
+            throw exception(SKU_STOCK_EVENT_CONFLICT);
+        }
+        List<ProductSkuUpdateStockReqDTO.Item> items = request.getItems().stream()
+                .sorted(Comparator.comparing(ProductSkuUpdateStockReqDTO.Item::getOrderItemId)).toList();
+        if (items.isEmpty()) {
+            return;
+        }
+        Set<Long> skuIds = convertSet(items, ProductSkuUpdateStockReqDTO.Item::getId);
+        List<ProductSkuDO> candidates = productSkuMapper.selectByIds(skuIds);
+        Set<Long> spuIds = convertSet(candidates, ProductSkuDO::getSpuId);
+        Map<Long, ProductSpuDO> spus = spuIds.isEmpty() ? Map.of()
+                : convertMap(productSpuMapper.selectBatchIdsForUpdate(spuIds), ProductSpuDO::getId);
+        Map<Long, ProductSkuDO> skus = convertMap(productSkuMapper.selectList(new LambdaQueryWrapperX<ProductSkuDO>()
+                .in(ProductSkuDO::getId, skuIds).orderByAsc(ProductSkuDO::getId).last("FOR UPDATE")), ProductSkuDO::getId);
+        Map<Long, Integer> changes = new TreeMap<>();
+        for (ProductSkuUpdateStockReqDTO.Item item : items) {
+            int delta = item.getIncrCount();
+            String key = type == ProductSkuUpdateStockReqDTO.EventType.AFTER_SALE_RESTORE
+                    ? request.getAfterSaleId() + ":" + item.getOrderItemId() : item.getOrderItemId().toString();
+            ProductSkuStockLogDO previous = stockLogMapper.selectOne(new LambdaQueryWrapperX<ProductSkuStockLogDO>()
+                    .eq(ProductSkuStockLogDO::getTenantId, getRequiredTenantId())
+                    .eq(ProductSkuStockLogDO::getEventType, type.getCode())
+                    .eq(ProductSkuStockLogDO::getEventKey, key).last("FOR UPDATE"));
+            if (previous != null) {
+                if (!Objects.equals(previous.getSkuId(), item.getId()) || !Objects.equals(previous.getDelta(), delta)
+                        || !Objects.equals(previous.getOrderId(), request.getOrderId())) {
+                    throw exception(SKU_STOCK_EVENT_CONFLICT);
+                }
+                continue;
+            }
+            ProductSkuDO sku = skus.get(item.getId());
+            ProductSpuDO spu = sku == null ? null : spus.get(sku.getSpuId());
+            if (spu == null || (deduct && !Objects.equals(spu.getStatus(), ProductSpuStatusEnum.ENABLE.getStatus()))) {
+                if (deduct) {
+                    throw exception(SKU_STOCK_NOT_ENOUGH);
+                }
+                log.warn("[updateTradeStock][订单({}) SKU({}) 已删除，跳过回补]", request.getOrderId(), item.getId());
+                continue;
+            }
+            int before = sku.getStock();
+            int after = Math.addExact(before, delta);
+            if (after < 0 || (deduct ? delta >= 0 : delta <= 0)) {
+                throw exception(SKU_STOCK_NOT_ENOUGH);
+            }
+            int updated = deduct ? productSkuMapper.updateStockDecr(item.getId(), delta)
+                    : productSkuMapper.updateStockIncr(item.getId(), delta);
+            if (updated != 1) {
+                throw exception(SKU_STOCK_NOT_ENOUGH);
+            }
+            sku.setStock(after);
+            stockLogMapper.insert(new ProductSkuStockLogDO().setSkuId(item.getId()).setSpuId(sku.getSpuId())
+                    .setEventType(type.getCode()).setEventKey(key).setDelta(delta).setStockBefore(before).setStockAfter(after)
+                    .setOrderId(request.getOrderId()).setOrderNo(request.getOrderNo()).setOrderItemId(item.getOrderItemId())
+                    .setAfterSaleId(request.getAfterSaleId()).setAfterSaleNo(request.getAfterSaleNo())
+                    .setAfterSaleWay(request.getAfterSaleWay()));
+            changes.merge(sku.getSpuId(), delta, Math::addExact);
+        }
+        if (!changes.isEmpty()) {
+            productSpuService.updateSpuStock(changes);
+        }
     }
 
 }

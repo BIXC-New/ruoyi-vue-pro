@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.trade.controller.admin.aftersale;
 
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionService;
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.RefundResult;
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.SyncRequest;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -70,6 +73,15 @@ public class AfterSaleController {
         return success(AfterSaleConvert.INSTANCE.convertPage(pageResult, memberUsers));
     }
 
+    @Resource
+    private TradeOrderExceptionService exceptionService;
+
+    @PutMapping("/sync-refunded")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:query') and @ss.hasPermission('trade:after-sale:refund')")
+    public CommonResult<RefundResult> syncRefunded(@Valid @RequestBody SyncRequest request) {
+        return success(exceptionService.syncRefunded(request.id()));
+    }
+
     @GetMapping("/get-detail")
     @Operation(summary = "获得售后订单详情")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
@@ -88,7 +100,9 @@ public class AfterSaleController {
         // 拼接数据
         MemberUserRespDTO user = memberUserApi.getUser(afterSale.getUserId());
         List<AfterSaleLogDO> logs = afterSaleLogService.getAfterSaleLogList(afterSale.getId());
-        return success(AfterSaleConvert.INSTANCE.convert(afterSale, order, orderItem, user, logs));
+        AfterSaleDetailRespVO detail = AfterSaleConvert.INSTANCE.convert(afterSale, order, orderItem, user, logs);
+        detail.setCanSyncRefunded(exceptionService.canSyncRefunded(afterSale));
+        return success(detail);
     }
 
     @PutMapping("/agree")

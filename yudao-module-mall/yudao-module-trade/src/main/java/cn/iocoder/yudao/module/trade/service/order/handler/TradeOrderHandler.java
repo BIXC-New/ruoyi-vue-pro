@@ -31,6 +31,10 @@ public interface TradeOrderHandler {
      */
     default void afterOrderCreate(TradeOrderDO order, List<TradeOrderItemDO> orderItems) {}
 
+    /** 订单和订单项已保存，仍处于下单事务内。 */
+    default void afterOrderPersist(TradeOrderDO order, List<TradeOrderItemDO> orderItems) {}
+
+
     /**
      * 支付订单后
      *

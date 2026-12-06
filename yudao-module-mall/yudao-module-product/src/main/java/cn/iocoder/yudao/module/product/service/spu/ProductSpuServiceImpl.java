@@ -12,6 +12,8 @@ import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSkuSaveReq
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuSaveReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuUpdateStatusReqVO;
+import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuBatchUpdateStatusReqVO;
+import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuBatchUpdateStatusRespVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.category.ProductCategoryDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.source.ProductSourcePlatformDO;
@@ -28,6 +30,7 @@ import cn.iocoder.yudao.module.trade.api.delivery.LocalDeliveryStoreApi;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import com.google.common.collect.Maps;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,7 @@ import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.product.dal.dataobject.category.ProductCategoryDO.CATEGORY_LEVEL;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.*;
 
@@ -47,6 +51,7 @@ import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@Slf4j
 public class ProductSpuServiceImpl implements ProductSpuService {
 
     @Resource
@@ -93,7 +98,8 @@ public class ProductSpuServiceImpl implements ProductSpuService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSpu(ProductSpuSaveReqVO updateReqVO) {
         // 校验 SPU 是否存在
-        ProductSpuDO spu = validateSpuExists(updateReqVO.getId());
+        ProductSpuDO spu = productSpuMapper.selectBatchIdsForUpdate(List.of(updateReqVO.getId())).stream()
+                .findFirst().orElseThrow(() -> exception(SPU_NOT_EXISTS));
         // 校验分类、品牌
         validateCategory(updateReqVO.getCategoryId());
         brandService.validateProductBrand(updateReqVO.getBrandId());
@@ -102,16 +108,16 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         productSkuService.validateSkuList(skuSaveReqList, updateReqVO.getSpecType());
 
         // 更新 SPU
-        ProductSpuDO updateObj = BeanUtils.toBean(updateReqVO, ProductSpuDO.class).setStatus(spu.getStatus());
+        ProductSpuDO updateObj = BeanUtils.toBean(updateReqVO, ProductSpuDO.class).setStatus(null);
         validateLocalDelivery(updateObj);
         initAndValidateSource(updateObj);
+        productSkuService.updateSkuList(updateObj.getId(), skuSaveReqList);
         initSpuFromSkus(updateObj, skuSaveReqList);
+        updateObj.setStatus(null).setSalesCount(null).setBrowseCount(null);
         productSpuMapper.updateById(updateObj);
         if (updateObj.getLocalDeliveryStoreId() == null && spu.getLocalDeliveryStoreId() != null) {
             productSpuMapper.clearLocalDeliveryStore(spu.getId());
         }
-        // 批量更新 SKU
-        productSkuService.updateSkuList(updateObj.getId(), updateReqVO.getSkus());
     }
 
     private void validateLocalDelivery(ProductSpuDO spu) {
@@ -302,8 +308,33 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         // TODO 芋艿：【可选】参与活动中的商品，不允许下架？？？
 
         // 更新状态
-        ProductSpuDO productSpuDO = productSpuMapper.selectById(updateReqVO.getId()).setStatus(updateReqVO.getStatus());
-        productSpuMapper.updateById(productSpuDO);
+        productSpuMapper.updateStatus(updateReqVO.getId(), updateReqVO.getStatus());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ProductSpuBatchUpdateStatusRespVO batchUpdateSpuStatus(ProductSpuBatchUpdateStatusReqVO reqVO) {
+        List<Long> ids = reqVO.getIds().stream().distinct().sorted().toList();
+        List<ProductSpuDO> spus = productSpuMapper.selectBatchIdsForUpdate(ids);
+        if (spus.size() != ids.size()) {
+            throw exception(SPU_NOT_EXISTS);
+        }
+        if (spus.stream().anyMatch(spu -> Objects.equals(spu.getStatus(), ProductSpuStatusEnum.RECYCLE.getStatus()))) {
+            throw exception(SPU_BATCH_RECYCLED);
+        }
+        List<Long> updatedIds = new ArrayList<>();
+        for (ProductSpuDO spu : spus) {
+            if (!Objects.equals(spu.getStatus(), reqVO.getStatus())) {
+                if (productSpuMapper.updateStatus(spu.getId(), reqVO.getStatus()) != 1) {
+                    throw exception(SPU_NOT_EXISTS);
+                }
+                updatedIds.add(spu.getId());
+            }
+        }
+        log.info("[batchUpdateSpuStatus][管理员({}) 目标状态({}) 已更新商品({})]",
+                getLoginUserId(), reqVO.getStatus(), updatedIds);
+        return new ProductSpuBatchUpdateStatusRespVO()
+                .setUpdatedCount(updatedIds.size()).setUnchangedCount(ids.size() - updatedIds.size());
     }
 
     @Override

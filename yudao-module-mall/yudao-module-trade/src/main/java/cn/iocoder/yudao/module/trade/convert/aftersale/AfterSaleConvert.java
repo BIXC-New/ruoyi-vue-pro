@@ -76,6 +76,7 @@ public interface AfterSaleConvert {
     }
 
     List<AfterSaleLogRespVO> convertList1(List<AfterSaleLogDO> list);
+    @Mapping(target = "canSyncRefunded", ignore = true)
     AfterSaleDetailRespVO convert02(AfterSaleDO bean);
     AfterSaleDetailRespVO.OrderItem convert02(TradeOrderItemDO bean);
     TradeOrderBaseVO convert(TradeOrderDO bean);

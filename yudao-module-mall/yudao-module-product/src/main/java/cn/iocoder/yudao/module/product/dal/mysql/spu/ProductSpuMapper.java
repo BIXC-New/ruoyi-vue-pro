@@ -14,11 +14,26 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import org.apache.ibatis.annotations.*;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 @Mapper
 public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
+
+    default List<ProductSpuDO> selectBatchIdsForUpdate(Collection<Long> ids) {
+        return selectList(new LambdaQueryWrapperX<ProductSpuDO>()
+                .in(ProductSpuDO::getId, ids)
+                .orderByAsc(ProductSpuDO::getId)
+                .last("FOR UPDATE"));
+    }
+
+    default int updateStatus(Long id, Integer status) {
+        return update(new ProductSpuDO(), new LambdaUpdateWrapper<ProductSpuDO>()
+                .eq(ProductSpuDO::getId, id)
+                .set(ProductSpuDO::getStatus, status));
+    }
 
     default void clearLocalDeliveryStore(Long id) {
         update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<ProductSpuDO>()
