@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.promotion.controller.app.banner;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.banner.vo.AppBannerRespVO;
 import cn.iocoder.yudao.module.promotion.convert.banner.BannerConvert;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.banner.BannerDO;
@@ -14,8 +15,10 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 @RestController
 @RequestMapping("/promotion/banner")
@@ -32,7 +35,14 @@ public class AppBannerController {
     @PermitAll
     public CommonResult<List<AppBannerRespVO>> getBannerList(@RequestParam("position") Integer position) {
         List<BannerDO> bannerList = bannerService.getBannerListByPosition(position);
-        return success(BannerConvert.INSTANCE.convertList01(bannerList));
+        Map<Long, BannerDO> bannersById = convertMap(bannerList, BannerDO::getId);
+        List<AppBannerRespVO> response = BannerConvert.INSTANCE.convertList01(bannerList);
+        response.forEach(banner -> {
+            BannerDO source = bannersById.get(banner.getId());
+            banner.setTitle(MallLanguage.text(source.getTranslations(), "title", source.getTitle(), "Banner"));
+            banner.setPicUrl(MallLanguage.text(source.getTranslations(), "picUrl", source.getPicUrl(), source.getPicUrl()));
+        });
+        return success(response);
     }
 
     @PutMapping("/add-browse-count")

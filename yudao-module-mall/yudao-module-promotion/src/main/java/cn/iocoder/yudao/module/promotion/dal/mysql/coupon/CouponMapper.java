@@ -39,6 +39,12 @@ public interface CouponMapper extends BaseMapperX<CouponDO> {
                 .eq(CouponDO::getUserId, userId).eq(CouponDO::getStatus, status));
     }
 
+    default List<CouponDO> selectListByIdsAndUserId(Collection<Long> ids, Long userId) {
+        return selectList(new LambdaQueryWrapperX<CouponDO>()
+                .in(CouponDO::getId, ids)
+                .eq(CouponDO::getUserId, userId));
+    }
+
     default CouponDO selectByIdAndUserId(Long id, Long userId) {
         return selectOne(new LambdaQueryWrapperX<CouponDO>()
                 .eq(CouponDO::getId, id).eq(CouponDO::getUserId, userId));

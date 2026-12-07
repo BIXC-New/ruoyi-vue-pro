@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.reward.dto.RewardActivityMatchRespDTO;
 import cn.iocoder.yudao.module.promotion.controller.admin.reward.vo.RewardActivityCreateReqVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.reward.vo.RewardActivityPageReqVO;
@@ -79,27 +80,33 @@ public interface RewardActivityService {
     List<RewardActivityMatchRespDTO> getMatchRewardActivityListBySpuIds(Collection<Long> spuIds);
 
     default String getRewardActivityRuleDescription(Integer conditionType, RewardActivityDO.Rule rule) {
-        String description = "";
+        return getRewardActivityRuleDescription(conditionType, rule, MallLanguage.CHINESE);
+    }
+
+    default String getRewardActivityRuleDescription(Integer conditionType, RewardActivityDO.Rule rule, String language) {
+        boolean english = MallLanguage.ENGLISH.equals(language);
+        String description;
         if (PromotionConditionTypeEnum.PRICE.getType().equals(conditionType)) {
-            description += StrUtil.format("满 {} 元", MoneyUtils.fenToYuanStr(rule.getLimit()));
+            description = StrUtil.format(english ? "Spend CNY {}" : "满 {} 元", MoneyUtils.fenToYuanStr(rule.getLimit()));
         } else {
-            description += StrUtil.format("满 {} 件", rule.getLimit());
+            description = StrUtil.format(english ? "Buy at least {}" : "满 {} 件", rule.getLimit());
         }
         List<String> tips = new ArrayList<>(10);
         if (rule.getDiscountPrice() != null) {
-            tips.add(StrUtil.format("减 {}", MoneyUtils.fenToYuanStr(rule.getDiscountPrice())));
+            tips.add(StrUtil.format(english ? "Save CNY {}" : "减 {}", MoneyUtils.fenToYuanStr(rule.getDiscountPrice())));
         }
         if (Boolean.TRUE.equals(rule.getFreeDelivery())) {
-            tips.add("包邮");
+            tips.add(english ? "Free shipping" : "包邮");
         }
         if (rule.getPoint() != null && rule.getPoint() > 0) {
-            tips.add(StrUtil.format("送 {} 积分", rule.getPoint()));
+            tips.add(StrUtil.format(english ? "Earn {} loyalty points" : "送 {} 积分", rule.getPoint()));
         }
         if (CollUtil.isNotEmpty(rule.getGiveCouponTemplateCounts())) {
-            tips.add(StrUtil.format("送 {} 张优惠券",
-                    getSumValue(rule.getGiveCouponTemplateCounts().values(), count -> count, Integer::sum)));
+            int couponCount = getSumValue(rule.getGiveCouponTemplateCounts().values(), count -> count, Integer::sum);
+            tips.add(StrUtil.format(english ? "Coupons awarded: {}" : "送 {} 张优惠券", couponCount));
         }
-        return description + StrUtil.join("、", tips);
+        return english && !tips.isEmpty() ? description + " — " + StrUtil.join(", ", tips)
+                : description + StrUtil.join("、", tips);
     }
 
 }

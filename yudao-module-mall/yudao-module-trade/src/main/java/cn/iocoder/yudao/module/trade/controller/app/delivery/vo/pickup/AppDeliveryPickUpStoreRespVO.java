@@ -17,6 +17,9 @@ public class AppDeliveryPickUpStoreRespVO {
     @Schema(description = "门店名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
     private String name;
 
+    @Schema(description = "门店简介")
+    private String introduction;
+
     @Schema(description = "门店 logo", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/1.png")
     private String logo;
 

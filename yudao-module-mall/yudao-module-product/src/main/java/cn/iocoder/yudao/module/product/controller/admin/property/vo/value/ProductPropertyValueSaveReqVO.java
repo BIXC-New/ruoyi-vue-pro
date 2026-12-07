@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.Map;
+
 @Schema(description = "管理后台 - 商品属性值新增/更新 Request VO")
 @Data
 public class ProductPropertyValueSaveReqVO {
@@ -19,6 +21,9 @@ public class ProductPropertyValueSaveReqVO {
     @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "红色")
     @NotEmpty(message = "名称名字不能为空")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "备注", example = "颜色")
     private String remark;

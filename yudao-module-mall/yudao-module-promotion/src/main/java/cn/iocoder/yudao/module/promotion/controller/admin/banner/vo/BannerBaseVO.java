@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
+import java.util.Map;
 
 /**
  * Banner Base VO，提供给添加、修改、详细的子 VO 使用
@@ -15,6 +16,9 @@ import jakarta.validation.constraints.NotNull;
  */
 @Data
 public class BannerBaseVO {
+
+    @Schema(description = "按语言配置的商城展示内容")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "标题不能为空")

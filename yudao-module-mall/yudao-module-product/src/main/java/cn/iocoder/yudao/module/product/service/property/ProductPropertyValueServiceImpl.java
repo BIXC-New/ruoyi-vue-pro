@@ -85,6 +85,11 @@ public class ProductPropertyValueServiceImpl implements ProductPropertyValueServ
     }
 
     @Override
+    public List<ProductPropertyValueDO> getPropertyValueList(Collection<Long> ids) {
+        return productPropertyValueMapper.selectByIds(ids);
+    }
+
+    @Override
     public List<ProductPropertyValueDO> getPropertyValueListByPropertyId(Collection<Long> propertyIds) {
         return productPropertyValueMapper.selectListByPropertyId(propertyIds);
     }

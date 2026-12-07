@@ -46,6 +46,8 @@ public interface ProductPropertyValueService {
      */
     ProductPropertyValueDO getPropertyValue(Long id);
 
+    List<ProductPropertyValueDO> getPropertyValueList(Collection<Long> ids);
+
     /**
      * 根据属性项编号数组，获得属性值列表
      *

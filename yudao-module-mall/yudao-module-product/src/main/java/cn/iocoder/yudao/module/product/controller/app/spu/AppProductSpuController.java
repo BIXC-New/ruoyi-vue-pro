@@ -4,6 +4,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.api.property.ProductPropertyApi;
+import cn.iocoder.yudao.module.product.api.property.dto.ProductPropertyValueDetailRespDTO;
+import cn.iocoder.yudao.module.product.controller.app.property.vo.value.AppProductPropertyValueDetailRespVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuDetailRespVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuRespVO;
@@ -13,6 +16,7 @@ import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
 import cn.iocoder.yudao.module.product.service.history.ProductBrowseHistoryService;
 import cn.iocoder.yudao.module.product.service.sku.ProductSkuService;
 import cn.iocoder.yudao.module.product.service.spu.ProductSpuService;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,10 +31,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_ENABLE;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_EXISTS;
@@ -46,6 +53,8 @@ public class AppProductSpuController {
     @Resource
     private ProductSkuService productSkuService;
     @Resource
+    private ProductPropertyApi productPropertyApi;
+    @Resource
     private ProductBrowseHistoryService productBrowseHistoryService;
 
     @GetMapping("/list-by-ids")
@@ -58,10 +67,7 @@ public class AppProductSpuController {
             return success(Collections.emptyList());
         }
 
-        // 拼接返回
-        list.forEach(spu -> spu.setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount()));
-        List<AppProductSpuRespVO> voList = BeanUtils.toBean(list, AppProductSpuRespVO.class);
-        return success(voList);
+        return success(convertList(list, this::toAppSpu));
     }
 
     @GetMapping("/page")
@@ -73,10 +79,7 @@ public class AppProductSpuController {
             return success(PageResult.empty(pageResult.getTotal()));
         }
 
-        // 拼接返回
-        pageResult.getList().forEach(spu -> spu.setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount()));
-        PageResult<AppProductSpuRespVO> voPageResult = BeanUtils.toBean(pageResult, AppProductSpuRespVO.class);
-        return success(voPageResult);
+        return success(new PageResult<>(convertList(pageResult.getList(), this::toAppSpu), pageResult.getTotal()));
     }
 
     @GetMapping("/get-detail")
@@ -90,7 +93,7 @@ public class AppProductSpuController {
             throw exception(SPU_NOT_EXISTS);
         }
         if (!ProductSpuStatusEnum.isEnable(spu.getStatus())) {
-            throw exception(SPU_NOT_ENABLE, spu.getName());
+            throw exception(SPU_NOT_ENABLE, MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()));
         }
         // 获得商品 SKU
         List<ProductSkuDO> skus = productSkuService.getSkuListBySpuId(spu.getId());
@@ -100,11 +103,41 @@ public class AppProductSpuController {
         // 保存浏览记录
         productBrowseHistoryService.createBrowseHistory(getLoginUserId(), id);
 
-        // 拼接返回
-        spu.setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount());
         AppProductSpuDetailRespVO spuVO = BeanUtils.toBean(spu, AppProductSpuDetailRespVO.class)
+                .setName(MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()))
+                .setIntroduction(MallLanguage.text(spu.getTranslations(), "introduction", spu.getIntroduction()))
+                .setDescription(MallLanguage.text(spu.getTranslations(), "description", spu.getDescription()))
+                .setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount())
                 .setSkus(BeanUtils.toBean(skus, AppProductSpuDetailRespVO.Sku.class));
+        if (!MallLanguage.CHINESE.equals(MallLanguage.current())) {
+            localizeProperties(spuVO.getSkus());
+        }
         return success(spuVO);
+    }
+
+    private AppProductSpuRespVO toAppSpu(ProductSpuDO spu) {
+        return BeanUtils.toBean(spu, AppProductSpuRespVO.class)
+                .setName(MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()))
+                .setIntroduction(MallLanguage.text(spu.getTranslations(), "introduction", spu.getIntroduction()))
+                .setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount());
+    }
+
+    private void localizeProperties(List<AppProductSpuDetailRespVO.Sku> skus) {
+        Set<Long> valueIds = convertSetByFlatMap(skus, AppProductSpuDetailRespVO.Sku::getProperties,
+                properties -> properties.stream().map(AppProductPropertyValueDetailRespVO::getValueId));
+        Map<Long, ProductPropertyValueDetailRespDTO> translations = productPropertyApi.getPropertyValueMap(valueIds);
+        for (AppProductSpuDetailRespVO.Sku sku : skus) {
+            if (CollUtil.isEmpty(sku.getProperties())) {
+                continue;
+            }
+            for (AppProductPropertyValueDetailRespVO property : sku.getProperties()) {
+                ProductPropertyValueDetailRespDTO detail = translations.get(property.getValueId());
+                property.setPropertyName(MallLanguage.propertyName(detail == null ? null : detail.getPropertyTranslations(),
+                        property.getPropertyName(), property.getPropertyId()));
+                property.setValueName(MallLanguage.valueName(detail == null ? null : detail.getValueTranslations(),
+                        property.getValueName(), property.getValueId()));
+            }
+        }
     }
 
 }

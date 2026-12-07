@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 属性项 Response VO")
 @Data
@@ -14,6 +15,9 @@ public class ProductPropertyRespVO {
 
     @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "颜色")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "备注", example = "颜色")
     private String remark;

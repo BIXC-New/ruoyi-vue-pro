@@ -31,6 +31,8 @@ public class RewardActivityMatchRespDTO {
      * 活动标题
      */
     private String name;
+
+    private Map<String, Map<String, String>> translations;
     /**
      * 状态
      *
@@ -111,6 +113,8 @@ public class RewardActivityMatchRespDTO {
          * 通过 {@link #limit}、{@link #discountPrice} 等字段进行拼接
          */
         private String description;
+
+        private String englishDescription;
 
     }
 

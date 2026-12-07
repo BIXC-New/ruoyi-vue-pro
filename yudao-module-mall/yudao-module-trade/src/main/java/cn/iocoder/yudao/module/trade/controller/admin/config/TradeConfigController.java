@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.trade.controller.admin.config;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.trade.controller.admin.config.vo.MallLocaleSaveReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.config.vo.TradeConfigRespVO;
 import cn.iocoder.yudao.module.trade.controller.admin.config.vo.TradeConfigSaveReqVO;
 import cn.iocoder.yudao.module.trade.convert.config.TradeConfigConvert;
 import cn.iocoder.yudao.module.trade.dal.dataobject.config.TradeConfigDO;
+import cn.iocoder.yudao.module.trade.service.config.MallLocaleService;
 import cn.iocoder.yudao.module.trade.service.config.TradeConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,9 +28,26 @@ public class TradeConfigController {
 
     @Resource
     private TradeConfigService tradeConfigService;
+    @Resource
+    private MallLocaleService mallLocaleService;
 
     @Value("${yudao.tencent-lbs-key}")
     private String tencentLbsKey;
+
+    @GetMapping("/mall-language")
+    @Operation(summary = "获得商城默认语言")
+    @PreAuthorize("@ss.hasPermission('trade:config:query')")
+    public CommonResult<String> getMallLanguage() {
+        return success(mallLocaleService.getDefaultLocale());
+    }
+
+    @PutMapping("/mall-language")
+    @Operation(summary = "保存商城默认语言")
+    @PreAuthorize("@ss.hasPermission('trade:config:save')")
+    public CommonResult<Boolean> saveMallLanguage(@Valid @RequestBody MallLocaleSaveReqVO reqVO) {
+        mallLocaleService.saveDefaultLocale(reqVO.getLanguage());
+        return success(true);
+    }
 
     @PutMapping("/save")
     @Operation(summary = "更新交易中心配置")

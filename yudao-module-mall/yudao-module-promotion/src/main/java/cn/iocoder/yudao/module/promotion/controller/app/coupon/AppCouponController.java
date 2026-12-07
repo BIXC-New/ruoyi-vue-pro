@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -60,7 +61,9 @@ public class AppCouponController {
     public CommonResult<PageResult<AppCouponRespVO>> getCouponPage(AppCouponPageReqVO pageReqVO) {
         PageResult<CouponDO> pageResult = couponService.getCouponPage(
                 CouponConvert.INSTANCE.convert(pageReqVO, Collections.singleton(getLoginUserId())));
-        return success(BeanUtils.toBean(pageResult, AppCouponRespVO.class));
+        Map<Long, String> names = couponService.getAppCouponNames(pageResult.getList());
+        return success(BeanUtils.toBean(pageResult, AppCouponRespVO.class,
+                coupon -> coupon.setName(names.getOrDefault(coupon.getId(), coupon.getName()))));
     }
 
     @GetMapping("/get")
@@ -68,7 +71,11 @@ public class AppCouponController {
     @Parameter(name = "id", description = "优惠劵编号", required = true, example = "1024")
     public CommonResult<AppCouponRespVO> getCoupon(@RequestParam("id") Long id) {
         CouponDO coupon = couponService.getCoupon(getLoginUserId(), id);
-        return success(BeanUtils.toBean(coupon, AppCouponRespVO.class));
+        if (coupon == null) {
+            return success(null);
+        }
+        String name = couponService.getAppCouponNames(Collections.singletonList(coupon)).get(coupon.getId());
+        return success(BeanUtils.toBean(coupon, AppCouponRespVO.class, response -> response.setName(name)));
     }
 
     @GetMapping(value = "/get-unused-count")

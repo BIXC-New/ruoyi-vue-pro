@@ -13,11 +13,13 @@ import cn.iocoder.yudao.module.member.api.address.dto.MemberAddressRespDTO;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderCreateReqDTO;
 import cn.iocoder.yudao.module.pay.enums.DictTypeConstants;
+import cn.iocoder.yudao.module.pay.enums.PayChannelEnum;
 import cn.iocoder.yudao.module.product.api.comment.dto.ProductCommentCreateReqDTO;
 import cn.iocoder.yudao.module.product.api.property.dto.ProductPropertyValueDetailRespDTO;
 import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuRespDTO;
 import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuUpdateStockReqDTO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.combination.dto.CombinationRecordCreateReqDTO;
 import cn.iocoder.yudao.module.trade.api.order.dto.TradeOrderRespDTO;
 import cn.iocoder.yudao.module.trade.controller.admin.base.member.user.MemberUserRespVO;
@@ -184,14 +186,35 @@ public interface TradeOrderConvert {
         AppTradeOrderDetailRespVO orderVO = convert3(order, orderItems);
         orderVO.setPayExpireTime(order.getCreateTime().plus(tradeOrderProperties.getPayExpireTime()));
         if (StrUtil.isNotEmpty(order.getPayChannelCode())) {
-            orderVO.setPayChannelName(DictFrameworkUtils.parseDictDataLabel(DictTypeConstants.CHANNEL_CODE, order.getPayChannelCode()));
+            String channelCode = order.getPayChannelCode();
+            orderVO.setPayChannelName(MallLanguage.CHINESE.equals(MallLanguage.current())
+                    ? DictFrameworkUtils.parseDictDataLabel(DictTypeConstants.CHANNEL_CODE, channelCode)
+                    : englishPayChannelName(channelCode));
         }
         // 处理收货地址
         orderVO.setReceiverAreaName(AreaUtils.format(order.getReceiverAreaId()));
         if (express != null) {
-            orderVO.setLogisticsId(express.getId()).setLogisticsName(express.getName());
+            orderVO.setLogisticsId(express.getId()).setLogisticsName(MallLanguage.text(
+                    express.getTranslations(), "name", express.getName(), "Carrier #" + express.getId()));
         }
         return orderVO;
+    }
+
+    @Named("englishPayChannelName")
+    static String englishPayChannelName(String channelCode) {
+        if (PayChannelEnum.isWeixin(channelCode)) {
+            return "WeChat Pay";
+        }
+        if (PayChannelEnum.isAlipay(channelCode)) {
+            return "Alipay";
+        }
+        if (PayChannelEnum.WALLET.getCode().equals(channelCode)) {
+            return "Wallet";
+        }
+        if (PayChannelEnum.MOCK.getCode().equals(channelCode)) {
+            return "Test payment";
+        }
+        return "Payment";
     }
 
     AppTradeOrderDetailRespVO convert3(TradeOrderDO order, List<TradeOrderItemDO> items);

@@ -2,9 +2,13 @@ package cn.iocoder.yudao.module.trade.controller.app.config;
 
 import cn.hutool.core.util.ObjUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
+import cn.iocoder.yudao.module.trade.controller.app.aftersale.TradeAppAfterSaleReasons;
 import cn.iocoder.yudao.module.trade.controller.app.config.vo.AppTradeConfigRespVO;
+import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleWayEnum;
 import cn.iocoder.yudao.module.trade.convert.config.TradeConfigConvert;
 import cn.iocoder.yudao.module.trade.dal.dataobject.config.TradeConfigDO;
+import cn.iocoder.yudao.module.trade.service.config.MallLocaleService;
 import cn.iocoder.yudao.module.trade.service.config.TradeConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,16 +35,30 @@ public class AppTradeConfigController {
 
     @Resource
     private TradeConfigService tradeConfigService;
+    @Resource
+    private MallLocaleService mallLocaleService;
 
     @Value("${yudao.tencent-lbs-key}")
     private String tencentLbsKey;
+
+    @GetMapping("/mall-language")
+    @Operation(summary = "获得商城默认语言")
+    @PermitAll
+    public CommonResult<String> getMallLanguage() {
+        return success(mallLocaleService.getDefaultLocale());
+    }
 
     @GetMapping("/get")
     @Operation(summary = "获得交易配置")
     @PermitAll
     public CommonResult<AppTradeConfigRespVO> getTradeConfig() {
         TradeConfigDO config = ObjUtil.defaultIfNull(tradeConfigService.getTradeConfig(), new TradeConfigDO());
-        return success(TradeConfigConvert.INSTANCE.convert02(config).setTencentLbsKey(tencentLbsKey));
+        AppTradeConfigRespVO result = TradeConfigConvert.INSTANCE.convert02(config).setTencentLbsKey(tencentLbsKey);
+        if (MallLanguage.ENGLISH.equals(MallLanguage.current())) {
+            result.setAfterSaleRefundReasons(TradeAppAfterSaleReasons.englishChoices(config, AfterSaleWayEnum.REFUND.getWay()));
+            result.setAfterSaleReturnReasons(TradeAppAfterSaleReasons.englishChoices(config, AfterSaleWayEnum.RETURN_AND_REFUND.getWay()));
+        }
+        return success(result);
     }
 
 }

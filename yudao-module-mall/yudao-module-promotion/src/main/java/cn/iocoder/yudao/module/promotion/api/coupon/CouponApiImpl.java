@@ -9,6 +9,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -27,6 +28,11 @@ public class CouponApiImpl implements CouponApi {
     @Override
     public List<CouponRespDTO> getCouponListByUserId(Long userId, Integer status) {
         return BeanUtils.toBean(couponService.getCouponList(userId, status), CouponRespDTO.class);
+    }
+
+    @Override
+    public Map<Long, String> getAppCouponNames(Collection<Long> couponIds, Long userId) {
+        return couponService.getAppCouponNames(couponService.getCouponListByIds(couponIds, userId));
     }
 
     @Override

@@ -8,10 +8,12 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 自提门店 DO
@@ -33,6 +35,12 @@ public class DeliveryPickUpStoreDO extends BaseDO {
      * 门店名称
      */
     private String name;
+
+    /**
+     * 商城展示译文，按语言和字段存储
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, String>> translations;
 
     /**
      * 门店简介

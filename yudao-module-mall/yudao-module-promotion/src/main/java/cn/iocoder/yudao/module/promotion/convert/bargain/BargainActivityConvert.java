@@ -2,7 +2,9 @@ package cn.iocoder.yudao.module.promotion.convert.bargain;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.admin.bargain.vo.activity.BargainActivityBaseVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.bargain.vo.activity.BargainActivityPageItemRespVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.bargain.vo.activity.BargainActivityRespVO;
@@ -60,33 +62,25 @@ public interface BargainActivityConvert {
     AppBargainActivityDetailRespVO convert1(BargainActivityDO bean);
 
     default AppBargainActivityDetailRespVO convert(BargainActivityDO bean, Integer successUserCount, ProductSpuRespDTO spu) {
-        AppBargainActivityDetailRespVO detail = convert1(bean).setSuccessUserCount(successUserCount);
+        AppBargainActivityDetailRespVO detail = convert1(bean).setSuccessUserCount(successUserCount)
+                .setName(MallLanguage.text(bean.getTranslations(), "name", bean.getName(), "Bargain deal"));
         if (spu != null) {
             detail.setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice());
         }
         return detail;
     }
 
-    PageResult<AppBargainActivityRespVO> convertAppPage(PageResult<BargainActivityDO> page);
-
-    default PageResult<AppBargainActivityRespVO> convertAppPage(PageResult<BargainActivityDO> page, List<ProductSpuRespDTO> spuList) {
-        PageResult<AppBargainActivityRespVO> result = convertAppPage(page);
-        // 拼接关联属性
-        Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
-        List<AppBargainActivityRespVO> list = CollectionUtils.convertList(result.getList(), item -> {
-            findAndThen(spuMap, item.getSpuId(), spu -> item.setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
-            return item;
-        });
-        result.setList(list);
-        return result;
+    default PageResult<AppBargainActivityRespVO> convertAppPage(PageResult<BargainActivityDO> page,
+                                                                List<ProductSpuRespDTO> spuList) {
+        return new PageResult<>(convertAppList(page.getList(), spuList, MallLanguage.current()), page.getTotal());
     }
 
-    List<AppBargainActivityRespVO> convertAppList(List<BargainActivityDO> list);
-
-    default List<AppBargainActivityRespVO> convertAppList(List<BargainActivityDO> list, List<ProductSpuRespDTO> spuList) {
-        List<AppBargainActivityRespVO> activityList = convertAppList(list);
+    default List<AppBargainActivityRespVO> convertAppList(List<BargainActivityDO> list, List<ProductSpuRespDTO> spuList,
+                                                         String language) {
         Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
-        return CollectionUtils.convertList(activityList, item -> {
+        return CollectionUtils.convertList(list, activity -> {
+            AppBargainActivityRespVO item = BeanUtils.toBean(activity, AppBargainActivityRespVO.class);
+            item.setName(MallLanguage.text(language, activity.getTranslations(), "name", activity.getName(), "Bargain deal"));
             findAndThen(spuMap, item.getSpuId(), spu -> item.setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
             return item;
         });

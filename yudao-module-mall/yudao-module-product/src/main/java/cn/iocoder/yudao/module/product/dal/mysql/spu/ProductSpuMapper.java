@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.product.dal.mysql.spu;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -10,6 +11,7 @@ import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageRe
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import cn.iocoder.yudao.module.product.enums.ProductConstants;
 import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import org.apache.ibatis.annotations.*;
@@ -43,12 +45,13 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
 
     /**
      * 查询商品 SPU（包含已删除）
-     * 注意：使用 @Results 手动指定 typeHandler，否则 @Select 不会应用 autoResultMap，sliderPicUrls，deliveryTypes 字段无法解析 JSON
+     * 注意：使用 @Results 手动指定 typeHandler，否则 @Select 不会应用 autoResultMap 解析 JSON 字段
      */
     @Select("SELECT * FROM product_spu WHERE id = #{id}")
     @Results({
             @Result(column = "slider_pic_urls", property = "sliderPicUrls", typeHandler = JacksonTypeHandler.class),
             @Result(column = "delivery_types", property = "deliveryTypes", typeHandler = IntegerListTypeHandler.class),
+            @Result(column = "translations", property = "translations", typeHandler = JacksonTypeHandler.class),
     })
     ProductSpuDO selectByIdIncludeDeleted(@Param("id") Long id);
 
@@ -91,10 +94,20 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
      */
     default PageResult<ProductSpuDO> selectPage(AppProductSpuPageReqVO pageReqVO, Set<Long> categoryIds) {
         LambdaQueryWrapperX<ProductSpuDO> query = new LambdaQueryWrapperX<ProductSpuDO>()
-                // 关键字匹配，目前只匹配商品名
-                .likeIfPresent(ProductSpuDO::getName, pageReqVO.getKeyword())
-                // 分类
                 .inIfPresent(ProductSpuDO::getCategoryId, categoryIds);
+        if (StrUtil.isNotBlank(pageReqVO.getKeyword())) {
+            if (MallLanguage.CHINESE.equals(MallLanguage.current())) {
+                query.like(ProductSpuDO::getName, pageReqVO.getKeyword());
+            } else {
+                // 搜索使用与英文展示相同的商品名称和回退规则。
+                query.apply("LOWER(CASE "
+                                + "WHEN JSON_TYPE(JSON_EXTRACT(translations, '$.en.name')) = 'STRING' "
+                                + "AND JSON_UNQUOTE(JSON_EXTRACT(translations, '$.en.name')) REGEXP '[^[:space:]]' "
+                                + "THEN JSON_UNQUOTE(JSON_EXTRACT(translations, '$.en.name')) "
+                                + "WHEN name NOT REGEXP {0} THEN name ELSE CONCAT('Product #', id) END) LIKE LOWER({1})",
+                        "\\p{Han}", "%" + pageReqVO.getKeyword() + "%");
+            }
+        }
         // 上架状态 且有库存
         query.eq(ProductSpuDO::getStatus, ProductSpuStatusEnum.ENABLE.getStatus());
 

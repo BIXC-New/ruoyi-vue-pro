@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.promotion.controller.app.article;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.article.vo.article.AppArticlePageReqVO;
 import cn.iocoder.yudao.module.promotion.controller.app.article.vo.article.AppArticleRespVO;
 import cn.iocoder.yudao.module.promotion.convert.article.ArticleConvert;
@@ -24,6 +24,7 @@ import jakarta.annotation.Resource;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "用户 APP - 文章")
 @RestController
@@ -44,15 +45,16 @@ public class AppArticleController {
     public CommonResult<List<AppArticleRespVO>> getArticleList(
             @RequestParam(value = "recommendHot", required = false) Boolean recommendHot,
             @RequestParam(value = "recommendBanner", required = false) Boolean recommendBanner) {
-        return success(ArticleConvert.INSTANCE.convertList03(
-                articleService.getArticleCategoryListByRecommend(recommendHot, recommendBanner)));
+        List<ArticleDO> articles = articleService.getArticleCategoryListByRecommend(recommendHot, recommendBanner);
+        return success(convertList(articles, this::localizedArticle));
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得文章详情分页")
     @PermitAll
     public CommonResult<PageResult<AppArticleRespVO>> getArticlePage(AppArticlePageReqVO pageReqVO) {
-        return success(ArticleConvert.INSTANCE.convertPage02(articleService.getArticlePage(pageReqVO)));
+        PageResult<ArticleDO> page = articleService.getArticlePage(pageReqVO);
+        return success(new PageResult<>(convertList(page.getList(), this::localizedArticle), page.getTotal()));
     }
 
     @GetMapping("/get")
@@ -66,7 +68,19 @@ public class AppArticleController {
                                                      @RequestParam(value = "title", required = false) String title) {
         ArticleDO article = id != null ? articleService.getArticle(id)
                 : articleService.getLastArticleByTitle(title);
-        return success(BeanUtils.toBean(article, AppArticleRespVO.class));
+        return success(localizedArticle(article));
+    }
+
+    private AppArticleRespVO localizedArticle(ArticleDO article) {
+        if (article == null) {
+            return null;
+        }
+        AppArticleRespVO response = ArticleConvert.INSTANCE.convert01(article);
+        response.setTitle(MallLanguage.text(article.getTranslations(), "title", article.getTitle(), "Article"));
+        response.setAuthor(MallLanguage.text(article.getTranslations(), "author", article.getAuthor()));
+        response.setIntroduction(MallLanguage.text(article.getTranslations(), "introduction", article.getIntroduction()));
+        response.setContent(MallLanguage.text(article.getTranslations(), "content", article.getContent(), ""));
+        return response;
     }
 
     @PutMapping("/add-browse-count")

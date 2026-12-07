@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 商品 SPU 新增/更新 Request VO")
 @Data
@@ -20,6 +21,9 @@ public class ProductSpuSaveReqVO {
     @Schema(description = "商品名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "清凉小短袖")
     @NotEmpty(message = "商品名称不能为空")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "关键字", requiredMode = Schema.RequiredMode.REQUIRED, example = "清凉丝滑不出汗")
     @NotEmpty(message = "商品关键字不能为空")

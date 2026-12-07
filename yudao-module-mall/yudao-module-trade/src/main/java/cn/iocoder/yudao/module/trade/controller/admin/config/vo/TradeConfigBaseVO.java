@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 交易中心配置 Base VO，提供给添加、修改、详细的子 VO 使用
@@ -29,6 +30,9 @@ public class TradeConfigBaseVO {
     @Schema(description = "售后的退货理由", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "售后的退货理由不能为空")
     private List<String> afterSaleReturnReasons;
+
+    @Schema(description = "商城售后理由翻译，按语言、退款或退货类型、中文原文配置")
+    private Map<String, Map<String, Map<String, String>>> afterSaleReasonTranslations;
 
     // ========== 配送相关 ==========
 

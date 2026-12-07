@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayOrderNotifyReqDTO;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.trade.controller.app.base.TradeAppProductLocalizer;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.*;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderItemCommentCreateReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.item.AppTradeOrderItemRespVO;
@@ -33,8 +34,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
@@ -59,6 +63,8 @@ public class AppTradeOrderController {
     private AfterSaleService afterSaleService;
     @Resource
     private TradePriceService priceService;
+    @Resource
+    private TradeAppProductLocalizer productLocalizer;
 
     @Resource
     private TradeOrderProperties tradeOrderProperties;
@@ -66,7 +72,11 @@ public class AppTradeOrderController {
     @GetMapping("/settlement")
     @Operation(summary = "获得订单结算信息")
     public CommonResult<AppTradeOrderSettlementRespVO> settlementOrder(@Valid AppTradeOrderSettlementReqVO settlementReqVO) {
-        return success(tradeOrderUpdateService.settlementOrder(getLoginUserId(), settlementReqVO));
+        AppTradeOrderSettlementRespVO settlement = tradeOrderUpdateService.settlementOrder(getLoginUserId(), settlementReqVO);
+        productLocalizer.localize(settlement.getItems(), AppTradeOrderSettlementRespVO.Item::getSpuId,
+                AppTradeOrderSettlementRespVO.Item::getSpuName, AppTradeOrderSettlementRespVO.Item::setSpuName,
+                AppTradeOrderSettlementRespVO.Item::getProperties);
+        return success(settlement);
     }
 
     @GetMapping("/settlement-product")
@@ -134,6 +144,7 @@ public class AppTradeOrderController {
             DeliveryAutoLogDO entry = localDeliveryService.getLatestLogs(List.of(order.getId())).get(order.getId());
             response.setLocalDelivery(localDeliveryService.getDeliveryView(order, entry));
         }
+        localizeOrderItems(response.getItems());
         return success(response);
     }
 
@@ -166,6 +177,9 @@ public class AppTradeOrderController {
                     .forEach(order -> order.setLocalDeliveryStatus(localDeliveryService
                             .getDeliveryStatus(orders.get(order.getId()), entries.get(order.getId()))));
         }
+        localizeOrderItems(response.getList().stream()
+                .map(AppTradeOrderPageItemRespVO::getItems).filter(Objects::nonNull)
+                .flatMap(List::stream).collect(Collectors.toList()));
         return success(response);
     }
 
@@ -223,7 +237,16 @@ public class AppTradeOrderController {
     @Parameter(name = "id", description = "交易订单项编号")
     public CommonResult<AppTradeOrderItemRespVO> getOrderItem(@RequestParam("id") Long id) {
         TradeOrderItemDO item = tradeOrderQueryService.getOrderItem(getLoginUserId(), id);
-        return success(TradeOrderConvert.INSTANCE.convert03(item));
+        AppTradeOrderItemRespVO result = TradeOrderConvert.INSTANCE.convert03(item);
+        if (result != null) {
+            localizeOrderItems(Collections.singletonList(result));
+        }
+        return success(result);
+    }
+
+    private void localizeOrderItems(List<AppTradeOrderItemRespVO> items) {
+        productLocalizer.localize(items, AppTradeOrderItemRespVO::getSpuId, AppTradeOrderItemRespVO::getSpuName,
+                AppTradeOrderItemRespVO::setSpuName, AppTradeOrderItemRespVO::getProperties);
     }
 
     @PostMapping("/item/create-comment")

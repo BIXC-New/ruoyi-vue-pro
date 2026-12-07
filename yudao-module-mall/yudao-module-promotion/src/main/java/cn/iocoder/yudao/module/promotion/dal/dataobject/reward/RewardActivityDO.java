@@ -38,6 +38,9 @@ public class RewardActivityDO extends BaseDO {
      * 活动标题
      */
     private String name;
+
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, String>> translations;
     /**
      * 状态
      *

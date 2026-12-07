@@ -96,6 +96,7 @@ public class BargainRecordServiceImpl implements BargainRecordService {
         BargainActivityDO activity = bargainActivityService.validateBargainActivityCanJoin(record.getActivityId());
         Assert.isTrue(Objects.equals(skuId, activity.getSkuId()), "砍价商品不匹配"); // 防御性校验
         return new BargainValidateJoinRespDTO().setActivityId(activity.getId()).setName(activity.getName())
+                .setTranslations(activity.getTranslations())
                 .setBargainPrice(record.getBargainPrice());
     }
 

@@ -36,6 +36,9 @@ public class AppCombinationRecordRespVO {
     @Schema(description = "订单编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
     private Long orderId;
 
+    @Schema(description = "商品 SPU 编号", example = "2048")
+    private Long spuId;
+
     @Schema(description = "商品名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是大黄豆")
     private String spuName;
 

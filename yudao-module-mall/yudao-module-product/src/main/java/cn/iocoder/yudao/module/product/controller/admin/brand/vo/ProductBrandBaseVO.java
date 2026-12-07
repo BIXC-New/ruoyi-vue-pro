@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
+import java.util.Map;
 
 /**
 * 商品品牌 Base VO，提供给添加、修改、详细的子 VO 使用
@@ -15,6 +16,9 @@ public class ProductBrandBaseVO {
     @Schema(description = "品牌名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "苹果")
     @NotNull(message = "品牌名称不能为空")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "品牌图片", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "品牌图片不能为空")

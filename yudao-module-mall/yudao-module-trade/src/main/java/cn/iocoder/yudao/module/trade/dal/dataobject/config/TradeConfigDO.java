@@ -13,6 +13,7 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 交易中心配置 DO
@@ -47,6 +48,9 @@ public class TradeConfigDO extends BaseDO {
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> afterSaleReturnReasons;
+
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, Map<String, String>>> afterSaleReasonTranslations;
 
     // ========== 配送相关 ==========
 

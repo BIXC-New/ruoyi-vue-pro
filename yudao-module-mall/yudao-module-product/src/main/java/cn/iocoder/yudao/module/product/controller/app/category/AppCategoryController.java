@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.controller.app.category.vo.AppCategoryRespVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.category.ProductCategoryDO;
 import cn.iocoder.yudao.module.product.service.category.ProductCategoryService;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,6 +23,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "用户 APP - 商品分类")
 @RestController
@@ -38,7 +40,7 @@ public class AppCategoryController {
     public CommonResult<List<AppCategoryRespVO>> getProductCategoryList() {
         List<ProductCategoryDO> list = categoryService.getEnableCategoryList();
         list.sort(Comparator.comparing(ProductCategoryDO::getSort));
-        return success(BeanUtils.toBean(list, AppCategoryRespVO.class));
+        return success(convertList(list, this::toAppCategory));
     }
 
     @GetMapping("/list-by-ids")
@@ -51,7 +53,13 @@ public class AppCategoryController {
         }
         List<ProductCategoryDO> list = categoryService.getEnableCategoryList(ids);
         list.sort(Comparator.comparing(ProductCategoryDO::getSort));
-        return success(BeanUtils.toBean(list, AppCategoryRespVO.class));
+        return success(convertList(list, this::toAppCategory));
+    }
+
+    private AppCategoryRespVO toAppCategory(ProductCategoryDO category) {
+        return BeanUtils.toBean(category, AppCategoryRespVO.class)
+                .setName(MallLanguage.text(category.getTranslations(), "name", category.getName(),
+                        "Category #" + category.getId()));
     }
 
 }

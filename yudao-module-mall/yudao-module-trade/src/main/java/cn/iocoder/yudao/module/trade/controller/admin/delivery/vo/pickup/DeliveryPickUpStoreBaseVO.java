@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 /**
 * 自提门店 Base VO，提供给添加、修改、详细的子 VO 使用
@@ -22,6 +23,9 @@ public class DeliveryPickUpStoreBaseVO {
     @Schema(description = "门店名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
     @NotBlank(message = "门店名称不能为空")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "门店简介", example = "我是门店简介")
     private String introduction;

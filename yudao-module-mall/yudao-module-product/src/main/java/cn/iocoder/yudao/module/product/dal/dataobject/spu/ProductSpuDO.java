@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 商品 SPU DO
@@ -42,6 +43,11 @@ public class ProductSpuDO extends BaseDO {
      * 商品名称
      */
     private String name;
+    /**
+     * 商城展示译文，按语言和字段存储
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, String>> translations;
     /**
      * 关键字
      */

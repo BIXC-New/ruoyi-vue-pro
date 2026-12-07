@@ -29,6 +29,9 @@ public class RewardActivityBaseVO {
     @NotNull(message = "活动标题不能为空")
     private String name;
 
+    @Schema(description = "App 多语言译文")
+    private Map<String, Map<String, String>> translations;
+
     @Schema(description = "开始时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "开始时间不能为空")
     private LocalDateTime startTime;

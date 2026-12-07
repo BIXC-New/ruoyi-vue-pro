@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.collection.MapUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.seckill.dto.SeckillValidateJoinRespDTO;
 import cn.iocoder.yudao.module.promotion.controller.admin.seckill.vo.activity.SeckillActivityCreateReqVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.seckill.vo.activity.SeckillActivityDetailRespVO;
@@ -105,57 +106,35 @@ public interface SeckillActivityConvert {
     }
 
     default List<AppSeckillActivityRespVO> convertAppList(List<SeckillActivityDO> list,
-                                                              List<SeckillProductDO> productList,
-                                                              List<ProductSpuRespDTO> spuList) {
-        List<AppSeckillActivityRespVO> activityList = BeanUtils.toBean(list, AppSeckillActivityRespVO.class);
+                                                         List<SeckillProductDO> productList,
+                                                         List<ProductSpuRespDTO> spuList, String language) {
         Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
         Map<Long, List<SeckillProductDO>> productMap = convertMultiMap(productList, SeckillProductDO::getActivityId);
-        return CollectionUtils.convertList(activityList, item -> {
-            // 设置 product 信息
+        return CollectionUtils.convertList(list, activity -> {
+            AppSeckillActivityRespVO item = BeanUtils.toBean(activity, AppSeckillActivityRespVO.class);
+            item.setName(MallLanguage.text(language, activity.getTranslations(), "name", activity.getName(), "Flash sale"));
             item.setSeckillPrice(getMinValue(productMap.get(item.getId()), SeckillProductDO::getSeckillPrice));
-            // 设置 SPU 信息
-            findAndThen(spuMap, item.getSpuId(), spu -> item.setSpuName(spu.getName())
-                    .setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
+            findAndThen(spuMap, item.getSpuId(),
+                    spu -> item.setSpuName(MallLanguage.productName(language, spu.getTranslations(), spu.getName(), spu.getId()))
+                            .setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
             return item;
         });
     }
 
     List<SeckillProductRespVO> convertList2(List<SeckillProductDO> list);
 
-    List<AppSeckillActivityRespVO> convertList3(List<SeckillActivityDO> activityList);
-
-    default AppSeckillActivityNowRespVO convert(SeckillConfigDO filteredConfig, List<SeckillActivityDO> activityList,
-                                                List<SeckillProductDO> productList, List<ProductSpuRespDTO> spuList) {
-        AppSeckillActivityNowRespVO respVO = new AppSeckillActivityNowRespVO();
-        respVO.setConfig(SeckillConfigConvert.INSTANCE.convert1(filteredConfig));
-        Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
-        Map<Long, List<SeckillProductDO>> productMap = convertMultiMap(productList, SeckillProductDO::getActivityId);
-        respVO.setActivities(CollectionUtils.convertList(convertList3(activityList), item -> {
-            // product 信息
-            item.setSeckillPrice(getMinValue(productMap.get(item.getId()), SeckillProductDO::getSeckillPrice));
-            // spu 信息
-            findAndThen(spuMap, item.getSpuId(), spu ->
-                    item.setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
-            return item;
-        }));
-        return respVO;
+    default AppSeckillActivityNowRespVO convert(SeckillConfigDO config, List<SeckillActivityDO> activityList,
+                                                List<SeckillProductDO> productList, List<ProductSpuRespDTO> spuList,
+                                                String language) {
+        return new AppSeckillActivityNowRespVO()
+                .setConfig(SeckillConfigConvert.INSTANCE.convert1(config))
+                .setActivities(convertAppList(activityList, productList, spuList, language));
     }
 
-    PageResult<AppSeckillActivityRespVO> convertPage1(PageResult<SeckillActivityDO> pageResult);
-
-    default PageResult<AppSeckillActivityRespVO> convertPage02(PageResult<SeckillActivityDO> pageResult, List<SeckillProductDO> productList, List<ProductSpuRespDTO> spuList) {
-        PageResult<AppSeckillActivityRespVO> result = convertPage1(pageResult);
-        Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
-        Map<Long, List<SeckillProductDO>> productMap = convertMultiMap(productList, SeckillProductDO::getActivityId);
-        List<AppSeckillActivityRespVO> list = CollectionUtils.convertList(result.getList(), item -> {
-            // product 信息
-            item.setSeckillPrice(getMinValue(productMap.get(item.getId()), SeckillProductDO::getSeckillPrice));
-            // spu 信息
-            findAndThen(spuMap, item.getSpuId(), spu -> item.setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
-            return item;
-        });
-        result.setList(list);
-        return result;
+    default PageResult<AppSeckillActivityRespVO> convertPage02(PageResult<SeckillActivityDO> pageResult,
+            List<SeckillProductDO> productList, List<ProductSpuRespDTO> spuList) {
+        return new PageResult<>(convertAppList(pageResult.getList(), productList, spuList, MallLanguage.current()),
+                pageResult.getTotal());
     }
 
     AppSeckillActivityDetailRespVO convert2(SeckillActivityDO seckillActivity);
@@ -165,6 +144,7 @@ public interface SeckillActivityConvert {
     default AppSeckillActivityDetailRespVO convert3(SeckillActivityDO activity, List<SeckillProductDO> products,
                                                     LocalDateTime startTime, LocalDateTime endTime) {
         return convert2(activity)
+                .setName(MallLanguage.text(activity.getTranslations(), "name", activity.getName(), "Flash sale"))
                 .setProducts(convertList1(products))
                 .setStartTime(startTime).setEndTime(endTime);
     }

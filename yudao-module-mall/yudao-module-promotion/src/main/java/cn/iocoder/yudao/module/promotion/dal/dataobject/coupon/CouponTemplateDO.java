@@ -11,11 +11,13 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 优惠劵模板 DO
@@ -175,5 +177,11 @@ public class CouponTemplateDO extends BaseDO {
     // ========== 统计信息 END ==========
 
     // TODO 芋艿：领取开始时间、领取结束时间
+
+    /**
+     * 按语言配置的商城展示内容
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, String>> translations;
 
 }

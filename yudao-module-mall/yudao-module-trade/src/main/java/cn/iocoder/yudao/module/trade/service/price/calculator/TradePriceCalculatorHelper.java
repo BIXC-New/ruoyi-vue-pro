@@ -281,9 +281,9 @@ public class TradePriceCalculatorHelper {
      * @param type          营销类型
      * @param discountPrice 单个订单商品 SKU 的优惠价格（总）
      */
-    public static void addPromotion(TradePriceCalculateRespBO result, TradePriceCalculateRespBO.OrderItem orderItem,
+    public static TradePriceCalculateRespBO.Promotion addPromotion(TradePriceCalculateRespBO result, TradePriceCalculateRespBO.OrderItem orderItem,
                                     Long id, String name, Integer type, String description, Integer discountPrice) {
-        addPromotion(result, singletonList(orderItem), id, name, type, description, singletonList(discountPrice));
+        return addPromotion(result, singletonList(orderItem), id, name, type, description, singletonList(discountPrice));
     }
 
     /**
@@ -297,7 +297,7 @@ public class TradePriceCalculatorHelper {
      * @param type           营销类型
      * @param discountPrices 多个订单商品 SKU 的优惠价格（总），和 orderItems 一一对应
      */
-    public static void addPromotion(TradePriceCalculateRespBO result, List<TradePriceCalculateRespBO.OrderItem> orderItems,
+    public static TradePriceCalculateRespBO.Promotion addPromotion(TradePriceCalculateRespBO result, List<TradePriceCalculateRespBO.OrderItem> orderItems,
                                     Long id, String name, Integer type, String description, List<Integer> discountPrices) {
         // 创建营销明细 Item
         List<TradePriceCalculateRespBO.PromotionItem> promotionItems = new ArrayList<>(discountPrices.size());
@@ -313,6 +313,7 @@ public class TradePriceCalculatorHelper {
                 .setDiscountPrice(getSumValue(discountPrices, value -> value, Integer::sum))
                 .setItems(promotionItems).setMatch(true).setDescription(description);
         result.getPromotions().add(promotion);
+        return promotion;
     }
 
     /**
@@ -325,7 +326,7 @@ public class TradePriceCalculatorHelper {
      * @param description 满足条件的提示
      * @param type        营销类型
      */
-    public static void addNotMatchPromotion(TradePriceCalculateRespBO result, List<TradePriceCalculateRespBO.OrderItem> orderItems,
+    public static TradePriceCalculateRespBO.Promotion addNotMatchPromotion(TradePriceCalculateRespBO result, List<TradePriceCalculateRespBO.OrderItem> orderItems,
                                             Long id, String name, Integer type, String description) {
         // 创建营销明细 Item
         List<TradePriceCalculateRespBO.PromotionItem> promotionItems = CollectionUtils.convertList(orderItems,
@@ -338,6 +339,7 @@ public class TradePriceCalculatorHelper {
                 .setDiscountPrice(0)
                 .setItems(promotionItems).setMatch(false).setDescription(description);
         result.getPromotions().add(promotion);
+        return promotion;
     }
 
     public static String formatPrice(Integer price) {

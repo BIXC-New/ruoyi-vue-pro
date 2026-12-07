@@ -3,18 +3,21 @@ package cn.iocoder.yudao.module.promotion.dal.dataobject.bargain;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 砍价活动 DO
  *
  * @author HUIHUI
  */
-@TableName("promotion_bargain_activity")
+@TableName(value = "promotion_bargain_activity", autoResultMap = true)
 @KeySequence("promotion_bargain_activity_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -34,6 +37,9 @@ public class BargainActivityDO extends BaseDO {
      * 砍价活动名称
      */
     private String name;
+
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, String>> translations;
 
     /**
      * 活动开始时间

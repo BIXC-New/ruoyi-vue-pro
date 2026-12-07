@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.collection.MapUtils;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.admin.bargain.vo.recrod.BargainRecordPageItemRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.record.AppBargainRecordDetailRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.record.AppBargainRecordRespVO;
@@ -59,7 +60,8 @@ public interface BargainRecordConvert {
         Map<Long, TradeOrderRespDTO> orderMap = convertMap(orderList, TradeOrderRespDTO::getId);
         pageResult.getList().forEach(record -> {
             MapUtils.findAndThen(activityMap, record.getActivityId(),
-                    activity -> record.setActivityName(activity.getName()).setEndTime(activity.getEndTime()));
+                    activity -> record.setActivityName(MallLanguage.text(activity.getTranslations(), "name",
+                            activity.getName(), "Bargain deal")).setEndTime(activity.getEndTime()));
             MapUtils.findAndThen(spuMap, record.getSpuId(),
                     spu -> record.setPicUrl(record.getPicUrl()));
             MapUtils.findAndThen(orderMap, record.getOrderId(),
@@ -78,7 +80,8 @@ public interface BargainRecordConvert {
             MapUtils.findAndThen(userMap, record.getUserId(),
                     user -> recordVO.setNickname(user.getNickname()).setAvatar(user.getAvatar()));
             MapUtils.findAndThen(activityMap, record.getActivityId(),
-                    activity -> recordVO.setActivityName(activity.getName()));
+                    activity -> recordVO.setActivityName(MallLanguage.text(activity.getTranslations(), "name",
+                            activity.getName(), "Bargain deal")));
             return recordVO;
         }));
         return summary;

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.promotion.controller.app.reward;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.reward.vo.AppRewardActivityRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.reward.RewardActivityDO;
 import cn.iocoder.yudao.module.promotion.service.reward.RewardActivityService;
@@ -37,11 +38,13 @@ public class AppRewardActivityController {
             return success(null);
         }
         // 拼接 Rule 描述
-        AppRewardActivityRespVO activityVO = BeanUtils.toBean(activity, AppRewardActivityRespVO.class);
+        String language = MallLanguage.current();
+        AppRewardActivityRespVO activityVO = BeanUtils.toBean(activity, AppRewardActivityRespVO.class)
+                .setName(MallLanguage.text(language, activity.getTranslations(), "name", activity.getName(), "Special offer"));
         for (int i = 0; i < activityVO.getRules().size(); i++) {
             AppRewardActivityRespVO.Rule ruleVO = activityVO.getRules().get(i);
             RewardActivityDO.Rule rule = activity.getRules().get(i);
-            ruleVO.setDescription(rewardActivityService.getRewardActivityRuleDescription(activity.getConditionType(), rule));
+            ruleVO.setDescription(rewardActivityService.getRewardActivityRuleDescription(activity.getConditionType(), rule, language));
         }
         return success(activityVO);
     }

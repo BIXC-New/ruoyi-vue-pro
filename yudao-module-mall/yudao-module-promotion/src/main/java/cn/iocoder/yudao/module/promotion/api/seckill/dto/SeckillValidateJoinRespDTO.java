@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.promotion.api.seckill.dto;
 
 import lombok.Data;
 
+import java.util.Map;
+
 /**
  * 校验参与秒杀 Response DTO
  */
@@ -12,6 +14,8 @@ public class SeckillValidateJoinRespDTO {
      * 秒杀活动名称
      */
     private String name;
+
+    private Map<String, Map<String, String>> translations;
     /**
      * 总限购数量
      *

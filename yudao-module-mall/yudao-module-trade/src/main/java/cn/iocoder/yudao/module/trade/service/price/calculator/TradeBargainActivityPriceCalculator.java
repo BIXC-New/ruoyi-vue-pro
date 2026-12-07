@@ -45,7 +45,7 @@ public class TradeBargainActivityPriceCalculator implements TradePriceCalculator
         TradePriceCalculatorHelper.addPromotion(result, orderItem,
                 bargainActivity.getActivityId(), bargainActivity.getName(), PromotionTypeEnum.BARGAIN_ACTIVITY.getType(),
                 StrUtil.format("砍价活动：省 {} 元", TradePriceCalculatorHelper.formatPrice(discountPrice)),
-                discountPrice);
+                discountPrice).setTranslations(bargainActivity.getTranslations());
         // 3.2 更新 SKU 优惠金额
         orderItem.setDiscountPrice(orderItem.getDiscountPrice() + discountPrice);
         TradePriceCalculatorHelper.recountPayPrice(orderItem);

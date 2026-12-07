@@ -8,6 +8,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 积分商城活动 Response VO")
 @Data
@@ -37,6 +38,9 @@ public class PointActivityRespVO {
     @Schema(description = "备注", example = "你说的对")
     @ExcelProperty("备注")
     private String remark;
+
+    @Schema(description = "App 多语言译文")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("排序")

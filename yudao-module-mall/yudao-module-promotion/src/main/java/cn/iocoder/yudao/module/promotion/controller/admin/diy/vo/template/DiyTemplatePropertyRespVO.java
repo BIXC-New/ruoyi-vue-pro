@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.util.List;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 装修模板属性 Response VO")
 @Data
@@ -19,6 +20,9 @@ public class DiyTemplatePropertyRespVO extends DiyTemplateBaseVO {
 
     @Schema(description = "模板属性，JSON 格式", requiredMode = Schema.RequiredMode.REQUIRED, example = "{}")
     private String property;
+
+    @Schema(description = "按语言配置的商城展示内容")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "模板页面", requiredMode = Schema.RequiredMode.REQUIRED, example = "[]")
     private List<DiyPagePropertyRespVO> pages;

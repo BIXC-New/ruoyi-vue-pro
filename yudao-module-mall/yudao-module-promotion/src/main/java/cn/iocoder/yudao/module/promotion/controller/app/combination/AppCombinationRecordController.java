@@ -3,6 +3,9 @@ package cn.iocoder.yudao.module.promotion.controller.app.combination;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.combination.vo.record.AppCombinationRecordDetailRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.combination.vo.record.AppCombinationRecordPageReqVO;
 import cn.iocoder.yudao.module.promotion.controller.app.combination.vo.record.AppCombinationRecordRespVO;
@@ -24,12 +27,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "用户 APP - 拼团活动")
@@ -40,6 +46,9 @@ public class AppCombinationRecordController {
 
     @Resource
     private CombinationRecordService combinationRecordService;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
 
     @GetMapping("/get-summary")
     @Operation(summary = "获得拼团记录的概要信息", description = "用于小程序首页")
@@ -75,7 +84,9 @@ public class AppCombinationRecordController {
             @RequestParam("status") Integer status,
             @RequestParam(value = "count", defaultValue = "20") @Max(20) Integer count) {
         List<CombinationRecordDO> list = combinationRecordService.getHeadCombinationRecordList(activityId, status, count);
-        return success(BeanUtils.toBean(list, AppCombinationRecordRespVO.class));
+        List<AppCombinationRecordRespVO> result = BeanUtils.toBean(list, AppCombinationRecordRespVO.class);
+        localizeProductNames(result);
+        return success(result);
     }
 
     @GetMapping("/page")
@@ -84,7 +95,9 @@ public class AppCombinationRecordController {
             @Valid AppCombinationRecordPageReqVO pageReqVO) {
         PageResult<CombinationRecordDO> pageResult = combinationRecordService.getCombinationRecordPage(
                 getLoginUserId(), pageReqVO);
-        return success(BeanUtils.toBean(pageResult, AppCombinationRecordRespVO.class));
+        PageResult<AppCombinationRecordRespVO> result = BeanUtils.toBean(pageResult, AppCombinationRecordRespVO.class);
+        localizeProductNames(result.getList());
+        return success(result);
     }
 
     @GetMapping("/get-detail")
@@ -110,7 +123,24 @@ public class AppCombinationRecordController {
         }
 
         // 3. 拼接数据
-        return success(CombinationActivityConvert.INSTANCE.convert(getLoginUserId(), headRecord, memberRecords));
+        AppCombinationRecordDetailRespVO result = CombinationActivityConvert.INSTANCE.convert(getLoginUserId(), headRecord, memberRecords);
+        List<AppCombinationRecordRespVO> records = new ArrayList<>(result.getMemberRecords());
+        records.add(result.getHeadRecord());
+        localizeProductNames(records);
+        return success(result);
+    }
+
+    private void localizeProductNames(List<AppCombinationRecordRespVO> records) {
+        String language = MallLanguage.current();
+        if (MallLanguage.CHINESE.equals(language) || records.isEmpty()) {
+            return;
+        }
+        Map<Long, ProductSpuRespDTO> spuMap = productSpuApi.getSpuMap(convertSet(records, AppCombinationRecordRespVO::getSpuId));
+        records.forEach(record -> {
+            ProductSpuRespDTO spu = spuMap.get(record.getSpuId());
+            record.setSpuName(MallLanguage.productName(language, spu == null ? null : spu.getTranslations(),
+                    record.getSpuName(), record.getSpuId()));
+        });
     }
 
 }

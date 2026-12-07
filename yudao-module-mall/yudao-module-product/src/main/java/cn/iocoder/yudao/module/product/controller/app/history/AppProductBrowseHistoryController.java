@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.product.dal.dataobject.history.ProductBrowseHisto
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import cn.iocoder.yudao.module.product.service.history.ProductBrowseHistoryService;
 import cn.iocoder.yudao.module.product.service.spu.ProductSpuService;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -67,7 +68,8 @@ public class AppProductBrowseHistoryController {
         Map<Long, ProductSpuDO> spuMap = convertMap(productSpuService.getSpuList(spuIds), ProductSpuDO::getId);
         return success(BeanUtils.toBean(pageResult, AppProductBrowseHistoryRespVO.class,
                 vo -> Optional.ofNullable(spuMap.get(vo.getSpuId()))
-                        .ifPresent(spu -> vo.setSpuName(spu.getName()).setPicUrl(spu.getPicUrl()).setPrice(spu.getPrice())
+                        .ifPresent(spu -> vo.setSpuName(MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()))
+                                .setPicUrl(spu.getPicUrl()).setPrice(spu.getPrice())
                                 .setSalesCount(spu.getSalesCount()).setStock(spu.getStock()))));
     }
 

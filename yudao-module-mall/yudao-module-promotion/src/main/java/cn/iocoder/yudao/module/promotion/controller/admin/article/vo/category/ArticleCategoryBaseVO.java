@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
+import java.util.Map;
 
 /**
  * 文章分类 Base VO，提供给添加、修改、详细的子 VO 使用
@@ -11,6 +12,9 @@ import jakarta.validation.constraints.NotNull;
  */
 @Data
 public class ArticleCategoryBaseVO {
+
+    @Schema(description = "按语言配置的商城展示内容")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "文章分类名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "秒杀")
     @NotNull(message = "文章分类名称不能为空")

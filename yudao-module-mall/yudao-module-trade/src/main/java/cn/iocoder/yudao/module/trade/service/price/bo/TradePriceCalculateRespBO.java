@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.product.api.property.dto.ProductPropertyValueDeta
 import cn.iocoder.yudao.module.promotion.enums.common.PromotionTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -337,6 +338,12 @@ public class TradePriceCalculateRespBO {
          */
         private String description;
 
+        @JsonIgnore
+        private Map<String, Map<String, String>> translations;
+
+        @JsonIgnore
+        private String englishDescription;
+
     }
 
     /**
@@ -414,6 +421,8 @@ public class TradePriceCalculateRespBO {
          * 不匹配的原因
          */
         private String mismatchReason;
+
+        private String englishMismatchReason;
 
     }
 

@@ -2,9 +2,11 @@ package cn.iocoder.yudao.module.trade.controller.app.aftersale;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.trade.controller.app.aftersale.vo.log.AppAfterSaleLogRespVO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleLogDO;
+import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleOperateTypeEnum;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleLogService;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,6 +26,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "用户 App - 售后日志")
 @RestController
@@ -48,7 +51,14 @@ public class AppAfterSaleLogController {
             throw exception(AFTER_SALE_NOT_FOUND);
         }
         List<AfterSaleLogDO> logs = afterSaleLogService.getAfterSaleLogList(afterSaleId);
-        return success(BeanUtils.toBean(logs, AppAfterSaleLogRespVO.class));
+        boolean english = MallLanguage.ENGLISH.equals(MallLanguage.current());
+        return success(convertList(logs, log -> {
+            AppAfterSaleLogRespVO result = BeanUtils.toBean(log, AppAfterSaleLogRespVO.class);
+            if (english) {
+                result.setContent(AfterSaleOperateTypeEnum.getEnglishContentByType(log.getOperateType()));
+            }
+            return result;
+        }));
     }
 
 }

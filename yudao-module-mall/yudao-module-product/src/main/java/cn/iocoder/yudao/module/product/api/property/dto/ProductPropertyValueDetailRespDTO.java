@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.product.api.property.dto;
 
 import lombok.Data;
 
+import java.util.Map;
+
 /**
  * 商品属性项的明细 Response DTO
  *
@@ -29,5 +31,8 @@ public class ProductPropertyValueDetailRespDTO {
      * 属性值的名称
      */
     private String valueName;
+
+    private Map<String, Map<String, String>> propertyTranslations;
+    private Map<String, Map<String, String>> valueTranslations;
 
 }

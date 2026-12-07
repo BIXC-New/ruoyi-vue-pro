@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.promotion.api.coupon.dto.CouponRespDTO;
 import cn.iocoder.yudao.module.promotion.api.coupon.dto.CouponUseReqDTO;
 import jakarta.validation.Valid;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +23,11 @@ public interface CouponApi {
      * @return 优惠劵列表
      */
     List<CouponRespDTO> getCouponListByUserId(Long userId, Integer status);
+
+    /**
+     * 按当前 App 语言获得用户优惠券的展示名称。
+     */
+    Map<Long, String> getAppCouponNames(Collection<Long> couponIds, Long userId);
 
     /**
      * 使用优惠劵

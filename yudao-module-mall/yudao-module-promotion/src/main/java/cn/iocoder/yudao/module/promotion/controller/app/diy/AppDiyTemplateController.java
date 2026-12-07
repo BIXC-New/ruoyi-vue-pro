@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.promotion.controller.app.diy;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.diy.vo.AppDiyTemplatePropertyRespVO;
 import cn.iocoder.yudao.module.promotion.convert.diy.DiyTemplateConvert;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
@@ -8,6 +9,7 @@ import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyTemplateDO;
 import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyTemplateService;
+import cn.iocoder.yudao.module.promotion.util.DiyTranslations;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,10 +61,13 @@ public class AppDiyTemplateController {
         }
         // 查询模板下的页面
         List<DiyPageDO> pages = diyPageService.getDiyPageByTemplateId(diyTemplate.getId());
-        String home = findFirst(pages, page -> DiyPageEnum.INDEX.getName().equals(page.getName()), DiyPageDO::getProperty);
-        String user = findFirst(pages, page -> DiyPageEnum.MY.getName().equals(page.getName()), DiyPageDO::getProperty);
+        String home = findFirst(pages, page -> DiyPageEnum.INDEX.getName().equals(page.getName()), page -> DiyTranslations.property(page.getTranslations(), page.getProperty()));
+        String user = findFirst(pages, page -> DiyPageEnum.MY.getName().equals(page.getName()), page -> DiyTranslations.property(page.getTranslations(), page.getProperty()));
         // 拼接返回
-        return DiyTemplateConvert.INSTANCE.convertPropertyVo2(diyTemplate, home, user);
+        AppDiyTemplatePropertyRespVO response = DiyTemplateConvert.INSTANCE.convertPropertyVo2(diyTemplate, home, user);
+        response.setName(MallLanguage.text(diyTemplate.getTranslations(), "name", diyTemplate.getName(), "Store Template"));
+        response.setProperty(DiyTranslations.property(diyTemplate.getTranslations(), diyTemplate.getProperty()));
+        return response;
     }
 
 }

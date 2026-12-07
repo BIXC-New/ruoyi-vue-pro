@@ -4,8 +4,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.activity.AppBargainActivityDetailRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.activity.AppBargainActivityRespVO;
 import cn.iocoder.yudao.module.promotion.convert.bargain.BargainActivityConvert;
@@ -30,6 +33,8 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 
+import lombok.Value;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
@@ -40,18 +45,21 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 @Validated
 public class AppBargainActivityController {
 
-    /**
-     * {@link AppBargainActivityRespVO} 缓存，通过它异步刷新 {@link #getBargainActivityList0(Integer)} 所要的首页数据
-     */
-    private final LoadingCache<Integer, List<AppBargainActivityRespVO>> bargainActivityListCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
-            new CacheLoader<Integer, List<AppBargainActivityRespVO>>() {
-
+    // 按租户和语言缓存已翻译的首页响应，异步刷新时显式恢复租户。
+    private final LoadingCache<CacheKey, List<AppBargainActivityRespVO>> bargainActivityListCache =
+            buildAsyncReloadingCache(Duration.ofSeconds(10L), new CacheLoader<CacheKey, List<AppBargainActivityRespVO>>() {
                 @Override
-                public List<AppBargainActivityRespVO> load(Integer count) {
-                    return getBargainActivityList0(count);
+                public List<AppBargainActivityRespVO> load(CacheKey key) {
+                    return TenantUtils.execute(key.tenantId, () -> getBargainActivityList0(key.count, key.language));
                 }
-
             });
+
+    @Value
+    private static class CacheKey {
+        Long tenantId;
+        String language;
+        Integer count;
+    }
 
     @Resource
     private BargainActivityService bargainActivityService;
@@ -67,17 +75,18 @@ public class AppBargainActivityController {
     @PermitAll
     public CommonResult<List<AppBargainActivityRespVO>> getBargainActivityList(
             @RequestParam(name = "count", defaultValue = "6") Integer count) {
-        return success(bargainActivityListCache.getUnchecked(count));
+        return success(bargainActivityListCache.getUnchecked(
+                new CacheKey(TenantContextHolder.getTenantId(), MallLanguage.current(), count)));
     }
 
-    private List<AppBargainActivityRespVO>getBargainActivityList0(Integer count) {
+    private List<AppBargainActivityRespVO> getBargainActivityList0(Integer count, String language) {
         List<BargainActivityDO> list = bargainActivityService.getBargainActivityListByCount(count);
         if (CollUtil.isEmpty(list)) {
             return Collections.emptyList();
         }
         // 拼接数据
         List<ProductSpuRespDTO> spuList = spuApi.getSpuList(convertList(list, BargainActivityDO::getSpuId));
-        return BargainActivityConvert.INSTANCE.convertAppList(list, spuList);
+        return BargainActivityConvert.INSTANCE.convertAppList(list, spuList, language);
     }
 
     @GetMapping("/page")

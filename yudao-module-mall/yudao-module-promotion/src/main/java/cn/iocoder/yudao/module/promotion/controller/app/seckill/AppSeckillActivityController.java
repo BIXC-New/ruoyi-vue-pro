@@ -6,8 +6,11 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.seckill.vo.activity.AppSeckillActivityDetailRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.seckill.vo.activity.AppSeckillActivityNowRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.seckill.vo.activity.AppSeckillActivityPageReqVO;
@@ -39,6 +42,8 @@ import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 
+import lombok.Value;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
@@ -51,18 +56,20 @@ import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.isB
 @Validated
 public class AppSeckillActivityController {
 
-    /**
-     * {@link AppSeckillActivityNowRespVO} 缓存，通过它异步刷新 {@link #getNowSeckillActivity()} 所要的首页数据
-     */
-    private final LoadingCache<String, AppSeckillActivityNowRespVO> nowSeckillActivityCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
-            new CacheLoader<String, AppSeckillActivityNowRespVO>() {
-
+    // 按租户和语言缓存已翻译的首页响应，异步刷新时显式恢复租户。
+    private final LoadingCache<CacheKey, AppSeckillActivityNowRespVO> nowSeckillActivityCache =
+            buildAsyncReloadingCache(Duration.ofSeconds(10L), new CacheLoader<CacheKey, AppSeckillActivityNowRespVO>() {
                 @Override
-                public AppSeckillActivityNowRespVO load(String key) {
-                     return getNowSeckillActivity0();
+                public AppSeckillActivityNowRespVO load(CacheKey key) {
+                    return TenantUtils.execute(key.tenantId, () -> getNowSeckillActivity0(key.language));
                 }
-
             });
+
+    @Value
+    private static class CacheKey {
+        Long tenantId;
+        String language;
+    }
 
     @Resource
     private SeckillActivityService activityService;
@@ -77,10 +84,11 @@ public class AppSeckillActivityController {
     @Operation(summary = "获得当前秒杀活动", description = "获取当前正在进行的活动，提供给首页使用")
     @PermitAll
     public CommonResult<AppSeckillActivityNowRespVO> getNowSeckillActivity() {
-        return success(nowSeckillActivityCache.getUnchecked("")); // 缓存
+        return success(nowSeckillActivityCache.getUnchecked(
+                new CacheKey(TenantContextHolder.getTenantId(), MallLanguage.current())));
     }
 
-    private AppSeckillActivityNowRespVO getNowSeckillActivity0() {
+    private AppSeckillActivityNowRespVO getNowSeckillActivity0(String language) {
         // 1. 获取当前时间处在哪个秒杀阶段
         SeckillConfigDO config = configService.getCurrentSeckillConfig();
         if (config == null) { // 时段不存在直接返回 null
@@ -93,7 +101,7 @@ public class AppSeckillActivityController {
                 convertList(activityList, SeckillActivityDO::getId));
         // 2.2 获取 spu 信息
         List<ProductSpuRespDTO> spuList = spuApi.getSpuList(convertList(activityList, SeckillActivityDO::getSpuId));
-        return SeckillActivityConvert.INSTANCE.convert(config, activityList, productList, spuList);
+        return SeckillActivityConvert.INSTANCE.convert(config, activityList, productList, spuList, language);
     }
 
     @GetMapping("/page")
@@ -169,7 +177,7 @@ public class AppSeckillActivityController {
         List<SeckillProductDO> productList = activityService.getSeckillProductListByActivityIds(
                 convertList(activityList, SeckillActivityDO::getId));
         List<ProductSpuRespDTO> spuList = spuApi.getSpuList(convertList(activityList, SeckillActivityDO::getSpuId));
-        return success(SeckillActivityConvert.INSTANCE.convertAppList(activityList, productList, spuList));
+        return success(SeckillActivityConvert.INSTANCE.convertAppList(activityList, productList, spuList, MallLanguage.current()));
     }
 
 }

@@ -11,6 +11,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.admin.coupon.vo.coupon.CouponPageReqVO;
 import cn.iocoder.yudao.module.promotion.convert.coupon.CouponConvert;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.coupon.CouponDO;
@@ -366,6 +367,32 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public List<CouponDO> getCouponList(Long userId, Integer status) {
         return couponMapper.selectListByUserIdAndStatus(userId, status);
+    }
+
+    @Override
+    public List<CouponDO> getCouponListByIds(Collection<Long> couponIds, Long userId) {
+        if (CollUtil.isEmpty(couponIds) || userId == null) {
+            return Collections.emptyList();
+        }
+        return couponMapper.selectListByIdsAndUserId(couponIds, userId);
+    }
+
+    @Override
+    public Map<Long, String> getAppCouponNames(List<CouponDO> coupons) {
+        if (CollUtil.isEmpty(coupons)) {
+            return Collections.emptyMap();
+        }
+        if (MallLanguage.CHINESE.equals(MallLanguage.current())) {
+            return convertMap(coupons, CouponDO::getId, CouponDO::getName);
+        }
+        Set<Long> templateIds = convertSet(coupons, CouponDO::getTemplateId);
+        Map<Long, CouponTemplateDO> templates = convertMap(couponTemplateService.getCouponTemplateList(templateIds),
+                CouponTemplateDO::getId);
+        return convertMap(coupons, CouponDO::getId, coupon -> {
+            CouponTemplateDO template = templates.get(coupon.getTemplateId());
+            return MallLanguage.text(template == null ? null : template.getTranslations(),
+                    "name", coupon.getName(), "Coupon");
+        });
     }
 
     @Override

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.promotion.controller.app.activity;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.activity.vo.AppActivityRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.bargain.BargainActivityDO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.combination.CombinationActivityDO;
@@ -48,19 +49,22 @@ public class AppActivityController {
         CombinationActivityDO combinationActivity = combinationActivityService.getMatchCombinationActivityBySpuId(spuId);
         if (combinationActivity != null) {
             activityVOList.add(new AppActivityRespVO(combinationActivity.getId(), PromotionTypeEnum.COMBINATION_ACTIVITY.getType(),
-                    combinationActivity.getName(), combinationActivity.getSpuId(), combinationActivity.getStartTime(), combinationActivity.getEndTime()));
+                    MallLanguage.text(combinationActivity.getTranslations(), "name", combinationActivity.getName(), "Group deal"),
+                    combinationActivity.getSpuId(), combinationActivity.getStartTime(), combinationActivity.getEndTime()));
         }
         // 2. 秒杀活动
         SeckillActivityDO seckillActivity = seckillActivityService.getMatchSeckillActivityBySpuId(spuId);
         if (seckillActivity != null) {
             activityVOList.add(new AppActivityRespVO(seckillActivity.getId(), PromotionTypeEnum.SECKILL_ACTIVITY.getType(),
-                    seckillActivity.getName(), seckillActivity.getSpuId(), seckillActivity.getStartTime(), seckillActivity.getEndTime()));
+                    MallLanguage.text(seckillActivity.getTranslations(), "name", seckillActivity.getName(), "Flash sale"),
+                    seckillActivity.getSpuId(), seckillActivity.getStartTime(), seckillActivity.getEndTime()));
         }
         // 3. 砍价活动
         BargainActivityDO bargainActivity = bargainActivityService.getMatchBargainActivityBySpuId(spuId);
         if (bargainActivity != null) {
             activityVOList.add(new AppActivityRespVO(bargainActivity.getId(), PromotionTypeEnum.BARGAIN_ACTIVITY.getType(),
-                    bargainActivity.getName(), bargainActivity.getSpuId(), bargainActivity.getStartTime(), bargainActivity.getEndTime()));
+                    MallLanguage.text(bargainActivity.getTranslations(), "name", bargainActivity.getName(), "Bargain deal"),
+                    bargainActivity.getSpuId(), bargainActivity.getStartTime(), bargainActivity.getEndTime()));
         }
         return success(activityVOList);
     }

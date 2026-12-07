@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.promotion.api.discount.dto;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 限时折扣活动商品 Response DTO
@@ -46,6 +47,8 @@ public class DiscountProductRespDTO {
      * 活动标题
      */
     private String activityName;
+
+    private Map<String, Map<String, String>> translations;
     /**
      * 活动开始时间点
      */

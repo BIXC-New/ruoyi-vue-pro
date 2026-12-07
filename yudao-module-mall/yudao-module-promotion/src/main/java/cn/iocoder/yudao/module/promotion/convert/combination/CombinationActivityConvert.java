@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuRespDTO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.combination.dto.CombinationRecordCreateReqDTO;
 import cn.iocoder.yudao.module.promotion.api.combination.dto.CombinationRecordCreateRespDTO;
 import cn.iocoder.yudao.module.promotion.controller.admin.combination.vo.activity.CombinationActivityCreateReqVO;
@@ -145,15 +146,15 @@ public interface CombinationActivityConvert {
     default List<AppCombinationActivityRespVO> convertAppList(List<CombinationActivityDO> list,
                                                               List<CombinationProductDO> productList,
                                                               List<ProductSpuRespDTO> spuList) {
-        List<AppCombinationActivityRespVO> activityList = BeanUtils.toBean(list, AppCombinationActivityRespVO.class);
         Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
         Map<Long, List<CombinationProductDO>> productMap = convertMultiMap(productList, CombinationProductDO::getActivityId);
-        return CollectionUtils.convertList(activityList, item -> {
-            // 设置 product 信息
+        return CollectionUtils.convertList(list, activity -> {
+            AppCombinationActivityRespVO item = BeanUtils.toBean(activity, AppCombinationActivityRespVO.class);
+            item.setName(MallLanguage.text(activity.getTranslations(), "name", activity.getName(), "Group deal"));
             item.setCombinationPrice(getMinValue(productMap.get(item.getId()), CombinationProductDO::getCombinationPrice));
-            // 设置 SPU 信息
-            findAndThen(spuMap, item.getSpuId(), spu -> item.setSpuName(spu.getName())
-                    .setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
+            findAndThen(spuMap, item.getSpuId(),
+                    spu -> item.setSpuName(MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()))
+                            .setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
             return item;
         });
     }
@@ -169,7 +170,10 @@ public interface CombinationActivityConvert {
     List<AppCombinationActivityDetailRespVO.Product> convertList1(List<CombinationProductDO> products);
 
     default AppCombinationActivityDetailRespVO convert3(CombinationActivityDO combinationActivity, List<CombinationProductDO> products) {
-        return convert2(combinationActivity).setProducts(convertList1(products));
+        return convert2(combinationActivity)
+                .setName(MallLanguage.text(combinationActivity.getTranslations(), "name",
+                        combinationActivity.getName(), "Group deal"))
+                .setProducts(convertList1(products));
     }
 
     List<AppCombinationRecordRespVO> convertList3(List<CombinationRecordDO> records);

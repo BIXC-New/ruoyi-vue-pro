@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -206,6 +207,11 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     @Override
     public DiscountActivityDO getDiscountActivity(Long id) {
         return discountActivityMapper.selectById(id);
+    }
+
+    @Override
+    public List<DiscountActivityDO> getDiscountActivityList(Collection<Long> ids) {
+        return CollUtil.isEmpty(ids) ? Collections.emptyList() : discountActivityMapper.selectByIds(ids);
     }
 
     @Override

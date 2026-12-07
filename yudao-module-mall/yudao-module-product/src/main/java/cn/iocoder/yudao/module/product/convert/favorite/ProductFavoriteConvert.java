@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.product.controller.admin.favorite.vo.ProductFavor
 import cn.iocoder.yudao.module.product.controller.app.favorite.vo.AppFavoriteRespVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.favorite.ProductFavoriteDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -32,7 +33,11 @@ public interface ProductFavoriteConvert {
         Map<Long, ProductSpuDO> spuMap = convertMap(spus, ProductSpuDO::getId);
         for (ProductFavoriteDO favorite : favorites) {
             ProductSpuDO spuDO = spuMap.get(favorite.getSpuId());
-            resultList.add(convert(spuDO, favorite));
+            AppFavoriteRespVO vo = convert(spuDO, favorite);
+            if (spuDO != null) {
+                vo.setSpuName(MallLanguage.productName(spuDO.getTranslations(), spuDO.getName(), spuDO.getId()));
+            }
+            resultList.add(vo);
         }
         return resultList;
     }

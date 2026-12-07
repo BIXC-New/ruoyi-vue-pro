@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 商品 SPU 信息 Response DTO
@@ -25,6 +26,10 @@ public class ProductSpuRespDTO {
      * 商品名称
      */
     private String name;
+    /**
+     * 商城展示译文，按语言和字段存储
+     */
+    private Map<String, Map<String, String>> translations;
 
     /**
      * 商品分类编号

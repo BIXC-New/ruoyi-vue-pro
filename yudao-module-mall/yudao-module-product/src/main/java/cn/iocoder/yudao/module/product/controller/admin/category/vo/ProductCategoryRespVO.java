@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 商品分类 Response VO")
 @Data
@@ -17,6 +18,9 @@ public class ProductCategoryRespVO {
 
     @Schema(description = "分类名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "办公文具")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "移动端分类图", requiredMode = Schema.RequiredMode.REQUIRED)
     private String picUrl;

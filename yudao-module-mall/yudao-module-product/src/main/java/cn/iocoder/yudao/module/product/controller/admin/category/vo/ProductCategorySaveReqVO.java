@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.Map;
+
 @Schema(description = "管理后台 - 商品分类新增/更新 Request VO")
 @Data
 public class ProductCategorySaveReqVO {
@@ -19,6 +21,9 @@ public class ProductCategorySaveReqVO {
     @Schema(description = "分类名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "办公文具")
     @NotBlank(message = "分类名称不能为空")
     private String name;
+
+    @Schema(description = "商城展示译文，按语言和字段存储")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "移动端分类图", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "移动端分类图不能为空")

@@ -77,7 +77,7 @@ public class TradeDiscountActivityPriceCalculator implements TradePriceCalculato
                 TradePriceCalculatorHelper.addPromotion(result, orderItem,
                         discountProduct.getActivityId(), discountProduct.getActivityName(), PromotionTypeEnum.DISCOUNT_ACTIVITY.getType(),
                         StrUtil.format("限时折扣：省 {} 元", formatPrice(discountPrice)),
-                        discountPrice);
+                        discountPrice).setTranslations(discountProduct.getTranslations());
                 // 更新 SKU 优惠金额
                 orderItem.setDiscountPrice(orderItem.getDiscountPrice() + discountPrice);
             } else {

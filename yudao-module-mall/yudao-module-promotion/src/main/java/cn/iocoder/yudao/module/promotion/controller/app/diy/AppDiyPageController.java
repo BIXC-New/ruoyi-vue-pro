@@ -2,9 +2,12 @@ package cn.iocoder.yudao.module.promotion.controller.app.diy;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.diy.vo.AppDiyPagePropertyRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
+import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
+import cn.iocoder.yudao.module.promotion.util.DiyTranslations;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,7 +36,19 @@ public class AppDiyPageController {
     @PermitAll
     public CommonResult<AppDiyPagePropertyRespVO> getDiyPage(@RequestParam("id") Long id) {
         DiyPageDO diyPage = diyPageService.getDiyPage(id);
-        return success(BeanUtils.toBean(diyPage, AppDiyPagePropertyRespVO.class));
+        if (diyPage == null) {
+            return success(null);
+        }
+        String fallbackName = "Store Page";
+        if (DiyPageEnum.INDEX.getName().equals(diyPage.getName())) {
+            fallbackName = "Home";
+        } else if (DiyPageEnum.MY.getName().equals(diyPage.getName())) {
+            fallbackName = "My Account";
+        }
+        AppDiyPagePropertyRespVO response = BeanUtils.toBean(diyPage, AppDiyPagePropertyRespVO.class);
+        response.setName(MallLanguage.text(diyPage.getTranslations(), "name", diyPage.getName(), fallbackName));
+        response.setProperty(DiyTranslations.property(diyPage.getTranslations(), diyPage.getProperty()));
+        return success(response);
     }
 
 }

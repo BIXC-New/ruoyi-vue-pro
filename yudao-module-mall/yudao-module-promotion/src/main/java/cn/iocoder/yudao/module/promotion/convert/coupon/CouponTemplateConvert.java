@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.promotion.convert.coupon;
 
 import cn.hutool.core.map.MapUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.admin.coupon.vo.template.CouponTemplateCreateReqVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.coupon.vo.template.CouponTemplatePageReqVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.coupon.vo.template.CouponTemplateRespVO;
@@ -35,27 +37,23 @@ public interface CouponTemplateConvert {
 
     CouponTemplatePageReqVO convert(AppCouponTemplatePageReqVO pageReqVO, List<Integer> canTakeTypes, Integer productScope, Long productScopeValue);
 
-    PageResult<AppCouponTemplateRespVO> convertAppPage(PageResult<CouponTemplateDO> pageResult);
+    AppCouponTemplateRespVO convertApp(CouponTemplateDO template);
 
-    List<AppCouponTemplateRespVO> convertAppList(List<CouponTemplateDO> list);
+    default AppCouponTemplateRespVO convertApp(CouponTemplateDO template, Map<Long, Boolean> userCanTakeMap) {
+        AppCouponTemplateRespVO response = convertApp(template);
+        response.setName(MallLanguage.text(template.getTranslations(), "name", template.getName(), "Coupon"));
+        response.setDescription(MallLanguage.text(template.getTranslations(), "description", template.getDescription()));
+        response.setCanTake(MapUtil.getBool(userCanTakeMap, template.getId(), false));
+        return response;
+    }
 
-    default PageResult<AppCouponTemplateRespVO> convertAppPage(PageResult<CouponTemplateDO> pageResult, Map<Long, Boolean> userCanTakeMap) {
-        PageResult<AppCouponTemplateRespVO> result = convertAppPage(pageResult);
-        copyTo(result.getList(), userCanTakeMap);
-        return result;
+    default PageResult<AppCouponTemplateRespVO> convertAppPage(PageResult<CouponTemplateDO> pageResult,
+                                                             Map<Long, Boolean> userCanTakeMap) {
+        return new PageResult<>(convertAppList(pageResult.getList(), userCanTakeMap), pageResult.getTotal());
     }
 
     default List<AppCouponTemplateRespVO> convertAppList(List<CouponTemplateDO> list, Map<Long, Boolean> userCanTakeMap) {
-        List<AppCouponTemplateRespVO> result = convertAppList(list);
-        copyTo(result, userCanTakeMap);
-        return result;
-    }
-
-    default void copyTo(List<AppCouponTemplateRespVO> list, Map<Long, Boolean> userCanTakeMap) {
-        for (AppCouponTemplateRespVO template : list) {
-            // 检查已领取数量是否超过限领数量
-            template.setCanTake(MapUtil.getBool(userCanTakeMap, template.getId(), false));
-        }
+        return CollectionUtils.convertList(list, template -> convertApp(template, userCanTakeMap));
     }
 
     List<CouponTemplateRespVO> convertList(List<CouponTemplateDO> list);

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 @Schema(description = "管理后台 - 积分商城活动新增/修改 Request VO")
 @Data
@@ -20,6 +21,9 @@ public class PointActivitySaveReqVO {
 
     @Schema(description = "备注", example = "你说的对")
     private String remark;
+
+    @Schema(description = "App 多语言译文")
+    private Map<String, Map<String, String>> translations;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "排序不能为空")

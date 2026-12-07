@@ -130,6 +130,16 @@ public interface CouponService {
     List<CouponDO> getCouponList(Long userId, Integer status);
 
     /**
+     * 按编号批量查询指定用户的优惠券。
+     */
+    List<CouponDO> getCouponListByIds(Collection<Long> couponIds, Long userId);
+
+    /**
+     * 以模板译文为已领取的优惠券提供 App 展示名称。
+     */
+    Map<Long, String> getAppCouponNames(List<CouponDO> coupons);
+
+    /**
      * 统计会员领取优惠券的数量
      *
      * @param templateIds 优惠券模板编号列表

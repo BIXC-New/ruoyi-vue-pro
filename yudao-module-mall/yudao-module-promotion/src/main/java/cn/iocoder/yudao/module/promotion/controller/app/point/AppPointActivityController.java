@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.admin.point.vo.activity.PointActivityPageReqVO;
 import cn.iocoder.yudao.module.promotion.controller.app.point.vo.AppPointActivityDetailRespVO;
 import cn.iocoder.yudao.module.promotion.controller.app.point.vo.AppPointActivityPageReqVO;
@@ -79,6 +80,7 @@ public class AppPointActivityController {
         PointProductDO minProduct = getMinObject(products, PointProductDO::getPoint);
         assert minProduct != null;
         AppPointActivityDetailRespVO respVO = BeanUtils.toBean(activity, AppPointActivityDetailRespVO.class)
+                .setRemark(MallLanguage.text(activity.getTranslations(), "remark", activity.getRemark()))
                 .setProducts(BeanUtils.toBean(products, AppPointActivityDetailRespVO.Product.class))
                 .setPoint(minProduct.getPoint()).setPrice(minProduct.getPrice());
         return success(respVO);
@@ -113,7 +115,8 @@ public class AppPointActivityController {
             assert minProduct != null;
             activity.setPoint(minProduct.getPoint()).setPrice(minProduct.getPrice());
             findAndThen(spuMap, activity.getSpuId(),
-                    spu -> activity.setSpuName(spu.getName()).setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
+                    spu -> activity.setSpuName(MallLanguage.productName(spu.getTranslations(), spu.getName(), spu.getId()))
+                            .setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
         });
         return result;
     }

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS `product_sku` (
 CREATE TABLE IF NOT EXISTS `product_spu` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '商品 SPU 编号，自增',
     `name` varchar(128) NOT NULL COMMENT '商品名称',
+    `translations` text DEFAULT NULL,
     `keyword` varchar(256) NOT NULL COMMENT '关键字',
     `introduction` varchar(256) NOT NULL COMMENT '商品简介',
     `description` text NOT NULL COMMENT '商品详情',
@@ -59,6 +60,7 @@ CREATE TABLE IF NOT EXISTS `product_category` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类编号',
     `parent_id` bigint NOT NULL COMMENT '父分类编号',
     `name` varchar(255) NOT NULL COMMENT '分类名称',
+    `translations` text DEFAULT NULL,
     `pic_url` varchar(255) NOT NULL COMMENT '移动端分类图',
     `big_pic_url` varchar(255) DEFAULT NULL COMMENT 'PC 端分类图',
     `sort` int DEFAULT '0' COMMENT '分类排序',
@@ -75,6 +77,7 @@ CREATE TABLE IF NOT EXISTS `product_category` (
 CREATE TABLE IF NOT EXISTS `product_brand` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '品牌编号',
     `name` varchar(255) NOT NULL COMMENT '品牌名称',
+    `translations` text DEFAULT NULL,
     `pic_url` varchar(255) NOT NULL COMMENT '品牌图片',
     `sort` int DEFAULT '0' COMMENT '品牌排序',
     `description` varchar(1024) DEFAULT NULL COMMENT '品牌描述',
@@ -91,6 +94,7 @@ CREATE TABLE IF NOT EXISTS `product_brand` (
 CREATE TABLE IF NOT EXISTS `product_property` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
     `name` varchar(64) DEFAULT NULL COMMENT '规格名称',
+    `translations` text DEFAULT NULL,
     `status` tinyint DEFAULT NULL COMMENT '状态： 0 开启 ，1 禁用',
     "creator" varchar(64) DEFAULT '',
     "create_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -106,6 +110,7 @@ CREATE TABLE IF NOT EXISTS `product_property_value` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
     `property_id` bigint DEFAULT NULL COMMENT '规格键id',
     `name` varchar(128) DEFAULT NULL COMMENT '规格值名字',
+    `translations` text DEFAULT NULL,
     `status` tinyint DEFAULT NULL COMMENT '状态： 1 开启 ，2 禁用',
     "creator" varchar(64) DEFAULT '',
     "create_time" timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,

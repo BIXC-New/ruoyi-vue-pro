@@ -65,6 +65,8 @@ public interface DiscountActivityService {
      */
     DiscountActivityDO getDiscountActivity(Long id);
 
+    List<DiscountActivityDO> getDiscountActivityList(Collection<Long> ids);
+
     /**
      * 获得限时折扣活动分页
      *

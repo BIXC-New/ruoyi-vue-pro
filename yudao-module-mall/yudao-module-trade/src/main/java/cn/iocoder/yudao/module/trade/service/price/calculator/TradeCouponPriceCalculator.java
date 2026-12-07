@@ -19,6 +19,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -104,23 +105,28 @@ public class TradeCouponPriceCalculator implements TradePriceCalculator {
             TradePriceCalculateRespBO.Coupon matchCoupon = BeanUtils.toBean(coupon, TradePriceCalculateRespBO.Coupon.class);
             // 1.1 优惠劵未到使用时间
             if (LocalDateTimeUtils.afterNow(coupon.getValidStartTime())) {
-                return matchCoupon.setMatch(false).setMismatchReason("优惠劵未到使用时间");
+                return matchCoupon.setMatch(false).setMismatchReason("优惠劵未到使用时间")
+                        .setEnglishMismatchReason("This coupon is not active yet.");
             }
             // 1.2 优惠劵没有匹配的商品
             List<TradePriceCalculateRespBO.OrderItem> orderItems = filterMatchCouponOrderItems(result, coupon);
             if (CollUtil.isEmpty(orderItems)) {
-                return matchCoupon.setMatch(false).setMismatchReason("优惠劵没有匹配的商品");
+                return matchCoupon.setMatch(false).setMismatchReason("优惠劵没有匹配的商品")
+                        .setEnglishMismatchReason("This coupon does not apply to these items.");
             }
             // 1.3 差 %1$,.2f 元可用优惠劵
             Integer totalPayPrice = TradePriceCalculatorHelper.calculateTotalPayPrice(orderItems);
             if (totalPayPrice < coupon.getUsePrice()) {
+                double remainingAmount = (coupon.getUsePrice() - totalPayPrice) / 100D;
                 return matchCoupon.setMatch(false)
-                        .setMismatchReason(String.format("差 %1$,.2f 元可用优惠劵", (coupon.getUsePrice() - totalPayPrice) / 100D));
+                        .setMismatchReason(String.format("差 %1$,.2f 元可用优惠劵", remainingAmount))
+                        .setEnglishMismatchReason(String.format(Locale.ROOT, "Spend CNY %,.2f more to use this coupon.", remainingAmount));
             }
             // 1.4 优惠金额超过订单金额
             Integer couponPrice = getCouponPrice(coupon, totalPayPrice);
             if (couponPrice >= totalPayPrice) {
-                return matchCoupon.setMatch(false).setMismatchReason("优惠金额超过订单金额");
+                return matchCoupon.setMatch(false).setMismatchReason("优惠金额超过订单金额")
+                        .setEnglishMismatchReason("The coupon discount exceeds the order total.");
             }
 
             // 2. 满足条件

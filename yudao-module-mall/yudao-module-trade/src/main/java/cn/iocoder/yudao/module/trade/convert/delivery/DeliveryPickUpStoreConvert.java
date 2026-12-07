@@ -4,14 +4,17 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
 import cn.iocoder.yudao.framework.ip.core.utils.AreaUtils;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.pickup.DeliveryPickUpStoreCreateReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.pickup.DeliveryPickUpStoreRespVO;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.pickup.DeliveryPickUpStoreSimpleRespVO;
 import cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.pickup.DeliveryPickUpStoreUpdateReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.delivery.vo.pickup.AppDeliveryPickUpStoreRespVO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryPickUpStoreDO;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
@@ -54,5 +57,15 @@ public interface DeliveryPickUpStoreConvert {
     }
     @Mapping(source = "areaId", target = "areaName", qualifiedByName = "convertAreaIdToAreaName")
     AppDeliveryPickUpStoreRespVO convert03(DeliveryPickUpStoreDO bean);
+
+    @AfterMapping
+    default void localizeAppStore(DeliveryPickUpStoreDO source, @MappingTarget AppDeliveryPickUpStoreRespVO target) {
+        target.setName(MallLanguage.text(source.getTranslations(), "name", source.getName(),
+                "Pickup store #" + source.getId()));
+        target.setIntroduction(MallLanguage.text(source.getTranslations(), "introduction", source.getIntroduction()));
+        target.setAreaName(MallLanguage.text(source.getTranslations(), "areaName", target.getAreaName(), ""));
+        target.setDetailAddress(MallLanguage.text(source.getTranslations(), "detailAddress", source.getDetailAddress(),
+                "Address unavailable"));
+    }
 
 }

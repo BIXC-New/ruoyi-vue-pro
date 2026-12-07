@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.api.category.ProductCategoryApi;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.reward.dto.RewardActivityMatchRespDTO;
 import cn.iocoder.yudao.module.promotion.controller.admin.reward.vo.RewardActivityBaseVO;
 import cn.iocoder.yudao.module.promotion.controller.admin.reward.vo.RewardActivityCreateReqVO;
@@ -231,7 +232,9 @@ public class RewardActivityServiceImpl implements RewardActivityService {
             // 3.2 设置每个 Rule 的描述
             activityDTO.setRules(convertList(activity.getRules(), rule ->
                     BeanUtils.toBean(rule, RewardActivityMatchRespDTO.Rule.class)
-                            .setDescription(getRewardActivityRuleDescription(activityDTO.getConditionType(), rule))));
+                            .setDescription(getRewardActivityRuleDescription(activityDTO.getConditionType(), rule))
+                            .setEnglishDescription(getRewardActivityRuleDescription(
+                                    activityDTO.getConditionType(), rule, MallLanguage.ENGLISH))));
             return activityDTO;
         });
     }

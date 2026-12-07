@@ -65,7 +65,9 @@ public class TradeRewardActivityPriceCalculator implements TradePriceCalculator 
         if (rule == null) {
             TradePriceCalculatorHelper.addNotMatchPromotion(result, orderItems,
                     rewardActivity.getId(), rewardActivity.getName(), PromotionTypeEnum.REWARD_ACTIVITY.getType(),
-                    "满减送：" + rewardActivity.getRules().get(0).getDescription());
+                    "满减送：" + rewardActivity.getRules().get(0).getDescription())
+                    .setTranslations(rewardActivity.getTranslations())
+                    .setEnglishDescription(rewardActivity.getRules().get(0).getEnglishDescription());
             return;
         }
 
@@ -84,7 +86,8 @@ public class TradeRewardActivityPriceCalculator implements TradePriceCalculator 
         TradePriceCalculatorHelper.addPromotion(result, orderItems,
                 rewardActivity.getId(), rewardActivity.getName(), PromotionTypeEnum.REWARD_ACTIVITY.getType(),
                 StrUtil.format("满减送：省 {} 元", formatPrice(rule.getDiscountPrice())),
-                divideDiscountPrices);
+                divideDiscountPrices).setTranslations(rewardActivity.getTranslations())
+                .setEnglishDescription(rule.getEnglishDescription());
         // 3.3 更新 SKU 优惠金额
         for (int i = 0; i < orderItems.size(); i++) {
             TradePriceCalculateRespBO.OrderItem orderItem = orderItems.get(i);

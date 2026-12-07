@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.trade.controller.app.cart;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.trade.controller.app.base.TradeAppProductLocalizer;
 import cn.iocoder.yudao.module.trade.controller.app.cart.vo.*;
 import cn.iocoder.yudao.module.trade.service.cart.CartService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -28,6 +30,8 @@ public class AppCartController {
 
     @Resource
     private CartService cartService;
+    @Resource
+    private TradeAppProductLocalizer productLocalizer;
 
     @PostMapping("/add")
     @Operation(summary = "添加购物车商品")
@@ -73,7 +77,14 @@ public class AppCartController {
     @GetMapping("/list")
     @Operation(summary = "查询用户的购物车列表")
     public CommonResult<AppCartListRespVO> getCartList() {
-        return success(cartService.getCartList(getLoginUserId()));
+        AppCartListRespVO result = cartService.getCartList(getLoginUserId());
+        List<AppCartListRespVO.Cart> carts = new ArrayList<>(result.getValidList());
+        carts.addAll(result.getInvalidList());
+        productLocalizer.localize(carts, cart -> cart.getSpu() == null ? null : cart.getSpu().getId(),
+                cart -> cart.getSpu() == null ? null : cart.getSpu().getName(),
+                (cart, name) -> cart.getSpu().setName(name),
+                cart -> cart.getSku() == null ? null : cart.getSku().getProperties());
+        return success(result);
     }
 
 }

@@ -254,7 +254,7 @@ public class CombinationRecordServiceImpl implements CombinationRecordService {
         KeyValue<CombinationActivityDO, CombinationProductDO> keyValue = validateCombinationRecord(userId, activityId,
                 headId, skuId, count);
         return new CombinationValidateJoinRespDTO().setActivityId(keyValue.getKey().getId())
-                .setName(keyValue.getKey().getName()).setCombinationPrice(keyValue.getValue().getCombinationPrice());
+                .setName(keyValue.getKey().getName()).setTranslations(keyValue.getKey().getTranslations()).setCombinationPrice(keyValue.getValue().getCombinationPrice());
     }
 
     @Override
