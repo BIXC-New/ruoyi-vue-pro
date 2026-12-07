@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.trade.service.price;
 import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.api.coupon.CouponApi;
 import cn.iocoder.yudao.module.promotion.enums.common.PromotionTypeEnum;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryMessages;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +40,7 @@ public class TradeAppCheckoutLocalizer {
         if (!MallLanguage.ENGLISH.equals(MallLanguage.current())) {
             return;
         }
+        checkout.setLocalDeliveryUnavailableReason(LocalDeliveryMessages.localize(checkout.getLocalDeliveryUnavailableReason()));
         Map<Long, String> couponNames = Collections.emptyMap();
         if (checkout.getCoupons() != null && !checkout.getCoupons().isEmpty()) {
             couponNames = couponApi.getAppCouponNames(

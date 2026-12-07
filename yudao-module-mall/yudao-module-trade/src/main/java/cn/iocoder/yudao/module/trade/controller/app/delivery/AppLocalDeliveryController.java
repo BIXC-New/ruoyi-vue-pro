@@ -2,11 +2,13 @@ package cn.iocoder.yudao.module.trade.controller.app.delivery;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Coordinates;
+import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryMessages;
 import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryCheckoutService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -34,17 +36,21 @@ public class AppLocalDeliveryController {
     @Operation(summary = "按当前位置预判商品的同城配送范围")
     public CommonResult<String> preview(@RequestBody PreviewRequest request) {
         if (request.spuId() == null || request.latitude() == null || request.longitude() == null) {
-            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "缺少商品或位置信息");
+            throw LocalDeliveryMessages.localizeException(exception(DELIVERY_LOCAL_UNAVAILABLE, "缺少商品或位置信息"));
         }
         Coordinates position = new Coordinates(request.latitude(), request.longitude());
         if (!position.isValid()) {
-            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "当前位置无效");
+            throw LocalDeliveryMessages.localizeException(exception(DELIVERY_LOCAL_UNAVAILABLE, "当前位置无效"));
         }
         ProductSpuRespDTO product = productSpuApi.validateSpuList(List.of(request.spuId())).get(0);
         if (!CollUtil.contains(product.getDeliveryTypes(), DeliveryTypeEnum.LOCAL.getType())) {
-            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "商品未启用同城配送");
+            throw LocalDeliveryMessages.localizeException(exception(DELIVERY_LOCAL_UNAVAILABLE, "商品未启用同城配送"));
         }
-        return success(checkoutService.preview(product.getLocalDeliveryStoreId(), position));
+        try {
+            return success(LocalDeliveryMessages.localize(checkoutService.preview(product.getLocalDeliveryStoreId(), position)));
+        } catch (ServiceException ex) {
+            throw LocalDeliveryMessages.localizeException(ex);
+        }
     }
 
     public record PreviewRequest(Long spuId, Double latitude, Double longitude) {
