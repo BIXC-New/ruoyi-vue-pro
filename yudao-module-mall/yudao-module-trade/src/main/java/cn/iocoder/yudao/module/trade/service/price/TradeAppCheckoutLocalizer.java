@@ -37,7 +37,7 @@ public class TradeAppCheckoutLocalizer {
     private CouponApi couponApi;
 
     public void localize(TradePriceCalculateRespBO checkout, Long userId) {
-        if (!MallLanguage.ENGLISH.equals(MallLanguage.current())) {
+        if (MallLanguage.CHINESE.equals(MallLanguage.current())) {
             return;
         }
         checkout.setLocalDeliveryUnavailableReason(LocalDeliveryMessages.localize(checkout.getLocalDeliveryUnavailableReason()));
@@ -47,7 +47,9 @@ public class TradeAppCheckoutLocalizer {
                     convertSet(checkout.getCoupons(), TradePriceCalculateRespBO.Coupon::getId), userId);
             for (TradePriceCalculateRespBO.Coupon coupon : checkout.getCoupons()) {
                 coupon.setName(couponNames.getOrDefault(coupon.getId(), "Coupon"));
-                coupon.setMismatchReason(coupon.getEnglishMismatchReason());
+                if (MallLanguage.ENGLISH.equals(MallLanguage.current())) {
+                    coupon.setMismatchReason(coupon.getEnglishMismatchReason());
+                }
             }
         }
         if (checkout.getPromotions() != null) {

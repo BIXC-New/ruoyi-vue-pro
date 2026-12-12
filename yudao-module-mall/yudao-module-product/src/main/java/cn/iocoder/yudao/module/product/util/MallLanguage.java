@@ -19,6 +19,9 @@ public final class MallLanguage {
     public static final String ENGLISH = "en";
     public static final String CHINESE = "zh-CN";
 
+    public static final String SUPPORTED_PATTERN = "zh-CN|en|ja|fr";
+    private static final Pattern SUPPORTED = Pattern.compile(SUPPORTED_PATTERN);
+
     public static final String OVERRIDE_HEADER = "X-Mall-Language";
 
     private static final String REQUEST_LOCALE = MallLanguage.class.getName() + ".locale";
@@ -50,7 +53,7 @@ public final class MallLanguage {
     }
 
     public static boolean isSupported(String locale) {
-        return CHINESE.equals(locale) || ENGLISH.equals(locale);
+        return locale != null && SUPPORTED.matcher(locale).matches();
     }
 
     public interface DefaultLocaleProvider {
@@ -72,8 +75,8 @@ public final class MallLanguage {
                 if ("zh".equals(language)) {
                     return CHINESE;
                 }
-                if (ENGLISH.equals(language)) {
-                    return ENGLISH;
+                if (isSupported(language)) {
+                    return language;
                 }
             }
         } catch (IllegalArgumentException ignored) {
@@ -101,12 +104,12 @@ public final class MallLanguage {
         if (CHINESE.equals(language)) {
             return original;
         }
-        Map<String, String> fields = translations == null ? null : translations.get(ENGLISH);
+        Map<String, String> fields = translations == null ? null : translations.get(language);
         String translated = fields == null ? null : fields.get(field);
         if (StrUtil.isNotBlank(translated)) {
             return translated;
         }
-        if (StrUtil.isNotBlank(original) && !HAN.matcher(original).find()) {
+        if (StrUtil.isNotBlank(original) && (!ENGLISH.equals(language) || !HAN.matcher(original).find())) {
             return original;
         }
         return fallback;

@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.product.util.MallLanguage;
 import java.util.Map;
 
 /**
- * 商城装修按语言保存完整配置，避免把中文区块混入英文页面。
+ * 商城装修按语言保存完整配置，未配置的新语言沿用原页面。
  */
 public final class DiyTranslations {
 
@@ -15,7 +15,7 @@ public final class DiyTranslations {
 
     public static String property(Map<String, Map<String, String>> translations, String original) {
         return MallLanguage.text(translations, "property",
-                MallLanguage.CHINESE.equals(MallLanguage.current()) ? original : null, "{}");
+                MallLanguage.ENGLISH.equals(MallLanguage.current()) ? null : original, "{}");
     }
 
     public static boolean isValidPropertyUpdate(String original, Map<String, Map<String, String>> translations) {

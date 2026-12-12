@@ -99,13 +99,14 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
             if (MallLanguage.CHINESE.equals(MallLanguage.current())) {
                 query.like(ProductSpuDO::getName, pageReqVO.getKeyword());
             } else {
-                // 搜索使用与英文展示相同的商品名称和回退规则。
+                // 搜索使用与当前语言展示相同的商品名称和回退规则。
                 query.apply("LOWER(CASE "
-                                + "WHEN JSON_TYPE(JSON_EXTRACT(translations, '$.en.name')) = 'STRING' "
-                                + "AND JSON_UNQUOTE(JSON_EXTRACT(translations, '$.en.name')) REGEXP '[^[:space:]]' "
-                                + "THEN JSON_UNQUOTE(JSON_EXTRACT(translations, '$.en.name')) "
-                                + "WHEN name NOT REGEXP {0} THEN name ELSE CONCAT('Product #', id) END) LIKE LOWER({1})",
-                        "\\p{Han}", "%" + pageReqVO.getKeyword() + "%");
+                                + "WHEN JSON_TYPE(JSON_EXTRACT(translations, {2})) = 'STRING' "
+                                + "AND JSON_UNQUOTE(JSON_EXTRACT(translations, {2})) REGEXP '[^[:space:]]' "
+                                + "THEN JSON_UNQUOTE(JSON_EXTRACT(translations, {2})) "
+                                + "WHEN {3} <> 'en' OR name NOT REGEXP {0} THEN name ELSE CONCAT('Product #', id) END) LIKE LOWER({1})",
+                        "\\p{Han}", "%" + pageReqVO.getKeyword() + "%",
+                        "$." + MallLanguage.current() + ".name", MallLanguage.current());
             }
         }
         // 上架状态 且有库存

@@ -18,39 +18,45 @@ import java.util.Objects;
  */
 public final class TradeAppAfterSaleReasons {
 
-    private static final String OTHER = "Other";
+    private static final String other() {
+        return switch (MallLanguage.current()) {
+            case "ja" -> "その他";
+            case "fr" -> "Autre";
+            default -> "Other";
+        };
+    }
 
     private TradeAppAfterSaleReasons() {
     }
 
-    public static List<String> englishChoices(TradeConfigDO config, Integer way) {
-        Map<String, String> labels = getEnglishLabels(config, way);
+    public static List<String> localizedChoices(TradeConfigDO config, Integer way) {
+        Map<String, String> labels = getLabels(config, way);
         LinkedHashSet<String> choices = new LinkedHashSet<>(labels.values());
         if (choices.remove(null) || choices.isEmpty()) {
-            choices.add(OTHER);
+            choices.add(other());
         }
         return new ArrayList<>(choices);
     }
 
     public static String originalReason(TradeConfigDO config, Integer way, String chosen) {
-        Map<String, String> labels = getEnglishLabels(config, way);
+        Map<String, String> labels = getLabels(config, way);
         for (Map.Entry<String, String> entry : labels.entrySet()) {
             if (Objects.equals(chosen, entry.getValue())) {
                 return entry.getKey();
             }
         }
-        return OTHER.equals(chosen) ? "其他" : chosen;
+        return other().equals(chosen) ? "其他" : chosen;
     }
 
-    public static String englishReason(TradeConfigDO config, Integer way, String original) {
-        Map<String, String> labels = getEnglishLabels(config, way);
+    public static String localizedReason(TradeConfigDO config, Integer way, String original) {
+        Map<String, String> labels = getLabels(config, way);
         if (labels.containsKey(original)) {
-            return StrUtil.blankToDefault(labels.get(original), OTHER);
+            return StrUtil.blankToDefault(labels.get(original), other());
         }
-        return "其他".equals(original) ? OTHER : original;
+        return "其他".equals(original) ? other() : original;
     }
 
-    private static Map<String, String> getEnglishLabels(TradeConfigDO config, Integer way) {
+    private static Map<String, String> getLabels(TradeConfigDO config, Integer way) {
         if (config == null) {
             return Collections.emptyMap();
         }
@@ -60,12 +66,12 @@ public final class TradeAppAfterSaleReasons {
             return Collections.emptyMap();
         }
         Map<String, Map<String, Map<String, String>>> translations = config.getAfterSaleReasonTranslations();
-        Map<String, Map<String, String>> english = translations == null ? null : translations.get(MallLanguage.ENGLISH);
-        Map<String, String> localizedReasons = english == null ? null : english.get(refundOnly ? "refund" : "return");
+        Map<String, Map<String, String>> localized = translations == null ? null : translations.get(MallLanguage.current());
+        Map<String, String> localizedReasons = localized == null ? null : localized.get(refundOnly ? "refund" : "return");
         Map<String, String> labels = new LinkedHashMap<>();
         for (String reason : reasons) {
             labels.put(reason, MallLanguage.text(localizedReasons == null ? null
-                    : Collections.singletonMap(MallLanguage.ENGLISH, localizedReasons), reason, reason));
+                    : Collections.singletonMap(MallLanguage.current(), localizedReasons), reason, reason));
         }
         return labels;
     }

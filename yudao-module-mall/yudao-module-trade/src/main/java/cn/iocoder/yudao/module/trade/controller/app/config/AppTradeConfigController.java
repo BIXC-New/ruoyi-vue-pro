@@ -54,9 +54,9 @@ public class AppTradeConfigController {
     public CommonResult<AppTradeConfigRespVO> getTradeConfig() {
         TradeConfigDO config = ObjUtil.defaultIfNull(tradeConfigService.getTradeConfig(), new TradeConfigDO());
         AppTradeConfigRespVO result = TradeConfigConvert.INSTANCE.convert02(config).setTencentLbsKey(tencentLbsKey);
-        if (MallLanguage.ENGLISH.equals(MallLanguage.current())) {
-            result.setAfterSaleRefundReasons(TradeAppAfterSaleReasons.englishChoices(config, AfterSaleWayEnum.REFUND.getWay()));
-            result.setAfterSaleReturnReasons(TradeAppAfterSaleReasons.englishChoices(config, AfterSaleWayEnum.RETURN_AND_REFUND.getWay()));
+        if (!MallLanguage.CHINESE.equals(MallLanguage.current())) {
+            result.setAfterSaleRefundReasons(TradeAppAfterSaleReasons.localizedChoices(config, AfterSaleWayEnum.REFUND.getWay()));
+            result.setAfterSaleReturnReasons(TradeAppAfterSaleReasons.localizedChoices(config, AfterSaleWayEnum.RETURN_AND_REFUND.getWay()));
         }
         return success(result);
     }

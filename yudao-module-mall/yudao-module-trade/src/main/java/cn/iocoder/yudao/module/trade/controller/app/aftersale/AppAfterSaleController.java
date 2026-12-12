@@ -66,17 +66,17 @@ public class AppAfterSaleController {
     private void localizeAfterSales(List<AppAfterSaleRespVO> items) {
         productLocalizer.localize(items, AppAfterSaleRespVO::getSpuId, AppAfterSaleRespVO::getSpuName,
                 AppAfterSaleRespVO::setSpuName, AppAfterSaleRespVO::getProperties);
-        if (MallLanguage.ENGLISH.equals(MallLanguage.current()) && !items.isEmpty()) {
+        if (!MallLanguage.CHINESE.equals(MallLanguage.current()) && !items.isEmpty()) {
             TradeConfigDO config = tradeConfigService.getTradeConfig();
             items.forEach(item -> item.setApplyReason(
-                    TradeAppAfterSaleReasons.englishReason(config, item.getWay(), item.getApplyReason())));
+                    TradeAppAfterSaleReasons.localizedReason(config, item.getWay(), item.getApplyReason())));
         }
     }
 
     @PostMapping(value = "/create")
     @Operation(summary = "申请售后")
     public CommonResult<Long> createAfterSale(@Valid @RequestBody AppAfterSaleCreateReqVO createReqVO) {
-        if (MallLanguage.ENGLISH.equals(MallLanguage.current())) {
+        if (!MallLanguage.CHINESE.equals(MallLanguage.current())) {
             createReqVO.setApplyReason(TradeAppAfterSaleReasons.originalReason(
                     tradeConfigService.getTradeConfig(), createReqVO.getWay(), createReqVO.getApplyReason()));
         }
