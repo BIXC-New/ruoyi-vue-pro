@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.product.service.source;
 
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuImportReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuImportRespVO;
+import cn.iocoder.yudao.module.product.dal.dataobject.source.ProductSourcePlatformDO;
+import cn.iocoder.yudao.module.product.framework.source.model.ProductSourceNormalizedProduct;
 import jakarta.validation.Valid;
 
 /**
@@ -16,5 +18,8 @@ public interface ProductSourceImportService {
      * @return 标准化商品预览数据
      */
     ProductSpuImportRespVO importPreview(@Valid ProductSpuImportReqVO reqVO);
+
+    ProductSpuImportRespVO buildPreview(ProductSourcePlatformDO platform,
+                                        ProductSourceNormalizedProduct normalized, boolean downloadImages);
 
 }

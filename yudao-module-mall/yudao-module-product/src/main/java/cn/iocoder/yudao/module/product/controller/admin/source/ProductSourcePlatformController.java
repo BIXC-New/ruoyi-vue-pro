@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.product.controller.admin.source.vo.ProductSourceP
 import cn.iocoder.yudao.module.product.dal.dataobject.source.ProductSourcePlatformDO;
 import cn.iocoder.yudao.module.product.service.source.ProductSourcePlatformService;
 import cn.iocoder.yudao.module.product.service.source.ProductSourcePlatformServiceImpl;
+import cn.iocoder.yudao.module.product.service.source.SourcePlatformInspector;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,6 +34,16 @@ public class ProductSourcePlatformController {
 
     @Resource
     private ProductSourcePlatformService platformService;
+
+    @Resource
+    private SourcePlatformInspector inspector;
+
+    @GetMapping("/inspect")
+    @Operation(summary = "本地检查货源平台配置与可用实现")
+    @PreAuthorize("@ss.hasPermission('product:source-platform:query')")
+    public CommonResult<SourcePlatformInspector.Report> inspect(@RequestParam("id") Long id) {
+        return success(inspector.inspect(platformService.validatePlatformExists(id)));
+    }
 
     @PostMapping("/create")
     @Operation(summary = "创建第三方货源平台配置")

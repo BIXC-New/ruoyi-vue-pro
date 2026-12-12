@@ -16,6 +16,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -65,15 +66,24 @@ public class CrawlerProductSourceFetcher implements ProductSourceFetcher {
                     SourcePayloadJsonUtils.firstText(extra, "userAgent"), DEFAULT_USER_AGENT);
             int timeoutMs = Objects.requireNonNullElse(
                     SourcePayloadJsonUtils.firstInt(extra, "timeoutMs"), 15000);
+            JsonNode headers = SourcePayloadJsonUtils.getByPath(extra, "headers");
+            // Cookie 和自定义请求头只能发到管理员配置的站点。
+            if (StrUtil.isNotBlank(config.getCookie()) || (headers != null && !headers.isEmpty())) {
+                URI site = SourceUrlValidator.validateHttpUrlSyntax(config.getBaseUrl());
+                URI target = URI.create(sourceUrl);
+                if (!site.getScheme().equalsIgnoreCase(target.getScheme())
+                        || !site.getHost().equalsIgnoreCase(target.getHost()) || site.getPort() != target.getPort()) {
+                    throw exception(SOURCE_FETCH_FAILED, "带凭据的请求必须与平台站点同源");
+                }
+            }
             Connection conn = Jsoup.connect(sourceUrl)
                     .userAgent(userAgent)
                     .timeout(timeoutMs)
-                    .followRedirects(true)
+                    .followRedirects(false)
                     .header("Accept-Language", "zh-CN,zh;q=0.9");
             if (StrUtil.isNotBlank(config.getCookie())) {
                 conn.header("Cookie", config.getCookie().trim());
             }
-            JsonNode headers = SourcePayloadJsonUtils.getByPath(extra, "headers");
             if (headers != null && headers.isObject()) {
                 Iterator<Map.Entry<String, JsonNode>> fields = headers.fields();
                 while (fields.hasNext()) {
@@ -83,10 +93,14 @@ public class CrawlerProductSourceFetcher implements ProductSourceFetcher {
                     }
                 }
             }
-            return conn.get();
+            Connection.Response response = conn.execute();
+            if (response.statusCode() / 100 != 2) {
+                throw exception(SOURCE_FETCH_FAILED, "请使用最终商品地址");
+            }
+            return response.parse();
         } catch (Exception ex) {
-            log.warn("[fetchDocument][爬虫抓取失败 platformId={}, url={}]", config.getId(), sourceUrl, ex);
-            throw exception(SOURCE_FETCH_FAILED, "页面抓取失败：" + ex.getMessage());
+            log.warn("[fetchDocument][网页采集失败 platformId={}, type={}]", config.getId(), ex.getClass().getSimpleName());
+            throw exception(SOURCE_FETCH_FAILED, "页面抓取失败，请检查平台站点和商品链接");
         }
     }
 

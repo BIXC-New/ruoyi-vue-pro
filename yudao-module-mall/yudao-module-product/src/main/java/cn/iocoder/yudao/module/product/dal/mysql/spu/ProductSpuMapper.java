@@ -205,8 +205,9 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
     /**
      * 根据第三方平台商品编号查询第一条未删除 SPU（租户隔离由 MyBatis-Plus 自动注入）
      */
-    default ProductSpuDO selectFirstBySourceProductId(String sourceProductId) {
+    default ProductSpuDO selectFirstBySourceProductId(Long platformId, String sourceProductId) {
         return selectOne(new LambdaQueryWrapperX<ProductSpuDO>()
+                .eq(ProductSpuDO::getSourcePlatformId, platformId)
                 .eq(ProductSpuDO::getSourceProductId, sourceProductId)
                 .orderByDesc(ProductSpuDO::getId)
                 .last("LIMIT 1"));

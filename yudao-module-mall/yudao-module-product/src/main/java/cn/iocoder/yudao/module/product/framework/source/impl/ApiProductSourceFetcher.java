@@ -43,7 +43,7 @@ public class ApiProductSourceFetcher implements ProductSourceFetcher {
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
     @Override
@@ -107,8 +107,8 @@ public class ApiProductSourceFetcher implements ProductSourceFetcher {
             if (ex instanceof cn.iocoder.yudao.framework.common.exception.ServiceException) {
                 throw (cn.iocoder.yudao.framework.common.exception.ServiceException) ex;
             }
-            log.warn("[fetch][API 请求失败 platformId={}, url={}]", config.getId(), requestUrl, ex);
-            throw exception(SOURCE_FETCH_FAILED, ex.getMessage());
+            log.warn("[fetch][API 请求失败 platformId={}, type={}]", config.getId(), ex.getClass().getSimpleName());
+            throw exception(SOURCE_FETCH_FAILED, "网关请求失败");
         }
 
         ProductSourceApiPayloadAdapter adapter = adapterFactory.getAdapter(config);

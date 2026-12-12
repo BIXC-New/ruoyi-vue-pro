@@ -1,0 +1,25 @@
+-- 先安装 upgrade-product-source-platform.sql。复用平台查询与商品采集权限。
+CREATE TABLE IF NOT EXISTS product_source_task (
+    id bigint NOT NULL AUTO_INCREMENT,
+    platform_id bigint NOT NULL COMMENT '第三方平台配置',
+    platform_code varchar(32) NOT NULL,
+    batch_no char(32) NOT NULL,
+    source varchar(1024) NOT NULL COMMENT '公开商品链接或编号',
+    status varchar(16) NOT NULL COMMENT 'PENDING/RUNNING/READY/FAILED',
+    attempts int NOT NULL DEFAULT 0 COMMENT '执行次数及并发控制版本',
+    started_at datetime DEFAULT NULL,
+    product_name varchar(512) DEFAULT NULL,
+    sku_count int DEFAULT NULL,
+    snapshot mediumtext DEFAULT NULL COMMENT '标准化商品 JSON，不含原始响应',
+    failure varchar(256) DEFAULT NULL COMMENT '脱敏提示',
+    creator varchar(64) DEFAULT '',
+    create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updater varchar(64) DEFAULT '',
+    update_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted bit(1) NOT NULL DEFAULT b'0',
+    tenant_id bigint NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_platform_tasks (tenant_id, platform_id, id),
+    KEY idx_task_status (tenant_id, platform_id, status, id),
+    KEY idx_task_batch (tenant_id, platform_id, batch_no, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='第三方商品采集任务';

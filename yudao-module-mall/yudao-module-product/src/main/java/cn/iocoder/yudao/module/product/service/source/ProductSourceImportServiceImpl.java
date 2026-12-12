@@ -65,7 +65,12 @@ public class ProductSourceImportServiceImpl implements ProductSourceImportServic
         ProductSourceFetcher fetcher = fetcherFactory.getFetcher(platform);
         ProductSourceNormalizedProduct normalized = fetcher.fetch(platform, reqVO.getSourceUrl());
 
-        boolean downloadImages = Boolean.TRUE.equals(reqVO.getDownloadImages());
+        return buildPreview(platform, normalized, Boolean.TRUE.equals(reqVO.getDownloadImages()));
+    }
+
+    @Override
+    public ProductSpuImportRespVO buildPreview(ProductSourcePlatformDO platform,
+                                               ProductSourceNormalizedProduct normalized, boolean downloadImages) {
         Map<String, String> transferredCache = new HashMap<>();
 
         String picUrl = maybeTransferImage(normalized.getPicUrl(), downloadImages, transferredCache);
@@ -103,7 +108,7 @@ public class ProductSourceImportServiceImpl implements ProductSourceImportServic
 
         // 查询当前租户下是否已引入过同一 sourceProductId，供前端友好提示
         if (StrUtil.isNotBlank(normalized.getSourceProductId())) {
-            ProductSpuDO existing = productSpuMapper.selectFirstBySourceProductId(normalized.getSourceProductId());
+            ProductSpuDO existing = productSpuMapper.selectFirstBySourceProductId(platform.getId(), normalized.getSourceProductId());
             if (existing != null) {
                 respVO.setDuplicateSpuId(existing.getId());
                 respVO.setDuplicateSpuName(existing.getName());

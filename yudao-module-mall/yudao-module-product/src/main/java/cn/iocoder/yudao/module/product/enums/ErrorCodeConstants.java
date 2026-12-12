@@ -61,6 +61,8 @@ public interface ErrorCodeConstants {
     // ========== 商品第三方来源平台与采集 1-008-009-000 ==========
     ErrorCode SOURCE_PLATFORM_NOT_EXISTS = new ErrorCode(1_008_009_000, "第三方平台配置不存在");
     ErrorCode SOURCE_PLATFORM_DISABLED = new ErrorCode(1_008_009_001, "第三方平台配置【{}】已禁用");
+    ErrorCode SOURCE_TASK_INVALID = new ErrorCode(1_008_009_007, "任务不存在或状态已变更，请刷新任务列表");
+    ErrorCode SOURCE_TASK_PLATFORM_CHANGED = new ErrorCode(1_008_009_008, "平台标识已变更，请重新创建采集任务");
     ErrorCode SOURCE_URL_INVALID = new ErrorCode(1_008_009_002, "商品来源 URL 不合法");
     ErrorCode SOURCE_ADAPTER_NOT_FOUND = new ErrorCode(1_008_009_003, "未找到匹配的平台采集适配器（平台：{}，方式：{}）");
     ErrorCode SOURCE_FETCH_FAILED = new ErrorCode(1_008_009_004, "获取第三方商品信息失败：{}");

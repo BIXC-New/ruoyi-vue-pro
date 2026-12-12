@@ -153,3 +153,23 @@ CREATE TABLE IF NOT EXISTS `product_comment` (
     "tenant_id" bigint not null default  '0',
     PRIMARY KEY("id")
 ) COMMENT '商品评论';
+CREATE TABLE IF NOT EXISTS product_source_task (
+    id bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    platform_id bigint NOT NULL,
+    platform_code varchar(32) NOT NULL,
+    batch_no varchar(32) NOT NULL,
+    source varchar(1024) NOT NULL,
+    status varchar(16) NOT NULL,
+    attempts int NOT NULL DEFAULT 0,
+    started_at timestamp,
+    product_name varchar(512),
+    sku_count int,
+    snapshot text,
+    failure varchar(256),
+    creator varchar(64) DEFAULT '',
+    create_time timestamp DEFAULT CURRENT_TIMESTAMP,
+    updater varchar(64) DEFAULT '',
+    update_time timestamp DEFAULT CURRENT_TIMESTAMP,
+    deleted bit NOT NULL DEFAULT FALSE,
+    tenant_id bigint NOT NULL DEFAULT 0
+);
