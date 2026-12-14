@@ -29,6 +29,9 @@ public enum TradeOrderOperateTypeEnum {
     SYSTEM_CANCEL(41, "到期未支付，系统自动取消订单"),
     // 42 预留：管理员取消订单
     ADMIN_CANCEL_AFTER_SALE(43, "订单全部售后，管理员自动取消订单"),
+    ADMIN_CLAIM_PAYMENT(44, "认领已取消订单的资金核对"),
+    ADMIN_RETRY_CLOSE(45, "请求再次关闭未付支付单"),
+    ADMIN_REFUND_CLOSED(46, "确认提交已取消订单的原路全额退款，结果以支付渠道为准"),
     MEMBER_DELETE(49, "删除订单"),
     ;
 

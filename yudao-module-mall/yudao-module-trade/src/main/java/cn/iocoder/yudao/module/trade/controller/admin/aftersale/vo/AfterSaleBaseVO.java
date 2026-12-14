@@ -78,6 +78,9 @@ public class AfterSaleBaseVO {
     @NotNull(message = "购买数量不能为空")
     private Integer count;
 
+    /** 本店仓库已验收合格件数，未验或外仓不计。 */
+    private Integer qualifiedCount;
+
     @Schema(description = "审批时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime auditTime;
@@ -115,5 +118,9 @@ public class AfterSaleBaseVO {
 
     @Schema(description = "收货备注", example = "不喜欢")
     private String receiveReason;
+
+
+    @Schema(description = "退款进度：NOT_SENT、WAITING、FAILURE、SUCCESS（待业务同步）、REVIEW")
+    private String refundState;
 
 }

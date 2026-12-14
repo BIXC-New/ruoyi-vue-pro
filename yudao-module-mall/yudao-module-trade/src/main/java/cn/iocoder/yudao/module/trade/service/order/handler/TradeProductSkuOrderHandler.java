@@ -8,11 +8,16 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleMapper;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
+import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleWayEnum;
+import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
+import cn.iocoder.yudao.module.trade.service.aftersale.AfterSalePolicy;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
 import java.util.List;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
 import static java.util.Collections.singletonList;
 
 /**
@@ -46,9 +51,23 @@ public class TradeProductSkuOrderHandler implements TradeOrderHandler {
 
     @Override
     public void afterCancelOrderItem(TradeOrderDO order, TradeOrderItemDO orderItem) {
-        AfterSaleDO afterSale = afterSaleMapper.selectById(orderItem.getAfterSaleId());
+        AfterSaleDO afterSale = orderItem.getAfterSaleId() == null ? null
+                : afterSaleMapper.selectById(orderItem.getAfterSaleId());
+        if (afterSale == null || !order.getId().equals(afterSale.getOrderId())
+                || !orderItem.getId().equals(afterSale.getOrderItemId()) || afterSale.getWay() == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        // 当前所有配送方式都扣本店 SKU。未来接入代发时必须按订单行货源快照隔离，不能用配送方式推断。
+        int count = AfterSalePolicy.restoreCount(orderItem.getCount(),
+                TradeOrderStatusEnum.isUndelivered(order.getStatus()),
+                AfterSaleWayEnum.RETURN_AND_REFUND.getWay().equals(afterSale.getWay()),
+                afterSale.getQualifiedCount());
+        if (count == 0) {
+            return;
+        }
         ProductSkuUpdateStockReqDTO request = stockRequest(order, singletonList(orderItem), EventType.AFTER_SALE_RESTORE)
                 .setAfterSaleId(afterSale.getId()).setAfterSaleNo(afterSale.getNo()).setAfterSaleWay(afterSale.getWay());
+        request.getItems().get(0).setIncrCount(count);
         productSkuApi.updateSkuStock(request);
     }
 

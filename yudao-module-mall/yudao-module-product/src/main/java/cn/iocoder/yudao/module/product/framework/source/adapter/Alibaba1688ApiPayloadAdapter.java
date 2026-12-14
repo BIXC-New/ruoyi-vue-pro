@@ -158,7 +158,7 @@ public class Alibaba1688ApiPayloadAdapter implements ProductSourceApiPayloadAdap
                         .costPrice(costFen)
                         .price(costFen)
                         .marketPrice(costFen)
-                        .stock(stock != null ? Math.max(0, stock) : 100)
+                        .stock(stock)
                         .picUrl(skuPic)
                         .barCode(StrUtil.emptyToDefault(SourcePayloadJsonUtils.firstText(skuNode, "cargoNumber", "barCode"), ""))
                         .properties(props)
@@ -171,7 +171,7 @@ public class Alibaba1688ApiPayloadAdapter implements ProductSourceApiPayloadAdap
                     .costPrice(defaultCost)
                     .price(defaultCost)
                     .marketPrice(defaultCost)
-                    .stock(100)
+                    .stock(null)
                     .picUrl(defaultPicUrl)
                     .barCode("")
                     .build());

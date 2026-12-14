@@ -100,6 +100,10 @@ public class ProductSourceImportServiceImpl implements ProductSourceImportServic
         respVO.setSliderPicUrls(sliderPics);
         respVO.setSpecType(specType);
         respVO.setSkus(skus);
+        respVO.setSourceStockSnapshot(CollUtil.isEmpty(normalized.getSkus())
+                ? java.util.Collections.singletonList(null)
+                : normalized.getSkus().stream().map(item -> item.getStock() == null || item.getStock() < 0
+                        ? null : item.getStock()).toList());
 
         // 查询当前租户下是否已引入过同一 sourceProductId，供前端友好提示
         if (StrUtil.isNotBlank(normalized.getSourceProductId())) {
@@ -125,7 +129,7 @@ public class ProductSourceImportServiceImpl implements ProductSourceImportServic
             single.setPrice(0);
             single.setMarketPrice(0);
             single.setCostPrice(0);
-            single.setStock(100);
+            single.setStock(0);
             single.setPicUrl(StrUtil.emptyToDefault(defaultPicUrl, ""));
             single.setBarCode("");
             result.add(single);
@@ -139,7 +143,7 @@ public class ProductSourceImportServiceImpl implements ProductSourceImportServic
             sku.setCostPrice(Objects.requireNonNullElse(item.getCostPrice(), 0));
             sku.setPrice(Objects.requireNonNullElse(item.getPrice(), sku.getCostPrice()));
             sku.setMarketPrice(Objects.requireNonNullElse(item.getMarketPrice(), sku.getPrice()));
-            sku.setStock(Objects.requireNonNullElse(item.getStock(), 100));
+            sku.setStock(0); // 上游快照不是本店实收数
             sku.setBarCode(StrUtil.emptyToDefault(item.getBarCode(), ""));
             String skuPic = maybeTransferImage(StrUtil.firstNonBlank(item.getPicUrl(), defaultPicUrl),
                     downloadImages, transferredCache);

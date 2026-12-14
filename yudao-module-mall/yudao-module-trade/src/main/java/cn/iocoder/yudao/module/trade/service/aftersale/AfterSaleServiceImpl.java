@@ -137,8 +137,8 @@ public class AfterSaleServiceImpl implements AfterSaleService {
         if (!TradeOrderItemAfterSaleStatusEnum.isNone(orderItem.getAfterSaleStatus())) {
             throw exception(AFTER_SALE_CREATE_FAIL_ORDER_ITEM_APPLIED);
         }
-        // 申请的退款金额，不能超过商品的价格
-        if (createReqVO.getRefundPrice() > orderItem.getPayPrice()) {
+        // 首发只支持整行退款，不能用部分金额结清整行。
+        if (!AfterSalePolicy.fullAmount(orderItem.getPayPrice(), createReqVO.getRefundPrice())) {
             throw exception(AFTER_SALE_CREATE_FAIL_REFUND_PRICE_ERROR);
         }
 
@@ -170,6 +170,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
                                         TradeOrderItemDO orderItem) {
         // 创建售后单
         AfterSaleDO afterSale = AfterSaleConvert.INSTANCE.convert(createReqVO, orderItem);
+        afterSale.setRefundPrice(orderItem.getPayPrice());
         afterSale.setNo(tradeNoRedisDAO.generate(TradeNoRedisDAO.AFTER_SALE_NO_PREFIX));
         afterSale.setStatus(AfterSaleStatusEnum.APPLY.getStatus());
         // 标记是售中还是售后
@@ -280,12 +281,16 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_AGREE_RECEIVE)
-    public void receiveAfterSale(Long userId, Long id) {
+    public void receiveAfterSale(Long userId, Long id, Integer qualifiedCount) {
         // 校验售后单存在，并状态为已退货
         AfterSaleDO afterSale = validateAfterSaleReceivable(id);
+        if (!AfterSalePolicy.validInspection(afterSale.getCount(), qualifiedCount)) {
+            throw exception(AFTER_SALE_INVALID_INSPECTION);
+        }
 
         // 更新售后单的状态
         updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus(), new AfterSaleDO()
+                .setQualifiedCount(qualifiedCount)
                 .setStatus(AfterSaleStatusEnum.WAIT_REFUND.getStatus()).setReceiveTime(LocalDateTime.now()));
 
         // 记录售后日志
@@ -350,11 +355,13 @@ public class AfterSaleServiceImpl implements AfterSaleService {
             throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
         }
 
+        validateFullRefund(afterSale);
         Integer newStatus;
         if (ObjUtil.equals(afterSale.getRefundPrice(), 0)) {
             // 特殊：退款为 0 的订单，直接标记为完成（积分商城）。关联案例：https://t.zsxq.com/AQEvL
             updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.WAIT_REFUND.getStatus(), new AfterSaleDO()
                     .setStatus(AfterSaleStatusEnum.COMPLETE.getStatus()).setRefundTime(LocalDateTime.now()));
+            tradeOrderUpdateService.updateOrderItemWhenAfterSaleSuccess(afterSale.getOrderItemId(), 0);
             newStatus = AfterSaleStatusEnum.COMPLETE.getStatus();
         } else {
             // 发起退款单。注意，需要在事务提交后，再进行发起，避免重复发起
@@ -364,6 +371,16 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 记录售后日志
         AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+    }
+
+    // 历史在途单也必须核对整行金额及归属，不自动扩大旧退款的金额。
+    private void validateFullRefund(AfterSaleDO sale) {
+        TradeOrderItemDO item = tradeOrderItemMapper.selectById(sale.getOrderItemId());
+        if (item == null || !Objects.equals(item.getOrderId(), sale.getOrderId())
+                || !Objects.equals(item.getAfterSaleId(), sale.getId())
+                || !AfterSalePolicy.fullAmount(item.getPayPrice(), sale.getRefundPrice())) {
+            throw exception(AFTER_SALE_CREATE_FAIL_REFUND_PRICE_ERROR);
+        }
     }
 
     private void createPayRefund(String userIp, AfterSaleDO afterSale) {
@@ -401,6 +418,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 3. 处理退款结果
         if (PayRefundStatusEnum.isSuccess(payRefund.getStatus())) {
+            validateFullRefund(afterSale);
             // 【情况一：退款成功】
             updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.WAIT_REFUND.getStatus(), new AfterSaleDO()
                 .setStatus(AfterSaleStatusEnum.COMPLETE.getStatus()).setRefundTime(LocalDateTime.now()));

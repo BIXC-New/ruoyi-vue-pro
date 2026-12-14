@@ -11,6 +11,9 @@ import cn.iocoder.yudao.module.trade.controller.app.aftersale.vo.AppAfterSaleRes
 import cn.iocoder.yudao.module.trade.controller.app.base.TradeAppProductLocalizer;
 import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.config.TradeConfigDO;
+import cn.iocoder.yudao.module.trade.service.exception.TradeMoneyService;
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.RefundTrace;
+import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleService;
 import cn.iocoder.yudao.module.trade.service.config.TradeConfigService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +38,8 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 @Slf4j
 public class AppAfterSaleController {
 
+    @Resource
+    private TradeMoneyService money;
     @Resource
     private AfterSaleService afterSaleService;
     @Resource
@@ -64,6 +69,19 @@ public class AppAfterSaleController {
     }
 
     private void localizeAfterSales(List<AppAfterSaleRespVO> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        // 仅查询当前会员分页/详情中已有权限的售后单，不向会员端暴露渠道原始数据。
+        List<Long> pending = items.stream().filter(row -> AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(row.getStatus()))
+                .map(AppAfterSaleRespVO::getId).toList();
+        var traces = money.refundTraces(pending);
+        for (AppAfterSaleRespVO row : items) {
+            if (AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(row.getStatus())) {
+                RefundTrace trace = traces.get(row.getId());
+                row.setRefundState(trace == null ? "REVIEW" : trace.getState());
+            }
+        }
         productLocalizer.localize(items, AppAfterSaleRespVO::getSpuId, AppAfterSaleRespVO::getSpuName,
                 AppAfterSaleRespVO::setSpuName, AppAfterSaleRespVO::getProperties);
         if (!MallLanguage.CHINESE.equals(MallLanguage.current()) && !items.isEmpty()) {

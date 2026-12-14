@@ -20,4 +20,7 @@ public class ProductSpuUpdateStatusReqVO{
     @InEnum(ProductSpuStatusEnum.class)
     private Integer status;
 
+    @Schema(description = "第三方商品单独上架时人工盘点确认的本店可售总件数")
+    private Integer confirmedLocalStock;
+
 }

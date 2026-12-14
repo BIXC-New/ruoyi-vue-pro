@@ -40,6 +40,7 @@ import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryPickUpStoreService;
 import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
 import cn.iocoder.yudao.module.trade.service.order.handler.TradeOrderHandler;
+import cn.iocoder.yudao.module.trade.service.price.TradeAppCheckoutLocalizer;
 import cn.iocoder.yudao.module.trade.service.price.TradePriceService;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO;
 import jakarta.annotation.Resource;
@@ -107,6 +108,8 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     private CartService cartService;
     @MockitoBean
     private TradePriceService tradePriceService;
+    @MockitoBean
+    private TradeAppCheckoutLocalizer checkoutLocalizer;
     @MockitoBean
     private DeliveryExpressService deliveryExpressService;
     @MockitoBean
@@ -515,7 +518,7 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     }
 
     private TradeOrderItemDO insertOrderItem(TradeOrderDO order, TradeOrderItemAfterSaleStatusEnum status) {
-        TradeOrderItemDO item = randomPojo(TradeOrderItemDO.class, o -> o.setId(null)
+        TradeOrderItemDO item = randomPojo(TradeOrderItemDO.class, o -> o.setId(null).setCartId(null)
                 .setUserId(order.getUserId()).setOrderId(order.getId()).setUsePoint(0)
                 .setAfterSaleStatus(status.getStatus()).setDeliveryExcluded(false));
         tradeOrderItemMapper.insert(item);

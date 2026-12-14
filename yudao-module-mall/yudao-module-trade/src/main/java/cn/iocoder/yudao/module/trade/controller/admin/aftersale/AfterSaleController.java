@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.controller.admin.aftersale;
 
+import cn.iocoder.yudao.framework.security.core.service.SecurityFrameworkService;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionService;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.RefundResult;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.SyncRequest;
@@ -17,6 +18,9 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleLogDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleLogService;
+import cn.iocoder.yudao.module.trade.service.exception.TradeMoneyService;
+import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.RefundTrace;
+import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
 import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderQueryService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderUpdateService;
@@ -47,6 +51,10 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 public class AfterSaleController {
 
     @Resource
+    private SecurityFrameworkService security;
+    @Resource
+    private TradeMoneyService money;
+    @Resource
     private AfterSaleService afterSaleService;
     @Resource
     private TradeOrderQueryService tradeOrderQueryService;
@@ -70,7 +78,17 @@ public class AfterSaleController {
         // 查询会员
         Map<Long, MemberUserRespDTO> memberUsers = memberUserApi.getUserMap(
                 convertSet(pageResult.getList(), AfterSaleDO::getUserId));
-        return success(AfterSaleConvert.INSTANCE.convertPage(pageResult, memberUsers));
+        PageResult<AfterSaleRespPageItemVO> result = AfterSaleConvert.INSTANCE.convertPage(pageResult, memberUsers);
+        var traces = money.refundTraces(result.getList().stream()
+                .filter(row -> AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(row.getStatus()))
+                .map(AfterSaleRespPageItemVO::getId).toList());
+        result.getList().forEach(row -> {
+            if (AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(row.getStatus())) {
+                RefundTrace trace = traces.get(row.getId());
+                row.setRefundState(trace == null ? "REVIEW" : trace.getState());
+            }
+        });
+        return success(result);
     }
 
     @Resource
@@ -101,7 +119,23 @@ public class AfterSaleController {
         MemberUserRespDTO user = memberUserApi.getUser(afterSale.getUserId());
         List<AfterSaleLogDO> logs = afterSaleLogService.getAfterSaleLogList(afterSale.getId());
         AfterSaleDetailRespVO detail = AfterSaleConvert.INSTANCE.convert(afterSale, order, orderItem, user, logs);
-        detail.setCanSyncRefunded(exceptionService.canSyncRefunded(afterSale));
+        if (AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(afterSale.getStatus())) {
+            RefundTrace trace = money.refundTraces(List.of(id)).get(id);
+            detail.setRefundState(trace == null ? "REVIEW" : trace.getState());
+            if (trace != null && !"REVIEW".equals(trace.getState())) {
+                if (afterSale.getPayRefundId() == null && "SUCCESS".equals(trace.getState())) {
+                    // 仅为判定是否可以人工同步，真正的绑定须在同步命令中重新核验。
+                    afterSale.setPayRefundId(trace.getRefundId());
+                }
+                if ("FAILURE".equals(trace.getState()) && security.hasPermission("pay:refund:query")) {
+                    String code = trace.getErrorCode();
+                    if (code != null && code.matches("[a-zA-Z0-9_.:-]{1,48}")) {
+                        detail.setRefundErrorCode(code);
+                    }
+                }
+            }
+        }
+        detail.setCanSyncRefunded("SUCCESS".equals(detail.getRefundState()) && exceptionService.canSyncRefunded(afterSale));
         return success(detail);
     }
 
@@ -126,8 +160,9 @@ public class AfterSaleController {
     @Operation(summary = "确认收货")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
-    public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id) {
-        afterSaleService.receiveAfterSale(getLoginUserId(), id);
+    public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id,
+                                                  @RequestParam(value = "qualifiedCount", defaultValue = "0") Integer qualifiedCount) {
+        afterSaleService.receiveAfterSale(getLoginUserId(), id, qualifiedCount);
         return success(true);
     }
 
@@ -145,6 +180,7 @@ public class AfterSaleController {
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:refund')")
     public CommonResult<Boolean> refundAfterSale(@RequestParam("id") Long id) {
+        money.validateRefundSubmission(id);
         afterSaleService.refundAfterSale(getLoginUserId(), getClientIP(), id);
         return success(true);
     }

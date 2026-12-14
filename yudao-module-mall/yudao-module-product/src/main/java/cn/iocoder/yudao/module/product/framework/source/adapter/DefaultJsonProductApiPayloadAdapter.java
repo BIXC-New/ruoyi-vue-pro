@@ -183,7 +183,7 @@ public class DefaultJsonProductApiPayloadAdapter implements ProductSourceApiPayl
                         .costPrice(finalCost)
                         .price(finalPrice)
                         .marketPrice(finalMarket)
-                        .stock(stock != null ? Math.max(0, stock) : 100)
+                        .stock(stock)
                         .picUrl(skuPic)
                         .barCode(StrUtil.emptyToDefault(SourcePayloadJsonUtils.firstText(skuNode, "barCode"), ""))
                         .properties(props)
@@ -201,7 +201,7 @@ public class DefaultJsonProductApiPayloadAdapter implements ProductSourceApiPayl
                     .costPrice(finalCost)
                     .price(finalPrice)
                     .marketPrice(finalPrice)
-                    .stock(stock != null ? Math.max(0, stock) : 100)
+                    .stock(stock)
                     .picUrl(defaultPicUrl)
                     .barCode("")
                     .build());

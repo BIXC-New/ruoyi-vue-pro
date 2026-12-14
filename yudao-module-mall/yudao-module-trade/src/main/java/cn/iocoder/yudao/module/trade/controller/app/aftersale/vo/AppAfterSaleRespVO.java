@@ -106,4 +106,8 @@ public class AppAfterSaleRespVO {
     @Schema(description = "收货备注")
     private String receiveReason;
 
+
+    @Schema(description = "退款进度：NOT_SENT、WAITING、FAILURE、SUCCESS（待业务同步）、REVIEW")
+    private String refundState;
+
 }

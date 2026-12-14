@@ -48,6 +48,9 @@ public class ProductSpuImportRespVO {
     @Schema(description = "SKU 数组")
     private List<ProductSkuSaveReqVO> skus;
 
+    @Schema(description = "按 SKU 顺序提供上游库存快照，null 为未知，不计入本店库存")
+    private List<Integer> sourceStockSnapshot;
+
     @Schema(description = "若当前租户已存在同 sourceProductId 商品，返回其 SPU 编号作为防重提醒")
     private Long duplicateSpuId;
 

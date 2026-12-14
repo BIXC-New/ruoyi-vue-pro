@@ -51,4 +51,8 @@ public class AfterSaleDetailRespVO extends AfterSaleBaseVO {
 
     }
 
+
+    @Schema(description = "脱敏渠道错误码，仅退款查询人员可见")
+    private String refundErrorCode;
+
 }

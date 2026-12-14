@@ -35,6 +35,9 @@ public interface ErrorCodeConstants {
     // ========== 商品 SPU 1-008-005-000 ==========
     ErrorCode SKU_STOCK_EVENT_CONFLICT = new ErrorCode(1_008_006_090, "库存流水与已入账记录不一致");
     ErrorCode SKU_STOCK_EDIT_CONFLICT = new ErrorCode(1_008_006_091, "库存已变化，请刷新商品后重试");
+    ErrorCode SPU_SOURCE_REVIEW = new ErrorCode(1_008_005_091, "货源商品请先编辑核实本店库存和售价，再单独上架");
+    ErrorCode SPU_SOURCE_CHANGE = new ErrorCode(1_008_005_092, "不可通过编辑更换商品来源，请核实原货源信息");
+    ErrorCode SPU_SOURCE_DUPLICATE = new ErrorCode(1_008_005_093, "同一平台已存在此来源商品，请编辑原商品或检查回收站");
     ErrorCode SPU_BATCH_RECYCLED = new ErrorCode(1_008_005_090, "回收站商品不能批量上下架");
     ErrorCode SPU_NOT_EXISTS = new ErrorCode(1_008_005_000, "商品 SPU 不存在");
     ErrorCode SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR = new ErrorCode(1_008_005_001, "商品分类不正确，原因：必须使用第二级的商品分类及以下");

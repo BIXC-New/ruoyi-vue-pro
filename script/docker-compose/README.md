@@ -20,7 +20,7 @@ script/docker-compose
 
 | 服务 | 镜像 | 说明 |
 | --- | --- | --- |
-| `mysql` | `mysql:8.4` | 首次启动导入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，数据卷 `yudao-boot_mysql-data` |
+| `mysql` | `mysql:8.4` | 空卷首次启动按编号导入基线及商城 SQL（基线已含 Quartz），数据卷 `yudao-boot_mysql-data` |
 | `redis` | `redis:7.4-alpine` | 开启密码与 AOF，数据卷 `yudao-boot_redis-data` |
 | `yudao-server` | `yudao-server:${IMAGE_TAG}` | 由 `yudao-server/Dockerfile` 构建，端口 48080，只在 Compose 网络内访问 |
 | `web` | `nginx:1.28-alpine` | 对宿主机开放 `${WEB_PORT}`（默认 8080） |
@@ -132,14 +132,18 @@ docker compose down
 ## 数据库初始化说明
 
 - SQL 只在 `mysql-data` 数据卷为空（首次启动）时执行一次；之后修改 SQL 文件、`.env` 中的 `MYSQL_*` 账号密码，都不会作用于已有数据库。
-- 首次导入中途失败（例如容器被强制停止），数据卷会处于半初始化状态，需要确认数据可丢弃后执行 `docker compose down`、`docker volume rm yudao-boot_mysql-data` 再重新启动。
-- 已有数据卷升级到新版本时，SQL 不会自动执行。请先备份，再手动执行对应的升级 SQL，例如：
+- 唯一首装清单为 `docker-compose.yml` 中挂到 `/docker-entrypoint-initdb.d/` 的文件，按目标文件名升序执行。01 基线已含 11 张 Quartz 表，**不能再执行 quartz.sql**；02–07 创建语言设置及 20 个 JSON 字段；08–09 创建 SKU 库存流水、唯一索引及运营菜单；10 增加退件质检的合格数量列。新库无需另跑升级命令，也不要把整个 SQL 目录挂进初始化目录。
+- 健康检查使用应用账号执行只读 `mysql-ready.sql`，除 MySQL 可连接外还要求上述表、字段、索引、菜单和子权限存在。角色授权仍需管理员分配。MySQL 与 Redis 均健康后才启动后端。
+- 首装验证请使用未占用的新项目名（下面的 `-p` 参数须始终保持一致），先仅启动依赖。最后一条应只输出 `1`：
 
 ```shell
-docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < /path/to/upgrade.sql
+docker compose -p mall-fresh-check config --quiet
+docker compose -p mall-fresh-check up -d --wait mysql redis
+docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$MYSQL_USER" -BN "$MYSQL_DATABASE" < /opt/mysql-ready.sql'
 ```
 
-- 使用外部 MySQL 时：自行导入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，删除 `docker-compose.yml` 中的 `mysql` 服务及 `yudao-server` 对它的 `depends_on`，并把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
+- 输出 0、NULL 或报错时先检查 `docker compose -p mall-fresh-check logs mysql`。已有卷不会自动补齐结构；保留原卷，先备份并核对差异，再应用缺失的增量。已有商城库部署本批代码前，单独执行 `sql/mysql/upgrade-trade-after-sale-inspection.sql`（可重复执行）；不回填历史未分级记录，历史低额未完结售后须按原金额人工对账。半初始化的测试卷不要直接重放基线，请换未占用的新项目名验证。已完成初始化后，正常重启同一项目不会重复导入。
+- 使用外部 MySQL 时：仅对新空库按上述清单顺序导入，以应用账号运行 `mysql-ready.sql` 确认返回 1 后，删除 `docker-compose.yml` 中的 `mysql` 服务及 `yudao-server` 对它的 `depends_on`，并把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改为外部地址；容器内的 `127.0.0.1` 指向容器自身，不是宿主机。
 
 ## 其他分支同步替换点
 

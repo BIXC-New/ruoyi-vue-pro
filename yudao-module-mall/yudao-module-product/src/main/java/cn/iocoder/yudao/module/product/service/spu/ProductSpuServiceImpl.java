@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.product.service.spu;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.product.dal.mysql.source.ProductSourcePlatformMapper;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -19,6 +21,7 @@ import cn.iocoder.yudao.module.product.dal.dataobject.category.ProductCategoryDO
 import cn.iocoder.yudao.module.product.dal.dataobject.source.ProductSourcePlatformDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import cn.iocoder.yudao.module.product.dal.mysql.spu.ProductSpuMapper;
+import cn.iocoder.yudao.module.product.enums.source.ProductSourcePlatformEnum;
 import cn.iocoder.yudao.module.product.enums.source.ProductSourceTypeEnum;
 import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
 import cn.iocoder.yudao.module.product.framework.source.util.SourceUrlValidator;
@@ -66,6 +69,8 @@ public class ProductSpuServiceImpl implements ProductSpuService {
     private ProductCategoryService categoryService;
     @Resource
     private ProductSourcePlatformService sourcePlatformService;
+    @Resource
+    private ProductSourcePlatformMapper sourcePlatformMapper;
 
     @Resource
     @Lazy
@@ -85,7 +90,16 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         validateLocalDelivery(spu);
         initAndValidateSource(spu);
         // 初始化 SPU 中 SKU 相关属性
+        boolean sourced = isSourced(spu) || skuSaveReqList.stream().anyMatch(s -> StrUtil.isNotBlank(s.getSourceSkuId()));
+        if (sourced) {
+            spu.setSourceType(ProductSourceTypeEnum.THIRD_PARTY.getType());
+            checkDuplicateSource(spu);
+            skuSaveReqList.forEach(sku -> sku.setStock(0));
+        }
         initSpuFromSkus(spu, skuSaveReqList);
+        if (sourced) {
+            spu.setStatus(ProductSpuStatusEnum.DISABLE.getStatus());
+        }
         // 插入 SPU
         productSpuMapper.insert(spu);
         // 插入 SKU
@@ -111,6 +125,15 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         ProductSpuDO updateObj = BeanUtils.toBean(updateReqVO, ProductSpuDO.class).setStatus(null);
         validateLocalDelivery(updateObj);
         initAndValidateSource(updateObj);
+        if (isSourced(spu) != isSourced(updateObj)
+                || !Objects.equals(spu.getSourcePlatformId(), updateObj.getSourcePlatformId())
+                || !Objects.equals(StrUtil.blankToDefault(spu.getSourceProductId(), ""), StrUtil.blankToDefault(updateObj.getSourceProductId(), ""))
+                || (!isSourced(spu) && skuSaveReqList.stream().anyMatch(s -> StrUtil.isNotBlank(s.getSourceSkuId())))) {
+            throw exception(SPU_SOURCE_CHANGE);
+        }
+        if (isSourced(spu)) {
+            updateObj.setSourceType(ProductSourceTypeEnum.THIRD_PARTY.getType());
+        }
         productSkuService.updateSkuList(updateObj.getId(), skuSaveReqList);
         initSpuFromSkus(updateObj, skuSaveReqList);
         updateObj.setStatus(null).setSalesCount(null).setBrowseCount(null);
@@ -118,6 +141,50 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         if (updateObj.getLocalDeliveryStoreId() == null && spu.getLocalDeliveryStoreId() != null) {
             productSpuMapper.clearLocalDeliveryStore(spu.getId());
         }
+    }
+
+    private static boolean isSourced(ProductSpuDO spu) {
+        return Objects.equals(spu.getSourceType(), ProductSourceTypeEnum.THIRD_PARTY.getType())
+                || spu.getSourcePlatformId() != null || StrUtil.isNotBlank(spu.getSourceProductId())
+                || StrUtil.isNotBlank(spu.getSourceUrl()) || StrUtil.isNotBlank(spu.getSourcePlatformCode());
+    }
+
+    private void checkDuplicateSource(ProductSpuDO spu) {
+        if (spu.getSourcePlatformId() == null && ProductSourcePlatformEnum.ALIBABA_1688.getCode().equals(spu.getSourcePlatformCode())) {
+            throw exception(SPU_SOURCE_CHANGE);
+        }
+        if (spu.getSourcePlatformId() == null || StrUtil.isBlank(spu.getSourceProductId())) {
+            return; // 无稳定来源编号的手工来源，仍按零库存下架处理
+        }
+        // 仅 1688 的 offerId 跨配置唯一；generic 可能来自完全不同的供应商，仍按配置隔离。
+        boolean alibaba = ProductSourcePlatformEnum.ALIBABA_1688.getCode().equals(spu.getSourcePlatformCode());
+        var locks = new LambdaQueryWrapperX<ProductSourcePlatformDO>();
+        if (alibaba) {
+            locks.eq(ProductSourcePlatformDO::getPlatformCode, ProductSourcePlatformEnum.ALIBABA_1688.getCode());
+        } else {
+            locks.eq(ProductSourcePlatformDO::getId, spu.getSourcePlatformId());
+        }
+        var accounts = sourcePlatformMapper.selectList(locks.orderByAsc(ProductSourcePlatformDO::getId).last("FOR UPDATE"));
+        if (accounts.stream().noneMatch(a -> Objects.equals(a.getId(), spu.getSourcePlatformId())
+                && Objects.equals(a.getPlatformCode(), spu.getSourcePlatformCode()))) {
+            throw exception(SPU_SOURCE_CHANGE);
+        }
+        List<Long> accountIds = duplicateScope(spu, accounts);
+        var duplicates = new LambdaQueryWrapperX<ProductSpuDO>()
+                .eq(ProductSpuDO::getSourceProductId, spu.getSourceProductId())
+                .and(q -> q.in(ProductSpuDO::getSourcePlatformId, accountIds)
+                        .or(alibaba).eq(alibaba, ProductSpuDO::getSourcePlatformCode, ProductSourcePlatformEnum.ALIBABA_1688.getCode()));
+        if (!productSpuMapper.selectList(duplicates.last("FOR UPDATE")).isEmpty()) {
+            throw exception(SPU_SOURCE_DUPLICATE);
+        }
+    }
+
+    static List<Long> duplicateScope(ProductSpuDO spu, List<ProductSourcePlatformDO> accounts) {
+        if (!ProductSourcePlatformEnum.ALIBABA_1688.getCode().equals(spu.getSourcePlatformCode())) {
+            return List.of(spu.getSourcePlatformId());
+        }
+        return accounts.stream().filter(a -> Objects.equals(a.getPlatformCode(), spu.getSourcePlatformCode()))
+                .map(ProductSourcePlatformDO::getId).toList();
     }
 
     private void validateLocalDelivery(ProductSpuDO spu) {
@@ -145,7 +212,7 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         }
         if (spu.getSourcePlatformId() != null) {
             ProductSourcePlatformDO platform = sourcePlatformService.validatePlatformExists(spu.getSourcePlatformId());
-            if (platform != null && StrUtil.isBlank(spu.getSourcePlatformCode())) {
+            if (platform != null) {
                 spu.setSourcePlatformCode(platform.getPlatformCode());
             }
         }
@@ -304,7 +371,18 @@ public class ProductSpuServiceImpl implements ProductSpuService {
     @Transactional(rollbackFor = Exception.class)
     public void updateSpuStatus(ProductSpuUpdateStatusReqVO updateReqVO) {
         // 校验存在
-        validateSpuExists(updateReqVO.getId());
+        ProductSpuDO spu = productSpuMapper.selectBatchIdsForUpdate(List.of(updateReqVO.getId())).stream()
+                .findFirst().orElseThrow(() -> exception(SPU_NOT_EXISTS));
+        if (ProductSpuStatusEnum.isEnable(updateReqVO.getStatus()) && isSourced(spu)) {
+            var skus = productSkuService.getSkuListBySpuId(spu.getId());
+            if (!Objects.equals(updateReqVO.getConfirmedLocalStock(), spu.getStock())
+                    || spu.getStock() == null || spu.getStock() <= 0 || CollUtil.isEmpty(skus)
+                    || skus.stream().anyMatch(s -> s.getStock() == null || s.getStock() < 0
+                        || s.getPrice() == null || s.getPrice() <= 0)
+                    || skus.stream().mapToLong(s -> s.getStock()).sum() != spu.getStock()) {
+                throw exception(SPU_SOURCE_REVIEW);
+            }
+        }
         // TODO 芋艿：【可选】参与活动中的商品，不允许下架？？？
 
         // 更新状态
@@ -321,6 +399,10 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         }
         if (spus.stream().anyMatch(spu -> Objects.equals(spu.getStatus(), ProductSpuStatusEnum.RECYCLE.getStatus()))) {
             throw exception(SPU_BATCH_RECYCLED);
+        }
+        if (ProductSpuStatusEnum.isEnable(reqVO.getStatus()) && spus.stream().anyMatch(spu ->
+                !ProductSpuStatusEnum.isEnable(spu.getStatus()) && isSourced(spu))) {
+            throw exception(SPU_SOURCE_REVIEW);
         }
         List<Long> updatedIds = new ArrayList<>();
         for (ProductSpuDO spu : spus) {

@@ -40,6 +40,7 @@ import static cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptio
 @Service
 @Slf4j
 public class TradeOrderExceptionService {
+    @Resource private TradeMoneyService money;
     @Resource private TradeOrderExceptionMapper mapper;
     @Resource private TradeOrderProperties properties;
     @Resource private SecurityFrameworkService security;
@@ -101,6 +102,9 @@ public class TradeOrderExceptionService {
         List<Row> rows = total <= offset ? List.of()
                 : mapper.selectRows(tenantId, query, appKey, paidCutoff, shipCutoff, refundCutoff, paidMinutes, shipMinutes,
                         refundMinutes, canAfterSale, canPayOrder, canPayRefund, query.getPageSize(), offset);
+        if (canPayOrder) {
+            money.fillClosedPaymentActions(rows);
+        }
         for (int index = 0; index < rows.size(); index++) {
             Row row = rows.get(index);
             row.setRowKey(row.getType().name() + "-" + (offset + index));
@@ -114,7 +118,7 @@ public class TradeOrderExceptionService {
                 row.setPayRefundId(null).setPayRefundNo(null);
             }
         }
-        return new Result(now, Map.of(Type.PAID_UNSYNCED, paidMinutes, Type.SHIP_OVERDUE, shipMinutes,
+        return new Result(now, Map.of(Type.PAID_UNSYNCED, paidMinutes, Type.CLOSE_PENDING, paidMinutes, Type.SHIP_OVERDUE, shipMinutes,
                 Type.REFUND_OVERDUE, refundMinutes), counts, new PageResult<>(rows, total));
     }
 
@@ -203,7 +207,12 @@ public class TradeOrderExceptionService {
         if (sale == null) {
             throw exception(AFTER_SALE_NOT_FOUND);
         }
-        if (!validRefund(sale)) {
+        if (sale.getPayRefundId() == null && Objects.equals(sale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
+            // 渠道已成功而业务事务此前回滚，只能从完整、唯一匹配的支付记录恢复绑定。
+            money.recoverSuccessfulRefund(id);
+            sale = afterSales.getAfterSale(id);
+        }
+        if (sale == null || !validRefund(sale)) {
             throw exception(AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
         }
         Long refundId = sale.getPayRefundId();

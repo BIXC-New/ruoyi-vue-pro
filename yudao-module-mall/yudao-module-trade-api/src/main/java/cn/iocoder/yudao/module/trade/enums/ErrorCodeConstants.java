@@ -22,6 +22,7 @@ public interface ErrorCodeConstants {
     ErrorCode ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED = new ErrorCode(1_011_000_017, "交易订单发货失败，订单不是【待发货】状态");
     ErrorCode ORDER_RECEIVE_FAIL_STATUS_NOT_DELIVERED = new ErrorCode(1_011_000_018, "交易订单收货失败，订单不是【待收货】状态");
     ErrorCode ORDER_COMMENT_FAIL_STATUS_NOT_COMPLETED = new ErrorCode(1_011_000_019, "创建交易订单项的评价失败，订单不是【已完成】状态");
+    ErrorCode ORDER_COMMENT_ITEM_INELIGIBLE = new ErrorCode(1_011_000_047, "该商品未发货或涉及售后，暂不能评价");
     ErrorCode ORDER_COMMENT_STATUS_NOT_FALSE = new ErrorCode(1_011_000_020, "创建交易订单项的评价失败，订单已评价");
     ErrorCode ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE = new ErrorCode(1_011_000_021, "交易订单发货失败，订单已退款或部分退款");
     ErrorCode ORDER_DELIVERY_FAIL_COMBINATION_RECORD_STATUS_NOT_SUCCESS = new ErrorCode(1_011_000_022, "交易订单发货失败，拼团未成功");
@@ -50,6 +51,9 @@ public interface ErrorCodeConstants {
     ErrorCode ORDER_LOGISTICS_UPDATE_NOT_ALLOWED = new ErrorCode(1_011_000_044, "仅待收货的人工快递订单可修改运单");
     ErrorCode ORDER_UPDATE_ADDRESS_AREA_CHANGED = new ErrorCode(1_011_000_045, "跨地区改址可能影响运费或配送，请先核对原订单再处理");
 
+    ErrorCode ORDER_PAYMENT_REVIEW_REQUIRED = new ErrorCode(1_011_000_080, "支付或退款状态已变化，请刷新并核对，勿重复操作");
+    ErrorCode ORDER_PAYMENT_UNRESOLVED = new ErrorCode(1_011_000_081, "支付单尚未关闭或对账未完成，请稍后再删除");
+
     // ========== After Sale 模块 1-011-000-100 ==========
     ErrorCode AFTER_SALE_NOT_FOUND = new ErrorCode(1_011_000_100, "售后单不存在");
     ErrorCode AFTER_SALE_CREATE_FAIL_REFUND_PRICE_ERROR = new ErrorCode(1_011_000_101, "申请退款金额错误");
@@ -68,6 +72,7 @@ public interface ErrorCodeConstants {
     ErrorCode AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR = new ErrorCode(1_011_000_114, "退款失败，退款单不匹配");
     ErrorCode AFTER_SALE_CANCEL_FAIL_STATUS_NOT_APPLY_OR_AGREE_OR_BUYER_DELIVERY =
             new ErrorCode(1_011_000_115, "取消售后单失败，售后单状态不是【待审核】或【卖家同意】或【商家待收货】");
+    ErrorCode AFTER_SALE_INVALID_INSPECTION = new ErrorCode(1_011_000_117, "本店实收合格数量应为零至退货件数之间的整数");
     ErrorCode AFTER_SALE_CREATE_FAIL_ORDER_STATUS_COMBINATION_IN_PROGRESS = new ErrorCode(1_011_000_116, "订单拼团中，无法申请售后");
 
     // ========== Cart 模块 1-011-002-000 ==========

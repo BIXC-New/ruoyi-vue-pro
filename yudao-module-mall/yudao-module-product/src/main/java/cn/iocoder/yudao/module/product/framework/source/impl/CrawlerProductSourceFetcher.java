@@ -137,7 +137,7 @@ public class CrawlerProductSourceFetcher implements ProductSourceFetcher {
                 .costPrice(costPriceFen)
                 .price(costPriceFen)
                 .marketPrice(costPriceFen)
-                .stock(100)
+                .stock(null)
                 .picUrl(picUrl)
                 .barCode("")
                 .build();

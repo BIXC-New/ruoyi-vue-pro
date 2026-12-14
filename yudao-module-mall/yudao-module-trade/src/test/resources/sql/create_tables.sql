@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS "trade_after_sale"
     "logistics_id"   bigint,
     "logistics_no"   varchar,
     "delivery_time"  varchar,
+    "qualified_count" integer,
     "receive_time"   varchar,
     "receive_reason" varchar,
     "creator"        varchar           DEFAULT '',

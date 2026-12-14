@@ -135,6 +135,9 @@ public class AfterSaleDO extends BaseDO {
      */
     private Integer count;
 
+    /** 本店仓库已验收合格件数，未验或外仓不计。 */
+    private Integer qualifiedCount;
+
     // ========== 审批相关 ==========
 
     /**

@@ -48,6 +48,8 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryExpressDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryPickUpStoreDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeMoneyMapper;
+import cn.iocoder.yudao.module.trade.service.exception.ClosedPaymentPolicy;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
@@ -105,6 +107,8 @@ import static cn.iocoder.yudao.module.trade.enums.MessageTemplateConstants.WXA_O
 @Slf4j
 public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
+    @Resource
+    private TradeMoneyMapper tradeMoneyMapper;
     @Resource
     private TradeOrderMapper tradeOrderMapper;
     @Resource
@@ -649,20 +653,17 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
     @Override
     public int receiveOrderBySystem() {
-        // 1. 查询过期的待支付订单
+        // 普通快递没有可信、绑定当前运单的持久签收凭证。超时、查不到轨迹或运输异常均不推定签收。
+        // 暂仅同城配送可自动收货，普通快递由买家主动确认；定时任务不逐单调用外部物流。
         LocalDateTime expireTime = minusTime(tradeOrderProperties.getReceiveExpireTime());
-        List<TradeOrderDO> orders = tradeOrderMapper.selectListByStatusAndDeliveryTimeLt(
+        List<TradeOrderDO> orders = tradeOrderMapper.selectLocalAutoReceiveCandidates(
                 TradeOrderStatusEnum.DELIVERED.getStatus(), expireTime);
-        if (CollUtil.isEmpty(orders)) {
-            return 0;
-        }
-
-        // 2. 遍历执行，逐个取消
         int count = 0;
         for (TradeOrderDO order : orders) {
             try {
-                getSelf().receiveOrderBySystem(order);
-                count++;
+                if (getSelf().receiveOrderBySystem(order)) {
+                    count++;
+                }
             } catch (Throwable e) {
                 log.error("[receiveOrderBySystem][order({}) 自动收货订单异常]", order.getId(), e);
             }
@@ -670,15 +671,23 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         return count;
     }
 
-    /**
-     * 自动收货单个订单
-     *
-     * @param order 订单
-     */
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_RECEIVE)
-    public void receiveOrderBySystem(TradeOrderDO order) {
-        receiveOrder0(order);
+    public boolean receiveOrderBySystem(TradeOrderDO candidate) {
+        // 售后申请、发货、收货的顺序一致：先锁主单，再按主键锁明细。候选对象可能已过期。
+        TradeOrderDO order = tradeOrderMapper.selectByIdForUpdate(candidate.getId());
+        if (order == null || !DeliveryTypeEnum.isLocal(order.getDeliveryType())
+                || !TradeOrderStatusEnum.isDelivered(order.getStatus()) || order.getDeliveryTime() == null
+                || !order.getDeliveryTime().isBefore(minusTime(tradeOrderProperties.getReceiveExpireTime()))) {
+            return false;
+        }
+        List<TradeOrderItemDO> items = tradeOrderItemMapper.selectListByOrderIdForUpdate(order.getId());
+        if (items.stream().noneMatch(TradeOrderUpdateServiceImpl::isFulfilledItem)
+                || items.stream().anyMatch(TradeOrderUpdateServiceImpl::isUnresolvedAfterSale)) {
+            return false;
+        }
+        receiveOrder0(order); // 同城仍需骑手已送达
+        return true;
     }
 
     /**
@@ -906,6 +915,14 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         if (ObjectUtil.notEqual(order.getStatus(), TradeOrderStatusEnum.CANCELED.getStatus())) {
             throw exception(ORDER_DELETE_FAIL_STATUS_NOT_CANCEL);
         }
+        // 会员删除会软删除交易单，尚未完成关单/对账时必须保留异常台的数据源。
+        if (!Boolean.TRUE.equals(order.getPayStatus()) && order.getPayOrderId() != null) {
+            var receipts = tradeMoneyMapper.selectClosedPayments(TenantContextHolder.getRequiredTenantId(),
+                    tradeOrderProperties.getPayAppKey(), List.of(id));
+            if (receipts.size() != 1 || receipts.get(0).action() != ClosedPaymentPolicy.Action.RESOLVED) {
+                throw exception(ORDER_PAYMENT_UNRESOLVED);
+            }
+        }
         // 2. 删除订单
         tradeOrderMapper.deleteById(id);
 
@@ -1078,7 +1095,12 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
                 .setRefundStatus(refundStatus)
                 .setRefundPrice(orderRefundPrice).setRefundPoint(orderRefundPoint));
         // 2.2 如果全部退款，则进行取消订单
-        getSelf().cancelOrderByAfterSale(order, orderRefundPrice);
+        // 金额已退完不一定所有商品都已退，赠品或零元行仍需履约。
+        if (TradeOrderRefundStatusEnum.ALL.getStatus().equals(refundStatus)) {
+            getSelf().cancelOrderByAfterSale(order, orderRefundPrice);
+        } else {
+            refreshCommentCompletion(order);
+        }
     }
 
     @Override
@@ -1114,58 +1136,65 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.MEMBER_COMMENT)
     public Long createOrderItemCommentByMember(Long userId, AppTradeOrderItemCommentCreateReqVO createReqVO) {
-        // 1.1 先通过订单项 ID，查询订单项是否存在
-        TradeOrderItemDO orderItem = tradeOrderItemMapper.selectByIdAndUserId(createReqVO.getOrderItemId(), userId);
-        if (orderItem == null) {
+        TradeOrderItemDO initial = tradeOrderItemMapper.selectByIdAndUserId(createReqVO.getOrderItemId(), userId);
+        if (initial == null) {
             throw exception(ORDER_ITEM_NOT_FOUND);
         }
-        // 1.2 校验订单相关状态
-        TradeOrderDO order = tradeOrderMapper.selectOrderByIdAndUserId(orderItem.getOrderId(), userId);
-        if (order == null) {
+        TradeOrderDO order = tradeOrderMapper.selectByIdForUpdate(initial.getOrderId());
+        if (order == null || !Objects.equals(order.getUserId(), userId)) {
             throw exception(ORDER_NOT_FOUND);
         }
-        if (ObjectUtil.notEqual(order.getStatus(), TradeOrderStatusEnum.COMPLETED.getStatus())) {
+        if (!TradeOrderStatusEnum.isCompleted(order.getStatus())) {
             throw exception(ORDER_COMMENT_FAIL_STATUS_NOT_COMPLETED);
         }
-        if (ObjectUtil.notEqual(order.getCommentStatus(), Boolean.FALSE)) {
+        List<TradeOrderItemDO> items = tradeOrderItemMapper.selectListByOrderIdForUpdate(order.getId());
+        TradeOrderItemDO item = items.stream().filter(i -> Objects.equals(i.getId(), initial.getId()))
+                .findFirst().orElseThrow(() -> exception(ORDER_ITEM_NOT_FOUND));
+        if (!isFulfilledItem(item)) {
+            throw exception(ORDER_COMMENT_ITEM_INELIGIBLE);
+        }
+        if (!Boolean.FALSE.equals(order.getCommentStatus()) || !Boolean.FALSE.equals(item.getCommentStatus())) {
             throw exception(ORDER_COMMENT_STATUS_NOT_FALSE);
         }
-
-        // 2. 创建评价
-        Long commentId = createOrderItemComment0(orderItem, createReqVO);
-
-        // 3. 如果订单项都评论了，则更新订单评价状态
-        List<TradeOrderItemDO> orderItems = tradeOrderItemMapper.selectListByOrderId(order.getId());
-        if (!anyMatch(orderItems, item -> Objects.equals(item.getCommentStatus(), Boolean.FALSE))) {
-            tradeOrderMapper.updateById(new TradeOrderDO().setId(order.getId()).setCommentStatus(Boolean.TRUE)
-                    .setFinishTime(LocalDateTime.now()));
-            // 增加订单日志。注意：只有在所有订单项都评价后，才会增加
+        Long commentId = createOrderItemComment0(item, createReqVO);
+        item.setCommentStatus(true);
+        if (finishCommentsIfReady(order, items)) {
             TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus());
         }
         return commentId;
     }
 
+    private static boolean isFulfilledItem(TradeOrderItemDO item) {
+        return !Boolean.TRUE.equals(item.getDeliveryExcluded())
+                && TradeOrderItemAfterSaleStatusEnum.isNone(item.getAfterSaleStatus());
+    }
+
+    private static boolean isUnresolvedAfterSale(TradeOrderItemDO item) {
+        return !TradeOrderItemAfterSaleStatusEnum.isNone(item.getAfterSaleStatus())
+                && !TradeOrderItemAfterSaleStatusEnum.SUCCESS.getStatus().equals(item.getAfterSaleStatus());
+    }
+
+    // 在已持有订单锁的售后成功事务内调用；撤销和拒绝会恢复待评资格，处理中不提前关闭待办。
+    private void refreshCommentCompletion(TradeOrderDO order) {
+        if (TradeOrderStatusEnum.isCompleted(order.getStatus()) && Boolean.FALSE.equals(order.getCommentStatus())) {
+            finishCommentsIfReady(order, tradeOrderItemMapper.selectListByOrderIdForUpdate(order.getId()));
+        }
+    }
+
+    private boolean finishCommentsIfReady(TradeOrderDO order, List<TradeOrderItemDO> items) {
+        if (items.stream().noneMatch(TradeOrderUpdateServiceImpl::isFulfilledItem)
+                || items.stream().anyMatch(i -> !Boolean.TRUE.equals(i.getDeliveryExcluded())
+                && !Boolean.TRUE.equals(i.getCommentStatus()) && (isFulfilledItem(i) || isUnresolvedAfterSale(i)))) {
+            return false;
+        }
+        return tradeOrderMapper.updateByIdAndStatus(order.getId(), TradeOrderStatusEnum.COMPLETED.getStatus(),
+                new TradeOrderDO().setCommentStatus(true).setFinishTime(LocalDateTime.now())) > 0;
+    }
+
     @Override
     public int createOrderItemCommentBySystem() {
-        // 1. 查询过期的待支付订单
-        LocalDateTime expireTime = minusTime(tradeOrderProperties.getCommentExpireTime());
-        List<TradeOrderDO> orders = tradeOrderMapper.selectListByStatusAndReceiveTimeLt(
-                TradeOrderStatusEnum.COMPLETED.getStatus(), expireTime, false);
-        if (CollUtil.isEmpty(orders)) {
-            return 0;
-        }
-
-        // 2. 遍历执行，逐个取消
-        int count = 0;
-        for (TradeOrderDO order : orders) {
-            try {
-                getSelf().createOrderItemCommentBySystemBySystem(order);
-                count++;
-            } catch (Throwable e) {
-                log.error("[createOrderItemCommentBySystem][order({}) 过期订单异常]", order.getId(), e);
-            }
-        }
-        return count;
+        // 兼容既有 Quartz 作业，但不以买家名义生成评分，也不把未评价伪装为已评价。
+        return 0;
     }
 
     @Override
@@ -1233,40 +1262,6 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
         // 2. 更新订单赠送的优惠券编号列表
         tradeOrderMapper.updateById(new TradeOrderDO().setId(orderId).setGiveCouponIds(giveCouponIds));
-    }
-
-    /**
-     * 创建单个订单的评论
-     *
-     * @param order 订单
-     */
-    @Transactional(rollbackFor = Exception.class)
-    @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_COMMENT)
-    public void createOrderItemCommentBySystemBySystem(TradeOrderDO order) {
-        // 1. 查询未评论的订单项
-        List<TradeOrderItemDO> orderItems = tradeOrderItemMapper.selectListByOrderIdAndCommentStatus(
-                order.getId(), Boolean.FALSE);
-        if (CollUtil.isEmpty(orderItems)) {
-            return;
-        }
-
-        // 2. 逐个评论
-        for (TradeOrderItemDO orderItem : orderItems) {
-            // 2.1 创建评价
-            AppTradeOrderItemCommentCreateReqVO commentCreateReqVO = new AppTradeOrderItemCommentCreateReqVO()
-                    .setOrderItemId(orderItem.getId()).setAnonymous(false).setContent("")
-                    .setBenefitScores(5).setDescriptionScores(5);
-            createOrderItemComment0(orderItem, commentCreateReqVO);
-
-            // 2.2 更新订单项评价状态
-            tradeOrderItemMapper.updateById(new TradeOrderItemDO().setId(orderItem.getId()).setCommentStatus(Boolean.TRUE));
-        }
-
-        // 3. 所有订单项都评论了，则更新订单评价状态
-        tradeOrderMapper.updateById(new TradeOrderDO().setId(order.getId()).setCommentStatus(Boolean.TRUE)
-                .setFinishTime(LocalDateTime.now()));
-        // 增加订单日志。注意：只有在所有订单项都评价后，才会增加
-        TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus());
     }
 
     /**

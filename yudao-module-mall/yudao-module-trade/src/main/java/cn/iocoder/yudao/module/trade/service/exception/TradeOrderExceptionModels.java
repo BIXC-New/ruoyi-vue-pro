@@ -15,7 +15,7 @@ import java.util.Map;
 public final class TradeOrderExceptionModels {
     private TradeOrderExceptionModels() {}
 
-    public enum Type { PAID_UNSYNCED, SHIP_OVERDUE, REFUND_OVERDUE }
+    public enum Type { CLOSE_PENDING, PAID_UNSYNCED, SHIP_OVERDUE, REFUND_OVERDUE }
 
     @Data
     @EqualsAndHashCode(callSuper = true)
@@ -57,6 +57,9 @@ public final class TradeOrderExceptionModels {
         private LocalDateTime dueAt;
         private Long overdueSeconds;
         private String reasonCode;
+        private Long ownerId;
+        private Boolean mine;
+        private ClosedPaymentPolicy.Action paymentAction;
         private String targetType;
         private Long targetId;
     }
@@ -69,6 +72,35 @@ public final class TradeOrderExceptionModels {
 
     public record Result(LocalDateTime asOf, Map<Type, Integer> thresholds,
                          Map<Type, Long> counts, PageResult<Row> page) {}
+    @Data
+    public static class ClosedPayment {
+        private Long orderId;
+        private Long userId;
+        private Long paymentId;
+        private Integer orderPrice;
+        private Integer paid;
+        private Integer paymentStatus;
+        private Integer refunded;
+        private Integer refundStatus;
+        private Integer refundPrice;
+        private Long ownerId;
+
+        public ClosedPaymentPolicy.Action action() {
+            return ClosedPaymentPolicy.decide(orderPrice, paid, paymentStatus, refunded, refundStatus, refundPrice);
+        }
+    }
+
+    @Data
+    public static class RefundTrace {
+        private Long saleId;
+        private Long refundId;
+        private String state;
+        private String errorCode;
+    }
+
+    public record PaymentRequest(@NotNull @Positive Long id, @NotNull @Positive Long paymentId,
+                                 @NotNull @Positive Integer amountFen, @Positive Long previousOwnerId) {}
+
     public record SyncRequest(@NotNull @Positive Long id) {}
     public record PaidResult(Long id, Integer orderStatus, Boolean payStatus, String result) {}
     public record RefundResult(Long id, Integer afterSaleStatus, String result) {}

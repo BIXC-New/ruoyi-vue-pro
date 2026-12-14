@@ -89,7 +89,7 @@ public interface AfterSaleService {
      * @param userId 管理员编号
      * @param id     售后编号
      */
-    void receiveAfterSale(Long userId, Long id);
+    void receiveAfterSale(Long userId, Long id, Integer qualifiedCount);
 
     /**
      * 【管理员】拒绝收货

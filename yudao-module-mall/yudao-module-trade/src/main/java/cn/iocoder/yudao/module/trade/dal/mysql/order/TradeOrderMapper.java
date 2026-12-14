@@ -118,9 +118,10 @@ public interface TradeOrderMapper extends BaseMapperX<TradeOrderDO> {
                 .lt(TradeOrderDO::getCreateTime, createTime));
     }
 
-    default List<TradeOrderDO> selectListByStatusAndDeliveryTimeLt(Integer status, LocalDateTime deliveryTime) {
+    default List<TradeOrderDO> selectLocalAutoReceiveCandidates(Integer status, LocalDateTime deliveryTime) {
         return selectList(new LambdaUpdateWrapper<TradeOrderDO>()
                 .eq(TradeOrderDO::getStatus, status)
+                .eq(TradeOrderDO::getDeliveryType, DeliveryTypeEnum.LOCAL.getType())
                 .lt(TradeOrderDO::getDeliveryTime, deliveryTime));
     }
 

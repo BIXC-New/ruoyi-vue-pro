@@ -20,6 +20,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       # 仅在 mysql-data 卷为空（首次启动）时，按文件名顺序执行；SQL 文件不存在时直接报错，避免被创建成空目录
+      # 基线已含 11 张 Quartz 表，不再重复执行 quartz.sql。
       - type: bind
         source: ../../sql/mysql/ruoyi-vue-pro.sql
         target: /docker-entrypoint-initdb.d/01-ruoyi-vue-pro.sql
@@ -27,8 +28,63 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ../../sql/mysql/quartz.sql
-        target: /docker-entrypoint-initdb.d/02-quartz.sql
+        source: ../../sql/mysql/mall-default-language.sql
+        target: /docker-entrypoint-initdb.d/02-mall-default-language.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/mall-product-translations.sql
+        target: /docker-entrypoint-initdb.d/03-mall-product-translations.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/mall-activity-translations.sql
+        target: /docker-entrypoint-initdb.d/04-mall-activity-translations.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/mall-after-sale-translations.sql
+        target: /docker-entrypoint-initdb.d/05-mall-after-sale-translations.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/mall-delivery-translations.sql
+        target: /docker-entrypoint-initdb.d/06-mall-delivery-translations.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/mall-promotion-translations.sql
+        target: /docker-entrypoint-initdb.d/07-mall-promotion-translations.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-product-stock-log.sql
+        target: /docker-entrypoint-initdb.d/08-upgrade-product-stock-log.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-mall-operations-menu.sql
+        target: /docker-entrypoint-initdb.d/09-upgrade-mall-operations-menu.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-trade-after-sale-inspection.sql
+        target: /docker-entrypoint-initdb.d/10-upgrade-trade-after-sale-inspection.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      # Additional first-install migrations (11+), before the read-only probe.
+      - type: bind
+        source: ./mysql-ready.sql
+        target: /opt/mysql-ready.sql
         read_only: true
         bind:
           create_host_path: false
@@ -36,8 +92,12 @@ services:
     # ports:
     #   - "127.0.0.1:13306:3306"
     healthcheck:
-      # 首次初始化时 MySQL 临时实例不监听 TCP，因此 127.0.0.1 可连通即表示初始化完成
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      # 应用账号通过 TCP 验证业务结构；即使半初始化后的重启能 ping 通，也不放行。
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER"
+          --batch --skip-column-names "$$MYSQL_DATABASE" < /opt/mysql-ready.sql | grep -qx 1
       interval: 10s
       timeout: 5s
       retries: 30
