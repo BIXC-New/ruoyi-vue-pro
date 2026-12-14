@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.biz.infra.logger.dto.ApiAccessLogCreate
 import cn.iocoder.yudao.framework.common.biz.infra.logger.dto.ApiErrorLogCreateReqDTO;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.web.config.WebProperties;
+import cn.iocoder.yudao.framework.web.core.util.CredentialRequests;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -79,6 +81,34 @@ class CredentialLoggingTest {
         assertEquals("", log.getValue().getExceptionStackTrace());
         assertFalse(log.getValue().getExceptionMessage().contains(MARKER));
         assertFalse(output.getAll().contains(MARKER));
+    }
+
+    @Test
+    void ageProfileWritesAndPortraitDetailAreTreatedAsSensitive(CapturedOutput output) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/app-api/member/user/complete-age-profile");
+        request.setContentType("application/json");
+        request.setContent(("{\"birthday\":\"" + MARKER + "\",\"sex\":2}").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        ApiAccessLogCommonApi logApi = mock(ApiAccessLogCommonApi.class);
+        new ApiAccessLogFilter(new WebProperties(), "test", logApi)
+                .doFilter(request, new MockHttpServletResponse(), (req, res) ->
+                        WebFrameworkUtils.setCommonResult(request, CommonResult.error(400, MARKER)));
+
+        ArgumentCaptor<ApiAccessLogCreateReqDTO> log = ArgumentCaptor.forClass(ApiAccessLogCreateReqDTO.class);
+        verify(logApi).createApiAccessLogAsync(log.capture());
+        assertNull(log.getValue().getRequestParams());
+        assertEquals("", log.getValue().getResultMsg());
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        try {
+            HttpMessageNotReadableException parse = new HttpMessageNotReadableException(MARKER,
+                    new IllegalArgumentException(MARKER), mock(HttpInputMessage.class));
+            var handler = new GlobalExceptionHandler("test", mock(ApiErrorLogCommonApi.class));
+            assertFalse(handler.methodArgumentTypeInvalidFormatExceptionHandler(parse).getMsg().contains(MARKER));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+        assertFalse(output.getAll().contains(MARKER));
+        assertTrue(CredentialRequests.isSensitive(request("/admin-api/statistics/member-portrait/get")));
+        assertFalse(CredentialRequests.isSensitive(request("/admin-api/statistics/member-portrait/page")));
     }
 
     private MockHttpServletRequest request(String uri) {

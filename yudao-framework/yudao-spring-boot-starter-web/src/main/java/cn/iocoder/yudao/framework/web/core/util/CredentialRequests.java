@@ -9,7 +9,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * 认证接口不记录正文，包括验证码、授权票据及尚未通过解析或校验的输入。
+ * 认证及敏感个人资料接口不记录正文，包括验证码、生日及尚未通过解析或校验的输入。
  * 不依赖已匹配的 Controller，防止解析失败时绕过日志保护。
  */
 public final class CredentialRequests {
@@ -21,7 +21,8 @@ public final class CredentialRequests {
     private static final Set<String> OTHER_CREDENTIAL_PATHS = Set.of(
             "/system/user/profile/update-password", "/system/user/update-password",
             "/system/user/create", "/system/user/import", "/system/tenant/create",
-            "/member/user/update-password", "/member/user/reset-password",
+            "/member/user/update-password", "/member/user/reset-password", "/member/user/update",
+            "/member/user/age-status", "/member/user/complete-age-profile", "/statistics/member-portrait/get",
             "/system/oauth2/token", "/system/oauth2/open/token");
 
     private CredentialRequests() {

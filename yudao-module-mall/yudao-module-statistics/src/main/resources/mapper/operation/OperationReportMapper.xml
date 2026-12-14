@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.statistics.dal.mysql.operation.OperationReportMapper">
+    <!-- 会员删除已取消订单只隐藏订单头，不能抹去历史实收、退款与取消后迟到的实收。以实际支付应用、租户、双向订单绑定排除充值等。 -->
+    <sql id="bound">
+        FROM pay_order p
+        JOIN pay_app app ON app.id=p.app_id AND app.tenant_id=p.tenant_id AND app.deleted=0
+            AND app.app_key=#{s.appKey}
+        JOIN trade_order o ON o.pay_order_id=p.id AND o.tenant_id=p.tenant_id
+            AND p.merchant_order_id=CONCAT('',o.id)
+            AND CHAR_LENGTH(p.merchant_order_id)=CHAR_LENGTH(CONCAT('',o.id))
+    </sql>
+    <sql id="paid">
+        WHERE p.tenant_id=#{s.tenantId} AND p.deleted=0 AND p.status IN (10,20)
+            AND p.success_time &gt;= #{s.begin} AND p.success_time &lt; #{s.until}
+    </sql>
+    <!-- 从退款单出发，不按原支付日筛选。多条售后指向同一退款时整笔不归属，不能重复计钱。 -->
+    <sql id="refunds">
+        <include refid="bound"/>
+        JOIN pay_refund r ON r.order_id=p.id AND r.tenant_id=p.tenant_id AND r.app_id=p.app_id
+            AND r.merchant_order_id=p.merchant_order_id AND r.deleted=0
+        LEFT JOIN trade_after_sale a ON a.pay_refund_id=r.id AND a.tenant_id=r.tenant_id
+            AND a.order_id=o.id AND a.deleted=0 AND a.refund_price=r.refund_price
+            AND r.merchant_refund_id=CONCAT('',a.id)
+            AND CHAR_LENGTH(r.merchant_refund_id)=CHAR_LENGTH(CONCAT('',a.id))
+            AND NOT EXISTS (SELECT 1 FROM trade_after_sale other_sale
+                WHERE other_sale.tenant_id=r.tenant_id AND other_sale.pay_refund_id=r.id
+                AND other_sale.deleted=0 AND other_sale.id &lt;&gt; a.id)
+        LEFT JOIN trade_order_item i ON i.id=a.order_item_id AND i.tenant_id=o.tenant_id
+            AND i.order_id=o.id AND i.deleted=0 AND i.spu_id=a.spu_id AND i.sku_id=a.sku_id
+        WHERE p.tenant_id=#{s.tenantId} AND p.deleted=0 AND r.status=10
+            AND r.success_time &gt;= #{s.begin} AND r.success_time &lt; #{s.until}
+    </sql>
+    <sql id="cash">
+        SELECT CAST(p.success_time AS DATE) AS business_day, o.user_id AS buyer,
+               1 AS paid_n,p.price AS paid_fen,0 AS refund_n,0 AS refund_fen,0 AS unassigned
+        <include refid="bound"/><include refid="paid"/>
+        UNION ALL
+        SELECT CAST(r.success_time AS DATE),NULL,0,0,1,r.refund_price,
+               CASE WHEN i.spu_id IS NULL THEN r.refund_price ELSE 0 END
+        <include refid="refunds"/>
+    </sql>
+    <sql id="cashColumns">
+        COALESCE(SUM(c.paid_n),0) AS paidOrderCount,COALESCE(SUM(c.paid_fen),0) AS paidAmount,
+        COALESCE(SUM(c.refund_n),0) AS refundCount,COALESCE(SUM(c.refund_fen),0) AS refundAmount,
+        COALESCE(SUM(c.paid_fen),0)-COALESCE(SUM(c.refund_fen),0) AS netAmount
+    </sql>
+    <select id="totals" resultType="cn.iocoder.yudao.module.statistics.service.operation.OperationModels$Totals">
+        SELECT <include refid="cashColumns"/>,COUNT(DISTINCT c.buyer) AS paidBuyerCount,
+               COALESCE(SUM(c.unassigned),0) AS unattributedRefundAmount
+        FROM (<include refid="cash"/>) c
+    </select>
+    <select id="daily" resultType="cn.iocoder.yudao.module.statistics.service.operation.OperationModels$Day">
+        SELECT c.business_day AS `date`,<include refid="cashColumns"/>
+        FROM (<include refid="cash"/>) c GROUP BY c.business_day ORDER BY c.business_day
+    </select>
+    <sql id="breakdown">
+        COUNT(*) AS paidOrderCount,SUM(p.price) AS paidAmount
+        <include refid="bound"/><include refid="paid"/>
+        GROUP BY 1 ORDER BY paidAmount DESC,1
+    </sql>
+    <select id="terminals" resultType="cn.iocoder.yudao.module.statistics.service.operation.OperationModels$Breakdown">
+        SELECT COALESCE(NULLIF(CONCAT('',o.terminal),''),'UNKNOWN') AS `key`,<include refid="breakdown"/>
+    </select>
+    <select id="channels" resultType="cn.iocoder.yudao.module.statistics.service.operation.OperationModels$Breakdown">
+        SELECT COALESCE(NULLIF(p.channel_code,''),'UNKNOWN') AS `key`,<include refid="breakdown"/>
+    </select>
+    <!-- 支付用交易行实付快照；退款只使用唯一、同租户同单的售后行，不平均分摊。 -->
+    <sql id="productEvents">
+        SELECT i.spu_id,i.spu_name,i.`count` AS units,i.pay_price AS paid_fen,0 AS refund_fen
+        <include refid="bound"/>
+        JOIN trade_order_item i ON i.order_id=o.id AND i.tenant_id=o.tenant_id AND i.deleted=0
+        <include refid="paid"/>
+        UNION ALL
+        SELECT i.spu_id,i.spu_name,0,0,r.refund_price
+        <include refid="refunds"/> AND i.spu_id IS NOT NULL
+    </sql>
+    <select id="productCount" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT x.spu_id) FROM (<include refid="productEvents"/>) x
+    </select>
+    <select id="products" resultType="cn.iocoder.yudao.module.statistics.service.operation.OperationModels$Product">
+        SELECT x.spu_id AS spuId,MAX(x.spu_name) AS productName,SUM(x.units) AS soldQuantity,
+            SUM(x.paid_fen) AS paidAmount,SUM(x.refund_fen) AS refundAmount,
+            SUM(x.paid_fen)-SUM(x.refund_fen) AS netAmount
+        FROM (<include refid="productEvents"/>) x
+        GROUP BY x.spu_id ORDER BY paidAmount DESC,x.spu_id LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

@@ -6,7 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.hibernate.validator.constraints.URL;
 
-import java.time.LocalDateTime;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 
 @Schema(description = "用户 App - 会员用户更新 Request VO")
 @Data
@@ -29,9 +31,11 @@ public class AppMemberUserUpdateReqVO {
     private String email;
 
     @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Min(0)
+    @Max(2)
+    @JsonDeserialize(using = AppAgeProfileReqVO.SexReader.class)
     private Integer sex;
 
-    @Schema(description = "生日，毫秒时间戳", example = "1786032000000")
-    private LocalDateTime birthday;
+    // 生日不参与通用资料映射，仅可通过首次补录设置。
 
 }

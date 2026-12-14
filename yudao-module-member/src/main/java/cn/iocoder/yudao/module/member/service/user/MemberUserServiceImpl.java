@@ -33,6 +33,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -119,11 +120,12 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public MemberUserDO createUserForRegister(String mobile, String nickname, String password,
-                                              String registerIp, Integer terminal) {
+                                              String registerIp, Integer terminal, LocalDate birthday, Integer sex) {
         validateMobileUnique(null, mobile);
 
         MemberUserDO user = new MemberUserDO();
         user.setMobile(mobile);
+        user.setBirthday(birthday.atStartOfDay()).setSex(sex);
         user.setStatus(CommonStatusEnum.ENABLE.getStatus());
         user.setPassword(encodePassword(password));
         user.setRegisterIp(registerIp).setRegisterTerminal(terminal);

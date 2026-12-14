@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.statistics.dal.mysql.portrait.MemberPortraitMapper">
+
+    <sql id="members">
+        SELECT u.id, u.nickname, u.create_time
+        FROM member_user u
+        WHERE u.tenant_id = #{q.tenantId} AND u.deleted = 0 AND u.create_time &lt;= #{q.asOf}
+        <if test="q.userId != null">AND u.id = #{q.userId}</if>
+    </sql>
+
+    <!-- 会员从前台隐藏已关闭订单不抹除实付历史；全退仍计，未确认的异常迟付款不计。 -->
+    <sql id="paid">
+        o.tenant_id = #{q.tenantId} AND o.pay_status = 1 AND o.pay_price > 0
+        AND o.pay_time > '1970-01-01 00:00:00' AND o.pay_time &lt;= #{q.asOf}
+    </sql>
+
+    <sql id="segment">
+        CASE WHEN COUNT(o.id) = 0 THEN 'NO_PURCHASE'
+             WHEN MAX(o.pay_time) >= #{q.thirtyDays} THEN
+                  CASE WHEN COUNT(o.id) = 1 THEN 'NEW' ELSE 'ACTIVE' END
+             WHEN MAX(o.pay_time) >= #{q.ninetyDays} THEN 'DORMANT'
+             ELSE 'INACTIVE' END
+    </sql>
+
+    <sql id="classified">
+        SELECT m.id, <include refid="segment"/> AS segment
+        FROM (<include refid="members"/>) m
+        LEFT JOIN trade_order o ON o.user_id = m.id AND <include refid="paid"/>
+        GROUP BY m.id
+    </sql>
+
+    <select id="groups" resultType="cn.iocoder.yudao.module.statistics.service.portrait.PortraitModels$Group">
+        SELECT c.segment, COUNT(*) AS count FROM (<include refid="classified"/>) c GROUP BY c.segment
+    </select>
+
+    <sql id="selected">
+        <choose>
+            <when test="q.segment != null">
+                SELECT c.id FROM (<include refid="classified"/>) c WHERE c.segment = #{q.segment}
+            </when>
+            <otherwise>
+                SELECT m.id FROM (<include refid="members"/>) m
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM (<include refid="selected"/>) selection
+    </select>
+
+    <!-- 只为本页会员计算退款。先按支付订单归并，避免一单多退重复累计实付。 -->
+    <sql id="refund">
+        COALESCE((SELECT SUM(r.refund_price)
+            FROM pay_order p
+            JOIN pay_app a ON a.id = p.app_id AND a.tenant_id = #{q.tenantId}
+                AND a.deleted = 0 AND a.app_key = #{q.appKey}
+            JOIN pay_refund r ON r.order_id = p.id AND r.app_id = p.app_id
+                AND r.tenant_id = #{q.tenantId} AND r.deleted = 0 AND r.status = 10
+                AND r.merchant_order_id = p.merchant_order_id AND r.refund_price > 0
+                AND CHAR_LENGTH(r.merchant_order_id) = CHAR_LENGTH(p.merchant_order_id)
+                AND r.success_time > '1970-01-01 00:00:00' AND r.success_time &lt;= #{q.asOf}
+            WHERE p.id = o.pay_order_id AND p.tenant_id = #{q.tenantId} AND p.deleted = 0
+                AND p.merchant_order_id = CONCAT('', o.id)
+                AND CHAR_LENGTH(p.merchant_order_id) = CHAR_LENGTH(CONCAT('', o.id))), 0)
+    </sql>
+
+    <select id="page" resultType="cn.iocoder.yudao.module.statistics.service.portrait.PortraitModels$Row">
+        SELECT u.id AS userId, u.nickname, u.create_time AS registeredAt,
+               MIN(o.pay_time) AS firstPaidAt, MAX(o.pay_time) AS lastPaidAt,
+               COUNT(o.id) AS paidOrderCount, COALESCE(SUM(o.pay_price), 0) AS paidAmount,
+               SUM(<include refid="refund"/>) AS refundAmount, <include refid="segment"/> AS segment
+        FROM (<include refid="selected"/> ORDER BY id DESC LIMIT #{size} OFFSET #{offset}) chosen
+        JOIN member_user u ON u.id = chosen.id AND u.tenant_id = #{q.tenantId} AND u.deleted = 0
+        LEFT JOIN trade_order o ON o.user_id = u.id AND <include refid="paid"/>
+        GROUP BY u.id, u.nickname, u.create_time
+        ORDER BY u.id DESC
+    </select>
+
+    <!-- 单人详情按主键读取已填写的档案；保留 id，避免空档案被 MyBatis 映射为不存在。 -->
+    <select id="profile" resultType="cn.iocoder.yudao.module.statistics.service.portrait.PortraitModels$Detail">
+        SELECT u.id AS userId, CAST(u.birthday AS DATE) AS birthday,
+               CASE WHEN u.sex IN (0, 1, 2) THEN u.sex ELSE NULL END AS sex
+        FROM member_user u
+        WHERE u.tenant_id = #{q.tenantId} AND u.deleted = 0 AND u.id = #{q.userId}
+          AND u.create_time &lt;= #{q.asOf}
+    </select>
+
+    <select id="recent" resultType="cn.iocoder.yudao.module.statistics.service.portrait.PortraitModels$RecentOrder">
+        SELECT o.id AS orderId, o.pay_time AS paidAt, o.pay_price AS paidAmount,
+               <include refid="refund"/> AS refundAmount, o.status
+        FROM trade_order o
+        JOIN member_user u ON u.id = o.user_id AND u.tenant_id = #{q.tenantId} AND u.deleted = 0
+        WHERE o.user_id = #{q.userId} AND <include refid="paid"/>
+        ORDER BY o.pay_time DESC, o.id DESC LIMIT 5
+    </select>
+</mapper>

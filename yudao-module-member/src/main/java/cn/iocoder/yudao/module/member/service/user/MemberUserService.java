@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.member.controller.app.user.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -69,7 +70,7 @@ public interface MemberUserService {
      * @return 用户对象
      */
     MemberUserDO createUserForRegister(@Mobile String mobile, String nickname, String password,
-                                       String registerIp, Integer terminal);
+                                       String registerIp, Integer terminal, LocalDate birthday, Integer sex);
 
     /**
      * 更新用户的最后登陆信息

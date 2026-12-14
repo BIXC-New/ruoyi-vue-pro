@@ -4,12 +4,15 @@ import cn.iocoder.yudao.framework.common.validation.Mobile;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import cn.iocoder.yudao.module.member.controller.app.user.vo.AppAgeProfileReqVO;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.validator.constraints.Length;
 
 @Schema(description = "用户 APP - 手机号注册 Request VO")
 @Data
-public class AppAuthRegisterReqVO {
+@EqualsAndHashCode(callSuper = true)
+public class AppAuthRegisterReqVO extends AppAgeProfileReqVO {
 
     @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "手机号不能为空")

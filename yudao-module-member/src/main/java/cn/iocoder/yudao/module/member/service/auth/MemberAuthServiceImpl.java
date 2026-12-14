@@ -26,6 +26,7 @@ import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
+import cn.iocoder.yudao.module.member.service.age.MemberAgePolicy;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -60,10 +61,13 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     private SocialClientApi socialClientApi;
     @Resource
     private OAuth2TokenCommonApi oauth2TokenApi;
+    @Resource
+    private MemberAgePolicy agePolicy;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AppAuthLoginRespVO register(AppAuthRegisterReqVO reqVO) {
+        agePolicy.validate(reqVO.getBirthday(), reqVO.getSex());
         // 校验手机号未注册
         if (userService.getUserByMobile(reqVO.getMobile()) != null) {
             throw exception(AUTH_MOBILE_USED);
@@ -75,7 +79,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
         // 创建会员并登录
         MemberUserDO user = userService.createUserForRegister(reqVO.getMobile(), reqVO.getNickname(),
-                reqVO.getPassword(), userIp, getTerminal());
+                reqVO.getPassword(), userIp, getTerminal(), reqVO.getBirthday(), reqVO.getSex());
 
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SMS, null);
