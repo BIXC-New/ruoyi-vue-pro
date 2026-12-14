@@ -172,6 +172,10 @@ public class TradeOrderItemDO extends BaseDO {
      * 枚举 {@link TradeOrderItemAfterSaleStatusEnum}
      */
     private Integer afterSaleStatus;
+    /**
+     * 人工发货时记录该订单项已取消履约，不在包裹中。
+     */
+    private Boolean deliveryExcluded;
 
     /**
      * 商品属性

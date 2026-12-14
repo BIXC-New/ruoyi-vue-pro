@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.trade.service.order;
 
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderDeliveryReqVO;
+import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateLogisticsReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderRemarkReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateAddressReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdatePriceReqVO;
@@ -65,6 +66,11 @@ public interface TradeOrderUpdateService {
      * @param deliveryReqVO 发货请求
      */
     void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO);
+
+    /**
+     * 更正已人工发货订单的运单，不重新发货。
+     */
+    void updateOrderLogistics(TradeOrderUpdateLogisticsReqVO reqVO);
 
     /**
      * 快递平台确认揽收后回写待发货订单。

@@ -33,6 +33,19 @@ public interface TradeOrderItemMapper extends BaseMapperX<TradeOrderItemDO> {
                 .eq(TradeOrderItemDO::getOrderId, orderId).orderByAsc(TradeOrderItemDO::getId).last("FOR UPDATE"));
     }
 
+    default TradeOrderItemDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<TradeOrderItemDO>()
+                .eq(TradeOrderItemDO::getId, id).last("FOR UPDATE"));
+    }
+
+    default void markDeliveryExcluded(Long orderId, Collection<Long> itemIds) {
+        if (CollUtil.isEmpty(itemIds)) {
+            return;
+        }
+        update(new TradeOrderItemDO().setDeliveryExcluded(true), new LambdaUpdateWrapper<TradeOrderItemDO>()
+                .eq(TradeOrderItemDO::getOrderId, orderId).in(TradeOrderItemDO::getId, itemIds));
+    }
+
     default List<TradeOrderItemDO> selectListByOrderId(Collection<Long> orderIds) {
         return selectList(TradeOrderItemDO::getOrderId, orderIds);
     }

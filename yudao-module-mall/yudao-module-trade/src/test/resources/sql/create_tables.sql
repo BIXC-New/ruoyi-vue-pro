@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS "trade_order_item"
     "vip_price"         int      NULL,
     "after_sale_id"     long     NULL,
     "after_sale_status" int      NOT NULL,
+    "delivery_excluded" boolean NOT NULL DEFAULT FALSE,
     "creator"           varchar           DEFAULT '',
     "create_time"       datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updater"           varchar           DEFAULT '',

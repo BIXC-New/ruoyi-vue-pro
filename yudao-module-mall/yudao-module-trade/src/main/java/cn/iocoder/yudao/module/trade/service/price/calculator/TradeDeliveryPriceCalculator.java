@@ -22,13 +22,11 @@ import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateReqBO;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO.OrderItem;
 import jakarta.annotation.Resource;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
@@ -41,7 +39,6 @@ import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.*;
  */
 @Component
 @Order(TradePriceCalculator.ORDER_DELIVERY)
-@Slf4j
 public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
 
     @Resource
@@ -66,7 +63,9 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
             return;
         }
         // 校验是不是存在商品不能门店自提，或者不能快递发货的情况。就是说，配送方式不匹配哈
-        if (CollectionUtils.anyMatch(result.getItems(), item -> !item.getDeliveryTypes().contains(param.getDeliveryType()))) {
+        if (CollectionUtils.anyMatch(result.getItems(), item ->
+                (!DeliveryTypeEnum.EXPRESS.getType().equals(param.getDeliveryType()) || Boolean.TRUE.equals(item.getSelected()))
+                        && !CollUtil.contains(item.getDeliveryTypes(), param.getDeliveryType()))) {
             throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TYPE_ILLEGAL);
         }
 
@@ -132,30 +131,55 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
             return;
         }
         MemberAddressRespDTO address = addressApi.getAddress(param.getAddressId(), param.getUserId());
-        Assert.notNull(address, "收件人({})的地址，不能为空", param.getUserId());
-
-        // 情况一：全局包邮
-        if (isGlobalExpressFree(result)) {
-            return;
-        }
-
-        // 情况二：活动包邮
-        if (Boolean.TRUE.equals(result.getFreeDelivery())) {
-            return;
-        }
-
-        // 情况三：快递模版
-        // 2.1 过滤出已选中的商品 SKU
-        List<OrderItem> selectedItem = filterList(result.getItems(), OrderItem::getSelected);
-        Set<Long> deliveryTemplateIds = convertSet(selectedItem, OrderItem::getDeliveryTemplateId);
-        Map<Long, DeliveryExpressTemplateRespBO> expressTemplateMap =
-                deliveryExpressTemplateService.getExpressTemplateMapByIdsAndArea(deliveryTemplateIds, address.getAreaId());
-        // 2.2 计算配送费用
-        if (CollUtil.isEmpty(expressTemplateMap)) {
-            log.error("[calculate][找不到商品 templateIds {} areaId{} 对应的运费模板]", deliveryTemplateIds, address.getAreaId());
+        List<OrderItem> selected = filterList(result.getItems(), OrderItem::getSelected);
+        if (address == null || address.getAreaId() == null || selected.isEmpty()
+                || selected.stream().anyMatch(item -> item.getDeliveryTemplateId() == null)) {
             throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
         }
-        calculateDeliveryPrice(selectedItem, expressTemplateMap, result);
+        Map<Long, List<OrderItem>> groups = convertMultiMap(selected, OrderItem::getDeliveryTemplateId);
+        Map<Long, DeliveryExpressTemplateRespBO> templates = deliveryExpressTemplateService
+                .getExpressTemplateMapByIdsAndArea(groups.keySet(), address.getAreaId());
+
+        // 包邮只减免费用，不扩大配送范围。先校验全部分组，再分摊，避免混合订单漏算。
+        for (Map.Entry<Long, List<OrderItem>> group : groups.entrySet()) {
+            validateCoverage(group.getValue(), templates == null ? null : templates.get(group.getKey()));
+        }
+        if (Boolean.TRUE.equals(result.getFreeDelivery()) || isGlobalExpressFree(result)) {
+            return;
+        }
+        groups.forEach((id, items) -> {
+            DeliveryExpressTemplateRespBO template = templates.get(id);
+            if (!isExpressTemplateFree(items, template.getChargeMode(), template.getFree())) {
+                calculateExpressFeeByChargeMode(items, template.getChargeMode(), template.getCharge());
+            }
+        });
+        TradePriceCalculatorHelper.recountAllPrice(result);
+    }
+
+    private void validateCoverage(List<OrderItem> items, DeliveryExpressTemplateRespBO template) {
+        if (template == null || DeliveryExpressChargeModeEnum.valueOf(template.getChargeMode()) == null) {
+            throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
+        }
+        DeliveryExpressTemplateRespBO.Free free = template.getFree();
+        if (free != null && (free.getFreeCount() == null || free.getFreeCount() < 0
+                || free.getFreePrice() == null || free.getFreePrice() < 0)) {
+            throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
+        }
+        DeliveryExpressTemplateRespBO.Charge charge = template.getCharge();
+        if (charge == null) {
+            // 仅配置包邮的地区，必须同时满足件数和金额门槛。
+            if (!isExpressTemplateFree(items, template.getChargeMode(), free)) {
+                throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
+            }
+            return;
+        }
+        // 存量数据同样校验，避免零续件量、负费用等错误进入计价。
+        if (charge.getStartCount() == null || !Double.isFinite(charge.getStartCount()) || charge.getStartCount() < 0
+                || charge.getExtraCount() == null || !Double.isFinite(charge.getExtraCount()) || charge.getExtraCount() <= 0
+                || charge.getStartPrice() == null || charge.getStartPrice() < 0
+                || charge.getExtraPrice() == null || charge.getExtraPrice() < 0) {
+            throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
+        }
     }
 
     /**
@@ -175,30 +199,6 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
                 result.getPrice().getPayPrice() >= config.getDeliveryExpressFreePrice();
     }
 
-    private void calculateDeliveryPrice(List<OrderItem> selectedSkus,
-                                        Map<Long, DeliveryExpressTemplateRespBO> expressTemplateMap,
-                                        TradePriceCalculateRespBO result) {
-        // 按商品运费模板来计算商品的运费：相同的运费模板可能对应多条订单商品 SKU
-        Map<Long, List<OrderItem>> template2ItemMap = convertMultiMap(selectedSkus, OrderItem::getDeliveryTemplateId);
-        // 依次计算快递运费
-        for (Map.Entry<Long, List<OrderItem>> entry : template2ItemMap.entrySet()) {
-            Long templateId = entry.getKey();
-            List<OrderItem> orderItems = entry.getValue();
-            DeliveryExpressTemplateRespBO templateBO = expressTemplateMap.get(templateId);
-            if (templateBO == null) {
-                log.error("[calculateDeliveryPrice][不能计算快递运费，找不到 templateId({}) 对应的运费模板配置]", templateId);
-                continue;
-            }
-            // 1. 优先判断是否包邮。如果包邮不计算快递运费
-            if (isExpressTemplateFree(orderItems, templateBO.getChargeMode(), templateBO.getFree())) {
-                continue;
-            }
-            // 2. 计算快递运费
-            calculateExpressFeeByChargeMode(orderItems, templateBO.getChargeMode(), templateBO.getCharge());
-        }
-        TradePriceCalculatorHelper.recountAllPrice(result);
-    }
-
     /**
      * 按配送方式来计算运费
      *
@@ -208,21 +208,14 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
      */
     private void calculateExpressFeeByChargeMode(List<OrderItem> orderItems, Integer chargeMode,
                                                  DeliveryExpressTemplateRespBO.Charge templateCharge) {
-        if (templateCharge == null) {
-            log.error("[calculateExpressFeeByChargeMode][计算快递运费时，找不到 SKU({}) 对应的运费模版]", orderItems);
-            return;
-        }
         double totalChargeValue = getTotalChargeValue(orderItems, chargeMode);
-        // 1. 计算 SKU 商品快递费用
-        int deliveryPrice;
-        if (totalChargeValue <= templateCharge.getStartCount()) {
-            deliveryPrice = templateCharge.getStartPrice();
-        } else {
-            double remainWeight = totalChargeValue - templateCharge.getStartCount();
-            // 剩余重量/ 续件 = 续件的次数. 向上取整
-            int extraNum = (int) Math.ceil(remainWeight / templateCharge.getExtraCount());
-            int extraPrice = templateCharge.getExtraPrice() * extraNum;
-            deliveryPrice = templateCharge.getStartPrice() + extraPrice;
+        int deliveryPrice = templateCharge.getStartPrice();
+        if (totalChargeValue > templateCharge.getStartCount() && templateCharge.getExtraPrice() > 0) {
+            double extraNum = Math.ceil((totalChargeValue - templateCharge.getStartCount()) / templateCharge.getExtraCount());
+            if (extraNum > (Integer.MAX_VALUE - deliveryPrice) / templateCharge.getExtraPrice()) {
+                throw exception(PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
+            }
+            deliveryPrice += templateCharge.getExtraPrice() * (int) extraNum;
         }
 
         // 2. 分摊快递费用到 SKU. 退费的时候，可能按照 SKU 考虑退费金额

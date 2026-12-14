@@ -17401,6 +17401,8 @@ INSERT INTO `trade_order_item` VALUES (274, 247, 279, NULL, 633, '索尼（SONY�
 INSERT INTO `trade_order_item` VALUES (275, 247, 280, NULL, 633, '索尼（SONY）WH-CH510 无线立体声耳机 学生网课', 1, '[{\"valueId\": 5, \"valueName\": \"黑色\", \"propertyId\": 1, \"propertyName\": \"颜色\"}, {\"valueId\": 8, \"valueName\": \"CH510\", \"propertyId\": 3, \"propertyName\": \"版本\"}]', 'https://static.iocoder.cn/mall/a79f5d2ea6bf0c3c11b2127332dfe2df.jpg', 1, b'0', 34900, 34900, 100, 0, 100, 0, 0, 3, 3, 0, NULL, 0, '247', '2025-11-22 17:38:51', '247', '2025-11-22 17:38:51', b'0', 1);
 INSERT INTO `trade_order_item` VALUES (276, 247, 281, NULL, 633, '索尼（SONY）WH-CH510 无线立体声耳机 学生网课', 1, '[{\"valueId\": 5, \"valueName\": \"黑色\", \"propertyId\": 1, \"propertyName\": \"颜色\"}, {\"valueId\": 8, \"valueName\": \"CH510\", \"propertyId\": 3, \"propertyName\": \"版本\"}]', 'https://static.iocoder.cn/mall/a79f5d2ea6bf0c3c11b2127332dfe2df.jpg', 1, b'0', 34900, 34900, 0, 0, 0, 0, 0, 3, 0, 0, 31, 10, '247', '2025-11-22 17:40:00', '247', '2025-11-22 17:40:12', b'0', 1);
 
+ALTER TABLE `trade_order_item` ADD COLUMN `delivery_excluded` bit(1) NOT NULL DEFAULT b'0';
+
 -- ----------------------------
 -- Table structure for trade_order_log
 -- ----------------------------

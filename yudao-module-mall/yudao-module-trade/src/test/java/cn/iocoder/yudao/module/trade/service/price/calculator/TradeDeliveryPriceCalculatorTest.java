@@ -208,6 +208,7 @@ public class TradeDeliveryPriceCalculatorTest extends BaseMockitoUnitTest {
     public void testCalculate_globalFree() {
         // mock：收件地址 + 全场包邮配置
         mockAddress();
+        mockTemplate(templateRespBO);
         when(tradeConfigService.getTradeConfig()).thenReturn(new TradeConfigDO()
                 .setDeliveryExpressFreeEnabled(true).setDeliveryExpressFreePrice(2200));
 
@@ -238,6 +239,7 @@ public class TradeDeliveryPriceCalculatorTest extends BaseMockitoUnitTest {
         resultBO.setFreeDelivery(true);
         // mock：收件地址
         mockAddress();
+        mockTemplate(templateRespBO);
 
         // 调用
         calculator.calculate(reqBO, resultBO);
@@ -408,6 +410,72 @@ public class TradeDeliveryPriceCalculatorTest extends BaseMockitoUnitTest {
 
         // 断言
         assertThat(resultBO.getPrice().getDeliveryPrice()).isEqualTo(23000);
+    }
+
+    @Test
+    @DisplayName("快递：混合订单部分模板缺失，普通、全局或活动包邮均不能放行")
+    public void testCalculate_partialCoverage() {
+        mockAddress();
+        resultBO.getItems().get(1).setDeliveryTemplateId(2L);
+        when(deliveryExpressTemplateService.getExpressTemplateMapByIdsAndArea(eq(asSet(1L, 2L)), eq(10)))
+                .thenReturn(MapUtil.of(1L, templateRespBO));
+        assertUnsupported();
+        // 全局包邮金额已满足，但仍需校验地区覆盖
+        org.mockito.Mockito.lenient().when(tradeConfigService.getTradeConfig()).thenReturn(new TradeConfigDO()
+                .setDeliveryExpressFreeEnabled(true).setDeliveryExpressFreePrice(0));
+        assertUnsupported();
+        resultBO.setFreeDelivery(true);
+        assertUnsupported();
+        assertThat(resultBO.getItems().get(0).getDeliveryPrice()).isZero();
+    }
+
+    @Test
+    @DisplayName("快递：未选商品不影响配送，选中后缺少模板编号不能结算")
+    public void testCalculate_missingTemplateId() {
+        mockAddress();
+        mockTemplate(templateRespBO);
+        resultBO.getItems().get(2).setDeliveryTemplateId(null).setDeliveryTypes(Collections.emptyList());
+        calculator.calculate(reqBO, resultBO);
+        assertThat(resultBO.getPrice().getDeliveryPrice()).isEqualTo(3000);
+        resultBO.getItems().get(0).setDeliveryTemplateId(null);
+        assertUnsupported();
+    }
+
+    @Test
+    @DisplayName("快递：仅有包邮规则时，必须达到地区包邮门槛")
+    public void testCalculate_freeOnly() {
+        mockAddress();
+        mockTemplate(templateRespBO.setCharge(null));
+        assertUnsupported();
+        resultBO.setFreeDelivery(true);
+        assertUnsupported();
+        resultBO.setFreeDelivery(false);
+        freeBO.setFreeCount(12).setFreePrice(2200);
+        calculator.calculate(reqBO, resultBO);
+        assertThat(resultBO.getPrice().getDeliveryPrice()).isZero();
+    }
+
+    @Test
+    @DisplayName("快递：存量模板拒绝零续件量、负费用和运费溢出，允许零费用")
+    public void testCalculate_invalidCharge() {
+        mockAddress();
+        mockTemplate(templateRespBO);
+        chargeBO.setExtraCount(0D);
+        assertUnsupported();
+        chargeBO.setExtraCount(1D).setStartPrice(-1);
+        assertUnsupported();
+        chargeBO.setStartPrice(0).setExtraPrice(-1);
+        assertUnsupported();
+        chargeBO.setExtraPrice(Integer.MAX_VALUE);
+        assertUnsupported();
+        chargeBO.setExtraPrice(0);
+        calculator.calculate(reqBO, resultBO);
+        assertThat(resultBO.getPrice().getDeliveryPrice()).isZero();
+    }
+
+    private void assertUnsupported() {
+        assertServiceException(() -> calculator.calculate(reqBO, resultBO),
+                PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND);
     }
 
     private void mockAddress() {

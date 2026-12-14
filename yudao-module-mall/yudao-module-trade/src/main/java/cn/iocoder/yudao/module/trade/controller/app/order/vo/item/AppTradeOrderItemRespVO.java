@@ -58,4 +58,7 @@ public class AppTradeOrderItemRespVO {
     @Schema(description = "售后状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer afterSaleStatus;
 
+    @Schema(description = "该订单项未随包裹发货")
+    private Boolean deliveryExcluded;
+
 }

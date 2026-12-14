@@ -126,8 +126,16 @@ public class TradeOrderController {
     @PutMapping("/delivery")
     @Operation(summary = "订单发货")
     @PreAuthorize("@ss.hasPermission('trade:order:update')")
-    public CommonResult<Boolean> deliveryOrder(@RequestBody TradeOrderDeliveryReqVO deliveryReqVO) {
+    public CommonResult<Boolean> deliveryOrder(@Valid @RequestBody TradeOrderDeliveryReqVO deliveryReqVO) {
         tradeOrderUpdateService.deliveryOrder(deliveryReqVO);
+        return success(true);
+    }
+
+    @PutMapping("/update-logistics")
+    @Operation(summary = "更正人工发货运单")
+    @PreAuthorize("@ss.hasPermission('trade:order:update')")
+    public CommonResult<Boolean> updateLogistics(@Valid @RequestBody TradeOrderUpdateLogisticsReqVO reqVO) {
+        tradeOrderUpdateService.updateOrderLogistics(reqVO);
         return success(true);
     }
 

@@ -33,6 +33,7 @@ import cn.iocoder.yudao.module.promotion.enums.combination.CombinationRecordStat
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxaSubscribeMessageSendReqDTO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderDeliveryReqVO;
+import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateLogisticsReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderRemarkReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateAddressReqVO;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdatePriceReqVO;
@@ -417,7 +418,67 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.ADMIN_DELIVERY)
     public void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO) {
-        deliveryOrder(validateOrderExists(deliveryReqVO.getId()), deliveryReqVO, false);
+        String logisticsNo = normalizeManualTracking(deliveryReqVO);
+        deliveryReqVO.setLogisticsNo(logisticsNo);
+        TradeOrderDO order = getOrderForDelivery(deliveryReqVO.getId());
+        if (DeliveryTypeEnum.EXPRESS.getType().equals(order.getDeliveryType())
+                && TradeOrderStatusEnum.isDelivered(order.getStatus())
+                && sameWaybill(order, deliveryReqVO)) {
+            return;
+        }
+        deliveryOrder(order, deliveryReqVO, false);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.ADMIN_UPDATE_LOGISTICS)
+    public void updateOrderLogistics(TradeOrderUpdateLogisticsReqVO reqVO) {
+        reqVO.setLogisticsNo(normalizeManualTracking(reqVO));
+        String reason = StrUtil.trim(reqVO.getReason());
+        if (StrUtil.isBlank(reason) || reason.length() > 100) {
+            throw exception(ORDER_LOGISTICS_UPDATE_NOT_ALLOWED);
+        }
+        TradeOrderDO order = getOrderForDelivery(reqVO.getId());
+        if (!DeliveryTypeEnum.EXPRESS.getType().equals(order.getDeliveryType())
+                || !TradeOrderStatusEnum.isDelivered(order.getStatus())) {
+            throw exception(ORDER_LOGISTICS_UPDATE_NOT_ALLOWED);
+        }
+        DeliveryAutoLogDO shipment = deliveryAutoLogMapper.selectLatest(order.getId(), true);
+        if (shipment != null && (DeliveryAutoStatusEnum.SHIPPED.name().equals(shipment.getStatus())
+                || DeliveryAutoStatusEnum.valueOf(shipment.getStatus()).blocksManualDelivery())) {
+            throw exception(ORDER_LOGISTICS_UPDATE_NOT_ALLOWED);
+        }
+        if (sameWaybill(order, reqVO)) {
+            return;
+        }
+        DeliveryExpressDO express = deliveryExpressService.validateDeliveryExpress(reqVO.getLogisticsId());
+        DeliveryExpressDO oldExpress = order.getLogisticsId() != null && order.getLogisticsId() > 0
+                ? deliveryExpressService.getDeliveryExpress(order.getLogisticsId()) : null;
+        int updated = tradeOrderMapper.updateByIdAndStatus(order.getId(), order.getStatus(), new TradeOrderDO()
+                .setLogisticsId(express.getId()).setLogisticsNo(reqVO.getLogisticsNo()));
+        if (updated == 0) {
+            throw exception(ORDER_LOGISTICS_UPDATE_NOT_ALLOWED);
+        }
+        TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus(), Map.of(
+                "oldExpress", oldExpress == null ? "-" : oldExpress.getName(),
+                "oldNo", StrUtil.blankToDefault(order.getLogisticsNo(), "-"),
+                "newExpress", express.getName(), "newNo", reqVO.getLogisticsNo(), "reason", reason));
+    }
+
+    private String normalizeManualTracking(TradeOrderDeliveryReqVO request) {
+        String logisticsNo = StrUtil.trim(request.getLogisticsNo());
+        if (request.getLogisticsId() == null || request.getLogisticsId() <= 0
+                || StrUtil.isBlank(logisticsNo) || logisticsNo.length() > 64
+                || logisticsNo.chars().anyMatch(ch -> Character.isWhitespace(ch)
+                        || Character.isSpaceChar(ch) || Character.isISOControl(ch))) {
+            throw exception(ORDER_DELIVERY_TRACKING_REQUIRED);
+        }
+        return logisticsNo;
+    }
+
+    private boolean sameWaybill(TradeOrderDO order, TradeOrderDeliveryReqVO request) {
+        return Objects.equals(order.getLogisticsId(), request.getLogisticsId())
+                && Objects.equals(order.getLogisticsNo(), request.getLogisticsNo());
     }
 
     @Override
@@ -455,13 +516,27 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     }
 
     private void deliveryOrder(TradeOrderDO order, TradeOrderDeliveryReqVO deliveryReqVO, boolean automatic) {
-        validateOrderDeliverable(order);
-        // 1.2 校验 deliveryType 是否为快递，是快递才可以发货
+        if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())) {
+            throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
+        }
+        // 校验是否为普通快递订单
         if (ObjectUtil.notEqual(order.getDeliveryType(), DeliveryTypeEnum.EXPRESS.getType())) {
             throw exception(ORDER_DELIVERY_FAIL_DELIVERY_TYPE_NOT_EXPRESS);
         }
 
-        // 2. 更新订单为已发货
+        List<Long> excludedItemIds = List.of();
+        if (automatic) {
+            validateDeliveryRefundStatus(order);
+        } else {
+            validateNoActiveShipment(order.getId());
+            if (Objects.equals(order.getRefundStatus(), TradeOrderRefundStatusEnum.ALL.getStatus())) {
+                throw exception(ORDER_DELIVERY_NO_FULFILLABLE_ITEMS);
+            }
+            excludedItemIds = manualDeliveryExcludedItems(order.getId());
+        }
+        tradeOrderHandlers.forEach(handler -> handler.beforeDeliveryOrder(order));
+
+        // 更新订单为已发货
         TradeOrderDO updateOrderObj = new TradeOrderDO();
         // 2.1 快递发货
         DeliveryExpressDO express = null;
@@ -472,12 +547,6 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
             // 2.2 无需发货
             updateOrderObj.setLogisticsId(0L).setLogisticsNo("");
         }
-        if (!automatic) {
-            // 原有校验结束后再锁订单，与寄件占用串行，同时保留原有状态的乐观锁校验。
-            TradeOrderDO lockedOrder = getOrderForDelivery(order.getId());
-            validateNoActiveShipment(lockedOrder.getId());
-            validateDeliveryRefundStatus(lockedOrder);
-        }
         // 执行更新：以读取时的状态作为乐观锁条件，避免并发收货、取消后被覆盖
         updateOrderObj.setStatus(TradeOrderStatusEnum.DELIVERED.getStatus()).setDeliveryTime(LocalDateTime.now());
         int updateCount = tradeOrderMapper.updateByIdAndStatus(order.getId(), order.getStatus(), updateOrderObj);
@@ -485,7 +554,11 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
             throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
         }
 
-        // 3. 记录订单日志
+        if (!excludedItemIds.isEmpty()) {
+            tradeOrderItemMapper.markDeliveryExcluded(order.getId(), excludedItemIds);
+        }
+
+        // 记录订单日志
         TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), TradeOrderStatusEnum.DELIVERED.getStatus(),
                 MapUtil.<String, Object>builder().put("expressName", express != null ? express.getName() : "")
                         .put("logisticsNo", express != null ? deliveryReqVO.getLogisticsNo() : "").build());
@@ -517,25 +590,19 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
                 .addMessage("thing9", order.getReceiverDetailAddress())); // 收货地址
     }
 
-    /**
-     * 校验交易订单满足被发货的条件
-     * <p>
-     * 1. 交易订单待发货，或已发货（修改物流信息）
-     * 2. 交易订单未退款
-     *
-     * @param id 交易订单编号
-     * @return 交易订单
-     */
-    private void validateOrderDeliverable(TradeOrderDO order) {
-        // 1.1 校验订单状态：仅待发货、已发货（修改物流信息）可发货，见 https://github.com/YunaiV/ruoyi-vue-pro/issues/1310
-        if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())
-                && !TradeOrderStatusEnum.isDelivered(order.getStatus())) {
-            throw exception(ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
+    // 调用方已锁定订单；与售后变更按订单、订单项顺序串行。
+    private List<Long> manualDeliveryExcludedItems(Long orderId) {
+        List<TradeOrderItemDO> orderItems = tradeOrderItemMapper.selectListByOrderIdForUpdate(orderId);
+        if (orderItems.stream().anyMatch(item -> !TradeOrderItemAfterSaleStatusEnum.isNone(item.getAfterSaleStatus())
+                && !Objects.equals(item.getAfterSaleStatus(), TradeOrderItemAfterSaleStatusEnum.SUCCESS.getStatus()))) {
+            throw exception(ORDER_DELIVERY_AFTER_SALE_PENDING);
         }
-        validateDeliveryRefundStatus(order);
-
-        // 2. 执行 TradeOrderHandler 前置处理
-        tradeOrderHandlers.forEach(handler -> handler.beforeDeliveryOrder(order));
+        if (orderItems.stream().noneMatch(item -> TradeOrderItemAfterSaleStatusEnum.isNone(item.getAfterSaleStatus()))) {
+            throw exception(ORDER_DELIVERY_NO_FULFILLABLE_ITEMS);
+        }
+        return orderItems.stream()
+                .filter(item -> !TradeOrderItemAfterSaleStatusEnum.isNone(item.getAfterSaleStatus()))
+                .map(TradeOrderItemDO::getId).toList();
     }
 
     private void validateDeliveryRefundStatus(TradeOrderDO order) {
@@ -916,7 +983,11 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
             throw exception(ORDER_UPDATE_ADDRESS_FAIL_STATUS_NOT_DELIVERED);
         }
 
-        // 更新
+        // 首发暂不自动调整已付款订单的运费；跨地区改址交给运营核对。
+        if (DeliveryTypeEnum.EXPRESS.getType().equals(order.getDeliveryType())
+                && !Objects.equals(order.getReceiverAreaId(), reqVO.getReceiverAreaId())) {
+            throw exception(ORDER_UPDATE_ADDRESS_AREA_CHANGED);
+        }
         tradeOrderMapper.updateById(TradeOrderConvert.INSTANCE.convert(reqVO));
 
         // 记录订单日志

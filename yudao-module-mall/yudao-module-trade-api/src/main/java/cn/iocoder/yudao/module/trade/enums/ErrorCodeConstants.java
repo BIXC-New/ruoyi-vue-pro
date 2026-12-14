@@ -44,6 +44,11 @@ public interface ErrorCodeConstants {
     ErrorCode ORDER_PICK_UP_FAIL_STATUS_NOT_UNDELIVERED = new ErrorCode(1_011_000_039, "交易订单自提失败，订单不是【待核销】状态");
 
     ErrorCode ORDER_CHECKOUT_EXPRESS_ONLY = new ErrorCode(1_011_000_040, "当前商城仅支持普通快递配送");
+    ErrorCode ORDER_DELIVERY_TRACKING_REQUIRED = new ErrorCode(1_011_000_041, "请选择快递公司并填写有效的物流单号");
+    ErrorCode ORDER_DELIVERY_AFTER_SALE_PENDING = new ErrorCode(1_011_000_042, "订单有售后正在处理，请处理后再发货");
+    ErrorCode ORDER_DELIVERY_NO_FULFILLABLE_ITEMS = new ErrorCode(1_011_000_043, "订单没有可发货的商品");
+    ErrorCode ORDER_LOGISTICS_UPDATE_NOT_ALLOWED = new ErrorCode(1_011_000_044, "仅待收货的人工快递订单可修改运单");
+    ErrorCode ORDER_UPDATE_ADDRESS_AREA_CHANGED = new ErrorCode(1_011_000_045, "跨地区改址可能影响运费或配送，请先核对原订单再处理");
 
     // ========== After Sale 模块 1-011-000-100 ==========
     ErrorCode AFTER_SALE_NOT_FOUND = new ErrorCode(1_011_000_100, "售后单不存在");
@@ -70,7 +75,7 @@ public interface ErrorCodeConstants {
 
     // ========== Price 相关 1-011-003-000 ============
     ErrorCode PRICE_CALCULATE_PAY_PRICE_ILLEGAL = new ErrorCode(1_011_003_000, "支付价格计算异常，原因：价格小于等于 0");
-    ErrorCode PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND = new ErrorCode(1_011_003_001, "计算快递运费异常，找不到对应的运费模板");
+    ErrorCode PRICE_CALCULATE_DELIVERY_PRICE_TEMPLATE_NOT_FOUND = new ErrorCode(1_011_003_001, "部分商品无法配送至该地区或运费配置有误，请更换地址或联系商家");
     ErrorCode PRICE_CALCULATE_COUPON_NOT_MATCH_NORMAL_ORDER = new ErrorCode(1_011_003_002, "参与秒杀、拼团、砍价的营销商品，无法使用优惠劵");
     ErrorCode PRICE_CALCULATE_SECKILL_TOTAL_LIMIT_COUNT = new ErrorCode(1_011_003_003, "参与秒杀的商品，超过了秒杀总限购数量");
     ErrorCode PRICE_CALCULATE_POINT_TOTAL_LIMIT_COUNT = new ErrorCode(1_011_003_004, "参与积分活动的商品，超过了积分活动商品总限购数量");

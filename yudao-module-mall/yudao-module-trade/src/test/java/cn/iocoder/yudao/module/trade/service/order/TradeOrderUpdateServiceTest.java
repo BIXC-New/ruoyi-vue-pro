@@ -16,6 +16,8 @@ import cn.iocoder.yudao.module.product.api.comment.ProductCommentApi;
 import cn.iocoder.yudao.module.promotion.api.combination.CombinationRecordApi;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderDeliveryReqVO;
+import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateAddressReqVO;
+import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderUpdateLogisticsReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.AppTradeOrderCreateReqVO;
 import cn.iocoder.yudao.module.trade.controller.app.order.vo.AppTradeOrderSettlementReqVO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.cart.CartDO;
@@ -57,6 +59,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static cn.iocoder.yudao.framework.common.util.collection.SetUtils.asSet;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.buildTime;
@@ -64,7 +68,11 @@ import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertPojoEq
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomPojo;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_CHECKOUT_EXPRESS_ONLY;
-import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_AFTER_SALE_PENDING;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_NO_FULFILLABLE_ITEMS;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_TRACKING_REQUIRED;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_LOGISTICS_UPDATE_NOT_ALLOWED;
+import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_UPDATE_ADDRESS_AREA_CHANGED;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -329,6 +337,7 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
             o.setDeliveryType(DeliveryTypeEnum.EXPRESS.getType());
         });
         tradeOrderMapper.insert(order);
+        insertOrderItem(order, TradeOrderItemAfterSaleStatusEnum.NONE);
         // 准备参数
         TradeOrderDeliveryReqVO deliveryReqVO = new TradeOrderDeliveryReqVO().setId(1L)
                 .setLogisticsId(20L).setLogisticsNo("100");
@@ -348,27 +357,46 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
                 reqBO.getOrderId().equals(1L) && reqBO.getUserId().equals(order.getUserId())));
     }
 
-    @Test // 已发货的订单，允许修改物流信息
-    public void testDeliveryOrder_delivered() {
-        // mock 数据（TradeOrder）
+    @Test
+    public void testDeliveryOrder_sameWaybillDoesNotSendAgain() {
         TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.DELIVERED.getStatus());
         tradeOrderMapper.insert(order);
-        // 准备参数
-        TradeOrderDeliveryReqVO deliveryReqVO = new TradeOrderDeliveryReqVO().setId(1L)
-                .setLogisticsId(20L).setLogisticsNo("200");
-        // mock 方法（物流公司）
-        when(deliveryExpressService.validateDeliveryExpress(eq(20L))).thenReturn(
-                randomPojo(DeliveryExpressDO.class, o -> o.setId(20L)));
 
-        // 调用
-        tradeOrderUpdateService.deliveryOrder(deliveryReqVO);
-        // 断言
-        TradeOrderDO dbOrder = tradeOrderMapper.selectById(1L);
-        assertEquals(TradeOrderStatusEnum.DELIVERED.getStatus(), dbOrder.getStatus());
-        assertEquals(20L, dbOrder.getLogisticsId());
-        assertEquals("200", dbOrder.getLogisticsNo());
-        assertNotNull(dbOrder.getDeliveryTime());
-        verify(tradeOrderHandler).afterDeliveryOrder(argThat(o -> o.getId().equals(1L)));
+        tradeOrderUpdateService.deliveryOrder(new TradeOrderDeliveryReqVO().setId(1L)
+                .setLogisticsId(10L).setLogisticsNo(" 100 "));
+
+        assertDeliveryOrderUnchanged(1L, TradeOrderStatusEnum.DELIVERED.getStatus());
+        verifyNoInteractions(tradeOrderHandler, deliveryExpressService, tradeMessageService, socialClientApi);
+    }
+
+    @Test
+    public void testUpdateOrderLogistics_keepsInitialDeliveryTime() {
+        TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.DELIVERED.getStatus());
+        tradeOrderMapper.insert(order);
+        TradeOrderUpdateLogisticsReqVO request = new TradeOrderUpdateLogisticsReqVO().setReason("登记有误");
+        request.setId(1L).setLogisticsId(20L).setLogisticsNo(" 200 ");
+        when(deliveryExpressService.validateDeliveryExpress(20L))
+                .thenReturn(new DeliveryExpressDO().setId(20L).setName("验收快递"));
+
+        tradeOrderUpdateService.updateOrderLogistics(request);
+        tradeOrderUpdateService.updateOrderLogistics(request);
+
+        TradeOrderDO updated = tradeOrderMapper.selectById(1L);
+        assertEquals(TradeOrderStatusEnum.DELIVERED.getStatus(), updated.getStatus());
+        assertEquals(20L, updated.getLogisticsId());
+        assertEquals("200", updated.getLogisticsNo());
+        assertEquals(order.getDeliveryTime(), updated.getDeliveryTime());
+        verify(deliveryExpressService, times(1)).validateDeliveryExpress(20L);
+        verifyNoInteractions(tradeOrderHandler, tradeMessageService, socialClientApi);
+    }
+
+    @Test
+    public void testDeliveryOrder_blankTrackingDoesNotChangeOrder() {
+        tradeOrderMapper.insert(randomDeliveryOrder(TradeOrderStatusEnum.UNDELIVERED.getStatus()));
+        assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(new TradeOrderDeliveryReqVO()
+                .setId(1L).setLogisticsId(20L).setLogisticsNo("  ")), ORDER_DELIVERY_TRACKING_REQUIRED);
+        assertDeliveryOrderUnchanged(1L, TradeOrderStatusEnum.UNDELIVERED.getStatus());
+        verifyNoInteractions(deliveryExpressService, tradeMessageService);
     }
 
     @Test
@@ -395,60 +423,103 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void testDeliveryOrder_refundStatusNotNone() {
-        // mock 数据（TradeOrder）
+    public void testDeliveryOrder_waitsForAfterSaleThenShipsRemainingItems() {
         TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.UNDELIVERED.getStatus())
-                .setRefundStatus(TradeOrderRefundStatusEnum.PART.getStatus());
+                .setRefundPrice(0).setRefundPoint(0).setPayPrice(100);
         tradeOrderMapper.insert(order);
-        // 准备参数
-        TradeOrderDeliveryReqVO deliveryReqVO = new TradeOrderDeliveryReqVO().setId(1L)
+        TradeOrderItemDO refunded = insertOrderItem(order, TradeOrderItemAfterSaleStatusEnum.APPLY);
+        TradeOrderItemDO remaining = insertOrderItem(order, TradeOrderItemAfterSaleStatusEnum.NONE);
+        TradeOrderDeliveryReqVO request = new TradeOrderDeliveryReqVO().setId(1L)
                 .setLogisticsId(20L).setLogisticsNo("200");
-
-        // 调用，并断言异常
-        assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(deliveryReqVO),
-                ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE);
-        // 断言
+        assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(request),
+                ORDER_DELIVERY_AFTER_SALE_PENDING);
         assertDeliveryOrderUnchanged(1L, TradeOrderStatusEnum.UNDELIVERED.getStatus());
-        verifyNoInteractions(tradeOrderHandler, deliveryExpressService, tradeMessageService, socialClientApi);
+
+        tradeOrderUpdateService.updateOrderItemWhenAfterSaleSuccess(refunded.getId(), 20);
+        assertEquals(TradeOrderRefundStatusEnum.PART.getStatus(), tradeOrderMapper.selectById(1L).getRefundStatus());
+        when(deliveryExpressService.validateDeliveryExpress(20L))
+                .thenReturn(new DeliveryExpressDO().setId(20L).setName("验收快递"));
+
+        tradeOrderUpdateService.deliveryOrder(request);
+
+        assertEquals(TradeOrderStatusEnum.DELIVERED.getStatus(), tradeOrderMapper.selectById(1L).getStatus());
+        assertTrue(tradeOrderItemMapper.selectById(refunded.getId()).getDeliveryExcluded());
+        assertFalse(tradeOrderItemMapper.selectById(remaining.getId()).getDeliveryExcluded());
+        verify(tradeMessageService, times(1)).sendMessageWhenDeliveryOrder(any());
     }
 
-    @Test // 读取订单后，订单被并发取消
+    @Test
+    public void testDeliveryOrder_doesNotShipAnEmptyParcel() {
+        TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.UNDELIVERED.getStatus())
+                .setRefundStatus(TradeOrderRefundStatusEnum.ALL.getStatus());
+        tradeOrderMapper.insert(order);
+        insertOrderItem(order, TradeOrderItemAfterSaleStatusEnum.SUCCESS);
+        assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(
+                new TradeOrderDeliveryReqVO().setId(1L).setLogisticsId(20L).setLogisticsNo("200")),
+                ORDER_DELIVERY_NO_FULFILLABLE_ITEMS);
+        assertDeliveryOrderUnchanged(1L, TradeOrderStatusEnum.UNDELIVERED.getStatus());
+        verifyNoInteractions(deliveryExpressService, tradeMessageService);
+    }
+
+    @Test
+    public void testUpdateOrderAddress_crossAreaDoesNotChangeCharge() {
+        TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.UNDELIVERED.getStatus())
+                .setReceiverAreaId(110101).setPayPrice(100);
+        tradeOrderMapper.insert(order);
+        TradeOrderUpdateAddressReqVO request = new TradeOrderUpdateAddressReqVO();
+        request.setId(1L).setReceiverAreaId(310101);
+        assertServiceException(() -> tradeOrderUpdateService.updateOrderAddress(request),
+                ORDER_UPDATE_ADDRESS_AREA_CHANGED);
+        TradeOrderDO unchanged = tradeOrderMapper.selectById(1L);
+        assertEquals(110101, unchanged.getReceiverAreaId());
+        assertEquals(100, unchanged.getPayPrice());
+    }
+
+    @Test
     public void testDeliveryOrder_concurrentCancel() {
-        assertDeliveryOrderConcurrentStatusChanged(TradeOrderStatusEnum.UNDELIVERED.getStatus(),
+        TradeOrderDO order = randomDeliveryOrder(TradeOrderStatusEnum.UNDELIVERED.getStatus());
+        tradeOrderMapper.insert(order);
+        insertOrderItem(order, TradeOrderItemAfterSaleStatusEnum.NONE);
+        TradeOrderDeliveryReqVO request = new TradeOrderDeliveryReqVO().setId(1L)
+                .setLogisticsId(20L).setLogisticsNo("200");
+        assertDeliveryUsesConcurrentOrderState(
+                () -> assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(request),
+                        ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED),
                 TradeOrderStatusEnum.CANCELED.getStatus());
     }
 
-    @Test // 读取订单后，订单被并发收货
-    public void testDeliveryOrder_concurrentReceive() {
-        assertDeliveryOrderConcurrentStatusChanged(TradeOrderStatusEnum.DELIVERED.getStatus(),
+    @Test
+    public void testUpdateOrderLogistics_concurrentReceive() {
+        tradeOrderMapper.insert(randomDeliveryOrder(TradeOrderStatusEnum.DELIVERED.getStatus()));
+        TradeOrderUpdateLogisticsReqVO request = new TradeOrderUpdateLogisticsReqVO().setReason("登记有误");
+        request.setId(1L).setLogisticsId(20L).setLogisticsNo("200");
+        assertDeliveryUsesConcurrentOrderState(
+                () -> assertServiceException(() -> tradeOrderUpdateService.updateOrderLogistics(request),
+                        ORDER_LOGISTICS_UPDATE_NOT_ALLOWED),
                 TradeOrderStatusEnum.COMPLETED.getStatus());
     }
 
-    private void assertDeliveryOrderConcurrentStatusChanged(Integer status, Integer newStatus) {
-        // mock 数据（TradeOrder）
-        TradeOrderDO order = randomDeliveryOrder(status);
-        tradeOrderMapper.insert(order);
-        // 准备参数
-        TradeOrderDeliveryReqVO deliveryReqVO = new TradeOrderDeliveryReqVO().setId(1L)
-                .setLogisticsId(20L).setLogisticsNo("200");
-        // mock 方法（物流公司）：校验物流公司时，订单状态被其它事务修改并提交
-        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
-        transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        when(deliveryExpressService.validateDeliveryExpress(eq(20L))).thenAnswer(invocation -> {
-            transactionTemplate.executeWithoutResult(transactionStatus ->
-                    tradeOrderMapper.updateById(new TradeOrderDO().setId(1L).setStatus(newStatus)));
-            return randomPojo(DeliveryExpressDO.class, o -> o.setId(20L));
+    private void assertDeliveryUsesConcurrentOrderState(Runnable check, Integer newStatus) {
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        CompletableFuture<Void> shipCheck = template.execute(status -> {
+            tradeOrderMapper.selectByIdForUpdate(1L);
+            CompletableFuture<Void> result = CompletableFuture.runAsync(check);
+            tradeOrderMapper.updateById(new TradeOrderDO().setId(1L).setStatus(newStatus));
+            return result;
         });
-
-        // 调用，并断言异常
-        assertServiceException(() -> tradeOrderUpdateService.deliveryOrder(deliveryReqVO),
-                ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED);
-        // 断言：保留并发修改后的状态，物流信息未被覆盖
+        assertNotNull(shipCheck);
+        shipCheck.orTimeout(5, TimeUnit.SECONDS).join();
         assertDeliveryOrderUnchanged(1L, newStatus);
-        // 断言：发货后的消息、后置处理都未执行
-        verify(tradeMessageService, never()).sendMessageWhenDeliveryOrder(any());
-        verify(socialClientApi, never()).sendWxaSubscribeMessage(any());
-        verify(tradeOrderHandler, never()).afterDeliveryOrder(any());
+        verifyNoInteractions(deliveryExpressService, tradeMessageService);
+    }
+
+    private TradeOrderItemDO insertOrderItem(TradeOrderDO order, TradeOrderItemAfterSaleStatusEnum status) {
+        TradeOrderItemDO item = randomPojo(TradeOrderItemDO.class, o -> o.setId(null)
+                .setUserId(order.getUserId()).setOrderId(order.getId()).setUsePoint(0)
+                .setAfterSaleStatus(status.getStatus()).setDeliveryExcluded(false));
+        tradeOrderItemMapper.insert(item);
+        return item;
     }
 
     private void assertDeliveryOrderUnchanged(Long id, Integer status) {

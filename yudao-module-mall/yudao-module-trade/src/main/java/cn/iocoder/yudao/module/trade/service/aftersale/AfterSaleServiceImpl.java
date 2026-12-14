@@ -26,6 +26,8 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryExpressDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleMapper;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
 import cn.iocoder.yudao.module.trade.dal.redis.no.TradeNoRedisDAO;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleOperateTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
@@ -48,6 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString;
@@ -73,6 +76,10 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
     @Resource
     private AfterSaleMapper tradeAfterSaleMapper;
+    @Resource
+    private TradeOrderMapper tradeOrderMapper;
+    @Resource
+    private TradeOrderItemMapper tradeOrderItemMapper;
     @Resource
     private TradeNoRedisDAO tradeNoRedisDAO;
 
@@ -108,27 +115,24 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     @Transactional(rollbackFor = Exception.class)
     @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.MEMBER_CREATE)
     public Long createAfterSale(Long userId, AppAfterSaleCreateReqVO createReqVO) {
-        // 第一步，前置校验
-        TradeOrderItemDO tradeOrderItem = validateOrderItemApplicable(userId, createReqVO);
-
-        // 第二步，存储售后订单
-        AfterSaleDO afterSale = createAfterSale(createReqVO, tradeOrderItem);
-        return afterSale.getId();
-    }
-
-    /**
-     * 校验交易订单项是否可以申请售后
-     *
-     * @param userId      用户编号
-     * @param createReqVO 售后创建信息
-     * @return 交易订单项
-     */
-    private TradeOrderItemDO validateOrderItemApplicable(Long userId, AppAfterSaleCreateReqVO createReqVO) {
-        // 校验订单项存在
-        TradeOrderItemDO orderItem = tradeOrderQueryService.getOrderItem(userId, createReqVO.getOrderItemId());
-        if (orderItem == null) {
+        TradeOrderItemDO ownedItem = tradeOrderQueryService.getOrderItem(userId, createReqVO.getOrderItemId());
+        if (ownedItem == null) {
             throw exception(ORDER_ITEM_NOT_FOUND);
         }
+        TradeOrderDO order = tradeOrderMapper.selectByIdForUpdate(ownedItem.getOrderId());
+        if (order == null || !Objects.equals(userId, order.getUserId())) {
+            throw exception(ORDER_NOT_FOUND);
+        }
+        TradeOrderItemDO orderItem = tradeOrderItemMapper.selectByIdForUpdate(ownedItem.getId());
+        if (orderItem == null || !Objects.equals(order.getId(), orderItem.getOrderId())) {
+            throw exception(ORDER_ITEM_NOT_FOUND);
+        }
+        validateOrderItemApplicable(order, orderItem, createReqVO);
+        return createAfterSale(createReqVO, order, orderItem).getId();
+    }
+
+    private void validateOrderItemApplicable(TradeOrderDO order, TradeOrderItemDO orderItem,
+                                             AppAfterSaleCreateReqVO createReqVO) {
         // 已申请售后，不允许再发起售后申请
         if (!TradeOrderItemAfterSaleStatusEnum.isNone(orderItem.getAfterSaleStatus())) {
             throw exception(AFTER_SALE_CREATE_FAIL_ORDER_ITEM_APPLIED);
@@ -138,11 +142,6 @@ public class AfterSaleServiceImpl implements AfterSaleService {
             throw exception(AFTER_SALE_CREATE_FAIL_REFUND_PRICE_ERROR);
         }
 
-        // 校验订单存在
-        TradeOrderDO order = tradeOrderQueryService.getOrder(userId, orderItem.getOrderId());
-        if (order == null) {
-            throw exception(ORDER_NOT_FOUND);
-        }
         // TODO 芋艿：超过一定时间，不允许售后
         // 已取消，无法发起售后
         if (TradeOrderStatusEnum.isCanceled(order.getStatus())) {
@@ -165,17 +164,15 @@ public class AfterSaleServiceImpl implements AfterSaleService {
                 throw exception(AFTER_SALE_CREATE_FAIL_ORDER_STATUS_COMBINATION_IN_PROGRESS);
             }
         }
-        return orderItem;
     }
 
-    private AfterSaleDO createAfterSale(AppAfterSaleCreateReqVO createReqVO,
+    private AfterSaleDO createAfterSale(AppAfterSaleCreateReqVO createReqVO, TradeOrderDO order,
                                         TradeOrderItemDO orderItem) {
         // 创建售后单
         AfterSaleDO afterSale = AfterSaleConvert.INSTANCE.convert(createReqVO, orderItem);
         afterSale.setNo(tradeNoRedisDAO.generate(TradeNoRedisDAO.AFTER_SALE_NO_PREFIX));
         afterSale.setStatus(AfterSaleStatusEnum.APPLY.getStatus());
         // 标记是售中还是售后
-        TradeOrderDO order = tradeOrderQueryService.getOrder(orderItem.getUserId(), orderItem.getOrderId());
         afterSale.setOrderNo(order.getNo()); // 记录 orderNo 订单流水，方便后续检索
         afterSale.setType(TradeOrderStatusEnum.isCompleted(order.getStatus())
                 ? AfterSaleTypeEnum.AFTER_SALE.getType() : AfterSaleTypeEnum.IN_SALE.getType());

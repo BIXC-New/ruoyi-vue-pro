@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.trade.controller.admin.delivery.vo.expresstemplate;
 
+import cn.iocoder.yudao.framework.common.validation.InEnum;
+import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryExpressChargeModeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -18,6 +20,7 @@ public class DeliveryExpressTemplateBaseVO {
 
     @Schema(description = "配送计费方式 1:按件 2:按重量 3:按体积", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "配送计费方式 1:按件 2:按重量 3:按体积不能为空")
+    @InEnum(value = DeliveryExpressChargeModeEnum.class, message = "配送计费方式必须是 {value}")
     private Integer chargeMode;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
