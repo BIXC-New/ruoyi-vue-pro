@@ -81,7 +81,12 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      # Additional first-install migrations (11+), before the read-only probe.
+      - type: bind
+        source: ../../sql/mysql/upgrade-admin-theme.sql
+        target: /docker-entrypoint-initdb.d/11-upgrade-admin-theme.sql
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql

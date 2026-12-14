@@ -6,12 +6,24 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.system.controller.admin.user.vo.user.UserPageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.Collection;
 import java.util.List;
 
 @Mapper
 public interface AdminUserMapper extends BaseMapperX<AdminUserDO> {
+
+    // 个人偏好独立读写，不向通用用户列表、导出或资料更新 DTO 暴露此列。
+    @Select("SELECT COALESCE(theme_preference, '') FROM system_users "
+            + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted = FALSE AND status = 0")
+    String selectTheme(@Param("id") Long id, @Param("tenantId") Long tenantId);
+
+    @Update("UPDATE system_users SET theme_preference = #{theme} "
+            + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted = FALSE AND status = 0")
+    int updateTheme(@Param("id") Long id, @Param("tenantId") Long tenantId, @Param("theme") String theme);
 
     default AdminUserDO selectByUsername(String username) {
         return selectOne(AdminUserDO::getUsername, username);

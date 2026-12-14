@@ -132,7 +132,8 @@ docker compose down
 ## 数据库初始化说明
 
 - SQL 只在 `mysql-data` 数据卷为空（首次启动）时执行一次；之后修改 SQL 文件、`.env` 中的 `MYSQL_*` 账号密码，都不会作用于已有数据库。
-- 唯一首装清单为 `docker-compose.yml` 中挂到 `/docker-entrypoint-initdb.d/` 的文件，按目标文件名升序执行。01 基线已含 11 张 Quartz 表，**不能再执行 quartz.sql**；02–07 创建语言设置及 20 个 JSON 字段；08–09 创建 SKU 库存流水、唯一索引及运营菜单；10 增加退件质检的合格数量列。新库无需另跑升级命令，也不要把整个 SQL 目录挂进初始化目录。
+- 存量库先备份，在目标库执行一次 `sql/mysql/upgrade-admin-theme.sql`（可重跑），确认 `system_users.theme_preference` 为允许 NULL 的 VARCHAR(255)，再更新服务和管理端。无需删除卷。回退应用时保留该列。
+- 唯一首装清单为 `docker-compose.yml` 中挂到 `/docker-entrypoint-initdb.d/` 的文件，按目标文件名升序执行。01 基线已含 11 张 Quartz 表，**不能再执行 quartz.sql**；02–07 创建语言设置及 20 个 JSON 字段；08–09 创建 SKU 库存流水、唯一索引及运营菜单；10 增加退件质检的合格数量列；11 增加管理账号主题列。新库无需另跑升级命令，也不要把整个 SQL 目录挂进初始化目录。
 - 健康检查使用应用账号执行只读 `mysql-ready.sql`，除 MySQL 可连接外还要求上述表、字段、索引、菜单和子权限存在。角色授权仍需管理员分配。MySQL 与 Redis 均健康后才启动后端。
 - 首装验证请使用未占用的新项目名（下面的 `-p` 参数须始终保持一致），先仅启动依赖。最后一条应只输出 `1`：
 

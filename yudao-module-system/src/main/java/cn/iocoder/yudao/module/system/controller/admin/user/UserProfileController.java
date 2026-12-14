@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.datapermission.core.annotation.DataPermission;
 import cn.iocoder.yudao.module.system.controller.admin.user.vo.profile.UserProfileRespVO;
+import cn.iocoder.yudao.module.system.controller.admin.user.vo.profile.UserThemeVO;
+import cn.iocoder.yudao.module.system.service.user.UserThemeService;
 import cn.iocoder.yudao.module.system.controller.admin.user.vo.profile.UserProfileUpdatePasswordReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.user.vo.profile.UserProfileUpdateReqVO;
 import cn.iocoder.yudao.module.system.convert.user.UserConvert;
@@ -49,6 +51,24 @@ public class UserProfileController {
     private PermissionService permissionService;
     @Resource
     private RoleService roleService;
+
+    @Resource
+    private UserThemeService themeService;
+
+    @GetMapping("/theme")
+    @Operation(summary = "读取我的管理端主题")
+    @DataPermission(enable = false)
+    public CommonResult<UserThemeVO> getTheme() {
+        return success(themeService.get());
+    }
+
+    @PutMapping("/theme")
+    @Operation(summary = "保存我的管理端主题")
+    @DataPermission(enable = false)
+    public CommonResult<Boolean> saveTheme(@Valid @RequestBody UserThemeVO request) {
+        themeService.save(request);
+        return success(true);
+    }
 
     @GetMapping("/get")
     @Operation(summary = "获得登录用户信息")

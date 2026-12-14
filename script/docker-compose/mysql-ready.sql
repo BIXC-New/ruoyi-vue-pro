@@ -8,6 +8,9 @@ SELECT
         'qrtz_simprop_triggers', 'qrtz_triggers', 'trade_mall_locale',
         'product_sku_stock_log'
      )) = 13
+    AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE()
+                AND table_name = 'system_users' AND column_name = 'theme_preference'
+                AND data_type = 'varchar' AND character_maximum_length >= 255)
     AND (SELECT COUNT(*) FROM information_schema.columns
          WHERE table_schema = DATABASE() AND data_type = 'json'
            AND ((column_name = 'translations' AND table_name IN (
