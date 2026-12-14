@@ -16,6 +16,9 @@ import cn.iocoder.yudao.module.system.service.dept.PostService;
 import cn.iocoder.yudao.module.system.service.permission.PermissionService;
 import cn.iocoder.yudao.module.system.service.permission.RoleService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
+import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -70,6 +73,8 @@ public class UserProfileController {
     }
 
     @PutMapping("/update-password")
+    @PasswordBody(PasswordOperation.ADMIN_CHANGE)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "修改用户个人密码")
     public CommonResult<Boolean> updateUserProfilePassword(@Valid @RequestBody UserProfileUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(getLoginUserId(), reqVO);

@@ -7,6 +7,9 @@ import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberLevelDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.service.level.MemberLevelService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
+import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -61,6 +64,8 @@ public class AppMemberUserController {
     }
 
     @PutMapping("/update-password")
+    @PasswordBody(PasswordOperation.MEMBER_CHANGE)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "修改用户密码", description = "用户修改密码时使用")
     public CommonResult<Boolean> updateUserPassword(@RequestBody @Valid AppMemberUserUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(getLoginUserId(), reqVO);
@@ -68,6 +73,8 @@ public class AppMemberUserController {
     }
 
     @PutMapping("/reset-password")
+    @PasswordBody(PasswordOperation.MEMBER_RESET)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "重置密码", description = "用户忘记密码时使用")
     @PermitAll
     public CommonResult<Boolean> resetUserPassword(@RequestBody @Valid AppMemberUserResetPasswordReqVO reqVO) {

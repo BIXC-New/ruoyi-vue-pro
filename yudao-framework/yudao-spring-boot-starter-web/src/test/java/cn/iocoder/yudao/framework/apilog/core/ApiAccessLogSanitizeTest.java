@@ -180,7 +180,7 @@ class ApiAccessLogSanitizeTest {
     }
 
     @Test
-    void testInterceptor_queryParams() throws NoSuchMethodException {
+    void testInterceptor_authDoesNotLogQueryParams() throws NoSuchMethodException {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/admin-api/system/auth/login");
         request.addParameter("username", "fake-user");
         request.addParameter("password", "FAKE_PASSWORD");
@@ -189,7 +189,7 @@ class ApiAccessLogSanitizeTest {
         new ApiAccessLogInterceptor().preHandle(request, new MockHttpServletResponse(), sanitizedHandler());
 
         String messages = joinMessages(appender);
-        assertTrue(messages.contains("fake-user"));
+        assertFalse(messages.contains("fake-user"));
         assertFalse(messages.contains("FAKE_PASSWORD"));
         assertFalse(messages.contains("FAKE_CUSTOM_KEY"));
     }
@@ -206,7 +206,7 @@ class ApiAccessLogSanitizeTest {
         new ApiAccessLogInterceptor().preHandle(request, new MockHttpServletResponse(), null);
 
         String messages = joinMessages(appender);
-        assertTrue(messages.contains("fake-client"));
+        assertFalse(messages.contains("fake-client"));
         assertFalse(messages.contains("FAKE_CLIENT_SECRET"));
         assertFalse(messages.contains("FAKE_REFRESH_TOKEN"));
     }

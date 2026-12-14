@@ -5,9 +5,11 @@ import cn.iocoder.yudao.framework.common.biz.infra.logger.ApiErrorLogCommonApi;
 import cn.iocoder.yudao.framework.common.enums.WebFilterOrderEnum;
 import cn.iocoder.yudao.framework.web.core.filter.CacheRequestBodyFilter;
 import cn.iocoder.yudao.framework.web.core.filter.DemoFilter;
+import cn.iocoder.yudao.framework.web.core.filter.HttpsApiFilter;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalExceptionContentTypeResolver;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalExceptionHandler;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalResponseBodyHandler;
+import cn.iocoder.yudao.framework.web.core.util.CredentialRequests;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import com.google.common.collect.Maps;
 import jakarta.servlet.Filter;
@@ -22,6 +24,8 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
@@ -32,6 +36,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -122,17 +127,53 @@ public class YudaoWebAutoConfiguration {
      */
     @Bean
     @Order(value = WebFilterOrderEnum.CORS_FILTER) // 特殊：修复因执行顺序影响到跨域配置不生效问题
-    public FilterRegistrationBean<CorsFilter> corsFilterBean() {
-        // 创建 CorsConfiguration 对象
+    public FilterRegistrationBean<CorsFilter> corsFilterBean(WebProperties webProperties, Environment environment) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
-        config.addAllowedOriginPattern("*"); // 设置访问源地址
-        config.addAllowedHeader("*"); // 设置访问源请求头
-        config.addAllowedMethod("*"); // 设置访问源请求方法
+        boolean https = httpsRequired(webProperties, environment);
+        List<String> origins = webProperties.getCorsAllowedOrigins();
+        for (String origin : origins) {
+            if (!isAllowedOrigin(origin, https)) {
+                throw new IllegalArgumentException("Invalid yudao.web.cors-allowed-origins: configure exact trusted origins");
+            }
+        }
+        config.setAllowedOrigins(origins);
+        if (!https && environment.acceptsProfiles(Profiles.of("local", "dev"))) {
+            config.setAllowedOriginPatterns(List.of("http://localhost:[*]", "http://127.0.0.1:[*]"));
+        }
+        config.setAllowCredentials(false);
+        config.setAllowedHeaders(List.of("Accept", "Accept-Language", "Authorization", "Cache-Control", "Content-Type",
+                "Pragma", "X-Requested-With", "X-Api-Encrypt", "tenant-id", "visit-tenant-id", "terminal",
+                "platform", "X-Mall-Language"));
+        config.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setExposedHeaders(List.of(CredentialRequests.REQUEST_ID_HEADER, "Content-Disposition"));
         // 创建 UrlBasedCorsConfigurationSource 对象
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config); // 对接口配置跨域设置
         return createFilterBean(new CorsFilter(source), WebFilterOrderEnum.CORS_FILTER);
+    }
+
+    /** 在读取请求体之前拒绝 HTTP API 请求。 */
+    @Bean
+    public FilterRegistrationBean<HttpsApiFilter> httpsApiFilter(WebProperties webProperties, Environment environment) {
+        return createFilterBean(new HttpsApiFilter(webProperties, httpsRequired(webProperties, environment)),
+                WebFilterOrderEnum.TRACE_FILTER + 1);
+    }
+
+    private static boolean httpsRequired(WebProperties properties, Environment environment) {
+        return properties.isRequireHttps()
+                || environment.acceptsProfiles(Profiles.of("prod", "production", "stage", "staging", "trial", "release"));
+    }
+
+    private static boolean isAllowedOrigin(String value, boolean httpsRequired) {
+        try {
+            URI origin = URI.create(value);
+            boolean scheme = "https".equals(origin.getScheme()) || (!httpsRequired && "http".equals(origin.getScheme()));
+            return scheme && origin.getHost() != null && origin.getUserInfo() == null
+                    && origin.getRawPath().isEmpty() && origin.getRawQuery() == null && origin.getRawFragment() == null
+                    && origin.getPort() != 0 && origin.getPort() <= 65535;
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
     }
 
     /**

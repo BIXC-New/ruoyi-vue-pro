@@ -22,6 +22,8 @@ import cn.iocoder.yudao.module.system.service.permission.PermissionService;
 import cn.iocoder.yudao.module.system.service.permission.RoleService;
 import cn.iocoder.yudao.module.system.service.social.SocialClientService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
+import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
+import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -66,6 +68,8 @@ public class AuthController {
     private SecurityProperties securityProperties;
 
     @PostMapping("/login")
+    @PasswordBody(PasswordOperation.ADMIN_LOGIN)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @Operation(summary = "使用账号密码登录")
     public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
@@ -120,6 +124,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @PasswordBody(PasswordOperation.ADMIN_REGISTER)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @Operation(summary = "注册用户")
     public CommonResult<AuthLoginRespVO> register(@RequestBody @Valid AuthRegisterReqVO registerReqVO) {
@@ -146,6 +152,8 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
+    @PasswordBody(PasswordOperation.ADMIN_RESET)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @Operation(summary = "重置密码")
     public CommonResult<Boolean> resetPassword(@RequestBody @Valid AuthResetPasswordReqVO reqVO) {

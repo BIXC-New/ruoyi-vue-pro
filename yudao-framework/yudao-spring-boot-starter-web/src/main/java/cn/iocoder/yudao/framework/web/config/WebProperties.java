@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 @ConfigurationProperties(prefix = "yudao.web")
 @Validated
 @Data
@@ -26,6 +28,12 @@ public class WebProperties {
     @NotNull(message = "Admin UI 不能为空")
     @Valid
     private Ui adminUi;
+
+    /** Require TLS for the API prefixes; production-like profiles cannot turn this off. */
+    private boolean requireHttps;
+
+    /** 同源不需要 CORS；跨域部署须列出确切的前端 origin。 */
+    private List<String> corsAllowedOrigins = List.of();
 
     @Data
     @AllArgsConstructor

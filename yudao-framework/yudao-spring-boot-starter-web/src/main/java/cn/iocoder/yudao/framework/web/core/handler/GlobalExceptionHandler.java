@@ -18,6 +18,7 @@ import cn.iocoder.yudao.framework.common.util.jdbc.JdbcExceptionUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.web.core.util.CredentialRequests;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
@@ -134,6 +135,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = MissingServletRequestParameterException.class)
     public CommonResult<?> missingServletRequestParameterExceptionHandler(MissingServletRequestParameterException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[missingServletRequestParameterExceptionHandler]", ex);
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数缺失:%s", ex.getParameterName()));
     }
@@ -145,6 +149,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public CommonResult<?> methodArgumentTypeMismatchExceptionHandler(MethodArgumentTypeMismatchException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[methodArgumentTypeMismatchExceptionHandler]", ex);
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数类型错误:%s", ex.getMessage()));
     }
@@ -154,6 +161,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public CommonResult<?> methodArgumentNotValidExceptionExceptionHandler(MethodArgumentNotValidException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[methodArgumentNotValidExceptionExceptionHandler]", ex);
         // 获取 errorMessage
         String errorMessage = null;
@@ -179,6 +189,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BindException.class)
     public CommonResult<?> bindExceptionHandler(BindException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[handleBindException]", ex);
         FieldError fieldError = ex.getFieldError();
         assert fieldError != null; // 断言，避免告警
@@ -193,6 +206,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @SuppressWarnings("PatternVariableCanBeUsed")
     public CommonResult<?> methodArgumentTypeInvalidFormatExceptionHandler(HttpMessageNotReadableException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[methodArgumentTypeInvalidFormatExceptionHandler]", ex);
         if (ex.getCause() instanceof InvalidFormatException) {
             InvalidFormatException invalidFormatException = (InvalidFormatException) ex.getCause();
@@ -210,6 +226,13 @@ public class GlobalExceptionHandler {
         return defaultExceptionHandler(ServletUtils.getRequest(), ex);
     }
 
+    private CommonResult<?> credentialBadRequest(Throwable ex) {
+        // Spring/Jackson 异常及校验消息都可能携带输入原值。
+        log.warn("[credentialRequest] rejected traceId={} errorType={}",
+                CredentialRequests.traceId(ServletUtils.getRequest()), ex.getClass().getSimpleName());
+        return CommonResult.error(BAD_REQUEST);
+    }
+
     /**
      * 获得 JSON 异常的字段路径，例如说 reasoningConfig.levels[0].options
      */
@@ -225,6 +248,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = ConstraintViolationException.class)
     public CommonResult<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[constraintViolationExceptionHandler]", ex);
         ConstraintViolation<?> constraintViolation = ex.getConstraintViolations().iterator().next();
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求参数不正确:%s", constraintViolation.getMessage()));
@@ -235,6 +261,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = ValidationException.class)
     public CommonResult<?> validationException(ValidationException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[constraintViolationExceptionHandler]", ex);
         // 无法拼接明细的错误信息，因为 Dubbo Consumer 抛出 ValidationException 异常时，是直接的字符串信息，且人类不可读
         return CommonResult.error(BAD_REQUEST);
@@ -288,6 +317,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public CommonResult<?> httpMediaTypeNotSupportedExceptionHandler(HttpMediaTypeNotSupportedException ex) {
+        if (CredentialRequests.isSensitive(ServletUtils.getRequest())) {
+            return credentialBadRequest(ex);
+        }
         log.warn("[httpMediaTypeNotSupportedExceptionHandler]", ex);
         return CommonResult.error(BAD_REQUEST.getCode(), String.format("请求类型不正确:%s", ex.getMessage()));
     }
@@ -299,6 +331,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = AccessDeniedException.class)
     public CommonResult<?> accessDeniedExceptionHandler(HttpServletRequest req, AccessDeniedException ex) {
+        if (CredentialRequests.isSensitive(req)) {
+            log.warn("[credentialRequest] denied traceId={}", CredentialRequests.traceId(req));
+            return CommonResult.error(FORBIDDEN);
+        }
         log.warn("[accessDeniedExceptionHandler][userId({}) 无法访问 url({})]", WebFrameworkUtils.getLoginUserId(req),
                 req.getRequestURL(), ex);
         return CommonResult.error(FORBIDDEN);
@@ -349,6 +385,12 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = Exception.class)
     public CommonResult<?> defaultExceptionHandler(HttpServletRequest req, Throwable ex) {
+        if (CredentialRequests.isSensitive(req)) {
+            log.error("[credentialRequest] failed traceId={} errorType={}",
+                    CredentialRequests.traceId(req), ex.getClass().getSimpleName());
+            createExceptionLog(req, ex);
+            return CommonResult.error(INTERNAL_SERVER_ERROR);
+        }
         // 特殊：如果是 ServiceException 的异常，则直接返回
         // 例如说：https://gitee.com/zhijiantianya/yudao-cloud/issues/ICSSRM、https://gitee.com/zhijiantianya/yudao-cloud/issues/ICT6FM
         if (ex.getCause() != null && ex.getCause() instanceof ServiceException) {
@@ -378,7 +420,12 @@ public class GlobalExceptionHandler {
             // 执行插入 errorLog
             apiErrorLogApi.createApiErrorLogAsync(errorLog);
         } catch (Throwable th) {
-            log.error("[createExceptionLog][url({}) log({}) 发生异常]", req.getRequestURI(),  JsonUtils.toJsonString(errorLog), th);
+            if (CredentialRequests.isSensitive(req)) {
+                log.error("[createExceptionLog] credential request traceId={} errorType={}",
+                        CredentialRequests.traceId(req), th.getClass().getSimpleName());
+            } else {
+                log.error("[createExceptionLog][url({}) log({}) 发生异常]", req.getRequestURI(), JsonUtils.toJsonString(errorLog), th);
+            }
         }
     }
 
@@ -388,9 +435,10 @@ public class GlobalExceptionHandler {
         errorLog.setUserType(WebFrameworkUtils.getLoginUserType(request));
         // 设置异常字段
         errorLog.setExceptionName(e.getClass().getName());
-        errorLog.setExceptionMessage(ExceptionUtil.getMessage(e));
-        errorLog.setExceptionRootCauseMessage(ExceptionUtil.getRootCauseMessage(e));
-        errorLog.setExceptionStackTrace(ExceptionUtil.stacktraceToString(e));
+        boolean sensitive = CredentialRequests.isSensitive(request);
+        errorLog.setExceptionMessage(sensitive ? e.getClass().getSimpleName() : ExceptionUtil.getMessage(e));
+        errorLog.setExceptionRootCauseMessage(sensitive ? "" : ExceptionUtil.getRootCauseMessage(e));
+        errorLog.setExceptionStackTrace(sensitive ? "" : ExceptionUtil.stacktraceToString(e));
         StackTraceElement[] stackTraceElements = e.getStackTrace();
         Assert.notEmpty(stackTraceElements, "异常 stackTraceElements 不能为空");
         StackTraceElement stackTraceElement = stackTraceElements[0];
@@ -399,17 +447,21 @@ public class GlobalExceptionHandler {
         errorLog.setExceptionMethodName(stackTraceElement.getMethodName());
         errorLog.setExceptionLineNumber(stackTraceElement.getLineNumber());
         // 设置其它字段
-        errorLog.setTraceId(TracerUtils.getTraceId());
+        errorLog.setTraceId(sensitive ? CredentialRequests.traceId(request) : TracerUtils.getTraceId());
         errorLog.setApplicationName(applicationName);
         errorLog.setRequestUrl(request.getRequestURI());
-        // 请求参数与访问日志使用相同的脱敏规则，异常堆栈不受影响
-        ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(
-                (HandlerMethod) request.getAttribute(ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD));
-        String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
-        Map<String, Object> requestParams = MapUtil.<String, Object>builder()
-                .put("query", ApiAccessLogFilter.sanitizeParamMap(ServletUtils.getParamMap(request), sanitizeKeys))
-                .put("body", ApiAccessLogFilter.sanitizeJson(ServletUtils.getBody(request), sanitizeKeys)).build();
-        errorLog.setRequestParams(JsonUtils.toJsonString(requestParams));
+        // 认证请求不采集任何参数。其它接口仍使用通用脱敏。
+        if (sensitive) {
+            errorLog.setRequestParams("");
+        } else {
+            ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(
+                    (HandlerMethod) request.getAttribute(ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD));
+            String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
+            Map<String, Object> requestParams = MapUtil.<String, Object>builder()
+                    .put("query", ApiAccessLogFilter.sanitizeParamMap(ServletUtils.getParamMap(request), sanitizeKeys))
+                    .put("body", ApiAccessLogFilter.sanitizeJson(ServletUtils.getBody(request), sanitizeKeys)).build();
+            errorLog.setRequestParams(JsonUtils.toJsonString(requestParams));
+        }
         errorLog.setRequestMethod(request.getMethod());
         errorLog.setUserAgent(ServletUtils.getUserAgent(request));
         errorLog.setUserIp(ServletUtils.getClientIP(request));

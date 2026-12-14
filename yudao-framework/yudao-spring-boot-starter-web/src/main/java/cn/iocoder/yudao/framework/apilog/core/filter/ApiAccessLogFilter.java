@@ -18,6 +18,7 @@ import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.web.config.WebProperties;
 import cn.iocoder.yudao.framework.web.core.filter.ApiRequestFilter;
+import cn.iocoder.yudao.framework.web.core.util.CredentialRequests;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.Operation;
@@ -55,7 +56,7 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
      */
     private static final String[] SANITIZE_KEYS = new String[]{"password", "token", "accessToken", "refreshToken",
             "refresh_token", // OAuth2 开放接口的刷新令牌表单参数
-            "oldPassword", "newPassword", // 修改密码
+            "oldPassword", "newPassword", "sealedPassword", "captchaVerification", "smsCode", // 认证凭据
             "secret", "clientSecret", "client_secret", // OAuth2 客户端、社交客户端
             "apiKey", "apiSecret", // 短信渠道
             "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 文件存储
@@ -77,8 +78,9 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         // 获得开始时间
         LocalDateTime beginTime = LocalDateTime.now();
         // 提前获得参数，避免 XssFilter 过滤处理
-        Map<String, String> queryString = ServletUtils.getParamMap(request);
-        String requestBody = ServletUtils.getBody(request);
+        boolean sensitive = CredentialRequests.isSensitive(request);
+        Map<String, String> queryString = sensitive ? null : ServletUtils.getParamMap(request);
+        String requestBody = sensitive ? null : ServletUtils.getBody(request);
 
         try {
             // 继续过滤器
@@ -102,7 +104,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             }
             apiAccessLogApi.createApiAccessLogAsync(accessLog);
         } catch (Throwable th) {
-            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), th);
+            if (CredentialRequests.isSensitive(request)) {
+                log.error("[createApiAccessLog] credential request traceId={} errorType={}",
+                        CredentialRequests.traceId(request), th.getClass().getSimpleName());
+            } else {
+                log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), th);
+            }
         }
     }
 
@@ -118,30 +125,33 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         // 处理用户信息
         accessLog.setUserId(WebFrameworkUtils.getLoginUserId(request))
                 .setUserType(WebFrameworkUtils.getLoginUserType(request));
+        // 认证请求仅保留结果码，异常消息也可能包含输入值。
+        boolean sensitive = CredentialRequests.isSensitive(request);
         // 设置访问结果
         CommonResult<?> result = WebFrameworkUtils.getCommonResult(request);
         if (result != null) {
-            accessLog.setResultCode(result.getCode()).setResultMsg(result.getMsg());
+            accessLog.setResultCode(result.getCode()).setResultMsg(sensitive ? "" : result.getMsg());
         } else if (ex != null) {
             accessLog.setResultCode(GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR.getCode())
-                    .setResultMsg(ExceptionUtil.getRootCauseMessage(ex));
+                    .setResultMsg(sensitive ? "" : ExceptionUtil.getRootCauseMessage(ex));
         } else {
             accessLog.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode()).setResultMsg("");
         }
         // 设置请求字段
-        accessLog.setTraceId(TracerUtils.getTraceId()).setApplicationName(applicationName)
+        accessLog.setTraceId(sensitive ? CredentialRequests.traceId(request) : TracerUtils.getTraceId())
+                .setApplicationName(applicationName)
                 .setRequestUrl(request.getRequestURI()).setRequestMethod(request.getMethod())
                 .setUserAgent(ServletUtils.getUserAgent(request)).setUserIp(ServletUtils.getClientIP(request));
         String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
         Boolean requestEnable = accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
-        if (!BooleanUtil.isFalse(requestEnable)) { // 默认记录，所以判断 !false
+        if (!sensitive && !BooleanUtil.isFalse(requestEnable)) { // 默认记录，所以判断 !false
             Map<String, Object> requestParams = MapUtil.<String, Object>builder()
                     .put("query", sanitizeMap(queryString, sanitizeKeys))
                     .put("body", sanitizeJson(requestBody, sanitizeKeys)).build();
             accessLog.setRequestParams(toJsonString(requestParams));
         }
         Boolean responseEnable = accessLogAnnotation != null ? accessLogAnnotation.responseEnable() : Boolean.FALSE;
-        if (BooleanUtil.isTrue(responseEnable)) { // 默认不记录，默认强制要求 true
+        if (!sensitive && BooleanUtil.isTrue(responseEnable)) { // 默认不记录，默认强制要求 true
             accessLog.setResponseBody(sanitizeJson(result, sanitizeKeys));
         }
         // 持续时间

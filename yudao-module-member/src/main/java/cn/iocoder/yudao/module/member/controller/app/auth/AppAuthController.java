@@ -10,6 +10,9 @@ import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.service.auth.MemberAuthService;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespDTO;
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
+import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -43,6 +46,8 @@ public class AppAuthController {
     private SecurityProperties securityProperties;
 
     @PostMapping("/register")
+    @PasswordBody(PasswordOperation.MEMBER_REGISTER)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "使用手机验证码注册")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> register(@RequestBody @Valid AppAuthRegisterReqVO reqVO) {
@@ -50,6 +55,8 @@ public class AppAuthController {
     }
 
     @PostMapping("/login")
+    @PasswordBody(PasswordOperation.MEMBER_LOGIN)
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "使用手机 + 密码登录")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> login(@RequestBody @Valid AppAuthLoginReqVO reqVO) {
