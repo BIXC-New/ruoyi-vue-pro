@@ -4,10 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import jakarta.annotation.security.PermitAll;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,9 +15,8 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
  *
  * @author 芋道源码
  */
-@Tag(name = "服务启动与可选模块提示", description = "提供可选模块未启用时的提示，以及用于开发联调的入口。")
+@Tag(name = "服务启动与可选模块提示", description = "提供可选模块未启用时的提示。")
 @RestController
-@Slf4j
 public class DefaultController {
 
     @Operation(summary = "工作流模块未启用提示", description = "工作流模块没有实际接口可处理该请求时，返回功能未启用提示，不办理业务。")
@@ -136,22 +131,6 @@ public class DefaultController {
     public CommonResult<Boolean> im404() {
         return CommonResult.error(NOT_IMPLEMENTED.getCode(),
                 "[IM 即时通讯 yudao-module-im - 已禁用][参考 https://doc.iocoder.cn/im/build/ 开启]");
-    }
-
-    /**
-     * 测试接口：打印 query、header、body
-     */
-    @Operation(summary = "处理开发联调请求", description = "仅用于开发联调请求处理。请不要传入凭证、个人资料或正式业务数据。")
-    @RequestMapping(value = { "/test" })
-    @PermitAll
-    public CommonResult<Boolean> test(HttpServletRequest request) {
-        // 打印查询参数
-        log.info("Query: {}", ServletUtils.getParamMap(request));
-        // 打印请求头
-        log.info("Header: {}", ServletUtils.getHeaderMap(request));
-        // 打印请求体
-        log.info("Body: {}", ServletUtils.getBody(request));
-        return CommonResult.success(true);
     }
 
 }

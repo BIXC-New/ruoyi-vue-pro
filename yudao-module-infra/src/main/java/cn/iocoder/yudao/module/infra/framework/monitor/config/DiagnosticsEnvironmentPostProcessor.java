@@ -13,7 +13,7 @@ import java.util.Map;
 /** Evaluate profile intent after ConfigData, and keep remote diagnostics closed by default. */
 public final class DiagnosticsEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
-    static final String LOCAL = "yudao.diagnostics.local-enabled";
+    public static final String LOCAL = "yudao.diagnostics.local-enabled";
 
     @Override
     public int getOrder() {
