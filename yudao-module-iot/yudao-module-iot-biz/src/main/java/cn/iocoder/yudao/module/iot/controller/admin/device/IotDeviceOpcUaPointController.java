@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - IoT 设备 OPC UA 点位配置")
+@Tag(name = "管理后台 - IoT 设备 OPC UA 点位配置", description = "提供设备 OPC UA 点位配置相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device-opc-ua-point")
 @Validated
@@ -44,14 +44,14 @@ public class IotDeviceOpcUaPointController {
     private IotDeviceService deviceService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备 OPC UA 点位配置")
+    @Operation(summary = "创建设备 OPC UA 点位配置", description = "提交主键、设备编号、物模型属性编号、采集方式，创建设备 OPC UA 点位配置；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:device:update')")
     public CommonResult<Long> createDeviceOpcUaPoint(@Valid @RequestBody IotDeviceOpcUaPointSaveReqVO createReqVO) {
         return success(opcUaPointService.createDeviceOpcUaPoint(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备 OPC UA 点位配置")
+    @Operation(summary = "更新设备 OPC UA 点位配置", description = "提交主键、设备编号、物模型属性编号、采集方式，更新设备 OPC UA 点位配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device:update')")
     public CommonResult<Boolean> updateDeviceOpcUaPoint(@Valid @RequestBody IotDeviceOpcUaPointSaveReqVO updateReqVO) {
         opcUaPointService.updateDeviceOpcUaPoint(updateReqVO);
@@ -59,7 +59,7 @@ public class IotDeviceOpcUaPointController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备 OPC UA 点位配置")
+    @Operation(summary = "删除设备 OPC UA 点位配置", description = "传入编号，删除设备 OPC UA 点位配置；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:device:update')")
     public CommonResult<Boolean> deleteDeviceOpcUaPoint(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class IotDeviceOpcUaPointController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备 OPC UA 点位配置")
+    @Operation(summary = "查询设备 OPC UA 点位配置", description = "传入编号，查询设备 OPC UA 点位配置；返回设备 OPC UA 点位配置详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:device:query')")
     public CommonResult<IotDeviceOpcUaPointRespVO> getDeviceOpcUaPoint(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class IotDeviceOpcUaPointController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备 OPC UA 点位配置分页")
+    @Operation(summary = "查询设备 OPC UA 点位配置分页", description = "按设备编号、采集方式、状态等筛选条件和分页参数，查询设备 OPC UA 点位配置分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:device:query')")
     public CommonResult<PageResult<IotDeviceOpcUaPointRespVO>> getDeviceOpcUaPointPage(@Valid IotDeviceOpcUaPointPageReqVO pageReqVO) {
         PageResult<IotDeviceOpcUaPointDO> pageResult = opcUaPointService.getDeviceOpcUaPointPage(pageReqVO);

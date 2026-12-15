@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - AI 技能")
+@Tag(name = "管理后台 - AI 技能", description = "管理AI技能及相关业务操作。")
 @RestController
 @RequestMapping("/ai/skill")
 @Validated
@@ -67,7 +67,7 @@ public class AiSkillController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得技能")
+    @Operation(summary = "获得技能", description = "根据记录编号读取AI技能详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:skill:query')")
     public CommonResult<AiSkillRespVO> getSkill(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class AiSkillController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得技能分页")
+    @Operation(summary = "获得技能分页", description = "按查询条件分页返回AI技能及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:skill:query')")
     public CommonResult<PageResult<AiSkillRespVO>> getSkillPage(@Valid AiSkillPageReqVO pageReqVO) {
         PageResult<AiSkillDO> pageResult = skillService.getSkillPage(pageReqVO);

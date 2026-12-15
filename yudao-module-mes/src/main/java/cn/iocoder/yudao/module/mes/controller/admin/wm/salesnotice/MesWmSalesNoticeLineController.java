@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 发货通知单行")
+@Tag(name = "管理后台 - MES 发货通知单行", description = "提供发货通知单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/sales-notice-line")
 @Validated
@@ -44,14 +44,14 @@ public class MesWmSalesNoticeLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建发货通知单行")
+    @Operation(summary = "创建发货通知单行", description = "提交发货通知单编号、物料编号、批次编号，创建发货通知单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:create')")
     public CommonResult<Long> createSalesNoticeLine(@Valid @RequestBody MesWmSalesNoticeLineSaveReqVO createReqVO) {
         return success(salesNoticeLineService.createSalesNoticeLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改发货通知单行")
+    @Operation(summary = "修改发货通知单行", description = "提交编号、发货通知单编号、物料编号、批次编号，修改发货通知单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:update')")
     public CommonResult<Boolean> updateSalesNoticeLine(@Valid @RequestBody MesWmSalesNoticeLineSaveReqVO updateReqVO) {
         salesNoticeLineService.updateSalesNoticeLine(updateReqVO);
@@ -59,7 +59,7 @@ public class MesWmSalesNoticeLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除发货通知单行")
+    @Operation(summary = "删除发货通知单行", description = "传入编号，删除发货通知单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:delete')")
     public CommonResult<Boolean> deleteSalesNoticeLine(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesWmSalesNoticeLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得发货通知单行")
+    @Operation(summary = "查询发货通知单行", description = "传入编号，查询发货通知单行；返回发货通知单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:query')")
     public CommonResult<MesWmSalesNoticeLineRespVO> getSalesNoticeLine(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmSalesNoticeLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得发货通知单行分页")
+    @Operation(summary = "查询发货通知单行分页", description = "按发货通知单编号等筛选条件和分页参数，查询发货通知单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:query')")
     public CommonResult<PageResult<MesWmSalesNoticeLineRespVO>> getSalesNoticeLinePage(
             @Valid MesWmSalesNoticeLinePageReqVO pageReqVO) {

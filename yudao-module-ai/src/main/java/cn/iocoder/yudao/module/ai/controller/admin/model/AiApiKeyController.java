@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AI API 密钥")
+@Tag(name = "管理后台 - AI API 密钥", description = "管理AI服务密钥配置及相关业务操作。")
 @RestController
 @RequestMapping("/ai/api-key")
 @Validated
@@ -33,14 +33,14 @@ public class AiApiKeyController {
     private AiApiKeyService apiKeyService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 API 密钥")
+    @Operation(summary = "创建 API 密钥", description = "根据提交的内容新建AI服务密钥配置，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:api-key:create')")
     public CommonResult<Long> createApiKey(@Valid @RequestBody AiApiKeySaveReqVO createReqVO) {
         return success(apiKeyService.createApiKey(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新 API 密钥")
+    @Operation(summary = "更新 API 密钥", description = "根据提交的内容更新AI服务密钥配置的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:api-key:update')")
     public CommonResult<Boolean> updateApiKey(@Valid @RequestBody AiApiKeySaveReqVO updateReqVO) {
         apiKeyService.updateApiKey(updateReqVO);
@@ -48,7 +48,7 @@ public class AiApiKeyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 API 密钥")
+    @Operation(summary = "删除 API 密钥", description = "按请求指定的记录删除AI服务密钥配置，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:api-key:delete')")
     public CommonResult<Boolean> deleteApiKey(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class AiApiKeyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 API 密钥")
+    @Operation(summary = "获得 API 密钥", description = "根据记录编号读取AI服务密钥配置详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:api-key:query')")
     public CommonResult<AiApiKeyRespVO> getApiKey(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class AiApiKeyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 API 密钥分页")
+    @Operation(summary = "获得 API 密钥分页", description = "按查询条件分页返回AI服务密钥配置及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:api-key:query')")
     public CommonResult<PageResult<AiApiKeyRespVO>> getApiKeyPage(@Valid AiApiKeyPageReqVO pageReqVO) {
         PageResult<AiApiKeyDO> pageResult = apiKeyService.getApiKeyPage(pageReqVO);
@@ -74,7 +74,7 @@ public class AiApiKeyController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得 API 密钥分页列表")
+    @Operation(summary = "获得 API 密钥精简列表", description = "返回用于选择控件的AI服务密钥配置精简选项，不返回完整配置。")
     public CommonResult<List<AiModelRespVO>> getApiKeySimpleList() {
         List<AiApiKeyDO> list = apiKeyService.getApiKeyList();
         return success(convertList(list, key -> new AiModelRespVO().setId(key.getId()).setName(key.getName())));

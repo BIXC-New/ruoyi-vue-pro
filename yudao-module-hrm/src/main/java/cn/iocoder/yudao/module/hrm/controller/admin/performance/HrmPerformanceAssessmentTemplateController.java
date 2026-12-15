@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - HRM 绩效考核模板")
+@Tag(name = "管理后台 - HRM 绩效考核模板", description = "提供绩效考核模板相关接口，负责管理绩效考核配置和执行结果。")
 @RestController
 @RequestMapping("/hrm/performance/assessment-template")
 @Validated
@@ -50,7 +50,7 @@ public class HrmPerformanceAssessmentTemplateController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建绩效考核模板")
+    @Operation(summary = "创建绩效考核模板", description = "提交模板名称、模板说明、计分方式，创建绩效考核模板；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:create')")
     public CommonResult<Long> createPerformanceAssessmentTemplate(
             @Valid @RequestBody HrmPerformanceAssessmentTemplateSaveReqVO createReqVO) {
@@ -58,7 +58,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新绩效考核模板")
+    @Operation(summary = "更新绩效考核模板", description = "提交模板编号、模板名称、模板说明、计分方式，更新绩效考核模板；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:update')")
     public CommonResult<Boolean> updatePerformanceAssessmentTemplate(
             @Valid @RequestBody HrmPerformanceAssessmentTemplateSaveReqVO updateReqVO) {
@@ -67,7 +67,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除绩效考核模板")
+    @Operation(summary = "删除绩效考核模板", description = "传入编号，删除绩效考核模板；返回操作结果。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:delete')")
     public CommonResult<Boolean> deletePerformanceAssessmentTemplate(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除绩效考核模板")
+    @Operation(summary = "批量删除绩效考核模板", description = "传入编号列表，批量删除绩效考核模板；返回操作结果。")
     @Parameter(name = "ids", description = "模板编号列表", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:delete')")
     public CommonResult<Boolean> deletePerformanceAssessmentTemplateList(@RequestParam("ids") List<Long> ids) {
@@ -85,7 +85,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得绩效考核模板")
+    @Operation(summary = "查询绩效考核模板", description = "传入编号，查询绩效考核模板；返回绩效考核模板详情。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:query')")
     public CommonResult<HrmPerformanceAssessmentTemplateRespVO> getPerformanceAssessmentTemplate(
@@ -98,7 +98,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得绩效考核模板分页")
+    @Operation(summary = "查询绩效考核模板分页", description = "按模板名称等筛选条件和分页参数，查询绩效考核模板分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentTemplateRespVO>> getPerformanceAssessmentTemplatePage(
             @Validated HrmPerformanceAssessmentTemplatePageReqVO pageReqVO) {
@@ -113,7 +113,7 @@ public class HrmPerformanceAssessmentTemplateController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得绩效考核模板精简列表")
+    @Operation(summary = "查询绩效考核模板精简列表", description = "查询绩效考核模板精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:assessment-template:query')")
     public CommonResult<List<HrmPerformanceAssessmentTemplateRespVO>> getPerformanceAssessmentTemplateSimpleList() {
         List<HrmPerformanceAssessmentTemplateDO> templates = assessmentTemplateService

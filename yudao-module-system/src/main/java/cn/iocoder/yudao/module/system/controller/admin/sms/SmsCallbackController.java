@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 短信回调")
+@Tag(name = "管理后台 - 短信回调", description = "提供短信回调相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/sms/callback")
 public class SmsCallbackController {

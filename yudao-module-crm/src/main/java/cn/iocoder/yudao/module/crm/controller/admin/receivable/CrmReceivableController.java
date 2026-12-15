@@ -47,7 +47,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - CRM 回款")
+@Tag(name = "管理后台 - CRM 回款", description = "客户关系模块中负责回款相关请求，例如获得回款分页、获得回款分页，基于指定客户、导出回款 Excel。")
 @RestController
 @RequestMapping("/crm/receivable")
 @Validated
@@ -66,14 +66,14 @@ public class CrmReceivableController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建回款")
+    @Operation(summary = "创建回款", description = "使用请求体中的字段创建回款，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:create')")
     public CommonResult<Long> createReceivable(@Valid @RequestBody CrmReceivableSaveReqVO createReqVO) {
         return success(receivableService.createReceivable(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新回款")
+    @Operation(summary = "更新回款", description = "使用请求提交的值更新回款。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:update')")
     public CommonResult<Boolean> updateReceivable(@Valid @RequestBody CrmReceivableSaveReqVO updateReqVO) {
         receivableService.updateReceivable(updateReqVO);
@@ -81,7 +81,7 @@ public class CrmReceivableController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除回款")
+    @Operation(summary = "删除回款", description = "按请求指定的编号删除回款。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:receivable:delete')")
     public CommonResult<Boolean> deleteReceivable(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class CrmReceivableController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得回款")
+    @Operation(summary = "获得回款", description = "按回款编号读取回款，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:receivable:query')")
     public CommonResult<CrmReceivableRespVO> getReceivable(@RequestParam("id") Long id) {
@@ -106,7 +106,7 @@ public class CrmReceivableController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得回款分页")
+    @Operation(summary = "获得回款分页", description = "获得回款分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:query')")
     public CommonResult<PageResult<CrmReceivableRespVO>> getReceivablePage(@Valid CrmReceivablePageReqVO pageReqVO) {
         PageResult<CrmReceivableDO> pageResult = receivableService.getReceivablePage(pageReqVO, getLoginUserId());
@@ -114,7 +114,7 @@ public class CrmReceivableController {
     }
 
     @GetMapping("/page-by-customer")
-    @Operation(summary = "获得回款分页，基于指定客户")
+    @Operation(summary = "获得回款分页，基于指定客户", description = "获得回款分页，基于指定客户。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmReceivableRespVO>> getReceivablePageByCustomer(@Valid CrmReceivablePageReqVO pageReqVO) {
         Assert.notNull(pageReqVO.getCustomerId(), "客户编号不能为空");
         PageResult<CrmReceivableDO> pageResult = receivableService.getReceivablePageByCustomerId(pageReqVO);
@@ -122,7 +122,7 @@ public class CrmReceivableController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出回款 Excel")
+    @Operation(summary = "导出回款 Excel", description = "按传入条件导出回款，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportReceivableExcel(@Valid CrmReceivablePageReqVO exportReqVO,
@@ -166,15 +166,15 @@ public class CrmReceivableController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交回款审批")
+    @Operation(summary = "提交回款审批", description = "提交回款审批，依据请求指定的业务记录执行流程操作；提交不代表审批通过。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:update')")
-    public CommonResult<Boolean> submitContract(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> submitContract(@Parameter(description = "回款编号", required = true) @RequestParam("id") Long id) {
         receivableService.submitReceivable(id, getLoginUserId());
         return success(true);
     }
 
     @GetMapping("/audit-count")
-    @Operation(summary = "获得待审核回款数量")
+    @Operation(summary = "获得待审核回款数量", description = "获得待审核回款数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:receivable:query')")
     public CommonResult<Long> getAuditReceivableCount() {
         return success(receivableService.getAuditReceivableCount(getLoginUserId()));

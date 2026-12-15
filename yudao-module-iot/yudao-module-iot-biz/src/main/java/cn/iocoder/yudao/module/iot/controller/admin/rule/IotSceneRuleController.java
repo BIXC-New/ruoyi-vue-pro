@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - IoT 场景联动")
+@Tag(name = "管理后台 - IoT 场景联动", description = "提供场景联动相关接口，负责管理联动、告警和数据转发规则。")
 @RestController
 @RequestMapping("/iot/scene-rule")
 @Validated
@@ -34,14 +34,14 @@ public class IotSceneRuleController {
     private IotSceneRuleService sceneRuleService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建场景联动")
+    @Operation(summary = "创建场景联动", description = "提交场景名称、场景描述、场景状态，创建场景联动；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:create')")
     public CommonResult<Long> createSceneRule(@Valid @RequestBody IotSceneRuleSaveReqVO createReqVO) {
         return success(sceneRuleService.createSceneRule(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新场景联动")
+    @Operation(summary = "更新场景联动", description = "提交场景编号、场景名称、场景描述、场景状态，更新场景联动；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:update')")
     public CommonResult<Boolean> updateSceneRule(@Valid @RequestBody IotSceneRuleSaveReqVO updateReqVO) {
         sceneRuleService.updateSceneRule(updateReqVO);
@@ -49,7 +49,7 @@ public class IotSceneRuleController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新场景联动状态")
+    @Operation(summary = "更新场景联动状态", description = "提交场景联动编号、状态，更新场景联动状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:update')")
     public CommonResult<Boolean> updateSceneRuleStatus(@Valid @RequestBody IotSceneRuleUpdateStatusReqVO updateReqVO) {
         sceneRuleService.updateSceneRuleStatus(updateReqVO.getId(), updateReqVO.getStatus());
@@ -57,7 +57,7 @@ public class IotSceneRuleController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除场景联动")
+    @Operation(summary = "删除场景联动", description = "传入编号，删除场景联动；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:delete')")
     public CommonResult<Boolean> deleteSceneRule(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class IotSceneRuleController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得场景联动")
+    @Operation(summary = "查询场景联动", description = "传入编号，查询场景联动；返回场景联动详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:query')")
     public CommonResult<IotSceneRuleRespVO> getSceneRule(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class IotSceneRuleController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得场景联动分页")
+    @Operation(summary = "查询场景联动分页", description = "按场景名称、场景描述、场景状态、创建时间等筛选条件和分页参数，查询场景联动分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:scene-rule:query')")
     public CommonResult<PageResult<IotSceneRuleRespVO>> getSceneRulePage(@Valid IotSceneRulePageReqVO pageReqVO) {
         PageResult<IotSceneRuleDO> pageResult = sceneRuleService.getSceneRulePage(pageReqVO);
@@ -83,7 +83,7 @@ public class IotSceneRuleController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获取场景联动的精简信息列表", description = "主要用于前端的下拉选项")
+    @Operation(summary = "查询场景联动的精简信息列表", description = "主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<IotSceneRuleRespVO>> getSceneRuleSimpleList() {
         List<IotSceneRuleDO> list = sceneRuleService.getSceneRuleListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, scene -> // 只返回 id、name 字段

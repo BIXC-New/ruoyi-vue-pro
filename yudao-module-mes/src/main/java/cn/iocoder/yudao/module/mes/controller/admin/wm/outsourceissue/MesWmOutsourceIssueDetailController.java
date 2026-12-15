@@ -34,7 +34,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 外协发料单明细")
+@Tag(name = "管理后台 - MES 外协发料单明细", description = "提供外协发料单明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/outsource-issue-detail")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmOutsourceIssueDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建外协发料单明细")
+    @Operation(summary = "创建外协发料单明细", description = "提交明细ID、行ID、发料单ID、物料ID，创建外协发料单明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:create')")
     public CommonResult<Long> createOutsourceIssueDetail(@Valid @RequestBody MesWmOutsourceIssueDetailSaveReqVO createReqVO) {
         return success(outsourceIssueDetailService.createOutsourceIssueDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改外协发料单明细")
+    @Operation(summary = "修改外协发料单明细", description = "提交明细ID、行ID、发料单ID、物料ID，修改外协发料单明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:update')")
     public CommonResult<Boolean> updateOutsourceIssueDetail(@Valid @RequestBody MesWmOutsourceIssueDetailSaveReqVO updateReqVO) {
         outsourceIssueDetailService.updateOutsourceIssueDetail(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmOutsourceIssueDetailController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除外协发料单明细")
+    @Operation(summary = "删除外协发料单明细", description = "传入编号，删除外协发料单明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:delete')")
     public CommonResult<Boolean> deleteOutsourceIssueDetail(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmOutsourceIssueDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得外协发料单明细")
+    @Operation(summary = "查询外协发料单明细", description = "传入编号，查询外协发料单明细；返回外协发料单明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:query')")
     public CommonResult<MesWmOutsourceIssueDetailRespVO> getOutsourceIssueDetail(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmOutsourceIssueDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得外协发料单明细列表（按行ID）")
+    @Operation(summary = "查询外协发料单明细列表（按行ID）", description = "传入参数 lineId，查询外协发料单明细列表（按行ID）；返回符合条件的列表。")
     @Parameter(name = "lineId", description = "行ID", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:query')")
     public CommonResult<List<MesWmOutsourceIssueDetailRespVO>> getOutsourceIssueDetailListByLineId(

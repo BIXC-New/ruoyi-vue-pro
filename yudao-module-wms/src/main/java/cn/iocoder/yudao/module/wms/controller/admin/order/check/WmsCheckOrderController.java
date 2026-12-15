@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - WMS 盘库单")
+@Tag(name = "管理后台 - WMS 盘库单", description = "仓储管理模块中负责盘库单相关请求，例如完成盘库、获得盘库单分页、导出盘库单 Excel。")
 @RestController
 @RequestMapping("/wms/check-order")
 @Validated
@@ -67,14 +67,14 @@ public class WmsCheckOrderController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建盘库单")
+    @Operation(summary = "创建盘库单", description = "使用请求体中的字段创建盘库单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:check-order:create')")
     public CommonResult<Long> createCheckOrder(@Valid @RequestBody WmsCheckOrderSaveReqVO createReqVO) {
         return success(checkOrderService.createCheckOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新盘库单")
+    @Operation(summary = "更新盘库单", description = "使用请求提交的值更新盘库单。")
     @PreAuthorize("@ss.hasPermission('wms:check-order:update')")
     public CommonResult<Boolean> updateCheckOrder(@Valid @RequestBody WmsCheckOrderSaveReqVO updateReqVO) {
         checkOrderService.updateCheckOrder(updateReqVO);
@@ -82,7 +82,7 @@ public class WmsCheckOrderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除盘库单")
+    @Operation(summary = "删除盘库单", description = "按请求指定的编号删除盘库单。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:check-order:delete')")
     public CommonResult<Boolean> deleteCheckOrder(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class WmsCheckOrderController {
     }
 
     @PutMapping("/complete")
-    @Operation(summary = "完成盘库")
+    @Operation(summary = "完成盘库", description = "按盘库单编号确认草稿盘点；必须已有明细，成功后按明细更新盘点库存。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:check-order:complete')")
     public CommonResult<Boolean> completeCheckOrder(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class WmsCheckOrderController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "作废盘库单")
+    @Operation(summary = "作废盘库单", description = "按单据编号发起作废盘库单；是否允许操作由当前单据状态决定。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:check-order:cancel')")
     public CommonResult<Boolean> cancelCheckOrder(@RequestParam("id") Long id) {
@@ -109,7 +109,7 @@ public class WmsCheckOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得盘库单")
+    @Operation(summary = "获得盘库单", description = "按盘库单编号读取盘库单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:check-order:query')")
     public CommonResult<WmsCheckOrderRespVO> getCheckOrder(@RequestParam("id") Long id) {
@@ -126,7 +126,7 @@ public class WmsCheckOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得盘库单分页")
+    @Operation(summary = "获得盘库单分页", description = "获得盘库单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:check-order:query')")
     public CommonResult<PageResult<WmsCheckOrderRespVO>> getCheckOrderPage(@Valid WmsCheckOrderPageReqVO pageReqVO) {
         PageResult<WmsCheckOrderDO> pageResult = checkOrderService.getCheckOrderPage(pageReqVO);
@@ -134,7 +134,7 @@ public class WmsCheckOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出盘库单 Excel")
+    @Operation(summary = "导出盘库单 Excel", description = "按传入条件导出盘库单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:check-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckOrderExcel(@Valid WmsCheckOrderPageReqVO pageReqVO,

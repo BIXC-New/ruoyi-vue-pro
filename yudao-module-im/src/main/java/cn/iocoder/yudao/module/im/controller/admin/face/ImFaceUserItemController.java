@@ -19,7 +19,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 个人表情")
+@Tag(name = "管理后台 - IM 个人表情", description = "查询和维护本人的个人表情。")
 @RestController
 @RequestMapping("/im/face-user-item")
 @Validated
@@ -29,20 +29,20 @@ public class ImFaceUserItemController {
     private ImFaceUserItemService faceUserItemService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的个人表情列表")
+    @Operation(summary = "获得我的个人表情列表", description = "按当前登录身份获取关联记录，不接受替换登录用户的参数。")
     public CommonResult<List<ImFaceUserItemRespVO>> getFaceUserItemList() {
         List<ImFaceUserItemDO> items = faceUserItemService.getFaceUserItemList(getLoginUserId());
         return success(BeanUtils.toBean(items, ImFaceUserItemRespVO.class));
     }
 
     @PostMapping("/create")
-    @Operation(summary = "添加个人表情")
+    @Operation(summary = "添加个人表情", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Long> createFaceUserItem(@Valid @RequestBody ImFaceUserItemSaveReqVO reqVO) {
         return success(faceUserItemService.createFaceUserItem(getLoginUserId(), reqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除个人表情")
+    @Operation(summary = "删除个人表情", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "4096")
     public CommonResult<Boolean> deleteFaceUserItem(@RequestParam("id") Long id) {
         faceUserItemService.deleteFaceUserItem(getLoginUserId(), id);

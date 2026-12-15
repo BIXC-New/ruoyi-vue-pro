@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.system.controller.admin.logger;
 
+import io.swagger.v3.oas.annotations.Parameter;
+
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -28,7 +30,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 登录日志")
+@Tag(name = "管理后台 - 登录日志", description = "提供登录日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/login-log")
 @Validated
@@ -38,15 +40,15 @@ public class LoginLogController {
     private LoginLogService loginLogService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得登录日志")
+    @Operation(summary = "获得登录日志", description = "根据请求条件读取登录日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
-    public CommonResult<LoginLogRespVO> getLoginLog(@RequestParam("id") Long id) {
+    public CommonResult<LoginLogRespVO> getLoginLog(@Parameter(description = "登录日志记录的编号。") @RequestParam("id") Long id) {
         LoginLogDO loginLog = loginLogService.getLoginLog(id);
         return success(BeanUtils.toBean(loginLog, LoginLogRespVO.class));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得登录日志分页列表")
+    @Operation(summary = "获得登录日志分页列表", description = "按请求条件分页查询登录日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
     public CommonResult<PageResult<LoginLogRespVO>> getLoginLogPage(@Valid LoginLogPageReqVO pageReqVO) {
         PageResult<LoginLogDO> pageResult = loginLogService.getLoginLogPage(pageReqVO);
@@ -54,7 +56,7 @@ public class LoginLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出登录日志 Excel")
+    @Operation(summary = "导出登录日志 Excel", description = "按请求的筛选条件导出登录日志，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:login-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportLoginLog(HttpServletResponse response, @Valid LoginLogPageReqVO exportReqVO) throws IOException {

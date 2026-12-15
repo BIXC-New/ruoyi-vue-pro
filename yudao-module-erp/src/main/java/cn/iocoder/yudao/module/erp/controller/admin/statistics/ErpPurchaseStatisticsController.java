@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.hutool.core.date.DatePattern.NORM_MONTH_PATTERN;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - ERP 采购统计")
+@Tag(name = "管理后台 - ERP 采购统计", description = "进销存模块中负责采购统计相关请求，例如获得采购统计、获得采购时间段统计。")
 @RestController
 @RequestMapping("/erp/purchase-statistics")
 @Validated
@@ -34,7 +34,7 @@ public class ErpPurchaseStatisticsController {
     private ErpPurchaseStatisticsService purchaseStatisticsService;
 
     @GetMapping("/summary")
-    @Operation(summary = "获得采购统计")
+    @Operation(summary = "获得采购统计", description = "获得采购统计，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('erp:statistics:query')")
     public CommonResult<ErpPurchaseSummaryRespVO> getPurchaseSummary() {
         LocalDateTime today = LocalDateTimeUtils.getToday();
@@ -50,7 +50,7 @@ public class ErpPurchaseStatisticsController {
     }
 
     @GetMapping("/time-summary")
-    @Operation(summary = "获得采购时间段统计")
+    @Operation(summary = "获得采购时间段统计", description = "获得采购时间段统计，响应为统计结果，不返回原始业务明细。")
     @Parameter(name = "count", description = "时间段数量", example = "6")
     @PreAuthorize("@ss.hasPermission('erp:statistics:query')")
     public CommonResult<List<ErpPurchaseTimeSummaryRespVO>> getPurchaseTimeSummary(

@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 日程")
+@Tag(name = "管理后台 - OA 日程", description = "管理办公日程及相关业务操作。")
 @RestController
 @RequestMapping("/oa/schedule")
 @Validated
@@ -58,14 +58,14 @@ public class OaScheduleController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建日程")
+    @Operation(summary = "创建日程", description = "根据提交的内容新建办公日程，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:schedule:create')")
     public CommonResult<Long> createSchedule(@Valid @RequestBody OaScheduleSaveReqVO createReqVO) {
         return success(scheduleService.createSchedule(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新日程")
+    @Operation(summary = "更新日程", description = "根据提交的内容更新办公日程的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:schedule:update')")
     public CommonResult<Boolean> updateSchedule(@Valid @RequestBody OaScheduleSaveReqVO updateReqVO) {
         scheduleService.updateSchedule(updateReqVO, getLoginUserId());
@@ -73,7 +73,7 @@ public class OaScheduleController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除日程")
+    @Operation(summary = "删除日程", description = "按请求指定的记录删除办公日程，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "日程编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:schedule:delete')")
     public CommonResult<Boolean> deleteSchedule(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class OaScheduleController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得日程详情")
+    @Operation(summary = "获得日程详情", description = "根据记录编号读取办公日程详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "日程编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:schedule:query')")
     public CommonResult<OaScheduleRespVO> getSchedule(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class OaScheduleController {
     }
 
     @PutMapping("/update-read-status")
-    @Operation(summary = "标记本人已阅读日程")
+    @Operation(summary = "标记本人已阅读日程", description = "根据提交的内容更新办公日程的信息，操作范围由服务端校验。")
     @Parameter(name = "id", description = "日程编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:schedule:query')")
     public CommonResult<Boolean> updateScheduleReadStatus(@RequestParam("id") Long id) {
@@ -111,7 +111,7 @@ public class OaScheduleController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得日程分页")
+    @Operation(summary = "获得日程分页", description = "按查询条件分页返回办公日程及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:schedule:query')")
     public CommonResult<PageResult<OaScheduleRespVO>> getSchedulePage(@Valid OaSchedulePageReqVO pageReqVO) {
         PageResult<OaScheduleDO> pageResult = scheduleService.getSchedulePage(pageReqVO, getLoginUserId());
@@ -119,7 +119,7 @@ public class OaScheduleController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得我的日程分页")
+    @Operation(summary = "获得我的日程分页", description = "按查询条件分页返回当前用户的办公日程及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:schedule:query')")
     public CommonResult<PageResult<OaScheduleRespVO>> getMySchedulePage(@Valid OaSchedulePageReqVO pageReqVO) {
         PageResult<OaScheduleDO> pageResult = scheduleService.getMySchedulePage(pageReqVO, getLoginUserId());
@@ -127,7 +127,7 @@ public class OaScheduleController {
     }
 
     @GetMapping("/received-page")
-    @Operation(summary = "获得共享给我的日程分页")
+    @Operation(summary = "获得共享给我的日程分页", description = "按查询条件分页返回办公日程及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:schedule:query')")
     public CommonResult<PageResult<OaScheduleRespVO>> getReceivedSchedulePage(@Valid OaSchedulePageReqVO pageReqVO) {
         PageResult<OaScheduleDO> pageResult = scheduleService.getReceivedSchedulePage(pageReqVO, getLoginUserId());

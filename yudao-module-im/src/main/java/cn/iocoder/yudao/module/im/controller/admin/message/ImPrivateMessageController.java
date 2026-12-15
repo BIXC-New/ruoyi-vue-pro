@@ -21,7 +21,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 私聊消息")
+@Tag(name = "管理后台 - IM 私聊消息", description = "处理本人的私聊消息、已读状态与历史查询。")
 @RestController
 @RequestMapping("/im/message/private")
 @Validated
@@ -31,7 +31,7 @@ public class ImPrivateMessageController {
     private ImPrivateMessageService privateMessageService;
 
     @PostMapping("/send")
-    @Operation(summary = "发送私聊消息")
+    @Operation(summary = "发送私聊消息", description = "把指定内容发送给本次请求选定的接收对象，由服务端校验发送范围。")
     public CommonResult<ImPrivateMessageRespVO> sendPrivateMessage(
             @Valid @RequestBody ImPrivateMessageSendReqVO reqVO) {
         ImPrivateMessageDO message = privateMessageService.sendPrivateMessage(getLoginUserId(), reqVO);
@@ -39,7 +39,7 @@ public class ImPrivateMessageController {
     }
 
     @GetMapping("/pull")
-    @Operation(summary = "拉取私聊消息（增量）")
+    @Operation(summary = "拉取私聊消息（增量）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameter(name = "minId", description = "最小消息 id", required = true, example = "0")
     @Parameter(name = "size", description = "拉取数量", required = true, example = "100")
     public CommonResult<List<ImPrivateMessageRespVO>> pullPrivateMessageList(
@@ -50,7 +50,7 @@ public class ImPrivateMessageController {
     }
 
     @PutMapping("/read")
-    @Operation(summary = "标记私聊消息已读")
+    @Operation(summary = "标记私聊消息已读", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "receiverId", description = "接收方用户编号（对方）", required = true, example = "2")
     @Parameter(name = "messageId", description = "已读位置（含），通常是会话内最大消息编号", required = true, example = "100")
     public CommonResult<Boolean> readPrivateMessages(@RequestParam("receiverId") Long receiverId,
@@ -68,7 +68,7 @@ public class ImPrivateMessageController {
     }
 
     @DeleteMapping("/recall")
-    @Operation(summary = "撤回私聊消息")
+    @Operation(summary = "撤回私聊消息", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "消息编号", required = true, example = "1")
     public CommonResult<ImPrivateMessageRespVO> recallPrivateMessage(@RequestParam("id") Long id) {
         ImPrivateMessageDO message = privateMessageService.recallPrivateMessage(getLoginUserId(), id);
@@ -76,7 +76,7 @@ public class ImPrivateMessageController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "查询私聊历史消息")
+    @Operation(summary = "查询私聊历史消息", description = "按会话及游标查询可见的历史消息，供聊天窗口向前浏览。")
     public CommonResult<List<ImPrivateMessageRespVO>> getPrivateMessageList(@Valid ImPrivateMessageListReqVO reqVO) {
         List<ImPrivateMessageDO> messages = privateMessageService.getPrivateMessageList(getLoginUserId(), reqVO);
         return success(BeanUtils.toBean(messages, ImPrivateMessageRespVO.class));

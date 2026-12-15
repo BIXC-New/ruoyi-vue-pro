@@ -32,7 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - WMS 库存流水")
+@Tag(name = "管理后台 - WMS 库存流水", description = "仓储管理模块中负责库存流水相关请求，例如获得库存流水分页。")
 @RestController
 @RequestMapping("/wms/inventory-history")
 @Validated
@@ -48,7 +48,7 @@ public class WmsInventoryHistoryController {
     private WmsWarehouseService warehouseService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得库存流水分页")
+    @Operation(summary = "获得库存流水分页", description = "获得库存流水分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:inventory-history:query')")
     public CommonResult<PageResult<WmsInventoryHistoryRespVO>> getInventoryHistoryPage(
             @Valid WmsInventoryHistoryPageReqVO pageReqVO) {

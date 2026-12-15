@@ -25,7 +25,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 计划班组关联")
+@Tag(name = "管理后台 - MES 计划班组关联", description = "提供计划班组关联相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/plan-team")
 @Validated
@@ -37,14 +37,14 @@ public class MesCalPlanTeamController {
     private MesCalTeamService teamService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建计划班组关联")
+    @Operation(summary = "创建计划班组关联", description = "提交排班计划编号、班组编号、备注，创建计划班组关联；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Long> createPlanTeam(@Valid @RequestBody MesCalPlanTeamSaveReqVO createReqVO) {
         return success(planTeamService.createPlanTeam(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除计划班组关联")
+    @Operation(summary = "删除计划班组关联", description = "传入编号，删除计划班组关联；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Boolean> deletePlanTeam(@RequestParam("id") Long id) {
@@ -53,7 +53,7 @@ public class MesCalPlanTeamController {
     }
 
     @GetMapping("/list-by-plan")
-    @Operation(summary = "获得指定排班计划的班组列表")
+    @Operation(summary = "查询指定排班计划的班组列表", description = "传入参数 planId，查询指定排班计划的班组列表；返回符合条件的列表。")
     @Parameter(name = "planId", description = "排班计划编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<List<MesCalPlanTeamRespVO>> getPlanTeamListByPlan(@RequestParam("planId") Long planId) {

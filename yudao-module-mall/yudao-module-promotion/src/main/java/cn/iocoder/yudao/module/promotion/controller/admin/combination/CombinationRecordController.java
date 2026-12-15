@@ -29,7 +29,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 拼团记录")
+@Tag(name = "管理后台 - 拼团记录", description = "供管理后台使用，涵盖拼团记录相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/combination-record")
 @Validated
@@ -42,7 +42,7 @@ public class CombinationRecordController {
     private CombinationRecordService combinationRecordService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得拼团记录分页")
+    @Operation(summary = "获得拼团记录分页", description = "按请求条件分页查询拼团记录，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:combination-record:query')")
     public CommonResult<PageResult<CombinationRecordPageItemRespVO>> getCombinationRecordPage(
             @Valid CombinationRecordReqPageVO pageVO) {

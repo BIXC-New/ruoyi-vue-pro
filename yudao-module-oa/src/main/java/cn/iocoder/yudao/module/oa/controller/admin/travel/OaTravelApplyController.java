@@ -26,7 +26,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 出差申请")
+@Tag(name = "管理后台 - 出差申请", description = "管理出差申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/travel-apply")
 @Validated
@@ -41,14 +41,14 @@ public class OaTravelApplyController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建出差申请草稿")
+    @Operation(summary = "创建出差申请草稿", description = "根据提交的内容新建出差申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:save')")
     public CommonResult<Long> createTravelApply(@Valid @RequestBody OaTravelApplySaveReqVO reqVO) {
         return success(travelApplyService.createTravelApply(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新出差申请草稿")
+    @Operation(summary = "更新出差申请草稿", description = "根据提交的内容更新出差申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:save')")
     public CommonResult<Boolean> updateTravelApply(@Valid @RequestBody OaTravelApplySaveReqVO reqVO) {
         travelApplyService.updateTravelApply(reqVO, getLoginUserId());
@@ -56,7 +56,7 @@ public class OaTravelApplyController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交出差申请")
+    @Operation(summary = "提交出差申请", description = "提交出差申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:save')")
     public CommonResult<Boolean> submitTravelApply(@Valid @RequestBody OaTravelApplySubmitReqVO submitReqVO) {
         travelApplyService.submitTravelApply(submitReqVO, getLoginUserId());
@@ -64,7 +64,7 @@ public class OaTravelApplyController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤回出差申请")
+    @Operation(summary = "撤回出差申请", description = "申请取消指定出差申请，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:save')")
     public CommonResult<Boolean> cancelTravelApply(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class OaTravelApplyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除出差申请")
+    @Operation(summary = "删除出差申请", description = "按请求指定的记录删除出差申请，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:delete')")
     public CommonResult<Boolean> deleteTravelApply(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class OaTravelApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得出差申请详情")
+    @Operation(summary = "获得出差申请详情", description = "根据记录编号读取出差申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:query')")
     public CommonResult<OaTravelApplyRespVO> getTravelApply(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class OaTravelApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人出差申请分页")
+    @Operation(summary = "获得本人出差申请分页", description = "按查询条件分页返回出差申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:travel-apply:query')")
     public CommonResult<PageResult<OaTravelApplyRespVO>> getTravelApplyPage(@Valid OaTravelApplyPageReqVO reqVO) {
         PageResult<OaTravelApplyDO> page = travelApplyService.getTravelApplyPage(getLoginUserId(), reqVO);
@@ -99,7 +99,7 @@ public class OaTravelApplyController {
     }
 
     @GetMapping("/approved-list")
-    @Operation(summary = "获得本人可关联的已通过出差申请")
+    @Operation(summary = "获得本人可关联的已通过出差申请", description = "用于获得本人可关联的已通过出差申请；返回该操作的处理结果或业务数据。")
     public CommonResult<List<OaTravelApplyRespVO>> getApprovedTravelApplyList() {
         List<OaTravelApplyDO> applies = travelApplyService.getApprovedTravelApplyList(getLoginUserId());
         return success(BeanUtils.toBean(applies, OaTravelApplyRespVO.class));

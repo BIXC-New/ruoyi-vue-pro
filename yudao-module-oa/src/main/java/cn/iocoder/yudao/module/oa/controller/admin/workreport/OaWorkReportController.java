@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 工作汇报")
+@Tag(name = "管理后台 - OA 工作汇报", description = "管理工作汇报及相关业务操作。")
 @RestController
 @RequestMapping("/oa/work-report")
 @Validated
@@ -60,14 +60,14 @@ public class OaWorkReportController {
     // ==================== 我的汇报 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作汇报草稿")
+    @Operation(summary = "创建工作汇报草稿", description = "根据提交的内容新建工作汇报，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:work-report:create')")
     public CommonResult<Long> createWorkReport(@Valid @RequestBody OaWorkReportSaveReqVO createReqVO) {
         return success(workReportService.createWorkReport(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工作汇报草稿")
+    @Operation(summary = "更新工作汇报草稿", description = "根据提交的内容更新工作汇报的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:work-report:update')")
     public CommonResult<Boolean> updateWorkReport(@Valid @RequestBody OaWorkReportSaveReqVO updateReqVO) {
         workReportService.updateWorkReport(updateReqVO, getLoginUserId());
@@ -75,7 +75,7 @@ public class OaWorkReportController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工作汇报草稿")
+    @Operation(summary = "删除工作汇报草稿", description = "按请求指定的记录删除工作汇报，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "汇报编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:work-report:delete')")
     public CommonResult<Boolean> deleteWorkReport(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class OaWorkReportController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交工作汇报")
+    @Operation(summary = "提交工作汇报", description = "提交工作汇报供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "汇报编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:work-report:update')")
     public CommonResult<Boolean> submitWorkReport(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class OaWorkReportController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消提交工作汇报")
+    @Operation(summary = "取消提交工作汇报", description = "申请取消指定工作汇报，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "汇报编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:work-report:update')")
     public CommonResult<Boolean> cancelWorkReport(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class OaWorkReportController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工作汇报详情")
+    @Operation(summary = "获得工作汇报详情", description = "根据记录编号读取工作汇报详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "汇报编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasAnyPermissions('oa:work-report:query', 'oa:work-report:statistics')")
     public CommonResult<OaWorkReportRespVO> getWorkReport(@RequestParam("id") Long id) {
@@ -111,7 +111,7 @@ public class OaWorkReportController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得我的工作汇报分页")
+    @Operation(summary = "获得我的工作汇报分页", description = "按查询条件分页返回工作汇报及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:work-report:query')")
     public CommonResult<PageResult<OaWorkReportRespVO>> getWorkReportPage(
             @Valid OaWorkReportPageReqVO pageReqVO) {
@@ -122,7 +122,7 @@ public class OaWorkReportController {
     // ==================== 汇报统计 ====================
 
     @GetMapping("/statistics")
-    @Operation(summary = "获得工作汇报统计")
+    @Operation(summary = "获得工作汇报统计", description = "用于获得工作汇报统计；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('oa:work-report:statistics')")
     public CommonResult<OaWorkReportStatisticsRespVO> getWorkReportStatistics(
             @Valid OaWorkReportStatisticsReqVO reqVO) {

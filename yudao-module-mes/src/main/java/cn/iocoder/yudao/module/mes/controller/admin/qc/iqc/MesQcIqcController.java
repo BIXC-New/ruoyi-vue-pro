@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - MES 来料检验单（IQC）")
+@Tag(name = "管理后台 - MES 来料检验单（IQC）", description = "提供来料检验单（IQC）相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/iqc")
 @Validated
@@ -60,14 +60,14 @@ public class MesQcIqcController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建来料检验单")
+    @Operation(summary = "创建来料检验单", description = "提交检验单编号、检验单名称、来源单据类型，创建来料检验单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:create')")
     public CommonResult<Long> createIqc(@Valid @RequestBody MesQcIqcSaveReqVO createReqVO) {
         return success(iqcService.createIqc(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新来料检验单")
+    @Operation(summary = "更新来料检验单", description = "提交编号、检验单编号、检验单名称、来源单据类型，更新来料检验单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:update')")
     public CommonResult<Boolean> updateIqc(@Valid @RequestBody MesQcIqcSaveReqVO updateReqVO) {
         iqcService.updateIqc(updateReqVO);
@@ -75,7 +75,7 @@ public class MesQcIqcController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成来料检验单")
+    @Operation(summary = "完成来料检验单", description = "传入编号，完成来料检验单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:finish')")
     public CommonResult<Boolean> finishIqc(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class MesQcIqcController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除来料检验单")
+    @Operation(summary = "删除来料检验单", description = "传入编号，删除来料检验单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:delete')")
     public CommonResult<Boolean> deleteIqc(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class MesQcIqcController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得来料检验单")
+    @Operation(summary = "查询来料检验单", description = "传入编号，查询来料检验单；返回来料检验单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:query')")
     public CommonResult<MesQcIqcRespVO> getIqc(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class MesQcIqcController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得来料检验单分页")
+    @Operation(summary = "查询来料检验单分页", description = "按检验单编号、供应商 ID、供应商批次号、产品物料 ID等筛选条件和分页参数，查询来料检验单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:query')")
     public CommonResult<PageResult<MesQcIqcRespVO>> getIqcPage(@Valid MesQcIqcPageReqVO pageReqVO) {
         PageResult<MesQcIqcDO> pageResult = iqcService.getIqcPage(pageReqVO);
@@ -110,7 +110,7 @@ public class MesQcIqcController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出来料检验单 Excel")
+    @Operation(summary = "导出来料检验单 Excel", description = "传入检验单编号、供应商 ID、供应商批次号、产品物料 ID，导出来料检验单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportIqcExcel(@Valid MesQcIqcPageReqVO pageReqVO,

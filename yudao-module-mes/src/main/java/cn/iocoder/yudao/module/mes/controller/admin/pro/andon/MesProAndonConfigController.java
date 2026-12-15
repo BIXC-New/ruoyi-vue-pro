@@ -31,7 +31,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 安灯呼叫配置")
+@Tag(name = "管理后台 - MES 安灯呼叫配置", description = "提供安灯呼叫配置相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/andon-config")
 @Validated
@@ -46,14 +46,14 @@ public class MesProAndonConfigController {
     private RoleApi roleApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建安灯呼叫配置")
+    @Operation(summary = "创建安灯呼叫配置", description = "提交呼叫原因、级别、处置人角色编号，创建安灯呼叫配置；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:create')")
     public CommonResult<Long> createAndonConfig(@Valid @RequestBody MesProAndonConfigSaveReqVO createReqVO) {
         return success(andonConfigService.createAndonConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新安灯呼叫配置")
+    @Operation(summary = "更新安灯呼叫配置", description = "提交编号、呼叫原因、级别、处置人角色编号，更新安灯呼叫配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:update')")
     public CommonResult<Boolean> updateAndonConfig(@Valid @RequestBody MesProAndonConfigSaveReqVO updateReqVO) {
         andonConfigService.updateAndonConfig(updateReqVO);
@@ -61,7 +61,7 @@ public class MesProAndonConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除安灯呼叫配置")
+    @Operation(summary = "删除安灯呼叫配置", description = "传入编号，删除安灯呼叫配置；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:delete')")
     public CommonResult<Boolean> deleteAndonConfig(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesProAndonConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得安灯呼叫配置")
+    @Operation(summary = "查询安灯呼叫配置", description = "传入编号，查询安灯呼叫配置；返回安灯呼叫配置详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:query')")
     public CommonResult<MesProAndonConfigRespVO> getAndonConfig(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesProAndonConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得安灯呼叫配置分页")
+    @Operation(summary = "查询安灯呼叫配置分页", description = "按呼叫原因、级别等筛选条件和分页参数，查询安灯呼叫配置分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:query')")
     public CommonResult<PageResult<MesProAndonConfigRespVO>> getAndonConfigPage(@Valid MesProAndonConfigPageReqVO pageReqVO) {
         PageResult<MesProAndonConfigDO> pageResult = andonConfigService.getAndonConfigPage(pageReqVO);
@@ -90,7 +90,7 @@ public class MesProAndonConfigController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得安灯呼叫配置列表")
+    @Operation(summary = "查询安灯呼叫配置列表", description = "查询安灯呼叫配置列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-config:query')")
     public CommonResult<List<MesProAndonConfigRespVO>> getAndonConfigList() {
         List<MesProAndonConfigDO> list = andonConfigService.getAndonConfigList();

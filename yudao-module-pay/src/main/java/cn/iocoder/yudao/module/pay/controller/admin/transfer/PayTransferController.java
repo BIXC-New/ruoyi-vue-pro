@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.pay.dal.dataobject.app.PayAppDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.transfer.PayTransferDO;
 import cn.iocoder.yudao.module.pay.service.app.PayAppService;
 import cn.iocoder.yudao.module.pay.service.transfer.PayTransferService;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -31,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 转账单")
+@Tag(name = "管理后台 - 转账单", description = "查看与导出支付转账记录。")
 @RestController
 @RequestMapping("/pay/transfer")
 @Validated
@@ -43,9 +44,9 @@ public class PayTransferController {
     private PayAppService payAppService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得转账订单")
+    @Operation(summary = "获得转账订单", description = "按编号查询转账单和当前处理结果；待处理和失败均不代表资金已到账。")
     @PreAuthorize("@ss.hasPermission('pay:transfer:query')")
-    public CommonResult<PayTransferRespVO> getTransfer(@RequestParam("id") Long id) {
+    public CommonResult<PayTransferRespVO> getTransfer(@Parameter(description = "转账订单编号") @RequestParam("id") Long id) {
         PayTransferDO transfer = payTransferService.getTransfer(id);
         if (transfer == null) {
             return success(new PayTransferRespVO());
@@ -61,7 +62,7 @@ public class PayTransferController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得转账订单分页")
+    @Operation(summary = "获得转账订单分页", description = "按条件分页查询转账单并查看处理状态，受理不代表到账。")
     @PreAuthorize("@ss.hasPermission('pay:transfer:query')")
     public CommonResult<PageResult<PayTransferRespVO>> getTransferPage(@Valid PayTransferPageReqVO pageVO) {
         PageResult<PayTransferDO> pageResult = payTransferService.getTransferPage(pageVO);
@@ -76,7 +77,7 @@ public class PayTransferController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出转账订单 Excel")
+    @Operation(summary = "导出转账订单 Excel", description = "导出符合筛选条件的转账单记录，供运营对账；到账结论以支付系统最终状态为准。")
     @PreAuthorize("@ss.hasPermission('pay:transfer:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTransfer(PayTransferPageReqVO pageReqVO,

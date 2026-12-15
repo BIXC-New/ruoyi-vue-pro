@@ -27,7 +27,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI1 首页")
+@Tag(name = "管理后台 - AI1 首页", description = "汇总智能体使用量和按日期、按智能体的消息统计。")
 @RestController
 @RequestMapping("/ai1/home")
 @Validated
@@ -39,7 +39,7 @@ public class Ai1HomeController {
     private Ai1AgentService agentService;
 
     @GetMapping("/summary")
-    @Operation(summary = "获得总量统计")
+    @Operation(summary = "获得总量统计", description = "用于获得总量统计；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('ai1:home:query')")
     public CommonResult<Ai1HomeSummaryRespVO> getSummary() {
         return success(homeService.getSummary());

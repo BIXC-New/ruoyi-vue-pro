@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 音乐生成")
+@Tag(name = "管理后台 - AI 音乐生成", description = "管理音乐生成及相关业务操作。")
 @RestController
 @RequestMapping("/ai/music")
 public class AiMusicController {
@@ -51,7 +51,7 @@ public class AiMusicController {
     }
 
     @PostMapping("/extend")
-    @Operation(summary = "续写音乐")
+    @Operation(summary = "续写音乐", description = "用于续写音乐；返回该操作的处理结果或业务数据。")
     public CommonResult<Long> extendMusic(@Valid @RequestBody AiMusicExtendReqVO reqVO) {
         return success(musicService.extendMusic(getLoginUserId(), reqVO));
     }
@@ -77,7 +77,7 @@ public class AiMusicController {
     // ================ 我的作品、音乐广场 ================
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】音乐分页")
+    @Operation(summary = "获得【我的】音乐分页", description = "按查询条件分页返回当前用户的音乐生成及总数，用于列表展示。")
     public CommonResult<PageResult<AiMusicRespVO>> getMusicMyPage(@Valid PageParam pageReqVO) {
         PageResult<AiMusicDO> pageResult = musicService.getMusicMyPage(getLoginUserId(), pageReqVO);
         return success(new PageResult<>(buildMusicList(pageResult.getList(), false), pageResult.getTotal()));
@@ -106,7 +106,7 @@ public class AiMusicController {
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】音乐")
+    @Operation(summary = "删除【我的】音乐", description = "按请求指定的记录删除当前登录用户可操作范围内的音乐生成，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "音乐编号", example = "1024")
     public CommonResult<Boolean> deleteMusicMy(@RequestParam("id") Long id) {
         musicService.deleteMusicMy(id, getLoginUserId());
@@ -124,7 +124,7 @@ public class AiMusicController {
     // ================ 音乐生成管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得音乐分页")
+    @Operation(summary = "获得音乐分页", description = "按查询条件分页返回音乐生成及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:music:query')")
     public CommonResult<PageResult<AiMusicRespVO>> getMusicPage(@Valid AiMusicPageReqVO pageReqVO) {
         PageResult<AiMusicDO> pageResult = musicService.getMusicPage(pageReqVO);
@@ -132,7 +132,7 @@ public class AiMusicController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得音乐")
+    @Operation(summary = "获得音乐", description = "根据记录编号读取音乐生成详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:music:query')")
     public CommonResult<AiMusicRespVO> getMusic(@RequestParam("id") Long id) {
@@ -157,7 +157,7 @@ public class AiMusicController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除音乐")
+    @Operation(summary = "删除音乐", description = "按请求指定的记录删除音乐生成，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:music:delete')")
     public CommonResult<Boolean> deleteMusic(@RequestParam("id") Long id) {

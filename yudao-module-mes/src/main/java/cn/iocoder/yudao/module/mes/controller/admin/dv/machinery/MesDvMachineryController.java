@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 设备台账")
+@Tag(name = "管理后台 - MES 设备台账", description = "提供设备台账相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/machinery")
 @Validated
@@ -54,14 +54,14 @@ public class MesDvMachineryController {
     private MesMdWorkshopService workshopService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备")
+    @Operation(summary = "创建设备", description = "提交设备编码、设备名称、品牌，创建设备；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:create')")
     public CommonResult<Long> createMachinery(@Valid @RequestBody MesDvMachinerySaveReqVO createReqVO) {
         return success(machineryService.createMachinery(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备")
+    @Operation(summary = "更新设备", description = "提交编号、设备编码、设备名称、品牌，更新设备；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:update')")
     public CommonResult<Boolean> updateMachinery(@Valid @RequestBody MesDvMachinerySaveReqVO updateReqVO) {
         machineryService.updateMachinery(updateReqVO);
@@ -69,7 +69,7 @@ public class MesDvMachineryController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备")
+    @Operation(summary = "删除设备", description = "传入编号，删除设备；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:delete')")
     public CommonResult<Boolean> deleteMachinery(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesDvMachineryController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备")
+    @Operation(summary = "查询设备", description = "传入编号，查询设备；返回设备台账。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:query')")
     public CommonResult<MesDvMachineryRespVO> getMachinery(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesDvMachineryController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备分页")
+    @Operation(summary = "查询设备分页", description = "按设备编码、设备名称、品牌、设备类型编号等筛选条件和分页参数，查询设备分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:query')")
     public CommonResult<PageResult<MesDvMachineryRespVO>> getMachineryPage(@Valid MesDvMachineryPageReqVO pageReqVO) {
         PageResult<MesDvMachineryDO> pageResult = machineryService.getMachineryPage(pageReqVO);
@@ -98,7 +98,7 @@ public class MesDvMachineryController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出设备 Excel")
+    @Operation(summary = "导出设备 Excel", description = "传入设备编码、设备名称、品牌、设备类型编号，导出设备 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMachineryExcel(@Valid MesDvMachineryPageReqVO pageReqVO,
@@ -111,7 +111,7 @@ public class MesDvMachineryController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得设备精简列表", description = "主要用于前端的下拉选项")
+    @Operation(summary = "查询设备精简列表", description = "主要用于前端的下拉选项；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:dv-machinery:query')")
     public CommonResult<List<MesDvMachineryRespVO>> getMachinerySimpleList() {
         List<MesDvMachineryDO> list = machineryService.getMachineryList();
@@ -119,7 +119,7 @@ public class MesDvMachineryController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得设备导入模板")
+    @Operation(summary = "查询设备导入模板", description = "查询设备导入模板；响应为下载文件。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<MesDvMachineryImportExcelVO> list = Collections.singletonList(
@@ -132,7 +132,7 @@ public class MesDvMachineryController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入设备")
+    @Operation(summary = "导入设备", description = "提交文件、参数 updateSupport，导入设备；返回处理结果。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")

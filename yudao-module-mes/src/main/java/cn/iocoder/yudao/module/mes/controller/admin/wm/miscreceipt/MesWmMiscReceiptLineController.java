@@ -36,7 +36,7 @@ import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseService;
 import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseLocationService;
 import cn.iocoder.yudao.module.mes.service.wm.warehouse.MesWmWarehouseAreaService;
 
-@Tag(name = "管理后台 - MES 杂项入库单行")
+@Tag(name = "管理后台 - MES 杂项入库单行", description = "提供杂项入库单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/misc-receipt-line")
 @Validated
@@ -56,14 +56,14 @@ public class MesWmMiscReceiptLineController {
     private MesWmWarehouseAreaService warehouseAreaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建杂项入库单行")
+    @Operation(summary = "创建杂项入库单行", description = "提交入库单编号、物料编号、入库数量，创建杂项入库单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:create')")
     public CommonResult<Long> createMiscReceiptLine(@Valid @RequestBody MesWmMiscReceiptLineSaveReqVO createReqVO) {
         return success(miscReceiptLineService.createMiscReceiptLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改杂项入库单行")
+    @Operation(summary = "修改杂项入库单行", description = "提交编号、入库单编号、物料编号、入库数量，修改杂项入库单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:update')")
     public CommonResult<Boolean> updateMiscReceiptLine(@Valid @RequestBody MesWmMiscReceiptLineSaveReqVO updateReqVO) {
         miscReceiptLineService.updateMiscReceiptLine(updateReqVO);
@@ -71,7 +71,7 @@ public class MesWmMiscReceiptLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除杂项入库单行")
+    @Operation(summary = "删除杂项入库单行", description = "传入编号，删除杂项入库单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:delete')")
     public CommonResult<Boolean> deleteMiscReceiptLine(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmMiscReceiptLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得杂项入库单行")
+    @Operation(summary = "查询杂项入库单行", description = "传入编号，查询杂项入库单行；返回杂项入库单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:query')")
     public CommonResult<MesWmMiscReceiptLineRespVO> getMiscReceiptLine(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class MesWmMiscReceiptLineController {
     }
 
     @GetMapping("/list-by-receipt-id")
-    @Operation(summary = "获得杂项入库单行列表")
+    @Operation(summary = "查询杂项入库单行列表", description = "传入参数 receiptId，查询杂项入库单行列表；返回符合条件的列表。")
     @Parameter(name = "receiptId", description = "入库单编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:query')")
     public CommonResult<List<MesWmMiscReceiptLineRespVO>> getMiscReceiptLineListByReceiptId(@RequestParam("receiptId") Long receiptId) {
@@ -101,7 +101,7 @@ public class MesWmMiscReceiptLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得杂项入库单行分页")
+    @Operation(summary = "查询杂项入库单行分页", description = "按入库单编号等筛选条件和分页参数，查询杂项入库单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:query')")
     public CommonResult<PageResult<MesWmMiscReceiptLineRespVO>> getMiscReceiptLinePage(@Valid MesWmMiscReceiptLinePageReqVO pageReqVO) {
         PageResult<MesWmMiscReceiptLineDO> pageResult = miscReceiptLineService.getMiscReceiptLinePage(pageReqVO);

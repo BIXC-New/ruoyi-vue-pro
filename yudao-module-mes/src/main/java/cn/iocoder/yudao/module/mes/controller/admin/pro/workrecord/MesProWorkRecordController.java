@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - MES 工作记录")
+@Tag(name = "管理后台 - MES 工作记录", description = "提供工作记录相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/workrecord")
 @Validated
@@ -53,7 +53,7 @@ public class MesProWorkRecordController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/log/page")
-    @Operation(summary = "获得工作记录流水分页")
+    @Operation(summary = "查询工作记录流水分页", description = "按用户编号、工作站编号、操作类型、创建时间等筛选条件和分页参数，查询工作记录流水分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:query')")
     public CommonResult<PageResult<MesProWorkRecordLogRespVO>> getWorkRecordLogPage(
             @Valid MesProWorkRecordLogPageReqVO pageReqVO) {
@@ -62,7 +62,7 @@ public class MesProWorkRecordController {
     }
 
     @GetMapping("/log/get")
-    @Operation(summary = "获得工作记录流水")
+    @Operation(summary = "查询工作记录流水", description = "传入编号，查询工作记录流水；返回上下工记录流水。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:query')")
     public CommonResult<MesProWorkRecordLogRespVO> getWorkRecordLog(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class MesProWorkRecordController {
     }
 
     @GetMapping("/log/export-excel")
-    @Operation(summary = "导出工作记录 Excel")
+    @Operation(summary = "导出工作记录 Excel", description = "传入用户编号、工作站编号、操作类型、创建时间，导出工作记录 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWorkRecordLogExcel(@Valid MesProWorkRecordLogPageReqVO pageReqVO,
@@ -83,7 +83,7 @@ public class MesProWorkRecordController {
     }
 
     @PutMapping("/clock-in")
-    @Operation(summary = "上线（绑定工作站）")
+    @Operation(summary = "上线（绑定工作站）", description = "传入参数 workstationId，上线（绑定工作站）；返回处理结果编号。")
     @Parameter(name = "workstationId", description = "工作站编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:clock')")
     public CommonResult<Long> clockInWorkRecord(@RequestParam("workstationId") Long workstationId) {
@@ -91,14 +91,14 @@ public class MesProWorkRecordController {
     }
 
     @PutMapping("/clock-out")
-    @Operation(summary = "下线（解绑工作站）")
+    @Operation(summary = "下线（解绑工作站）", description = "下线（解绑工作站）；返回处理结果编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:clock')")
     public CommonResult<Long> clockOutWorkRecord() {
         return success(workRecordService.clockOutWorkRecord(getLoginUserId()));
     }
 
     @GetMapping("/get-my")
-    @Operation(summary = "获取当前用户绑定的工作站状态")
+    @Operation(summary = "查询当前用户绑定的工作站状态", description = "查询当前用户绑定的工作站状态；返回当前用户绑定的工作站状态。")
     @PreAuthorize("@ss.hasPermission('mes:pro-workrecord:query')")
     public CommonResult<MesProWorkRecordRespVO> getMyWorkRecord() {
         MesProWorkRecordDO record = workRecordService.getWorkRecord(getLoginUserId());

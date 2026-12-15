@@ -33,7 +33,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - WMS 库存统计")
+@Tag(name = "管理后台 - WMS 库存统计", description = "仓储管理模块中负责库存统计相关请求，例如获得库存统计分页、获得库存统计列表。")
 @RestController
 @RequestMapping("/wms/inventory")
 @Validated
@@ -49,7 +49,7 @@ public class WmsInventoryController {
     private WmsWarehouseService warehouseService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得库存统计分页")
+    @Operation(summary = "获得库存统计分页", description = "获得库存统计分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:inventory:query')")
     public CommonResult<PageResult<WmsInventoryRespVO>> getInventoryPage(@Valid WmsInventoryPageReqVO pageReqVO) {
         PageResult<WmsInventoryDO> pageResult = inventoryService.getInventoryPage(pageReqVO);
@@ -57,7 +57,7 @@ public class WmsInventoryController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得库存统计列表")
+    @Operation(summary = "获得库存统计列表", description = "获得库存统计列表，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('wms:inventory:query')")
     public CommonResult<List<WmsInventoryRespVO>> getInventoryList(@Valid WmsInventoryListReqVO listReqVO) {
         List<WmsInventoryDO> list = inventoryService.getInventoryList(listReqVO);

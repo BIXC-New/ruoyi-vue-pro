@@ -22,7 +22,7 @@ import reactor.core.publisher.Flux;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 写作翻译")
+@Tag(name = "管理后台 - AI 写作翻译", description = "管理写作翻译及相关业务操作。")
 @RestController
 @RequestMapping("/ai/write")
 public class AiWriteController {
@@ -40,7 +40,7 @@ public class AiWriteController {
     // ================ 写作翻译管理 ================
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除写作")
+    @Operation(summary = "删除写作", description = "按请求指定的记录删除写作翻译，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:write:delete')")
     public CommonResult<Boolean> deleteWrite(@RequestParam("id") Long id) {
@@ -49,7 +49,7 @@ public class AiWriteController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得写作")
+    @Operation(summary = "获得写作", description = "根据记录编号读取写作翻译详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:write:query')")
     public CommonResult<AiWriteRespVO> getWrite(@RequestParam("id") Long id) {
@@ -58,7 +58,7 @@ public class AiWriteController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得写作分页")
+    @Operation(summary = "获得写作分页", description = "按查询条件分页返回写作翻译及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:write:query')")
     public CommonResult<PageResult<AiWriteRespVO>> getWritePage(@Valid AiWritePageReqVO pageReqVO) {
         PageResult<AiWriteDO> pageResult = writeService.getWritePage(pageReqVO);

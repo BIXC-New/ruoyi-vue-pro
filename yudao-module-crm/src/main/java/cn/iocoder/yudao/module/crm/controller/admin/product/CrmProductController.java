@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - CRM 产品")
+@Tag(name = "管理后台 - CRM 产品", description = "客户关系模块中负责产品相关请求，例如获得产品精简列表、获得产品分页、导出产品 Excel。")
 @RestController
 @RequestMapping("/crm/product")
 @Validated
@@ -44,14 +44,14 @@ public class CrmProductController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品")
+    @Operation(summary = "创建产品", description = "使用请求体中的字段创建产品，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:product:create')")
     public CommonResult<Long> createProduct(@Valid @RequestBody CrmProductSaveReqVO createReqVO) {
         return success(productService.createProduct(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品")
+    @Operation(summary = "更新产品", description = "使用请求提交的值更新产品。")
     @PreAuthorize("@ss.hasPermission('crm:product:update')")
     public CommonResult<Boolean> updateProduct(@Valid @RequestBody CrmProductSaveReqVO updateReqVO) {
         productService.updateProduct(updateReqVO);
@@ -59,7 +59,7 @@ public class CrmProductController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品")
+    @Operation(summary = "删除产品", description = "按请求指定的编号删除产品。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:product:delete')")
     public CommonResult<Boolean> deleteProduct(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class CrmProductController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品")
+    @Operation(summary = "获得产品", description = "按产品编号读取产品，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:product:query')")
     @TransMethodResult
@@ -86,7 +86,7 @@ public class CrmProductController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品分页")
+    @Operation(summary = "获得产品分页", description = "获得产品分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:product:query')")
     @TransMethodResult
     public CommonResult<PageResult<CrmProductRespVO>> getProductPage(@Valid CrmProductPageReqVO pageVO) {
@@ -95,7 +95,7 @@ public class CrmProductController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品 Excel")
+    @Operation(summary = "导出产品 Excel", description = "按传入条件导出产品，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:product:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductExcel(@Valid CrmProductPageReqVO exportReqVO,

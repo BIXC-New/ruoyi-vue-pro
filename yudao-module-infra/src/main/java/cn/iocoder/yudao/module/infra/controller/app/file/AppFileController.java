@@ -21,7 +21,7 @@ import java.io.InputStream;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 文件存储")
+@Tag(name = "用户 App - 文件存储", description = "提供商城端上传、临时直传授权及文件登记能力。")
 @RestController
 @RequestMapping("/infra/file")
 @Validated
@@ -32,7 +32,7 @@ public class AppFileController {
     private FileService fileService;
 
     @PostMapping("/upload")
-    @Operation(summary = "上传文件")
+    @Operation(summary = "上传文件", description = "将商城端提交的文件上传至存储系统，文件须符合当前上传校验规则。")
     @Parameter(name = "file", description = "文件附件", required = true,
             schema = @Schema(type = "string", format = "binary"))
     public CommonResult<String> uploadFile(@Valid AppFileUploadReqVO uploadReqVO) throws Exception {

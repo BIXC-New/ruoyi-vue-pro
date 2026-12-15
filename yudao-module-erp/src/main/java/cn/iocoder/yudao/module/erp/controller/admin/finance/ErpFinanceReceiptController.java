@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - ERP 收款单")
+@Tag(name = "管理后台 - ERP 收款单", description = "进销存模块中负责收款单相关请求，例如更新收款单的状态、获得收款单分页、导出收款单 Excel。")
 @RestController
 @RequestMapping("/erp/finance-receipt")
 @Validated
@@ -57,14 +57,14 @@ public class ErpFinanceReceiptController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建收款单")
+    @Operation(summary = "创建收款单", description = "使用请求体中的字段创建收款单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:create')")
     public CommonResult<Long> createFinanceReceipt(@Valid @RequestBody ErpFinanceReceiptSaveReqVO createReqVO) {
         return success(financeReceiptService.createFinanceReceipt(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新收款单")
+    @Operation(summary = "更新收款单", description = "使用请求提交的值更新收款单。")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:update')")
     public CommonResult<Boolean> updateFinanceReceipt(@Valid @RequestBody ErpFinanceReceiptSaveReqVO updateReqVO) {
         financeReceiptService.updateFinanceReceipt(updateReqVO);
@@ -72,16 +72,16 @@ public class ErpFinanceReceiptController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新收款单的状态")
+    @Operation(summary = "更新收款单的状态", description = "按收款单编号和目标状态执行状态变更，不是对外收款接口。")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:update-status')")
-    public CommonResult<Boolean> updateFinanceReceiptStatus(@RequestParam("id") Long id,
-                                                           @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updateFinanceReceiptStatus(@Parameter(description = "收款单编号", required = true) @RequestParam("id") Long id,
+                                                           @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         financeReceiptService.updateFinanceReceiptStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除收款单")
+    @Operation(summary = "删除收款单", description = "按请求指定的编号删除收款单。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:delete')")
     public CommonResult<Boolean> deleteFinanceReceipt(@RequestParam("ids") List<Long> ids) {
@@ -90,7 +90,7 @@ public class ErpFinanceReceiptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得收款单")
+    @Operation(summary = "获得收款单", description = "按收款单编号读取收款单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:query')")
     public CommonResult<ErpFinanceReceiptRespVO> getFinanceReceipt(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class ErpFinanceReceiptController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得收款单分页")
+    @Operation(summary = "获得收款单分页", description = "获得收款单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:query')")
     public CommonResult<PageResult<ErpFinanceReceiptRespVO>> getFinanceReceiptPage(@Valid ErpFinanceReceiptPageReqVO pageReqVO) {
         PageResult<ErpFinanceReceiptDO> pageResult = financeReceiptService.getFinanceReceiptPage(pageReqVO);
@@ -112,7 +112,7 @@ public class ErpFinanceReceiptController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出收款单 Excel")
+    @Operation(summary = "导出收款单 Excel", description = "按传入条件导出收款单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:finance-receipt:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportFinanceReceiptExcel(@Valid ErpFinanceReceiptPageReqVO pageReqVO,

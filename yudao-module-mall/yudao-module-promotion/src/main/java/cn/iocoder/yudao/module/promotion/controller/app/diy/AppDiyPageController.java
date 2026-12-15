@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 APP - 装修页面")
+@Tag(name = "用户 APP - 装修页面", description = "供商城买家使用，涵盖装修页面相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/diy-page")
 @Validated
@@ -31,8 +31,8 @@ public class AppDiyPageController {
     private DiyPageService diyPageService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得装修页面")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得装修页面", description = "根据请求标识查询指定装修页面的明细。")
+    @Parameter(name = "id", description = "装修页面编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppDiyPagePropertyRespVO> getDiyPage(@RequestParam("id") Long id) {
         DiyPageDO diyPage = diyPageService.getDiyPage(id);

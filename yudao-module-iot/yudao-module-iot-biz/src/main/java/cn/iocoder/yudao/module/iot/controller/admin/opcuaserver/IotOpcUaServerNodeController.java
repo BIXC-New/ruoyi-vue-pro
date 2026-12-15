@@ -29,7 +29,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - IoT OPC UA Server 节点")
+@Tag(name = "管理后台 - IoT OPC UA Server 节点", description = "管理后台的OPC UA Server 节点接口，用于查询、维护设备接入和物联网运行相关数据。")
 @RestController
 @RequestMapping("/iot/opc-ua-server-node")
 @Validated
@@ -41,14 +41,14 @@ public class IotOpcUaServerNodeController {
     private IotDeviceService deviceService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 OPC UA Server 节点")
+    @Operation(summary = "创建 OPC UA Server 节点", description = "提交主键、配置编号、设备编号、物模型编号，创建 OPC UA Server 节点；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:update')")
     public CommonResult<Long> createOpcUaServerNode(@Valid @RequestBody IotOpcUaServerNodeSaveReqVO createReqVO) {
         return success(opcUaServerNodeService.createOpcUaServerNode(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新 OPC UA Server 节点")
+    @Operation(summary = "更新 OPC UA Server 节点", description = "提交主键、配置编号、设备编号、物模型编号，更新 OPC UA Server 节点；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:update')")
     public CommonResult<Boolean> updateOpcUaServerNode(@Valid @RequestBody IotOpcUaServerNodeSaveReqVO updateReqVO) {
         opcUaServerNodeService.updateOpcUaServerNode(updateReqVO);
@@ -56,7 +56,7 @@ public class IotOpcUaServerNodeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 OPC UA Server 节点")
+    @Operation(summary = "删除 OPC UA Server 节点", description = "传入编号，删除 OPC UA Server 节点；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:update')")
     public CommonResult<Boolean> deleteOpcUaServerNode(@RequestParam("id") Long id) {
@@ -65,7 +65,7 @@ public class IotOpcUaServerNodeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 OPC UA Server 节点")
+    @Operation(summary = "查询 OPC UA Server 节点", description = "传入编号，查询 OPC UA Server 节点；返回OPC UA Server 节点详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:query')")
     public CommonResult<IotOpcUaServerNodeRespVO> getOpcUaServerNode(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class IotOpcUaServerNodeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 OPC UA Server 节点分页")
+    @Operation(summary = "查询 OPC UA Server 节点分页", description = "按配置编号、设备编号、浏览名称、状态等筛选条件和分页参数，查询 OPC UA Server 节点分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:query')")
     public CommonResult<PageResult<IotOpcUaServerNodeRespVO>> getOpcUaServerNodePage(
             @Valid IotOpcUaServerNodePageReqVO pageReqVO) {

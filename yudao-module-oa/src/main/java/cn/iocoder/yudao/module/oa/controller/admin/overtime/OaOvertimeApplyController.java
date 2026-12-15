@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 加班申请")
+@Tag(name = "管理后台 - 加班申请", description = "管理加班申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/overtime-apply")
 @Validated
@@ -43,14 +43,14 @@ public class OaOvertimeApplyController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建加班申请草稿")
+    @Operation(summary = "创建加班申请草稿", description = "根据提交的内容新建加班申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:overtime-apply:create')")
     public CommonResult<Long> createOvertimeApply(@Valid @RequestBody OaOvertimeApplySaveReqVO createReqVO) {
         return success(overtimeApplyService.createOvertimeApply(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新加班申请草稿")
+    @Operation(summary = "更新加班申请草稿", description = "根据提交的内容更新加班申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:overtime-apply:create')")
     public CommonResult<Boolean> updateOvertimeApply(@Valid @RequestBody OaOvertimeApplySaveReqVO saveReqVO) {
         overtimeApplyService.updateOvertimeApply(saveReqVO, getLoginUserId());
@@ -58,7 +58,7 @@ public class OaOvertimeApplyController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交加班申请")
+    @Operation(summary = "提交加班申请", description = "提交加班申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:overtime-apply:create')")
     public CommonResult<Boolean> submitOvertimeApply(@Valid @RequestBody OaOvertimeApplySubmitReqVO submitReqVO) {
         overtimeApplyService.submitOvertimeApply(submitReqVO, getLoginUserId());
@@ -66,7 +66,7 @@ public class OaOvertimeApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人加班申请分页")
+    @Operation(summary = "获得本人加班申请分页", description = "按查询条件分页返回加班申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:overtime-apply:query')")
     public CommonResult<PageResult<OaOvertimeApplyRespVO>> getOvertimeApplyPage(@Valid OaOvertimeApplyPageReqVO pageReqVO) {
         PageResult<OaOvertimeApplyDO> page = overtimeApplyService.getOvertimeApplyPage(getLoginUserId(), pageReqVO);
@@ -74,7 +74,7 @@ public class OaOvertimeApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得加班申请详情")
+    @Operation(summary = "获得加班申请详情", description = "根据记录编号读取加班申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:overtime-apply:query')")
     public CommonResult<OaOvertimeApplyRespVO> getOvertimeApply(@RequestParam("id") Long id) {

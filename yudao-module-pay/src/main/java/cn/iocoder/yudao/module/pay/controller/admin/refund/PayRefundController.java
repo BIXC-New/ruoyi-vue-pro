@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 退款订单")
+@Tag(name = "管理后台 - 退款订单", description = "查看与导出支付退款记录。")
 @RestController
 @RequestMapping("/pay/refund")
 @Validated
@@ -44,7 +44,7 @@ public class PayRefundController {
     private PayAppService appService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得退款订单")
+    @Operation(summary = "获得退款订单", description = "按编号查询退款单和当前处理结果；待处理和失败均不代表资金已到账。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:refund:query')")
     public CommonResult<PayRefundDetailsRespVO> getRefund(@RequestParam("id") Long id) {
@@ -59,7 +59,7 @@ public class PayRefundController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得退款订单分页")
+    @Operation(summary = "获得退款订单分页", description = "按条件分页查询退款单并查看处理状态，受理不代表到账。")
     @PreAuthorize("@ss.hasPermission('pay:refund:query')")
     public CommonResult<PageResult<PayRefundPageItemRespVO>> getRefundPage(@Valid PayRefundPageReqVO pageVO) {
         PageResult<PayRefundDO> pageResult = refundService.getRefundPage(pageVO);
@@ -73,7 +73,7 @@ public class PayRefundController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出退款订单 Excel")
+    @Operation(summary = "导出退款订单 Excel", description = "导出符合筛选条件的退款单记录，供运营对账；到账结论以支付系统最终状态为准。")
     @PreAuthorize("@ss.hasPermission('pay:refund:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRefundExcel(@Valid PayRefundExportReqVO exportReqVO,

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 租户")
+@Tag(name = "用户 App - 租户", description = "提供租户相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/tenant")
 @Validated

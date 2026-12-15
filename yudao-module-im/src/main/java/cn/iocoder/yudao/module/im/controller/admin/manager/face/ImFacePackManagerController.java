@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - IM 表情包")
+@Tag(name = "管理后台 - IM 表情包", description = "维护客户端可用的系统表情包。")
 @RestController
 @RequestMapping("/im/manager/face-pack")
 @Validated
@@ -32,14 +32,14 @@ public class ImFacePackManagerController {
     private ImFacePackService facePackService;
 
     @PostMapping("/create")
-    @Operation(summary = "新增表情包")
+    @Operation(summary = "新增表情包", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:create')")
     public CommonResult<Long> createFacePack(@Valid @RequestBody ImFacePackSaveReqVO reqVO) {
         return success(facePackService.createFacePack(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改表情包")
+    @Operation(summary = "修改表情包", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:update')")
     public CommonResult<Boolean> updateFacePack(@Valid @RequestBody ImFacePackSaveReqVO reqVO) {
         facePackService.updateFacePack(reqVO);
@@ -47,7 +47,7 @@ public class ImFacePackManagerController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除表情包")
+    @Operation(summary = "删除表情包", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:delete')")
     public CommonResult<Boolean> deleteFacePack(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class ImFacePackManagerController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除表情包")
+    @Operation(summary = "批量删除表情包", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:delete')")
     public CommonResult<Boolean> deleteFacePackList(@RequestParam("ids")
@@ -66,7 +66,7 @@ public class ImFacePackManagerController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得表情包分页")
+    @Operation(summary = "获得表情包分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:query')")
     public CommonResult<PageResult<ImFacePackRespVO>> getFacePackPage(@Valid ImFacePackPageReqVO pageReqVO) {
         PageResult<ImFacePackDO> pageResult = facePackService.getFacePackPage(pageReqVO);
@@ -74,7 +74,7 @@ public class ImFacePackManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得表情包详情")
+    @Operation(summary = "获得表情包详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:face-pack:query')")
     public CommonResult<ImFacePackRespVO> getFacePack(@RequestParam("id") Long id) {

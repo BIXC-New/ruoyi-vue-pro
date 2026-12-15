@@ -27,7 +27,7 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 实时通话")
+@Tag(name = "管理后台 - IM 实时通话", description = "处理即时通话邀请、应答、加入与离开。")
 @RestController
 @RequestMapping("/im/rtc")
 @Validated
@@ -39,7 +39,7 @@ public class ImRtcCallController {
     private ImProperties imProperties;
 
     @PostMapping("/create")
-    @Operation(summary = "创建新通话；按 conversationType 区分私聊 / 群聊")
+    @Operation(summary = "创建新通话；按 conversationType 区分私聊 / 群聊", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     public CommonResult<ImRtcCallRespVO> createCall(@Valid @RequestBody ImRtcCallCreateReqVO reqVO) {
         Long userId = getLoginUserId();
         ImRtcCallDO call = rtcCallService.createCall(userId, reqVO);
@@ -47,14 +47,14 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/invite")
-    @Operation(summary = "通话中追加邀请；仅群通话可用")
+    @Operation(summary = "通话中追加邀请；仅群通话可用", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> inviteCall(@Valid @RequestBody ImRtcCallInviteReqVO reqVO) {
         rtcCallService.inviteCall(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PostMapping("/join")
-    @Operation(summary = "加入已有群通话；用于胶囊条「加入」按钮")
+    @Operation(summary = "加入已有群通话；用于胶囊条「加入」按钮", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<ImRtcCallRespVO> joinCall(@RequestParam("room") String room) {
         Long userId = getLoginUserId();
@@ -62,7 +62,7 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/accept")
-    @Operation(summary = "接听通话")
+    @Operation(summary = "接听通话", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<ImRtcCallRespVO> accept(@RequestParam("room") String room) {
         Long userId = getLoginUserId();
@@ -70,7 +70,7 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/reject")
-    @Operation(summary = "拒绝通话")
+    @Operation(summary = "拒绝通话", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<Boolean> reject(@RequestParam("room") String room) {
         rtcCallService.rejectCall(getLoginUserId(), room);
@@ -78,7 +78,7 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/cancel")
-    @Operation(summary = "取消邀请；主叫接通前调用")
+    @Operation(summary = "取消邀请；主叫接通前调用", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<Boolean> cancel(@RequestParam("room") String room) {
         rtcCallService.cancelCall(getLoginUserId(), room);
@@ -86,7 +86,7 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/leave")
-    @Operation(summary = "离开通话；接通后调用")
+    @Operation(summary = "离开通话；接通后调用", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<Boolean> leave(@RequestParam("room") String room) {
         rtcCallService.leaveCall(getLoginUserId(), room);
@@ -94,7 +94,7 @@ public class ImRtcCallController {
     }
 
     @PostMapping("/no-answer-call-check")
-    @Operation(summary = "前端 RUNNING 端 timer 兜底；触发后端立即扫描该 room 的振铃超时（接口静默）")
+    @Operation(summary = "前端 RUNNING 端 timer 兜底；触发后端立即扫描该 room 的振铃超时（接口静默）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "room", description = "业务通话编号", required = true, example = "f47ac10b58cc4372a567")
     public CommonResult<Boolean> noAnswerCallCheck(@RequestParam("room") String room) {
         rtcCallService.noAnswerCallCheck(getLoginUserId(), room);
@@ -102,7 +102,7 @@ public class ImRtcCallController {
     }
 
     @GetMapping("/get-active-call")
-    @Operation(summary = "查询当前进行中的通话；用于群聊顶部「N 人正在通话」胶囊条")
+    @Operation(summary = "查询当前进行中的通话；用于群聊顶部「N 人正在通话」胶囊条", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "groupId", description = "群编号", required = true, example = "2048")
     public CommonResult<ImRtcGroupCallRespVO> getActiveCall(@RequestParam("groupId") Long groupId) {
         ImRtcCallDO call = rtcCallService.getActiveCall(getLoginUserId(), groupId);

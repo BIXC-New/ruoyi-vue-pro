@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 工资条发放记录")
+@Tag(name = "管理后台 - HRM 工资条发放记录", description = "提供工资条发放记录相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/slip-send-record")
 @Validated
@@ -65,14 +65,14 @@ public class HrmSalarySlipSendRecordController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "发放工资条")
+    @Operation(summary = "向选定员工发放工资条", description = "提交工资表编号、工资条展示项目和员工范围；可按筛选结果批量发放。返回发放记录编号，不执行资金划转。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:create')")
     public CommonResult<Long> sendSalarySlip(@Valid @RequestBody HrmSalarySlipSendReqVO reqVO) {
         return success(salarySlipSendRecordService.sendSalarySlip(reqVO));
     }
 
     @GetMapping("/employee-page")
-    @Operation(summary = "获得工资条待发员工分页")
+    @Operation(summary = "查询工资条待发员工分页", description = "按月度工资表编号、员工姓名、工号或手机号、部门编号、是否已发送等筛选条件和分页参数，查询工资条待发员工分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<PageResult<HrmSalarySlipSendEmployeeRespVO>> getSalarySlipSendEmployeePage(
             @Valid HrmSalarySlipSendEmployeeReqVO reqVO) {
@@ -94,7 +94,7 @@ public class HrmSalarySlipSendRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工资条发放记录")
+    @Operation(summary = "删除工资条发放记录", description = "传入编号，删除工资条发放记录；返回操作结果。")
     @Parameter(name = "id", description = "发放记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:delete')")
     public CommonResult<Boolean> deleteSalarySlipSendRecord(@RequestParam("id") Long id) {
@@ -103,7 +103,7 @@ public class HrmSalarySlipSendRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工资条发放记录分页")
+    @Operation(summary = "查询工资条发放记录分页", description = "按年份、月份等筛选条件和分页参数，查询工资条发放记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<PageResult<HrmSalarySlipSendRecordRespVO>> getSalarySlipSendRecordPage(
             @Validated HrmSalarySlipSendRecordPageReqVO reqVO) {
@@ -114,7 +114,7 @@ public class HrmSalarySlipSendRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工资条发放记录")
+    @Operation(summary = "查询工资条发放记录", description = "传入编号，查询工资条发放记录；返回工资条发放记录详情。")
     @Parameter(name = "id", description = "发放记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<HrmSalarySlipSendRecordRespVO> getSalarySlipSendRecord(@RequestParam("id") Long id) {

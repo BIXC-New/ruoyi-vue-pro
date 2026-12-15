@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI1 会话")
+@Tag(name = "管理后台 - AI1 会话", description = "管理智能体会话及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/session")
 @Validated
@@ -47,14 +47,14 @@ public class Ai1SessionController {
     // ==================== 我的 ====================
 
     @PostMapping("/create-my")
-    @Operation(summary = "创建【我的】会话")
+    @Operation(summary = "创建【我的】会话", description = "根据提交的内容新建当前登录用户可操作范围内的智能体会话，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:session:my')")
     public CommonResult<Long> createSessionMy(@Valid @RequestBody Ai1SessionCreateMyReqVO createReqVO) {
         return success(sessionService.createSessionMy(getLoginUserId(), createReqVO));
     }
 
     @PutMapping("/update-my")
-    @Operation(summary = "修改【我的】会话标题")
+    @Operation(summary = "修改【我的】会话标题", description = "根据提交的内容更新当前登录用户可操作范围内的智能体会话的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:session:my')")
     public CommonResult<Boolean> updateSessionMy(@Valid @RequestBody Ai1SessionUpdateMyReqVO updateReqVO) {
         sessionService.updateSessionMy(getLoginUserId(), updateReqVO);

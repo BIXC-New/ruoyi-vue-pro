@@ -27,7 +27,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 优惠劵")
+@Tag(name = "用户 App - 优惠劵", description = "供商城买家使用，涵盖优惠劵相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/coupon")
 @Validated
@@ -39,7 +39,7 @@ public class AppCouponController {
     private CouponTemplateService couponTemplateService;
 
     @PostMapping("/take")
-    @Operation(summary = "领取优惠劵")
+    @Operation(summary = "领取优惠劵", description = "为当前会员领取指定优惠券，须符合领取资格和可用数量；领取并不等于已使用。")
     @Parameter(name = "templateId", description = "优惠券模板编号", required = true, example = "1024")
     public CommonResult<Boolean> takeCoupon(@Valid @RequestBody AppCouponTakeReqVO reqVO) {
         // 1. 领取优惠劵
@@ -57,7 +57,7 @@ public class AppCouponController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "我的优惠劵列表")
+    @Operation(summary = "我的优惠劵列表", description = "按请求条件分页查询优惠劵，返回记录列表和总数。")
     public CommonResult<PageResult<AppCouponRespVO>> getCouponPage(AppCouponPageReqVO pageReqVO) {
         PageResult<CouponDO> pageResult = couponService.getCouponPage(
                 CouponConvert.INSTANCE.convert(pageReqVO, Collections.singleton(getLoginUserId())));
@@ -67,7 +67,7 @@ public class AppCouponController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得优惠劵")
+    @Operation(summary = "获得优惠劵", description = "根据请求标识查询指定优惠劵的明细。")
     @Parameter(name = "id", description = "优惠劵编号", required = true, example = "1024")
     public CommonResult<AppCouponRespVO> getCoupon(@RequestParam("id") Long id) {
         CouponDO coupon = couponService.getCoupon(getLoginUserId(), id);
@@ -79,7 +79,7 @@ public class AppCouponController {
     }
 
     @GetMapping(value = "/get-unused-count")
-    @Operation(summary = "获得未使用的优惠劵数量")
+    @Operation(summary = "获得未使用的优惠劵数量", description = "查询当前会员未使用的优惠券数量，用于个人中心提示。")
     public CommonResult<Long> getUnusedCouponCount() {
         return success(couponService.getUnusedCouponCount(getLoginUserId()));
     }

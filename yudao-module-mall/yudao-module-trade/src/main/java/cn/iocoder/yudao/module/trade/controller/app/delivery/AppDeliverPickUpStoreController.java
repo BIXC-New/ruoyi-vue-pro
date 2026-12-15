@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 自提门店")
+@Tag(name = "用户 App - 自提门店", description = "供商城买家使用，涵盖自提门店相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/trade/delivery/pick-up-store")
 @Validated
@@ -32,7 +32,7 @@ public class AppDeliverPickUpStoreController {
     private DeliveryPickUpStoreService deliveryPickUpStoreService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得自提门店列表")
+    @Operation(summary = "获得自提门店列表", description = "查询自提门店列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameters({
             @Parameter(name = "latitude", description = "精度", example = "110"),
             @Parameter(name = "longitude", description = "纬度", example = "120")
@@ -47,7 +47,7 @@ public class AppDeliverPickUpStoreController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得自提门店")
+    @Operation(summary = "获得自提门店", description = "根据请求标识查询指定自提门店的明细。")
     @Parameter(name = "id", description = "门店编号")
     @PermitAll
     public CommonResult<AppDeliveryPickUpStoreRespVO> getOrder(@RequestParam("id") Long id) {

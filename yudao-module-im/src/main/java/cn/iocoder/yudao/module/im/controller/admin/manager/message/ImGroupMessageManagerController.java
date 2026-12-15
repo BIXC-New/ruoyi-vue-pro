@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.module.im.enums.ImCommonConstants.AT_USER_ID_ALL;
 
-@Tag(name = "管理后台 - IM 群聊消息")
+@Tag(name = "管理后台 - IM 群聊消息", description = "查询群聊消息记录。")
 @RestController
 @RequestMapping("/im/manager/message/group")
 @Validated
@@ -50,7 +50,7 @@ public class ImGroupMessageManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得群聊消息分页")
+    @Operation(summary = "获得群聊消息分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:message:query')")
     public CommonResult<PageResult<ImGroupMessageManagerRespVO>> getGroupMessagePage(
             @Valid ImGroupMessageManagerPageReqVO pageReqVO) {
@@ -81,7 +81,7 @@ public class ImGroupMessageManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得群聊消息详情")
+    @Operation(summary = "获得群聊消息详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "消息编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:message:query')")
     public CommonResult<ImGroupMessageManagerRespVO> getGroupMessage(@RequestParam("id") Long id) {

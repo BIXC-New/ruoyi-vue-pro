@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 外协入库单行")
+@Tag(name = "管理后台 - MES 外协入库单行", description = "提供外协入库单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/outsource-receipt-line")
 @Validated
@@ -44,14 +44,14 @@ public class MesWmOutsourceReceiptLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建外协入库单行")
+    @Operation(summary = "创建外协入库单行", description = "提交入库单编号、物料编号、入库数量，创建外协入库单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:create')")
     public CommonResult<Long> createOutsourceReceiptLine(@Valid @RequestBody MesWmOutsourceReceiptLineSaveReqVO createReqVO) {
         return success(receiptLineService.createOutsourceReceiptLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改外协入库单行")
+    @Operation(summary = "修改外协入库单行", description = "提交编号、入库单编号、物料编号、入库数量，修改外协入库单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:update')")
     public CommonResult<Boolean> updateOutsourceReceiptLine(@Valid @RequestBody MesWmOutsourceReceiptLineSaveReqVO updateReqVO) {
         receiptLineService.updateOutsourceReceiptLine(updateReqVO);
@@ -59,7 +59,7 @@ public class MesWmOutsourceReceiptLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除外协入库单行")
+    @Operation(summary = "删除外协入库单行", description = "传入编号，删除外协入库单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:delete')")
     public CommonResult<Boolean> deleteOutsourceReceiptLine(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesWmOutsourceReceiptLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得外协入库单行")
+    @Operation(summary = "查询外协入库单行", description = "传入编号，查询外协入库单行；返回外协入库单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:query')")
     public CommonResult<MesWmOutsourceReceiptLineRespVO> getOutsourceReceiptLine(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmOutsourceReceiptLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得外协入库单行分页")
+    @Operation(summary = "查询外协入库单行分页", description = "按入库单编号、物料编号等筛选条件和分页参数，查询外协入库单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:query')")
     public CommonResult<PageResult<MesWmOutsourceReceiptLineRespVO>> getOutsourceReceiptLinePage(
             @Valid MesWmOutsourceReceiptLinePageReqVO pageReqVO) {

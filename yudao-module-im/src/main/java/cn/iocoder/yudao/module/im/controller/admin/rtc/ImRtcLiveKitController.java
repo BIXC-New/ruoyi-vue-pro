@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * @author 芋道源码
  */
-@Tag(name = "LiveKit Webhook 回调")
+@Tag(name = "LiveKit Webhook 回调", description = "接收音视频服务提供方的房间和成员事件。")
 @RestController
 @RequestMapping("/im/livekit")
 @Slf4j
@@ -46,7 +46,7 @@ public class ImRtcLiveKitController {
      * @return 是否处理成功；伪造 / 非法事件返回 false
      */
     @PostMapping("/webhook")
-    @Operation(summary = "LiveKit Webhook 回调；接收成员离开 / 房间结束等事件做业务态兜底清理")
+    @Operation(summary = "接收音视频服务回调", description = "供音视频服务提供方发送房间与成员事件；处理前验证通知真实性。客户端不会通过该接口改变通话状态。")
     @PermitAll
     @TenantIgnore
     public CommonResult<Boolean> webhook(HttpServletRequest request, @RequestBody String rawBody) {

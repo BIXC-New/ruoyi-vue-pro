@@ -50,7 +50,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端绩效考核")
+@Tag(name = "管理后台 - HRM 员工端绩效考核", description = "提供员工端绩效考核相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/performance/assessment")
 @Validated
@@ -68,7 +68,7 @@ public class HrmPortalPerformanceAssessmentController {
     private HrmPerformanceAssessmentQueryService performanceAssessmentQueryService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得我的绩效分页")
+    @Operation(summary = "查询我的绩效分页", description = "按绩效计划名称、是否已归档等筛选条件和分页参数，查询我的绩效分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPortalPerformanceAssessmentRespVO>> getPerformanceAssessmentPage(
             @Valid HrmPortalPerformanceAssessmentPageReqVO reqVO) {
@@ -80,7 +80,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/task-count")
-    @Operation(summary = "获得我的绩效任务数量")
+    @Operation(summary = "查询我的绩效任务数量", description = "传入参数 search，查询我的绩效任务数量；返回员工端绩效任务数量。")
     @Parameter(name = "search", description = "员工姓名或工号", example = "张三")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPortalPerformanceTaskCountRespVO> getPerformanceAssessmentTaskCount(
@@ -94,7 +94,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/fill-quota-task-page")
-    @Operation(summary = "获得我的绩效指标填写任务分页")
+    @Operation(summary = "查询我的绩效指标填写任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效指标填写任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentFillQuotaTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -106,7 +106,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/target-confirmation-task-page")
-    @Operation(summary = "获得我的绩效目标确认任务分页")
+    @Operation(summary = "查询我的绩效目标确认任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效目标确认任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentTargetConfirmationTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -118,7 +118,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/review-task-page")
-    @Operation(summary = "获得我的绩效评分任务分页")
+    @Operation(summary = "查询我的绩效评分任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效评分任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentReviewTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -130,7 +130,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/result-audit-task-page")
-    @Operation(summary = "获得我的绩效结果审核任务分页")
+    @Operation(summary = "查询我的绩效结果审核任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效结果审核任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentResultAuditTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -142,7 +142,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/result-confirmation-task-page")
-    @Operation(summary = "获得我的绩效结果确认任务分页")
+    @Operation(summary = "查询我的绩效结果确认任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效结果确认任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentResultConfirmationTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -154,7 +154,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/appeal-task-page")
-    @Operation(summary = "获得我的绩效申诉处理任务分页")
+    @Operation(summary = "查询我的绩效申诉处理任务分页", description = "按绩效计划名称、员工姓名或工号、阶段处理状态等筛选条件和分页参数，查询我的绩效申诉处理任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentAppealTaskPage(
             @Valid HrmPortalPerformanceTaskPageReqVO reqVO) {
@@ -166,12 +166,12 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得我的员工绩效考核明细")
+    @Operation(summary = "查询我的员工绩效考核明细", description = "传入编号、参数 stageId，查询我的员工绩效考核明细；返回我的员工绩效考核明细。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPerformanceAssessmentRespVO> getPerformanceAssessment(
             @RequestParam("id") Long id,
-            @RequestParam(value = "stageId", required = false) Long stageId) {
+            @Parameter(description = "绩效考核阶段编号") @RequestParam(value = "stageId", required = false) Long stageId) {
         Long loginUserId = getLoginUserId();
         HrmPerformanceAssessmentDO assessment = validateReadablePerformanceAssessment(loginUserId, id, stageId);
         // 拼接 VO
@@ -184,19 +184,19 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @GetMapping("/process-record-list")
-    @Operation(summary = "获得我的绩效流程记录")
+    @Operation(summary = "查询我的绩效流程记录", description = "传入编号、参数 stageId，查询我的绩效流程记录；返回符合条件的列表。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<List<HrmPerformanceProcessRecordRespVO>> getPerformanceAssessmentProcessRecordList(
             @RequestParam("id") Long id,
-            @RequestParam(value = "stageId", required = false) Long stageId) {
+            @Parameter(description = "绩效考核阶段编号") @RequestParam(value = "stageId", required = false) Long stageId) {
         Long loginUserId = getLoginUserId();
         HrmPerformanceAssessmentDO assessment = validateReadablePerformanceAssessment(loginUserId, id, stageId);
         return success(performanceAssessmentQueryService.getPerformanceAssessmentProcessRecordList(assessment, loginUserId));
     }
 
     @PutMapping("/fill-quota")
-    @Operation(summary = "填写我的绩效指标")
+    @Operation(summary = "填写我的绩效指标", description = "提交员工绩效考核编号、指标列表，填写我的绩效指标；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> fillPerformanceAssessmentQuota(
             @Valid @RequestBody HrmPortalPerformanceFillQuotaReqVO reqVO) {
@@ -207,7 +207,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/confirm-target")
-    @Operation(summary = "确认我的绩效目标")
+    @Operation(summary = "确认我的绩效目标", description = "提交员工绩效考核编号、是否通过、说明，确认我的绩效目标；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> confirmPerformanceAssessmentTarget(
             @Valid @RequestBody HrmPortalPerformanceConfirmReqVO reqVO) {
@@ -216,7 +216,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PostMapping("/score-preview")
-    @Operation(summary = "试算绩效评分")
+    @Operation(summary = "试算绩效评分", description = "提交员工绩效考核编号、评分阶段编号、说明、自评说明，试算绩效评分；返回处理结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<HrmPortalPerformanceScorePreviewRespVO> previewPerformanceAssessmentScore(
             @Valid @RequestBody HrmPortalPerformanceScoreReqVO reqVO) {
@@ -224,7 +224,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/score")
-    @Operation(summary = "提交绩效自评或他评")
+    @Operation(summary = "提交绩效自评或他评", description = "提交员工绩效考核编号、评分阶段编号、说明、自评说明，提交绩效自评或他评；返回处理结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<HrmPortalPerformanceProcessRespVO> scorePerformanceAssessment(
             @Valid @RequestBody HrmPortalPerformanceScoreReqVO reqVO) {
@@ -232,7 +232,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/reject-review-stage")
-    @Operation(summary = "驳回上一绩效评分阶段")
+    @Operation(summary = "驳回上一绩效评分阶段", description = "提交员工绩效考核编号、评分阶段编号、绩效评审驳回原因，驳回上一绩效评分阶段；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> rejectPerformanceAssessmentReviewStage(
             @Valid @RequestBody HrmPortalPerformanceReviewRejectReqVO reqVO) {
@@ -241,7 +241,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/handle-result-audit")
-    @Operation(summary = "处理绩效结果审核")
+    @Operation(summary = "处理绩效结果审核", description = "提交员工绩效考核编号、运行阶段编号、是否通过、处理意见，处理绩效结果审核；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> handlePerformanceAssessmentResultAudit(
             @Valid @RequestBody HrmPortalPerformanceHandleStageReqVO reqVO) {
@@ -250,7 +250,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/confirm-result")
-    @Operation(summary = "确认我的绩效结果")
+    @Operation(summary = "确认我的绩效结果", description = "提交员工绩效考核编号、是否通过、说明，确认我的绩效结果；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> confirmPerformanceAssessmentResult(
             @Valid @RequestBody HrmPortalPerformanceConfirmReqVO reqVO) {
@@ -261,7 +261,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/submit-appeal")
-    @Operation(summary = "提交我的绩效申诉")
+    @Operation(summary = "提交我的绩效申诉", description = "提交员工绩效考核编号、申诉原因、申诉附件地址列表、退回评分节点编号列表，提交我的绩效申诉；返回处理结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<HrmPortalPerformanceProcessRespVO> submitPerformanceAssessmentAppeal(
             @Valid @RequestBody HrmPortalPerformanceAppealReqVO reqVO) {
@@ -271,7 +271,7 @@ public class HrmPortalPerformanceAssessmentController {
     }
 
     @PutMapping("/handle-appeal")
-    @Operation(summary = "处理绩效申诉")
+    @Operation(summary = "处理绩效申诉", description = "提交员工绩效考核编号、运行阶段编号、是否通过、处理意见，处理绩效申诉；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:performance:action')")
     public CommonResult<Boolean> handlePerformanceAssessmentAppeal(
             @Valid @RequestBody HrmPortalPerformanceHandleStageReqVO reqVO) {

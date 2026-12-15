@@ -19,7 +19,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - AI 技能文件")
+@Tag(name = "管理后台 - AI 技能文件", description = "管理技能内容文件及相关业务操作。")
 @RestController
 @RequestMapping("/ai/skill/file")
 @Validated
@@ -50,14 +50,14 @@ public class AiSkillFileController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建技能目录或文件")
+    @Operation(summary = "创建技能目录或文件", description = "根据提交的内容新建技能内容文件，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:skill:update')")
     public CommonResult<Long> createSkillFile(@Valid @RequestBody AiSkillFileCreateReqVO createReqVO) {
         return success(skillFileService.createSkillFile(createReqVO));
     }
 
     @PutMapping("/rename")
-    @Operation(summary = "重命名技能目录或文件")
+    @Operation(summary = "重命名技能目录或文件", description = "对指定技能内容文件执行重命名技能目录或文件，返回处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:skill:update')")
     public CommonResult<Boolean> renameSkillFile(@Valid @RequestBody AiSkillFileRenameReqVO renameReqVO) {
         skillFileService.renameSkillFile(renameReqVO);
@@ -65,7 +65,7 @@ public class AiSkillFileController {
     }
 
     @PutMapping("/move")
-    @Operation(summary = "移动技能目录或文件")
+    @Operation(summary = "移动技能目录或文件", description = "对指定技能内容文件执行移动技能目录或文件，返回处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:skill:update')")
     public CommonResult<Boolean> moveSkillFile(@Valid @RequestBody AiSkillFileMoveReqVO moveReqVO) {
         skillFileService.moveSkillFile(moveReqVO);

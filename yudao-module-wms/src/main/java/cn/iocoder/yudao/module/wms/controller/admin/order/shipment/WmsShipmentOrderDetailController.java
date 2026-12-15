@@ -31,7 +31,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - WMS 出库单明细")
+@Tag(name = "管理后台 - WMS 出库单明细", description = "仓储管理模块中负责出库单明细相关请求，例如获得出库单明细列表。")
 @RestController
 @RequestMapping("/wms/shipment-order-detail")
 @Validated
@@ -47,7 +47,7 @@ public class WmsShipmentOrderDetailController {
     private WmsWarehouseService warehouseService;
 
     @GetMapping("/list-by-order-id")
-    @Operation(summary = "获得出库单明细列表")
+    @Operation(summary = "获得出库单明细列表", description = "获得出库单明细列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "orderId", description = "出库单编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:query')")
     public CommonResult<List<WmsShipmentOrderDetailRespVO>> getShipmentOrderDetailListByOrderId(

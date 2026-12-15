@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 账套")
+@Tag(name = "管理后台 - FMS 账套", description = "财务管理模块中负责账套相关请求，例如创建账套、更新账套。")
 @RestController
 @RequestMapping("/fms/config/account-set")
 @Validated
@@ -44,14 +44,14 @@ public class FmsAccountSetController {
     private FmsAccountUserService accountUserService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建账套")
+    @Operation(summary = "创建账套", description = "使用请求体中的字段创建账套，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:create')")
     public CommonResult<Long> createAccountSet(@Valid @RequestBody FmsAccountSetSaveReqVO createReqVO) {
         return success(accountSetService.createAccountSet(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新账套")
+    @Operation(summary = "更新账套", description = "使用请求提交的值更新账套。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:update')")
     public CommonResult<Boolean> updateAccountSet(@Valid @RequestBody FmsAccountSetSaveReqVO updateReqVO) {
         accountSetService.updateAccountSet(updateReqVO, getLoginUserId());
@@ -59,7 +59,7 @@ public class FmsAccountSetController {
     }
 
     @PutMapping("/initialize")
-    @Operation(summary = "初始化账套")
+    @Operation(summary = "初始化账套", description = "按请求体指定的业务对象执行初始化账套。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:initialize')")
     public CommonResult<Boolean> initializeAccountSet(
             @Valid @RequestBody FmsAccountSetInitializeReqVO initializeReqVO) {
@@ -68,7 +68,7 @@ public class FmsAccountSetController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得账套")
+    @Operation(summary = "获得账套", description = "按账套编号读取账套，不修改数据。")
     @Parameter(name = "id", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:query')")
     public CommonResult<FmsAccountSetRespVO> getAccountSet(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class FmsAccountSetController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得当前用户账套列表")
+    @Operation(summary = "获得当前用户账套列表", description = "获得当前用户账套列表，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:query')")
     public CommonResult<List<FmsAccountSetRespVO>> getAccountSetList() {
         List<FmsAccountUserDO> accountUsers = accountUserService.getAccountUserList(getLoginUserId());

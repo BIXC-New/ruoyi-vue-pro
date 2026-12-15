@@ -20,7 +20,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 
-@Tag(name = "管理后台 - 用户分组")
+@Tag(name = "管理后台 - 用户分组", description = "维护会员分组及分组选择列表。")
 @RestController
 @RequestMapping("/member/group")
 @Validated
@@ -30,14 +30,14 @@ public class MemberGroupController {
     private MemberGroupService groupService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建用户分组")
+    @Operation(summary = "创建用户分组", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('member:group:create')")
     public CommonResult<Long> createGroup(@Valid @RequestBody MemberGroupCreateReqVO createReqVO) {
         return success(groupService.createGroup(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用户分组")
+    @Operation(summary = "更新用户分组", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:group:update')")
     public CommonResult<Boolean> updateGroup(@Valid @RequestBody MemberGroupUpdateReqVO updateReqVO) {
         groupService.updateGroup(updateReqVO);
@@ -45,7 +45,7 @@ public class MemberGroupController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用户分组")
+    @Operation(summary = "删除用户分组", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('member:group:delete')")
     public CommonResult<Boolean> deleteGroup(@RequestParam("id") Long id) {
@@ -54,7 +54,7 @@ public class MemberGroupController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户分组")
+    @Operation(summary = "获得用户分组", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('member:group:query')")
     public CommonResult<MemberGroupRespVO> getGroup(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class MemberGroupController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得用户分组分页")
+    @Operation(summary = "获得用户分组分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('member:group:query')")
     public CommonResult<PageResult<MemberGroupRespVO>> getGroupPage(@Valid MemberGroupPageReqVO pageVO) {
         PageResult<MemberGroupDO> pageResult = groupService.getGroupPage(pageVO);

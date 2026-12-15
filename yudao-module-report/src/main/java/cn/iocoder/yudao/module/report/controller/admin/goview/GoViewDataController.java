@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.report.controller.admin.goview.vo.data.GoViewDataGetBySqlReqVO;
 import cn.iocoder.yudao.module.report.controller.admin.goview.vo.data.GoViewDataRespVO;
 import cn.iocoder.yudao.module.report.service.goview.GoViewDataService;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,7 +24,7 @@ import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - GoView 数据", description = "提供 SQL、HTTP 等数据查询的能力")
+@Tag(name = "管理后台 - GoView 数据", description = "为 GoView 看板提供数据查询和示例数据。")
 @RestController
 @RequestMapping("/report/go-view/data")
 @Validated
@@ -40,10 +41,10 @@ public class GoViewDataController {
     }
 
     @RequestMapping("/get-by-http")
-    @Operation(summary = "使用 HTTP 查询数据", description = "这个只是示例接口，实际应该每个查询，都要写一个接口")
+    @Operation(summary = "使用 HTTP 查询数据", description = "返回供看板组件联调的示例数据，不代表业务数据接口。")
     @PreAuthorize("@ss.hasPermission('report:go-view-data:get-by-http')")
     public CommonResult<GoViewDataRespVO> getDataByHttp(
-            @RequestParam(required = false) Map<String, String> params,
+            @Parameter(description = "渠道通知的查询参数集合") @RequestParam(required = false) Map<String, String> params,
             @RequestBody(required = false) String body) { // params、body 按照需要去接收，这里仅仅是示例
         GoViewDataRespVO respVO = new GoViewDataRespVO();
         // 1. 数据维度

@@ -25,7 +25,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 月度社保表")
+@Tag(name = "管理后台 - HRM 月度社保表", description = "提供月度社保表相关接口，负责管理员工参保配置和月度社保数据。")
 @RestController
 @RequestMapping("/hrm/insurance/month-record")
 @Validated
@@ -35,7 +35,7 @@ public class HrmInsuranceMonthRecordController {
     private HrmInsuranceMonthRecordService insuranceMonthRecordService;
 
     @PostMapping("/create-first")
-    @Operation(summary = "创建首月社保表")
+    @Operation(summary = "创建首月社保表", description = "提交年份、月份，创建首月社保表；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:create')")
     public CommonResult<Long> createFirstMonthRecord(
             @Valid @RequestBody HrmInsuranceMonthRecordCreateReqVO reqVO) {
@@ -43,14 +43,14 @@ public class HrmInsuranceMonthRecordController {
     }
 
     @PostMapping("/create-next")
-    @Operation(summary = "创建下月社保表")
+    @Operation(summary = "创建下月社保表", description = "创建下月社保表；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:create')")
     public CommonResult<Long> createNextMonthRecord() {
         return success(insuranceMonthRecordService.createNextMonthRecord());
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除月度社保表")
+    @Operation(summary = "删除月度社保表", description = "传入编号，删除月度社保表；返回操作结果。")
     @Parameter(name = "id", description = "社保表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:delete')")
     public CommonResult<Boolean> deleteMonthRecord(@RequestParam("id") Long id) {
@@ -59,7 +59,7 @@ public class HrmInsuranceMonthRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得月度社保表")
+    @Operation(summary = "查询月度社保表", description = "传入编号，查询月度社保表；返回月度社保表详情。")
     @Parameter(name = "id", description = "月度社保表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<HrmInsuranceMonthRecordRespVO> getMonthRecord(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class HrmInsuranceMonthRecordController {
     }
 
     @GetMapping("/last")
-    @Operation(summary = "获得最近月度社保表")
+    @Operation(summary = "查询最近月度社保表", description = "查询最近月度社保表；返回最近月度社保表。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<HrmInsuranceMonthRecordRespVO> getLastMonthRecord() {
         HrmInsuranceMonthRecordDO monthRecord = insuranceMonthRecordService.getLastMonthRecord();
@@ -76,7 +76,7 @@ public class HrmInsuranceMonthRecordController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得月度社保表列表")
+    @Operation(summary = "查询月度社保表列表", description = "传入年份，查询月度社保表列表；返回符合条件的列表。")
     @Parameter(name = "year", description = "年份", example = "2026")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<List<HrmInsuranceMonthRecordRespVO>> getMonthRecordList(

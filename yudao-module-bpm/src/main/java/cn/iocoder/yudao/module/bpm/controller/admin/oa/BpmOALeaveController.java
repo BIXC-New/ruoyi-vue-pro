@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  * @author jason
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - OA 请假申请")
+@Tag(name = "管理后台 - OA 请假申请", description = "管理流程请假申请及相关业务操作。")
 @RestController
 @RequestMapping("/bpm/oa/leave")
 @Validated
@@ -38,7 +38,7 @@ public class BpmOALeaveController {
 
     @PostMapping("/create")
     @PreAuthorize("@ss.hasPermission('bpm:oa-leave:create')")
-    @Operation(summary = "创建请求申请")
+    @Operation(summary = "创建请求申请", description = "根据提交的内容新建流程请假申请，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createLeave(@Valid @RequestBody BpmOALeaveCreateReqVO createReqVO) {
         return success(leaveService.createLeave(getLoginUserId(), createReqVO));
     }
@@ -53,7 +53,7 @@ public class BpmOALeaveController {
 
     @GetMapping("/get")
     @PreAuthorize("@ss.hasPermission('bpm:oa-leave:query')")
-    @Operation(summary = "获得请假申请")
+    @Operation(summary = "获得请假申请", description = "根据记录编号读取流程请假申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<BpmOALeaveRespVO> getLeave(@RequestParam("id") Long id) {
         BpmOALeaveDO leave = leaveService.getLeave(id);
@@ -62,7 +62,7 @@ public class BpmOALeaveController {
 
     @GetMapping("/page")
     @PreAuthorize("@ss.hasPermission('bpm:oa-leave:query')")
-    @Operation(summary = "获得请假申请分页")
+    @Operation(summary = "获得请假申请分页", description = "按查询条件分页返回流程请假申请及总数，用于列表展示。")
     public CommonResult<PageResult<BpmOALeaveRespVO>> getLeavePage(@Valid BpmOALeavePageReqVO pageVO) {
         PageResult<BpmOALeaveDO> pageResult = leaveService.getLeavePage(getLoginUserId(), pageVO);
         return success(BeanUtils.toBean(pageResult, BpmOALeaveRespVO.class));

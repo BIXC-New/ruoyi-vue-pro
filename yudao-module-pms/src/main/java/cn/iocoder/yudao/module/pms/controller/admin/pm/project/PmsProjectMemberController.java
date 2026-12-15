@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 项目成员")
+@Tag(name = "管理后台 - PMS 项目成员", description = "项目与知识协作模块中负责项目成员相关请求，例如获得项目成员列表、保存项目成员及其权限级别。")
 @RestController
 @RequestMapping("/pms/pm/project-member")
 @Validated
@@ -45,7 +45,7 @@ public class PmsProjectMemberController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得项目成员列表")
+    @Operation(summary = "获得项目成员列表", description = "获得项目成员列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-member:query')")
     public CommonResult<List<PmsProjectMemberRespVO>> getProjectMemberList(
@@ -55,7 +55,7 @@ public class PmsProjectMemberController {
     }
 
     @PutMapping("/update-list")
-    @Operation(summary = "保存项目成员及其权限级别")
+    @Operation(summary = "保存项目成员及其权限级别", description = "按请求体指定的业务对象执行保存项目成员及其权限级别。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-member:update')")
     public CommonResult<Boolean> updateProjectMemberList(@Valid @RequestBody PmsProjectMemberSaveReqVO saveReqVO) {
         projectMemberService.updateProjectMemberList(saveReqVO, getLoginUserId());
@@ -63,7 +63,7 @@ public class PmsProjectMemberController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "移除项目成员")
+    @Operation(summary = "移除项目成员", description = "按请求参数指定的业务对象执行移除项目成员。")
     @Parameters({
             @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024"),
             @Parameter(name = "userId", description = "后台用户编号", required = true, example = "1")
@@ -76,7 +76,7 @@ public class PmsProjectMemberController {
     }
 
     @DeleteMapping("/exit")
-    @Operation(summary = "主动退出项目")
+    @Operation(summary = "主动退出项目", description = "按请求参数指定的业务对象执行主动退出项目。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-member:query')")
     public CommonResult<Boolean> exitProject(@RequestParam("projectId") Long projectId) {

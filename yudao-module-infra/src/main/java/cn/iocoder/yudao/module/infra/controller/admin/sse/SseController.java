@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  * 1. starter 的 SseController：裸路径 /infra/sse/connect、/infra/sse/close，负责建立和关闭连接，管理端与用户端共用
  * 2. 本类：/admin-api/infra/sse/get-config、/admin-api/infra/sse/send-demo，提供前端配置与演示消息发送
  */
-@Tag(name = "管理后台 - SSE")
+@Tag(name = "管理后台 - SSE", description = "提供SSE相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController("infraSseController")
 @RequestMapping("/infra/sse")
 @Validated

@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 图片生成")
+@Tag(name = "管理后台 - AI 图片生成", description = "支持图片生成、结果查询以及外部图像服务的任务处理。")
 @RestController
 @RequestMapping("/ai/image")
 @Slf4j
@@ -41,21 +41,21 @@ public class AiImageController {
     private AiImageService imageService;
 
     @GetMapping("/my-page")
-    @Operation(summary = "获取【我的】绘图分页")
+    @Operation(summary = "获取【我的】绘图分页", description = "按查询条件分页返回当前用户的图片生成及总数，用于列表展示。")
     public CommonResult<PageResult<AiImageRespVO>> getImagePageMy(@Validated PageParam pageReqVO) {
         PageResult<AiImageDO> pageResult = imageService.getImagePageMy(getLoginUserId(), pageReqVO);
         return success(BeanUtils.toBean(pageResult, AiImageRespVO.class));
     }
 
     @GetMapping("/public-page")
-    @Operation(summary = "获取公开的绘图分页")
+    @Operation(summary = "获取公开的绘图分页", description = "按查询条件分页返回对外展示的图片生成及总数，用于列表展示。")
     public CommonResult<PageResult<AiImageRespVO>> getImagePagePublic(@Validated AiImagePublicPageReqVO pageReqVO) {
         PageResult<AiImageDO> pageResult = imageService.getImagePagePublic(pageReqVO);
         return success(BeanUtils.toBean(pageResult, AiImageRespVO.class, AiImageController::clearPublicResp));
     }
 
     @GetMapping("/get-public")
-    @Operation(summary = "获取公开的绘图")
+    @Operation(summary = "获取公开的绘图", description = "根据记录编号读取图片生成详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "绘画编号", example = "1024")
     public CommonResult<AiImageRespVO> getImagePublic(@RequestParam("id") Long id) {
         AiImageDO image = imageService.getImagePublic(id);
@@ -83,7 +83,7 @@ public class AiImageController {
     }
 
     @GetMapping("/my-list-by-ids")
-    @Operation(summary = "获取【我的】绘图记录列表")
+    @Operation(summary = "获取【我的】绘图记录列表", description = "用于获取【我的】绘图记录列表；返回该操作的处理结果或业务数据。")
     @Parameter(name = "ids", required = true, description = "绘画编号数组", example = "1024,2048")
     public CommonResult<List<AiImageRespVO>> getImageListMyByIds(@RequestParam("ids") List<Long> ids) {
         List<AiImageDO> imageList = imageService.getImageList(ids);
@@ -91,7 +91,7 @@ public class AiImageController {
         return success(BeanUtils.toBean(imageList, AiImageRespVO.class));
     }
 
-    @Operation(summary = "生成图片")
+    @Operation(summary = "生成图片", description = "用于生成图片；返回该操作的处理结果或业务数据。")
     @PostMapping("/draw")
     public CommonResult<Long> drawImage(@Valid @RequestBody AiImageDrawReqVO drawReqVO) {
         return success(imageService.drawImage(getLoginUserId(), drawReqVO));
@@ -104,7 +104,7 @@ public class AiImageController {
         return success(imageService.optimizePrompt(getLoginUserId(), reqVO));
     }
 
-    @Operation(summary = "删除【我的】绘画记录")
+    @Operation(summary = "删除【我的】绘画记录", description = "按请求指定的记录删除当前登录用户可操作范围内的图片生成，处理结果以接口返回为准。")
     @DeleteMapping("/delete-my")
     @Parameter(name = "id", required = true, description = "绘画编号", example = "1024")
     public CommonResult<Boolean> deleteImageMy(@RequestParam("id") Long id) {
@@ -120,13 +120,13 @@ public class AiImageController {
         return success(imageService.midjourneyImagine(getLoginUserId(), reqVO));
     }
 
-    @Operation(summary = "【Midjourney】融图")
+    @Operation(summary = "【Midjourney】融图", description = "用于【Midjourney】融图；返回该操作的处理结果或业务数据。")
     @PostMapping("/midjourney/blend")
     public CommonResult<Long> midjourneyBlend(@Valid @RequestBody AiMidjourneyBlendReqVO reqVO) {
         return success(imageService.midjourneyBlend(getLoginUserId(), reqVO));
     }
 
-    @Operation(summary = "【Midjourney】换脸")
+    @Operation(summary = "【Midjourney】换脸", description = "用于【Midjourney】换脸；返回该操作的处理结果或业务数据。")
     @PostMapping("/midjourney/swap-face")
     public CommonResult<Long> midjourneySwapFace(@Valid @RequestBody AiMidjourneySwapFaceReqVO reqVO) {
         return success(imageService.midjourneySwapFace(getLoginUserId(), reqVO));
@@ -156,7 +156,7 @@ public class AiImageController {
     // ================ 图片生成管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得绘画分页")
+    @Operation(summary = "获得绘画分页", description = "按查询条件分页返回图片生成及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:image:query')")
     public CommonResult<PageResult<AiImageRespVO>> getImagePage(@Valid AiImagePageReqVO pageReqVO) {
         PageResult<AiImageDO> pageResult = imageService.getImagePage(pageReqVO);
@@ -182,7 +182,7 @@ public class AiImageController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新绘画")
+    @Operation(summary = "更新绘画", description = "根据提交的内容更新图片生成的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:image:update')")
     public CommonResult<Boolean> updateImage(@Valid @RequestBody AiImageUpdateReqVO updateReqVO) {
         imageService.updateImage(updateReqVO);
@@ -190,7 +190,7 @@ public class AiImageController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除绘画")
+    @Operation(summary = "删除绘画", description = "按请求指定的记录删除图片生成，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:image:delete')")
     public CommonResult<Boolean> deleteImage(@RequestParam("id") Long id) {

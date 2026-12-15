@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI1 模型")
+@Tag(name = "管理后台 - AI1 模型", description = "管理智能体模型及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/model")
 @Validated
@@ -33,14 +33,14 @@ public class Ai1ModelController {
     private Ai1ModelService modelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建模型")
+    @Operation(summary = "创建模型", description = "根据提交的内容新建智能体模型，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:model:create')")
     public CommonResult<Long> createModel(@Valid @RequestBody Ai1ModelSaveReqVO createReqVO) {
         return success(modelService.createModel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新模型")
+    @Operation(summary = "更新模型", description = "根据提交的内容更新智能体模型的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:model:update')")
     public CommonResult<Boolean> updateModel(@Valid @RequestBody Ai1ModelSaveReqVO updateReqVO) {
         modelService.updateModel(updateReqVO);
@@ -48,7 +48,7 @@ public class Ai1ModelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除模型")
+    @Operation(summary = "删除模型", description = "按请求指定的记录删除智能体模型，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:model:delete')")
     public CommonResult<Boolean> deleteModel(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class Ai1ModelController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除模型")
+    @Operation(summary = "批量删除模型", description = "按请求指定的记录删除智能体模型，处理结果以接口返回为准。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:model:delete')")
     public CommonResult<Boolean> deleteModelList(@RequestParam("ids") List<Long> ids) {
@@ -66,7 +66,7 @@ public class Ai1ModelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得模型")
+    @Operation(summary = "获得模型", description = "根据记录编号读取智能体模型详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:model:query')")
     public CommonResult<Ai1ModelRespVO> getModel(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class Ai1ModelController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得模型分页")
+    @Operation(summary = "获得模型分页", description = "按查询条件分页返回智能体模型及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:model:query')")
     public CommonResult<PageResult<Ai1ModelRespVO>> getModelPage(@Valid Ai1ModelPageReqVO pageReqVO) {
         PageResult<Ai1ModelDO> pageResult = modelService.getModelPage(pageReqVO);

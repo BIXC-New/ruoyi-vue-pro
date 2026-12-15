@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 公众号粉丝")
+@Tag(name = "管理后台 - 公众号粉丝", description = "查询、维护和同步公众号粉丝信息。")
 @RestController
 @RequestMapping("/mp/user")
 @Validated
@@ -30,7 +30,7 @@ public class MpUserController {
     private MpUserService mpUserService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得公众号粉丝分页")
+    @Operation(summary = "获得公众号粉丝分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('mp:user:query')")
     public CommonResult<PageResult<MpUserRespVO>> getUserPage(@Valid MpUserPageReqVO pageVO) {
         PageResult<MpUserDO> pageResult = mpUserService.getUserPage(pageVO);
@@ -38,7 +38,7 @@ public class MpUserController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得公众号粉丝")
+    @Operation(summary = "获得公众号粉丝", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mp:user:query')")
     public CommonResult<MpUserRespVO> getUser(@RequestParam("id") Long id) {
@@ -46,7 +46,7 @@ public class MpUserController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新公众号粉丝")
+    @Operation(summary = "更新公众号粉丝", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('mp:user:update')")
     public CommonResult<Boolean> updateUser(@Valid @RequestBody MpUserUpdateReqVO updateReqVO) {
         mpUserService.updateUser(updateReqVO);
@@ -54,7 +54,7 @@ public class MpUserController {
     }
 
     @PostMapping("/sync")
-    @Operation(summary = "同步公众号粉丝")
+    @Operation(summary = "同步公众号粉丝", description = "从对应服务同步所请求的数据，接口处理结果不替代业务最终状态。")
     @Parameter(name = "accountId", description = "公众号账号的编号", required = true)
     @PreAuthorize("@ss.hasPermission('mp:user:sync')")
     public CommonResult<Boolean> syncUser(@RequestParam("accountId") Long accountId) {

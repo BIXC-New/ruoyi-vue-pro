@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 用品领用申请")
+@Tag(name = "管理后台 - 用品领用申请", description = "管理办公用品领用申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/supply-apply")
 @Validated
@@ -42,14 +42,14 @@ public class OaSupplyApplyController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建用品领用申请")
+    @Operation(summary = "创建用品领用申请", description = "根据提交的内容新建办公用品领用申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:create')")
     public CommonResult<Long> createSupplyApply(@Valid @RequestBody OaSupplyApplySaveReqVO reqVO) {
         return success(supplyApplyService.createSupplyApply(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用品领用申请")
+    @Operation(summary = "更新用品领用申请", description = "根据提交的内容更新办公用品领用申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:update')")
     public CommonResult<Boolean> updateSupplyApply(@Valid @RequestBody OaSupplyApplySaveReqVO reqVO) {
         supplyApplyService.updateSupplyApply(reqVO, getLoginUserId());
@@ -57,7 +57,7 @@ public class OaSupplyApplyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用品领用申请")
+    @Operation(summary = "删除用品领用申请", description = "按请求指定的记录删除办公用品领用申请，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:delete')")
     public CommonResult<Boolean> deleteSupplyApply(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class OaSupplyApplyController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交用品领用申请")
+    @Operation(summary = "提交用品领用申请", description = "提交办公用品领用申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:create')")
     public CommonResult<Boolean> submitSupplyApply(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class OaSupplyApplyController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消用品领用申请")
+    @Operation(summary = "取消用品领用申请", description = "申请取消指定办公用品领用申请，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:update')")
     public CommonResult<Boolean> cancelSupplyApply(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class OaSupplyApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用品领用申请")
+    @Operation(summary = "获得用品领用申请", description = "根据记录编号读取办公用品领用申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:query')")
     public CommonResult<OaSupplyApplyRespVO> getSupplyApply(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class OaSupplyApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人的用品领用申请分页")
+    @Operation(summary = "获得本人的用品领用申请分页", description = "按查询条件分页返回办公用品领用申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:supply-apply:query')")
     public CommonResult<PageResult<OaSupplyApplyRespVO>> getSupplyApplyPage(@Valid OaSupplyApplyPageReqVO reqVO) {
         PageResult<OaSupplyApplyDO> page = supplyApplyService.getSupplyApplyPage(reqVO, getLoginUserId());

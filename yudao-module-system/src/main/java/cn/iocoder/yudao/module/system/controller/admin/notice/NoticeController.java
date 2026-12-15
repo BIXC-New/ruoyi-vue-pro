@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception0;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 通知公告")
+@Tag(name = "管理后台 - 通知公告", description = "提供通知公告相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/notice")
 @Validated
@@ -46,7 +46,7 @@ public class NoticeController {
     private SseSenderApi sseSenderApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建通知公告")
+    @Operation(summary = "创建通知公告", description = "保存请求中的通知公告配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notice:create')")
     public CommonResult<Long> createNotice(@Valid @RequestBody NoticeSaveReqVO createReqVO) {
         Long noticeId = noticeService.createNotice(createReqVO);
@@ -54,7 +54,7 @@ public class NoticeController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改通知公告")
+    @Operation(summary = "修改通知公告", description = "按请求更新目标通知公告的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notice:update')")
     public CommonResult<Boolean> updateNotice(@Valid @RequestBody NoticeSaveReqVO updateReqVO) {
         noticeService.updateNotice(updateReqVO);
@@ -62,7 +62,7 @@ public class NoticeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除通知公告")
+    @Operation(summary = "删除通知公告", description = "按请求中的编号或清理条件删除通知公告记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notice:delete')")
     public CommonResult<Boolean> deleteNotice(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class NoticeController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除通知公告")
+    @Operation(summary = "批量删除通知公告", description = "按请求中的编号或清理条件删除通知公告记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:notice:delete')")
     public CommonResult<Boolean> deleteNoticeList(@RequestParam("ids") List<Long> ids) {
@@ -80,7 +80,7 @@ public class NoticeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获取通知公告列表")
+    @Operation(summary = "获取通知公告列表", description = "按请求条件分页查询通知公告，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notice:query')")
     public CommonResult<PageResult<NoticeRespVO>> getNoticePage(@Validated NoticePageReqVO pageReqVO) {
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(pageReqVO);
@@ -88,7 +88,7 @@ public class NoticeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得通知公告")
+    @Operation(summary = "获得通知公告", description = "根据请求条件读取通知公告；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notice:query')")
     public CommonResult<NoticeRespVO> getNotice(@RequestParam("id") Long id) {

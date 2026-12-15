@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.hrm.dal.dataobject.salary.config.HrmSalaryOptionDO.ROOT_PARENT_CODE;
 
-@Tag(name = "管理后台 - HRM 工资条模板")
+@Tag(name = "管理后台 - HRM 工资条模板", description = "提供工资条模板相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/slip-template")
 @Validated
@@ -41,7 +41,7 @@ public class HrmSalarySlipTemplateController {
     private HrmSalarySlipTemplateService salarySlipTemplateService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工资条模板")
+    @Operation(summary = "创建工资条模板", description = "提交模板名称、是否隐藏空值项、选项列表，创建工资条模板；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:update')")
     public CommonResult<Long> createSalarySlipTemplate(
             @Valid @RequestBody HrmSalarySlipTemplateSaveReqVO createReqVO) {
@@ -49,7 +49,7 @@ public class HrmSalarySlipTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工资条模板")
+    @Operation(summary = "更新工资条模板", description = "提交编号、模板名称、是否隐藏空值项、选项列表，更新工资条模板；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:update')")
     public CommonResult<Boolean> updateSalarySlipTemplate(
             @Valid @RequestBody HrmSalarySlipTemplateSaveReqVO updateReqVO) {
@@ -58,7 +58,7 @@ public class HrmSalarySlipTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工资条模板")
+    @Operation(summary = "删除工资条模板", description = "传入编号，删除工资条模板；返回操作结果。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:delete')")
     public CommonResult<Boolean> deleteSalarySlipTemplate(@RequestParam("id") Long id) {
@@ -67,7 +67,7 @@ public class HrmSalarySlipTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工资条模板")
+    @Operation(summary = "查询工资条模板", description = "传入编号，查询工资条模板；返回工资条模板详情。")
     @Parameter(name = "id", description = "工资条模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<HrmSalarySlipTemplateRespVO> getSalarySlipTemplate(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class HrmSalarySlipTemplateController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得工资条模板列表")
+    @Operation(summary = "查询工资条模板列表", description = "查询工资条模板列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<List<HrmSalarySlipTemplateRespVO>> getSalarySlipTemplateList() {
         return success(convertList(salarySlipTemplateService.getSalarySlipTemplateList(),

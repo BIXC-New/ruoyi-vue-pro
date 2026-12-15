@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 产品库存")
+@Tag(name = "管理后台 - ERP 产品库存", description = "进销存模块中负责产品库存相关请求，例如获得产品库存分页、导出产品库存 Excel。")
 @RestController
 @RequestMapping("/erp/stock")
 @Validated
@@ -53,7 +53,7 @@ public class ErpStockController {
     private ErpWarehouseService warehouseService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品库存")
+    @Operation(summary = "获得产品库存", description = "获得产品库存，查询范围以显式传入的编号和筛选条件为准。")
     @Parameters({
             @Parameter(name = "id", description = "编号", example = "1"), // 方案一：传递 id
             @Parameter(name = "productId", description = "产品编号", example = "10"), // 方案二：传递 productId + warehouseId
@@ -68,14 +68,14 @@ public class ErpStockController {
     }
 
     @GetMapping("/get-count")
-    @Operation(summary = "获得产品库存数量")
+    @Operation(summary = "获得产品库存数量", description = "获得产品库存数量，响应为统计结果，不返回原始业务明细。")
     @Parameter(name = "productId", description = "产品编号", example = "10")
     public CommonResult<BigDecimal> getStockCount(@RequestParam("productId") Long productId) {
         return success(stockService.getStockCount(productId));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品库存分页")
+    @Operation(summary = "获得产品库存分页", description = "获得产品库存分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:stock:query')")
     public CommonResult<PageResult<ErpStockRespVO>> getStockPage(@Valid ErpStockPageReqVO pageReqVO) {
         PageResult<ErpStockDO> pageResult = stockService.getStockPage(pageReqVO);
@@ -83,7 +83,7 @@ public class ErpStockController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品库存 Excel")
+    @Operation(summary = "导出产品库存 Excel", description = "按传入条件导出产品库存，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:stock:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStockExcel(@Valid ErpStockPageReqVO pageReqVO,

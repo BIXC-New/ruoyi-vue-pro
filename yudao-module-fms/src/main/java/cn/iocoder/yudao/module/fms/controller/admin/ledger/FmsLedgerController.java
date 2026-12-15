@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 账簿")
+@Tag(name = "管理后台 - FMS 账簿", description = "财务管理模块中负责账簿相关请求，例如导出明细账、导出总账、导出科目余额表。")
 @RestController
 @RequestMapping("/fms/ledger")
 @Validated
@@ -51,14 +51,14 @@ public class FmsLedgerController {
     // ==================== 明细账 ====================
 
     @GetMapping("/detail/list")
-    @Operation(summary = "获得明细账")
+    @Operation(summary = "获得明细账", description = "获得明细账，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:query')")
     public CommonResult<List<FmsLedgerDetailRespVO>> getDetailList(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getDetailList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/detail/subject-list")
-    @Operation(summary = "获得指定期间有发生额的明细账科目")
+    @Operation(summary = "获得指定期间有发生额的明细账科目", description = "获得指定期间有发生额的明细账科目，查询范围以显式传入的编号和筛选条件为准。")
     public CommonResult<List<FmsSubjectRespVO>> getDetailSubjectList(@Valid FmsLedgerListReqVO listReqVO) {
         List<FmsSubjectDO> list = ledgerService.getDetailSubjectList(listReqVO, getLoginUserId());
         return success(convertList(list, subject -> new FmsSubjectRespVO().setId(subject.getId())
@@ -70,7 +70,7 @@ public class FmsLedgerController {
     }
 
     @GetMapping("/detail/export-excel")
-    @Operation(summary = "导出明细账")
+    @Operation(summary = "导出明细账", description = "按传入条件导出明细账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportDetail(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -84,14 +84,14 @@ public class FmsLedgerController {
     // ==================== 总账 ====================
 
     @GetMapping("/general/list")
-    @Operation(summary = "获得总账")
+    @Operation(summary = "获得总账", description = "获得总账，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:general:query')")
     public CommonResult<List<FmsLedgerGeneralRespVO>> getGeneralList(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getGeneralList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/general/export-excel")
-    @Operation(summary = "导出总账")
+    @Operation(summary = "导出总账", description = "按传入条件导出总账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:general:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportGeneral(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -102,14 +102,14 @@ public class FmsLedgerController {
     // ==================== 科目余额表 ====================
 
     @GetMapping("/subject-balance/list")
-    @Operation(summary = "获得科目余额表")
+    @Operation(summary = "获得科目余额表", description = "获得科目余额表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:subject-balance:query')")
     public CommonResult<List<FmsLedgerSubjectBalanceRespVO>> getSubjectBalanceList(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getSubjectBalanceList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/subject-balance/export-excel")
-    @Operation(summary = "导出科目余额表")
+    @Operation(summary = "导出科目余额表", description = "按传入条件导出科目余额表，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:subject-balance:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportSubjectBalance(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -120,14 +120,14 @@ public class FmsLedgerController {
     // ==================== 多栏账 ====================
 
     @GetMapping("/multi-column/list")
-    @Operation(summary = "获得多栏账")
+    @Operation(summary = "获得多栏账", description = "获得多栏账，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:multi-column:query')")
     public CommonResult<FmsLedgerMultiColumnRespVO> getMultiColumn(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getMultiColumn(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/multi-column/export-excel")
-    @Operation(summary = "导出多栏账")
+    @Operation(summary = "导出多栏账", description = "按传入条件导出多栏账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:multi-column:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportMultiColumn(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -140,14 +140,14 @@ public class FmsLedgerController {
     // ==================== 核算项目明细账 ====================
 
     @GetMapping("/auxiliary-detail/list")
-    @Operation(summary = "获得核算项目明细账")
+    @Operation(summary = "获得核算项目明细账", description = "获得核算项目明细账，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:query')")
     public CommonResult<List<FmsLedgerAuxiliaryDetailRespVO>> getAuxiliaryDetailList(@Valid FmsLedgerAuxiliaryListReqVO listReqVO) {
         return success(ledgerService.getAuxiliaryDetailList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/auxiliary-detail/export-excel")
-    @Operation(summary = "导出核算项目明细账")
+    @Operation(summary = "导出核算项目明细账", description = "按传入条件导出核算项目明细账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAuxiliaryDetail(@Valid FmsLedgerAuxiliaryListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -159,14 +159,14 @@ public class FmsLedgerController {
     // ==================== 核算项目余额表 ====================
 
     @GetMapping("/auxiliary-balance/list")
-    @Operation(summary = "获得核算项目余额表")
+    @Operation(summary = "获得核算项目余额表", description = "获得核算项目余额表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:subject-balance:query')")
     public CommonResult<List<FmsLedgerAuxiliaryBalanceRespVO>> getAuxiliaryBalanceList(@Valid FmsLedgerAuxiliaryListReqVO listReqVO) {
         return success(ledgerService.getAuxiliaryBalanceList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/auxiliary-balance/export-excel")
-    @Operation(summary = "导出核算项目余额表")
+    @Operation(summary = "导出核算项目余额表", description = "按传入条件导出核算项目余额表，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:subject-balance:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAuxiliaryBalance(@Valid FmsLedgerAuxiliaryListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -178,14 +178,14 @@ public class FmsLedgerController {
     // ==================== 数量金额明细账 ====================
 
     @GetMapping("/quantity-detail/list")
-    @Operation(summary = "获得数量金额明细账")
+    @Operation(summary = "获得数量金额明细账", description = "获得数量金额明细账，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:query')")
     public CommonResult<List<FmsLedgerQuantityDetailRespVO>> getQuantityDetailList(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getQuantityDetailList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/quantity-detail/export-excel")
-    @Operation(summary = "导出数量金额明细账")
+    @Operation(summary = "导出数量金额明细账", description = "按传入条件导出数量金额明细账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:detail:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportQuantityDetail(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {
@@ -197,14 +197,14 @@ public class FmsLedgerController {
     // ==================== 数量金额总账 ====================
 
     @GetMapping("/quantity-general/list")
-    @Operation(summary = "获得数量金额总账")
+    @Operation(summary = "获得数量金额总账", description = "获得数量金额总账，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:general:query')")
     public CommonResult<List<FmsLedgerQuantityGeneralRespVO>> getQuantityGeneralList(@Valid FmsLedgerListReqVO listReqVO) {
         return success(ledgerService.getQuantityGeneralList(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/quantity-general/export-excel")
-    @Operation(summary = "导出数量金额总账")
+    @Operation(summary = "导出数量金额总账", description = "按传入条件导出数量金额总账，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:ledger:general:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportQuantityGeneral(@Valid FmsLedgerListReqVO listReqVO, HttpServletResponse response) throws IOException {

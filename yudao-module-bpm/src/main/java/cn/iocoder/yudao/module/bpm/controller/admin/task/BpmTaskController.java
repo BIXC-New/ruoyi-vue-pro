@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 流程任务实例")
+@Tag(name = "管理后台 - 流程任务实例", description = "处理待办、已办、退回、重新提交、委派、转办、加签和抄送。")
 @RestController
 @RequestMapping("/bpm/task")
 @Validated
@@ -69,7 +69,7 @@ public class BpmTaskController {
     private DeptApi deptApi;
 
     @GetMapping("todo-page")
-    @Operation(summary = "获取 Todo 待办任务分页")
+    @Operation(summary = "获取 Todo 待办任务分页", description = "按查询条件分页返回审批任务及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('bpm:task:query')")
     public CommonResult<PageResult<BpmTaskRespVO>> getTaskTodoPage(@Valid BpmTaskPageReqVO pageVO) {
         PageResult<Task> pageResult = taskQueryService.getTaskTodoPage(getLoginUserId(), pageVO);
@@ -88,7 +88,7 @@ public class BpmTaskController {
     }
 
     @GetMapping("done-page")
-    @Operation(summary = "获取 Done 已办任务分页")
+    @Operation(summary = "获取 Done 已办任务分页", description = "按查询条件分页返回审批任务及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('bpm:task:query')")
     public CommonResult<PageResult<BpmTaskRespVO>> getTaskDonePage(@Valid BpmTaskPageReqVO pageVO) {
         PageResult<HistoricTaskInstance> pageResult = taskQueryService.getTaskDonePage(getLoginUserId(), pageVO);
@@ -159,7 +159,7 @@ public class BpmTaskController {
     }
 
     @PutMapping("/approve")
-    @Operation(summary = "通过任务")
+    @Operation(summary = "通过任务", description = "提交当前任务的审批通过结果，并按流程定义推进后续节点。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> approveTask(@Valid @RequestBody BpmTaskApproveReqVO reqVO) {
         taskUpdateService.approveTask(getLoginUserId(), reqVO);
@@ -167,7 +167,7 @@ public class BpmTaskController {
     }
 
     @PutMapping("/reject")
-    @Operation(summary = "不通过任务")
+    @Operation(summary = "不通过任务", description = "提交当前任务的拒绝结果；后续状态由已部署流程的配置决定。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> rejectTask(@Valid @RequestBody BpmTaskRejectReqVO reqVO) {
         taskUpdateService.rejectTask(getLoginUserId(), reqVO);
@@ -176,7 +176,7 @@ public class BpmTaskController {
 
     @GetMapping("/list-by-return")
     @Operation(summary = "获取所有可退回的节点", description = "用于【流程详情】的【退回】按钮")
-    @Parameter(name = "taskId", description = "当前任务ID", required = true)
+    @Parameter(name = "id", description = "当前审批任务编号，用于查询可退回节点", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<List<BpmTaskRespVO>> getTaskListByReturn(@RequestParam("id") String id) {
         List<UserTask> userTaskList = taskQueryService.getUserTaskListByReturn(id);
@@ -251,7 +251,7 @@ public class BpmTaskController {
     }
 
     @DeleteMapping("/delete-sign")
-    @Operation(summary = "减签")
+    @Operation(summary = "减签", description = "删除加签任务的指定办理人，更新当前任务的加签状态。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> deleteSignTask(@Valid @RequestBody BpmTaskSignDeleteReqVO reqVO) {
         taskUpdateService.deleteSignTask(getLoginUserId(), reqVO);
@@ -259,7 +259,7 @@ public class BpmTaskController {
     }
 
     @PutMapping("/copy")
-    @Operation(summary = "抄送任务")
+    @Operation(summary = "抄送任务", description = "向指定人员抄送任务信息，不改变当前任务办理人。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> copyTask(@Valid @RequestBody BpmTaskCopyReqVO reqVO) {
         taskUpdateService.copyTask(getLoginUserId(), reqVO);
@@ -267,15 +267,15 @@ public class BpmTaskController {
     }
 
     @PutMapping("/withdraw")
-    @Operation(summary = "撤回任务")
+    @Operation(summary = "撤回任务", description = "申请撤回已处理任务；能否撤回由任务与流程实例当前状态决定。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
-    public CommonResult<Boolean> withdrawTask(@RequestParam("taskId") String taskId) {
+    public CommonResult<Boolean> withdrawTask(@Parameter(description = "审批或处理任务编号") @RequestParam("taskId") String taskId) {
         taskUpdateService.withdrawTask(getLoginUserId(), taskId);
         return success(true);
     }
 
     @GetMapping("/list-by-parent-task-id")
-    @Operation(summary = "获得指定父级任务的子任务列表") // 目前用于，减签的时候，获得子任务列表
+    @Operation(summary = "获得指定父级任务的子任务列表", description = "用于获得指定父级任务的子任务列表；返回该操作的处理结果或业务数据。") // 目前用于，减签的时候，获得子任务列表
     @Parameter(name = "parentTaskId", description = "父级任务编号", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:task:query')")
     public CommonResult<List<BpmTaskRespVO>> getTaskListByParentTaskId(@RequestParam("parentTaskId") String parentTaskId) {

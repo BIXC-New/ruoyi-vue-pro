@@ -25,7 +25,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 限时折扣活动")
+@Tag(name = "管理后台 - 限时折扣活动", description = "供管理后台使用，涵盖限时折扣活动相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/discount-activity")
 @Validated
@@ -35,14 +35,14 @@ public class DiscountActivityController {
     private DiscountActivityService discountActivityService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建限时折扣活动")
+    @Operation(summary = "创建限时折扣活动", description = "使用提交的数据创建限时折扣活动，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:create')")
     public CommonResult<Long> createDiscountActivity(@Valid @RequestBody DiscountActivityCreateReqVO createReqVO) {
         return success(discountActivityService.createDiscountActivity(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新限时折扣活动")
+    @Operation(summary = "更新限时折扣活动", description = "对指定限时折扣活动应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:update')")
     public CommonResult<Boolean> updateDiscountActivity(@Valid @RequestBody DiscountActivityUpdateReqVO updateReqVO) {
         discountActivityService.updateDiscountActivity(updateReqVO);
@@ -50,8 +50,8 @@ public class DiscountActivityController {
     }
 
     @PutMapping("/close")
-    @Operation(summary = "关闭限时折扣活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "关闭限时折扣活动", description = "将指定限时折扣活动关闭，后续是否可展示、参与或继续执行按其状态处理。")
+    @Parameter(name = "id", description = "限时折扣活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:close')")
     public CommonResult<Boolean> closeRewardActivity(@RequestParam("id") Long id) {
         discountActivityService.closeDiscountActivity(id);
@@ -59,8 +59,8 @@ public class DiscountActivityController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除限时折扣活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除限时折扣活动", description = "删除指定限时折扣活动；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "限时折扣活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:delete')")
     public CommonResult<Boolean> deleteDiscountActivity(@RequestParam("id") Long id) {
         discountActivityService.deleteDiscountActivity(id);
@@ -68,8 +68,8 @@ public class DiscountActivityController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得限时折扣活动")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得限时折扣活动", description = "根据请求标识查询指定限时折扣活动的明细。")
+    @Parameter(name = "id", description = "限时折扣活动编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:query')")
     public CommonResult<DiscountActivityRespVO> getDiscountActivity(@RequestParam("id") Long id) {
         DiscountActivityDO discountActivity = discountActivityService.getDiscountActivity(id);
@@ -82,7 +82,7 @@ public class DiscountActivityController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得限时折扣活动分页")
+    @Operation(summary = "获得限时折扣活动分页", description = "按请求条件分页查询限时折扣活动，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:query')")
     public CommonResult<PageResult<DiscountActivityRespVO>> getDiscountActivityPage(@Valid DiscountActivityPageReqVO pageVO) {
         PageResult<DiscountActivityDO> pageResult = discountActivityService.getDiscountActivityPage(pageVO);

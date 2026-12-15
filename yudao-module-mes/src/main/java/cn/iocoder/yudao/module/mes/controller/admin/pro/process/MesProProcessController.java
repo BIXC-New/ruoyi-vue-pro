@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - MES 生产工序")
+@Tag(name = "管理后台 - MES 生产工序", description = "提供生产工序相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/process")
 @Validated
@@ -39,14 +39,14 @@ public class MesProProcessController {
     private MesProProcessService processService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产工序")
+    @Operation(summary = "创建生产工序", description = "提交工序编码、工序名称、工艺要求，创建生产工序；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:create')")
     public CommonResult<Long> createProcess(@Valid @RequestBody MesProProcessSaveReqVO createReqVO) {
         return success(processService.createProcess(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产工序")
+    @Operation(summary = "更新生产工序", description = "提交编号、工序编码、工序名称、工艺要求，更新生产工序；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:update')")
     public CommonResult<Boolean> updateProcess(@Valid @RequestBody MesProProcessSaveReqVO updateReqVO) {
         processService.updateProcess(updateReqVO);
@@ -54,7 +54,7 @@ public class MesProProcessController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产工序")
+    @Operation(summary = "删除生产工序", description = "传入编号，删除生产工序；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-process:delete')")
     public CommonResult<Boolean> deleteProcess(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class MesProProcessController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产工序")
+    @Operation(summary = "查询生产工序", description = "传入编号，查询生产工序；返回生产工序详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:query')")
     public CommonResult<MesProProcessRespVO> getProcess(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesProProcessController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产工序分页")
+    @Operation(summary = "查询生产工序分页", description = "按工序编码、工序名称、状态、创建时间等筛选条件和分页参数，查询生产工序分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:query')")
     public CommonResult<PageResult<MesProProcessRespVO>> getProcessPage(@Valid MesProProcessPageReqVO pageReqVO) {
         PageResult<MesProProcessDO> pageResult = processService.getProcessPage(pageReqVO);
@@ -80,7 +80,7 @@ public class MesProProcessController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得生产工序精简列表", description = "只包含被开启的工序，主要用于前端的下拉选项")
+    @Operation(summary = "查询生产工序精简列表", description = "只包含被开启的工序，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesProProcessRespVO>> getProcessSimpleList() {
         List<MesProProcessDO> list = processService.getProcessListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, process -> new MesProProcessRespVO()
@@ -89,7 +89,7 @@ public class MesProProcessController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产工序 Excel")
+    @Operation(summary = "导出生产工序 Excel", description = "传入工序编码、工序名称、状态、创建时间，导出生产工序 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProcessExcel(@Valid MesProProcessPageReqVO pageReqVO,

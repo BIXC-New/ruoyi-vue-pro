@@ -61,7 +61,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 月度工资表")
+@Tag(name = "管理后台 - HRM 月度工资表", description = "提供月度工资表相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/month-record")
 @Validated
@@ -84,14 +84,14 @@ public class HrmSalaryMonthRecordController {
     private DeptApi deptApi;
 
     @PostMapping("/create-next")
-    @Operation(summary = "创建下月工资表")
+    @Operation(summary = "创建下月工资表", description = "创建下月工资表；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:create')")
     public CommonResult<Long> createNextMonthRecord() {
         return success(salaryMonthRecordService.createNextMonthRecord());
     }
 
     @PostMapping("/compute")
-    @Operation(summary = "核算工资表")
+    @Operation(summary = "按工资表计算月度工资", description = "传入工资表编号，按该表对应的薪资设置和人员数据核算，返回核算操作结果；与工资条发放分开。")
     @Parameter(name = "id", description = "工资表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:compute')")
     public CommonResult<Boolean> computeMonthRecord(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @PostMapping(value = "/compute-import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "带导入文件核算工资表")
+    @Operation(summary = "带导入文件核算工资表", description = "提交Excel 文件、编号、参数 syncInsuranceData、参数 syncAttendanceData、参数 attendanceFile、参数 additionalDeductionFile、参数 cumulativeTaxFile，带导入文件核算工资表；返回操作结果。")
     @Parameters({
             @Parameter(name = "id", description = "工资表编号", required = true, example = "1024"),
             @Parameter(name = "syncInsuranceData", description = "是否同步社保数据", example = "true"),
@@ -127,7 +127,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/get-attendance-import-template")
-    @Operation(summary = "获得工资表考勤导入模板")
+    @Operation(summary = "查询工资表考勤导入模板", description = "传入参数 monthRecordId，查询工资表考勤导入模板；响应为下载文件。")
     @Parameter(name = "monthRecordId", description = "月度工资表编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:compute')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -169,7 +169,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/get-cumulative-tax-import-template")
-    @Operation(summary = "获得工资表上月个税累计导入模板")
+    @Operation(summary = "查询工资表上月个税累计导入模板", description = "传入参数 monthRecordId，查询工资表上月个税累计导入模板；响应为下载文件。")
     @Parameter(name = "monthRecordId", description = "月度工资表编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:compute')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -185,7 +185,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/get-additional-deduction-import-template")
-    @Operation(summary = "获得工资表专项附加扣除导入模板")
+    @Operation(summary = "查询工资表专项附加扣除导入模板", description = "传入参数 monthRecordId，查询工资表专项附加扣除导入模板；响应为下载文件。")
     @Parameter(name = "monthRecordId", description = "月度工资表编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:compute')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -200,7 +200,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除月度工资表")
+    @Operation(summary = "删除月度工资表", description = "传入编号，删除月度工资表；返回操作结果。")
     @Parameter(name = "id", description = "工资表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:delete')")
     public CommonResult<Boolean> deleteMonthRecord(@RequestParam("id") Long id) {
@@ -209,7 +209,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得月度工资表")
+    @Operation(summary = "查询月度工资表", description = "传入编号，查询月度工资表；返回月度工资表详情。")
     @Parameter(name = "id", description = "月度工资表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:query')")
     public CommonResult<HrmSalaryMonthRecordRespVO> getMonthRecord(@RequestParam("id") Long id) {
@@ -218,7 +218,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得月度工资表分页")
+    @Operation(summary = "查询月度工资表分页", description = "按年份、月份、核算状态等筛选条件和分页参数，查询月度工资表分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:query')")
     public CommonResult<PageResult<HrmSalaryMonthRecordRespVO>> getMonthRecordPage(
             @Valid HrmSalaryMonthRecordPageReqVO reqVO) {
@@ -227,7 +227,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/last")
-    @Operation(summary = "获得最近月度工资表")
+    @Operation(summary = "查询最近月度工资表", description = "查询最近月度工资表；返回最近月度工资表。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:query')")
     public CommonResult<HrmSalaryMonthRecordRespVO> getLastMonthRecord() {
         HrmSalaryMonthRecordDO monthRecord = salaryMonthRecordService.getLastMonthRecord();
@@ -235,7 +235,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/payroll-readiness")
-    @Operation(summary = "获得工资核算准备情况")
+    @Operation(summary = "查询工资核算准备情况", description = "传入参数 monthRecordId，查询工资核算准备情况；返回工资核算准备情况。")
     @Parameter(name = "monthRecordId", description = "月度工资表编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:query')")
     public CommonResult<HrmSalaryPayrollReadinessRespVO> getPayrollReadiness(
@@ -251,7 +251,7 @@ public class HrmSalaryMonthRecordController {
     }
 
     @GetMapping("/option-summary")
-    @Operation(summary = "获得工资项汇总")
+    @Operation(summary = "查询工资项汇总", description = "传入工资表编号、员工编号、员工姓名、工号，查询工资项汇总；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:month-record:query')")
     public CommonResult<List<HrmSalaryOptionValueVO>> getMonthOptionSummary(
             @Valid HrmSalaryMonthEmployeeRecordListReqVO reqVO) {

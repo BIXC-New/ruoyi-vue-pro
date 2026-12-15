@@ -35,7 +35,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - AI1 知识库")
+@Tag(name = "管理后台 - AI1 知识库", description = "管理智能体知识库及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/knowledge")
 @Validated
@@ -51,14 +51,14 @@ public class Ai1KnowledgeBaseController {
     private Ai1ModelService modelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建知识库")
+    @Operation(summary = "创建知识库", description = "根据提交的内容新建智能体知识库，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge:create')")
     public CommonResult<Long> createKnowledgeBase(@Valid @RequestBody Ai1KnowledgeBaseSaveReqVO createReqVO) {
         return success(knowledgeBaseService.createKnowledgeBase(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新知识库")
+    @Operation(summary = "更新知识库", description = "根据提交的内容更新智能体知识库的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge:update')")
     public CommonResult<Boolean> updateKnowledgeBase(@Valid @RequestBody Ai1KnowledgeBaseSaveReqVO updateReqVO) {
         knowledgeBaseService.updateKnowledgeBase(updateReqVO);
@@ -84,7 +84,7 @@ public class Ai1KnowledgeBaseController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得知识库")
+    @Operation(summary = "获得知识库", description = "根据记录编号读取智能体知识库详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge:query')")
     public CommonResult<Ai1KnowledgeBaseRespVO> getKnowledgeBase(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class Ai1KnowledgeBaseController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得知识库分页")
+    @Operation(summary = "获得知识库分页", description = "按查询条件分页返回智能体知识库及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge:query')")
     public CommonResult<PageResult<Ai1KnowledgeBaseRespVO>> getKnowledgeBasePage(@Valid Ai1KnowledgeBasePageReqVO pageReqVO) {
         PageResult<Ai1KnowledgeBaseDO> pageResult = knowledgeBaseService.getKnowledgeBasePage(pageReqVO);
@@ -109,7 +109,7 @@ public class Ai1KnowledgeBaseController {
     }
 
     @GetMapping("/search")
-    @Operation(summary = "知识库检索测试")
+    @Operation(summary = "知识库检索测试", description = "在指定知识库内以查询文本执行语义检索，可限制返回片段数量。")
     @Parameter(name = "id", description = "知识库编号", required = true, example = "1024")
     @Parameter(name = "query", description = "查询文本", required = true, example = "三体舰队")
     @Parameter(name = "topK", description = "检索数量，为空时使用知识库配置", example = "5")

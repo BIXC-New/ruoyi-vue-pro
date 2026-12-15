@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 公众号统计")
+@Tag(name = "管理后台 - 公众号统计", description = "查询公众号粉丝、消息和接口请求统计。")
 @RestController
 @RequestMapping("/mp/statistics")
 @Validated
@@ -31,7 +31,7 @@ public class MpStatisticsController {
     private MpStatisticsService mpStatisticsService;
 
     @GetMapping("/user-summary")
-    @Operation(summary = "获得粉丝增减数据")
+    @Operation(summary = "获得粉丝增减数据", description = "按请求范围汇总业务数据，供运营看板使用。")
     @PreAuthorize("@ss.hasPermission('mp:statistics:query')")
     public CommonResult<List<MpStatisticsUserSummaryRespVO>> getUserSummary(MpStatisticsGetReqVO getReqVO) {
         List<WxDataCubeUserSummary> list = mpStatisticsService.getUserSummary(
@@ -40,7 +40,7 @@ public class MpStatisticsController {
     }
 
     @GetMapping("/user-cumulate")
-    @Operation(summary = "获得粉丝累计数据")
+    @Operation(summary = "获得粉丝累计数据", description = "按请求范围汇总业务数据，供运营看板使用。")
     @PreAuthorize("@ss.hasPermission('mp:statistics:query')")
     public CommonResult<List<MpStatisticsUserCumulateRespVO>> getUserCumulate(MpStatisticsGetReqVO getReqVO) {
         List<WxDataCubeUserCumulate> list = mpStatisticsService.getUserCumulate(
@@ -49,7 +49,7 @@ public class MpStatisticsController {
     }
 
     @GetMapping("/upstream-message")
-    @Operation(summary = "获取消息发送概况数据")
+    @Operation(summary = "获取消息发送概况数据", description = "按请求范围汇总业务数据，供运营看板使用。")
     @PreAuthorize("@ss.hasPermission('mp:statistics:query')")
     public CommonResult<List<MpStatisticsUpstreamMessageRespVO>> getUpstreamMessage(MpStatisticsGetReqVO getReqVO) {
         List<WxDataCubeMsgResult> list = mpStatisticsService.getUpstreamMessage(
@@ -58,7 +58,7 @@ public class MpStatisticsController {
     }
 
     @GetMapping("/interface-summary")
-    @Operation(summary = "获取消息发送概况数据")
+    @Operation(summary = "查询公众号接口调用统计", description = "按请求范围汇总业务数据，供运营看板使用。")
     @PreAuthorize("@ss.hasPermission('mp:statistics:query')")
     public CommonResult<List<MpStatisticsInterfaceSummaryRespVO>> getInterfaceSummary(MpStatisticsGetReqVO getReqVO) {
         List<WxDataCubeInterfaceResult> list = mpStatisticsService.getInterfaceSummary(

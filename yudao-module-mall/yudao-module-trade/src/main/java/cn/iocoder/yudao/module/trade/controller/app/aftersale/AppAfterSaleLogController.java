@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "用户 App - 售后日志")
+@Tag(name = "用户 App - 售后日志", description = "供商城买家使用，涵盖售后日志相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/trade/after-sale-log")
 @Validated
@@ -41,7 +41,7 @@ public class AppAfterSaleLogController {
     private AfterSaleLogService afterSaleLogService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得售后日志列表")
+    @Operation(summary = "获得售后日志列表", description = "查询售后日志列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "afterSaleId", description = "售后编号", required = true, example = "1")
     public CommonResult<List<AppAfterSaleLogRespVO>> getAfterSaleLogList(
             @RequestParam("afterSaleId") Long afterSaleId) {

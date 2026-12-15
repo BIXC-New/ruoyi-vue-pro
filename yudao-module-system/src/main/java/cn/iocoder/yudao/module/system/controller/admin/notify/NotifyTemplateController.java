@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 站内信模版")
+@Tag(name = "管理后台 - 站内信模版", description = "维护全局站内信模板，以及各租户自己的接收角色与发信操作。")
 @RestController
 @RequestMapping("/system/notify-template")
 @Validated
@@ -47,21 +47,21 @@ public class NotifyTemplateController {
     private NotifyRecipientRoleService notifyRecipientRoleService;
 
     @GetMapping("/recipient-roles")
-    @Operation(summary = "查询当前租户模板接收角色")
+    @Operation(summary = "查询当前租户模板接收角色", description = "查询当前租户为该模板配置的接收角色，不返回其他租户配置。")
     @PreAuthorize("@ss.hasAnyPermissions('system:notify-template:update', 'system:notify-template:send-notify')")
-    public CommonResult<List<Long>> getRecipientRoles(@RequestParam("id") @Positive Long id) {
+    public CommonResult<List<Long>> getRecipientRoles(@Parameter(description = "站内信模版记录的编号。") @RequestParam("id") @Positive Long id) {
         return success(notifyRecipientRoleService.getRoleIds(id));
     }
 
     @GetMapping("/recipient-role-options")
-    @Operation(summary = "列出当前租户可用接收角色")
+    @Operation(summary = "列出当前租户可用接收角色", description = "返回可用于消息接收配置的当前租户角色列表。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:update')")
     public CommonResult<List<NotifyRecipientRoleService.RoleOption>> getRecipientRoleOptions() {
         return success(notifyRecipientRoleService.getRoleOptions());
     }
 
     @PutMapping("/recipient-roles")
-    @Operation(summary = "设置当前租户模板接收角色")
+    @Operation(summary = "设置当前租户模板接收角色", description = "保存当前租户为该模板配置的接收角色，不修改全局模板正文。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:update')")
     public CommonResult<Boolean> updateRecipientRoles(@Valid @RequestBody RecipientRoleUpdate req) {
         notifyRecipientRoleService.updateRoleIds(req.id(), req.roleIds());
@@ -69,7 +69,7 @@ public class NotifyTemplateController {
     }
 
     @PostMapping("/send-to-roles")
-    @Operation(summary = "向模板配置的角色发送站内信")
+    @Operation(summary = "向模板配置的角色发送站内信", description = "按当前租户配置的接收角色发送站内信，同一角色配置不影响其他租户。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:send-notify')")
     public CommonResult<Integer> sendToRoles(@Valid @RequestBody SendToRoles req) {
         return success(notifySendService.sendToConfiguredRoles(req.id(), req.templateParams()));
@@ -80,14 +80,14 @@ public class NotifyTemplateController {
     public record SendToRoles(@NotNull @Positive Long id, Map<String, Object> templateParams) {}
 
     @PostMapping("/create")
-    @Operation(summary = "创建站内信模版")
+    @Operation(summary = "创建站内信模版", description = "保存请求中的站内信模版配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:create')")
     public CommonResult<Long> createNotifyTemplate(@Valid @RequestBody NotifyTemplateSaveReqVO createReqVO) {
         return success(notifyTemplateService.createNotifyTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新站内信模版")
+    @Operation(summary = "更新站内信模版", description = "按请求更新目标站内信模版的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:update')")
     public CommonResult<Boolean> updateNotifyTemplate(@Valid @RequestBody NotifyTemplateSaveReqVO updateReqVO) {
         notifyTemplateService.updateNotifyTemplate(updateReqVO);
@@ -95,7 +95,7 @@ public class NotifyTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除站内信模版")
+    @Operation(summary = "删除站内信模版", description = "按请求中的编号或清理条件删除站内信模版记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplate(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class NotifyTemplateController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除站内信模版")
+    @Operation(summary = "批量删除站内信模版", description = "按请求中的编号或清理条件删除站内信模版记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplateList(@RequestParam("ids") List<Long> ids) {
@@ -113,7 +113,7 @@ public class NotifyTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得站内信模版")
+    @Operation(summary = "获得站内信模版", description = "根据请求条件读取站内信模版；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<NotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
@@ -122,7 +122,7 @@ public class NotifyTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得站内信模版分页")
+    @Operation(summary = "获得站内信模版分页", description = "按请求条件分页查询站内信模版，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<PageResult<NotifyTemplateRespVO>> getNotifyTemplatePage(@Valid NotifyTemplatePageReqVO pageVO) {
         PageResult<NotifyTemplateDO> pageResult = notifyTemplateService.getNotifyTemplatePage(pageVO);
@@ -138,7 +138,7 @@ public class NotifyTemplateController {
     }
 
     @PostMapping("/send-notify")
-    @Operation(summary = "发送站内信")
+    @Operation(summary = "发送站内信", description = "使用指定站内信模板向指定接收人发信；模板参数须符合定义。")
     @PreAuthorize("@ss.hasPermission('system:notify-template:send-notify')")
     public CommonResult<Long> sendNotify(@Valid @RequestBody NotifyTemplateSendReqVO sendReqVO) {
         if (UserTypeEnum.MEMBER.getValue().equals(sendReqVO.getUserType())) {

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "管理后台 - 验证码")
+@Tag(name = "管理后台 - 验证码", description = "旧的人机验证码交互，供支持该验证码格式的非登录操作使用。")
 @RestController("adminCaptchaController")
 @RequestMapping("/system/captcha")
 public class CaptchaController {
@@ -25,7 +25,7 @@ public class CaptchaController {
     private CaptchaService captchaService;
 
     @PostMapping({"/get"})
-    @Operation(summary = "获得验证码")
+    @Operation(summary = "获得验证码", description = "根据请求条件读取验证码；未命中时按现有查询规则返回。")
     @PermitAll
     @TenantIgnore
     public ResponseModel get(@RequestBody CaptchaVO data, HttpServletRequest request) {
@@ -35,7 +35,7 @@ public class CaptchaController {
     }
 
     @PostMapping("/check")
-    @Operation(summary = "校验验证码")
+    @Operation(summary = "校验验证码", description = "处理验证码的“校验验证码”请求，按当前业务规则返回处理结果。")
     @PermitAll
     @TenantIgnore
     public ResponseModel check(@RequestBody CaptchaVO data, HttpServletRequest request) {

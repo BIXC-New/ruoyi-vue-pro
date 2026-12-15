@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "用户 App - 优惠劵模板")
+@Tag(name = "用户 App - 优惠劵模板", description = "供商城买家使用，涵盖优惠劵模板相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/coupon-template")
 @Validated
@@ -46,7 +46,7 @@ public class AppCouponTemplateController {
     private ProductSpuApi productSpuApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得优惠劵模版")
+    @Operation(summary = "获得优惠劵模版", description = "根据请求标识查询指定优惠劵模板的明细。")
     @Parameter(name = "id", description = "优惠券模板编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppCouponTemplateRespVO> getCouponTemplate(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class AppCouponTemplateController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得优惠劵模版列表")
+    @Operation(summary = "获得优惠劵模版列表", description = "查询优惠劵模板列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameters({
             @Parameter(name = "spuId", description = "商品 SPU 编号"), // 目前主要给商品详情使用
             @Parameter(name = "productScope", description = "使用类型"),
@@ -87,7 +87,7 @@ public class AppCouponTemplateController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得优惠劵模版列表")
+    @Operation(summary = "获得优惠劵模版列表", description = "查询优惠劵模板列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "优惠券模板编号列表")
     @PermitAll
     public CommonResult<List<AppCouponTemplateRespVO>> getCouponTemplateList(
@@ -102,7 +102,7 @@ public class AppCouponTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得优惠劵模版分页")
+    @Operation(summary = "获得优惠劵模版分页", description = "按请求条件分页查询优惠劵模板，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppCouponTemplateRespVO>> getCouponTemplatePage(AppCouponTemplatePageReqVO pageReqVO) {
         // 1.1 处理查询条件：商品范围编号

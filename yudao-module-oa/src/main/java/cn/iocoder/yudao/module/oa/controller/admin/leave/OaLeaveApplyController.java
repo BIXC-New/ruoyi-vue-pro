@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 请假申请")
+@Tag(name = "管理后台 - 请假申请", description = "管理请假申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/leave-apply")
 @Validated
@@ -44,14 +44,14 @@ public class OaLeaveApplyController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建请假申请草稿")
+    @Operation(summary = "创建请假申请草稿", description = "根据提交的内容新建请假申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:leave-apply:create')")
     public CommonResult<Long> createLeaveApply(@Valid @RequestBody OaLeaveApplySaveReqVO createReqVO) {
         return success(leaveApplyService.createLeaveApply(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新请假申请草稿")
+    @Operation(summary = "更新请假申请草稿", description = "根据提交的内容更新请假申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:leave-apply:create')")
     public CommonResult<Boolean> updateLeaveApply(@Valid @RequestBody OaLeaveApplySaveReqVO saveReqVO) {
         leaveApplyService.updateLeaveApply(saveReqVO, getLoginUserId());
@@ -59,7 +59,7 @@ public class OaLeaveApplyController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交请假申请")
+    @Operation(summary = "提交请假申请", description = "提交请假申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:leave-apply:create')")
     public CommonResult<Boolean> submitLeaveApply(@Valid @RequestBody OaLeaveApplySubmitReqVO submitReqVO) {
         leaveApplyService.submitLeaveApply(submitReqVO, getLoginUserId());
@@ -67,7 +67,7 @@ public class OaLeaveApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人请假申请分页")
+    @Operation(summary = "获得本人请假申请分页", description = "按查询条件分页返回请假申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:leave-apply:query')")
     public CommonResult<PageResult<OaLeaveApplyRespVO>> getLeaveApplyPage(@Valid OaLeaveApplyPageReqVO pageReqVO) {
         PageResult<OaLeaveApplyDO> page = leaveApplyService.getLeaveApplyPage(getLoginUserId(), pageReqVO);
@@ -75,7 +75,7 @@ public class OaLeaveApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得请假申请详情")
+    @Operation(summary = "获得请假申请详情", description = "根据记录编号读取请假申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:leave-apply:query')")
     public CommonResult<OaLeaveApplyRespVO> getLeaveApply(@RequestParam("id") Long id) {

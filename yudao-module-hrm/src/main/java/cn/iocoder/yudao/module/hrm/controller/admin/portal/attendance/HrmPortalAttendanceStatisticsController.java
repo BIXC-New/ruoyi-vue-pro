@@ -25,7 +25,7 @@ import java.time.YearMonth;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端考勤统计")
+@Tag(name = "管理后台 - HRM 员工端考勤统计", description = "提供员工端考勤统计相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/attendance/statistics")
 @Validated
@@ -37,7 +37,7 @@ public class HrmPortalAttendanceStatisticsController {
     private HrmAttendanceStatisticsService attendanceStatisticsService;
 
     @GetMapping("/month-detail")
-    @Operation(summary = "获得我的月度考勤详情")
+    @Operation(summary = "查询我的月度考勤详情", description = "传入年份、月份，查询我的月度考勤详情；返回处理结果。")
     @Parameters({
             @Parameter(name = "year", description = "年份", example = "2026"),
             @Parameter(name = "month", description = "月份", example = "8")
@@ -54,7 +54,7 @@ public class HrmPortalAttendanceStatisticsController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出我的月度考勤日报")
+    @Operation(summary = "导出我的月度考勤日报", description = "传入年份、月份，导出我的月度考勤日报；响应为下载文件。")
     @Parameters({
             @Parameter(name = "year", description = "年份", required = true, example = "2026"),
             @Parameter(name = "month", description = "月份", required = true, example = "8")

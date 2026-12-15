@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - IM 好友申请")
+@Tag(name = "管理后台 - IM 好友申请", description = "发起和处理与本人有关的好友申请。")
 @RestController
 @RequestMapping("/im/friend-request")
 @Validated
@@ -53,14 +53,14 @@ public class ImFriendRequestController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/apply")
-    @Operation(summary = "发起好友申请")
+    @Operation(summary = "发起好友申请", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Long> applyFriend(@Valid @RequestBody ImFriendRequestApplyReqVO reqVO) {
         ImFriendRequestDO request = friendRequestService.applyFriend(getLoginUserId(), reqVO);
         return success(request != null ? request.getId() : null);
     }
 
     @PutMapping("/agree")
-    @Operation(summary = "同意好友申请")
+    @Operation(summary = "同意好友申请", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     public CommonResult<Boolean> agreeFriendRequest(
             @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id) {
@@ -69,17 +69,17 @@ public class ImFriendRequestController {
     }
 
     @PutMapping("/refuse")
-    @Operation(summary = "拒绝好友申请")
+    @Operation(summary = "拒绝好友申请", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> refuseFriendRequest(
-            @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id,
-            @RequestParam(value = "handleContent", required = false)
+            @Parameter(description = "目标记录编号") @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id,
+            @Parameter(description = "管理操作的处理说明") @RequestParam(value = "handleContent", required = false)
             @Size(max = 255, message = "处理理由最多 255 个字符") String handleContent) {
         friendRequestService.refuseFriendRequest(getLoginUserId(), id, handleContent);
         return success(true);
     }
 
     @GetMapping("/list")
-    @Operation(summary = "查询「我相关」的好友申请列表（游标分页：传 maxId 加载更多）")
+    @Operation(summary = "查询「我相关」的好友申请列表（游标分页：传 maxId 加载更多）", description = "根据筛选条件分页返回记录及总数。")
     @Parameters({
             @Parameter(name = "maxId", description = "当前列表最旧记录的 id；首页不传"),
             @Parameter(name = "limit", description = "单次拉取条数", required = true)
@@ -92,7 +92,7 @@ public class ImFriendRequestController {
     }
 
     @GetMapping("/pull")
-    @Operation(summary = "增量拉取「我相关」的好友申请（重连 / 离线补偿）")
+    @Operation(summary = "增量拉取「我相关」的好友申请（重连 / 离线补偿）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameters({
             @Parameter(name = "lastUpdateTime", description = "上次拉取到的最新更新时间（毫秒时间戳）；首次拉取不传"),
             @Parameter(name = "lastId", description = "上次拉取到的最后一条记录 id；首次拉取不传"),
@@ -107,7 +107,7 @@ public class ImFriendRequestController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "按 id 单查「我相关」的申请记录（带越权过滤；WebSocket 通知到达后用）")
+    @Operation(summary = "按 id 单查「我相关」的申请记录（带越权过滤；WebSocket 通知到达后用）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "申请记录编号", required = true)
     public CommonResult<ImFriendRequestRespVO> getMyFriendRequest(@RequestParam("id") Long id) {
         ImFriendRequestDO request = friendRequestService.getFriendRequest(id);

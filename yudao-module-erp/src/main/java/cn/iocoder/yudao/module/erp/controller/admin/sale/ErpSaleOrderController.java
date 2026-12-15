@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 销售订单")
+@Tag(name = "管理后台 - ERP 销售订单", description = "进销存模块中负责销售订单相关请求，例如更新销售订单的状态、获得销售订单分页、导出销售订单 Excel。")
 @RestController
 @RequestMapping("/erp/sale-order")
 @Validated
@@ -60,14 +60,14 @@ public class ErpSaleOrderController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售订单")
+    @Operation(summary = "创建销售订单", description = "使用请求体中的字段创建销售订单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:create')")
     public CommonResult<Long> createSaleOrder(@Valid @RequestBody ErpSaleOrderSaveReqVO createReqVO) {
         return success(saleOrderService.createSaleOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新销售订单")
+    @Operation(summary = "更新销售订单", description = "使用请求提交的值更新销售订单。")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:update')")
     public CommonResult<Boolean> updateSaleOrder(@Valid @RequestBody ErpSaleOrderSaveReqVO updateReqVO) {
         saleOrderService.updateSaleOrder(updateReqVO);
@@ -75,16 +75,16 @@ public class ErpSaleOrderController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新销售订单的状态")
+    @Operation(summary = "更新销售订单的状态", description = "使用请求提交的值更新销售订单的状态。")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:update-status')")
-    public CommonResult<Boolean> updateSaleOrderStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updateSaleOrderStatus(@Parameter(description = "销售订单编号", required = true) @RequestParam("id") Long id,
+                                                      @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         saleOrderService.updateSaleOrderStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除销售订单")
+    @Operation(summary = "删除销售订单", description = "按请求指定的编号删除销售订单。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:sale-order:delete')")
     public CommonResult<Boolean> deleteSaleOrder(@RequestParam("ids") List<Long> ids) {
@@ -93,7 +93,7 @@ public class ErpSaleOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售订单")
+    @Operation(summary = "获得销售订单", description = "按销售订单编号读取销售订单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:query')")
     public CommonResult<ErpSaleOrderRespVO> getSaleOrder(@RequestParam("id") Long id) {
@@ -114,7 +114,7 @@ public class ErpSaleOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得销售订单分页")
+    @Operation(summary = "获得销售订单分页", description = "获得销售订单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:query')")
     public CommonResult<PageResult<ErpSaleOrderRespVO>> getSaleOrderPage(@Valid ErpSaleOrderPageReqVO pageReqVO) {
         PageResult<ErpSaleOrderDO> pageResult = saleOrderService.getSaleOrderPage(pageReqVO);
@@ -122,7 +122,7 @@ public class ErpSaleOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出销售订单 Excel")
+    @Operation(summary = "导出销售订单 Excel", description = "按传入条件导出销售订单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:sale-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSaleOrderExcel(@Valid ErpSaleOrderPageReqVO pageReqVO,

@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 
 @RestController
 @RequestMapping("/promotion/banner")
-@Tag(name = "用户 APP - 首页 Banner")
+@Tag(name = "商城首页轮播图", description = "按展示位置提供商城轮播图，并记录轮播图点击量。")
 @Validated
 public class AppBannerController {
 
@@ -30,8 +30,8 @@ public class AppBannerController {
     private BannerService bannerService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得 banner 列表")
-    @Parameter(name = "position", description = "Banner position", example = "1")
+    @Operation(summary = "查询指定位置的轮播图", description = "按轮播图展示位置查询列表，并按当前商城语言返回可用的标题和图片。")
+    @Parameter(name = "position", description = "轮播图在商城页面的展示位置编号", example = "1")
     @PermitAll
     public CommonResult<List<AppBannerRespVO>> getBannerList(@RequestParam("position") Integer position) {
         List<BannerDO> bannerList = bannerService.getBannerListByPosition(position);
@@ -46,7 +46,7 @@ public class AppBannerController {
     }
 
     @PutMapping("/add-browse-count")
-    @Operation(summary = "增加 Banner 点击量")
+    @Operation(summary = "增加 Banner 点击量", description = "记录本次点击，用于展示运营统计，不修改推荐位设置。")
     @Parameter(name = "id", description = "Banner 编号", example = "1024")
     @PermitAll
     public CommonResult<Boolean> addBrowseCount(@RequestParam("id") Long id) {

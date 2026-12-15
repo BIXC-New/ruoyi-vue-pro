@@ -25,7 +25,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "用户 APP - 商品分类")
+@Tag(name = "用户 APP - 商品分类", description = "供商城买家使用，涵盖商品分类相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/product/category")
 @Validated
@@ -35,7 +35,7 @@ public class AppCategoryController {
     private ProductCategoryService categoryService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得商品分类列表")
+    @Operation(summary = "获得商品分类列表", description = "查询商品分类列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PermitAll
     public CommonResult<List<AppCategoryRespVO>> getProductCategoryList() {
         List<ProductCategoryDO> list = categoryService.getEnableCategoryList();
@@ -44,7 +44,7 @@ public class AppCategoryController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得商品分类列表，指定编号")
+    @Operation(summary = "获得商品分类列表，指定编号", description = "查询商品分类列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "商品分类编号数组", required = true)
     @PermitAll
     public CommonResult<List<AppCategoryRespVO>> getProductCategoryList(@RequestParam("ids") List<Long> ids) {

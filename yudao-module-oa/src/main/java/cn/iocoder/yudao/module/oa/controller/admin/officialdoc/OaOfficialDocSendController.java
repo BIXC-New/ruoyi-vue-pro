@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 公文发文")
+@Tag(name = "管理后台 - 公文发文", description = "管理公文发文及相关业务操作。")
 @RestController
 @RequestMapping("/oa/officialdoc-send")
 @Validated
@@ -48,14 +48,14 @@ public class OaOfficialDocSendController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建公文发文")
+    @Operation(summary = "创建公文发文", description = "根据提交的内容新建公文发文，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:create')")
     public CommonResult<Long> createOfficialDocSend(@Valid @RequestBody OaOfficialDocSendSaveReqVO reqVO) {
         return success(officialDocSendService.createOfficialDocSend(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新公文发文")
+    @Operation(summary = "更新公文发文", description = "根据提交的内容更新公文发文的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:update')")
     public CommonResult<Boolean> updateOfficialDocSend(@Valid @RequestBody OaOfficialDocSendSaveReqVO reqVO) {
         officialDocSendService.updateOfficialDocSend(reqVO, getLoginUserId());
@@ -63,7 +63,7 @@ public class OaOfficialDocSendController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除公文发文")
+    @Operation(summary = "删除公文发文", description = "按请求指定的记录删除公文发文，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "发文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:delete')")
     public CommonResult<Boolean> deleteOfficialDocSend(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class OaOfficialDocSendController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交公文发文审批")
+    @Operation(summary = "提交公文发文审批", description = "提交公文发文供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "发文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:update')")
     public CommonResult<Boolean> submitOfficialDocSend(@RequestParam("id") Long id) {
@@ -81,7 +81,7 @@ public class OaOfficialDocSendController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤销公文发文审批")
+    @Operation(summary = "撤销公文发文审批", description = "申请取消指定公文发文，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "发文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:update')")
     public CommonResult<Boolean> cancelOfficialDocSend(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class OaOfficialDocSendController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得公文发文分页列表")
+    @Operation(summary = "获得公文发文分页列表", description = "按查询条件分页返回公文发文及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-send:query')")
     public CommonResult<PageResult<OaOfficialDocSendRespVO>> getOfficialDocSendPage(
             @Valid OaOfficialDocSendPageReqVO pageReqVO) {
@@ -99,7 +99,7 @@ public class OaOfficialDocSendController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得公文发文详情")
+    @Operation(summary = "获得公文发文详情", description = "根据记录编号读取公文发文详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "发文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasAnyPermissions('oa:officialdoc-send:query', 'oa:officialdoc-receive:query')")
     public CommonResult<OaOfficialDocSendRespVO> getOfficialDocSend(@RequestParam("id") Long id) {

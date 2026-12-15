@@ -44,7 +44,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 批次管理")
+@Tag(name = "管理后台 - MES 批次管理", description = "提供批次管理相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/batch")
 @Validated
@@ -70,7 +70,7 @@ public class MesWmBatchController {
     private MesTmToolService toolService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得批次详情")
+    @Operation(summary = "查询批次详情", description = "传入编号，查询批次详情；返回处理结果。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-batch:query')")
     public CommonResult<MesWmBatchRespVO> getBatch(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesWmBatchController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得批次分页")
+    @Operation(summary = "查询批次分页", description = "按批次编码、物料编号、供应商编号、客户编号等筛选条件和分页参数，查询批次分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-batch:query')")
     public CommonResult<PageResult<MesWmBatchRespVO>> getBatchPage(@Valid MesWmBatchPageReqVO pageReqVO) {
         PageResult<MesWmBatchDO> pageResult = batchService.getBatchPage(pageReqVO);
@@ -87,7 +87,7 @@ public class MesWmBatchController {
     }
 
     @GetMapping("/forward-list")
-    @Operation(summary = "批次向前追溯")
+    @Operation(summary = "批次向前追溯", description = "传入参数 code，批次向前追溯；返回符合条件的列表。")
     @Parameter(name = "code", description = "批次编码", required = true, example = "BATCH20250314001")
     @PreAuthorize("@ss.hasPermission('mes:wm-batch:query')")
     public CommonResult<List<MesWmBatchRespVO>> getForwardList(@RequestParam("code") @Valid String code) {
@@ -96,7 +96,7 @@ public class MesWmBatchController {
     }
 
     @GetMapping("/backward-list")
-    @Operation(summary = "批次向后追溯")
+    @Operation(summary = "批次向后追溯", description = "传入参数 code，批次向后追溯；返回符合条件的列表。")
     @Parameter(name = "code", description = "批次编码", required = true, example = "BATCH20250314001")
     @PreAuthorize("@ss.hasPermission('mes:wm-batch:query')")
     public CommonResult<List<MesWmBatchRespVO>> getBackwardList(@RequestParam("code") @Valid String code) {

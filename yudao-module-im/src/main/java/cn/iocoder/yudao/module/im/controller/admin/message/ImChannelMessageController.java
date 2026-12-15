@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - IM 频道消息")
+@Tag(name = "用户 APP - IM 频道消息", description = "同步频道消息及读状态。")
 @RestController
 @RequestMapping("/im/channel/message")
 @Validated
@@ -39,10 +39,10 @@ public class ImChannelMessageController {
     private ImChannelMessageService channelMessageService;
 
     @GetMapping("/pull")
-    @Operation(summary = "拉取频道消息（离线增量）；按 minId 游标分页")
+    @Operation(summary = "拉取频道消息（离线增量）；按 minId 游标分页", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     public CommonResult<List<ImChannelMessagePullRespVO>> pullChannelMessageList(
-            @RequestParam(value = "minId", defaultValue = "0") @PositiveOrZero(message = "minId 不能小于 0") Long minId,
-            @RequestParam(value = "size", defaultValue = "100")
+            @Parameter(description = "增量拉取的消息或记录起始游标") @RequestParam(value = "minId", defaultValue = "0") @PositiveOrZero(message = "minId 不能小于 0") Long minId,
+            @Parameter(description = "本次最多返回的记录数") @RequestParam(value = "size", defaultValue = "100")
             @Min(value = 1, message = "size 必须大于 0")
             @Max(value = 200, message = "size 一次最多 200 条") Integer size) {
         // 1. 拉取消息列表
@@ -63,7 +63,7 @@ public class ImChannelMessageController {
     }
 
     @PutMapping("/read")
-    @Operation(summary = "标记频道消息已读")
+    @Operation(summary = "标记频道消息已读", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "channelId", description = "频道编号", required = true, example = "1")
     @Parameter(name = "messageId", description = "已读到的消息编号", required = true, example = "100")
     public CommonResult<Boolean> readChannelMessages(@RequestParam("channelId") Long channelId,

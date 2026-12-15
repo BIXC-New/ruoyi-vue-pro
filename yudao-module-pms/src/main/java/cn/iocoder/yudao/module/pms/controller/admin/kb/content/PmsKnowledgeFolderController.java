@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文件夹")
+@Tag(name = "管理后台 - PMS 知识库文件夹", description = "项目与知识协作模块中负责知识库文件夹相关请求，例如将文件夹移入回收站。")
 @RestController
 @RequestMapping("/pms/kb/folder")
 @Validated
@@ -62,14 +62,14 @@ public class PmsKnowledgeFolderController {
     private PmsKnowledgeViewRecordService viewRecordService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文件夹")
+    @Operation(summary = "创建文件夹", description = "使用请求体中的字段创建文件夹，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Long> createFolder(@Valid @RequestBody PmsKnowledgeFolderSaveReqVO saveReqVO) {
         return success(folderService.createFolder(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新文件夹")
+    @Operation(summary = "更新文件夹", description = "使用请求提交的值更新文件夹。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateFolder(@Valid @RequestBody PmsKnowledgeFolderSaveReqVO saveReqVO) {
         folderService.updateFolder(saveReqVO, getLoginUserId());
@@ -77,7 +77,7 @@ public class PmsKnowledgeFolderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "将文件夹移入回收站")
+    @Operation(summary = "将文件夹移入回收站", description = "按请求参数指定的业务对象执行将文件夹移入回收站。")
     @Parameter(name = "id", description = "文件夹编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> deleteFolder(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class PmsKnowledgeFolderController {
     }
 
     @PutMapping("/move")
-    @Operation(summary = "移动文件夹")
+    @Operation(summary = "移动文件夹", description = "按请求体指定的业务对象执行移动文件夹。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> moveFolder(@Valid @RequestBody PmsKnowledgeFolderMoveReqVO moveReqVO) {
         folderService.moveFolder(moveReqVO, getLoginUserId());
@@ -94,7 +94,7 @@ public class PmsKnowledgeFolderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文件夹详情")
+    @Operation(summary = "获得文件夹详情", description = "按知识库文件夹编号读取文件夹详情，不修改数据。")
     @Parameter(name = "id", description = "文件夹编号", required = true, example = "1024")
     @Parameter(name = "view", description = "是否记录本次浏览", example = "true")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
@@ -111,7 +111,7 @@ public class PmsKnowledgeFolderController {
     }
 
     @GetMapping("/tree")
-    @Operation(summary = "获得知识库目录树")
+    @Operation(summary = "获得知识库目录树", description = "获得知识库目录树，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "libraryId", description = "知识库编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeTreeRespVO> getFolderTree(@RequestParam("libraryId") Long libraryId) {

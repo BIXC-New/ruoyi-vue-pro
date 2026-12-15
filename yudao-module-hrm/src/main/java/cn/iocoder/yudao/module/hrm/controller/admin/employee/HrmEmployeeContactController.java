@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工联系人")
+@Tag(name = "管理后台 - HRM 员工联系人", description = "提供员工联系人相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/contact")
 @Validated
@@ -36,7 +36,7 @@ public class HrmEmployeeContactController {
     private HrmEmployeeContactService contactService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工联系人列表")
+    @Operation(summary = "查询员工联系人列表", description = "传入员工编号，查询员工联系人列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeContactRespVO>> getContactList(
@@ -46,14 +46,14 @@ public class HrmEmployeeContactController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工联系人")
+    @Operation(summary = "创建员工联系人", description = "提交员工编号、联系人名称、关系，创建员工联系人；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Long> createContact(@Valid @RequestBody HrmEmployeeContactSaveReqVO reqVO) {
         return success(contactService.createContact(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工联系人")
+    @Operation(summary = "更新员工联系人", description = "提交联系人编号、员工编号、联系人名称、关系，更新员工联系人；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateContact(@Valid @RequestBody HrmEmployeeContactSaveReqVO reqVO) {
         contactService.updateContact(reqVO);
@@ -61,7 +61,7 @@ public class HrmEmployeeContactController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工联系人")
+    @Operation(summary = "删除员工联系人", description = "传入编号，删除员工联系人；返回操作结果。")
     @Parameter(name = "id", description = "联系人编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteContact(@RequestParam("id") Long id) {

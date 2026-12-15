@@ -24,7 +24,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - AI1 知识文档")
+@Tag(name = "管理后台 - AI1 知识文档", description = "管理智能体知识文档及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/knowledge/document")
 @Validated
@@ -34,7 +34,7 @@ public class Ai1KnowledgeDocumentController {
     private Ai1KnowledgeDocumentService knowledgeDocumentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文档（粘贴文本）")
+    @Operation(summary = "创建文档（粘贴文本）", description = "根据提交的内容新建智能体知识文档，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge-document:create')")
     public CommonResult<Long> createKnowledgeDocument(@Valid @RequestBody Ai1KnowledgeDocumentSaveReqVO createReqVO) {
         return success(knowledgeDocumentService.createKnowledgeDocument(createReqVO));
@@ -45,7 +45,7 @@ public class Ai1KnowledgeDocumentController {
     @Parameter(name = "knowledgeBaseId", description = "知识库编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge-document:create')")
     public CommonResult<Long> uploadKnowledgeDocument(@RequestParam("knowledgeBaseId") Long knowledgeBaseId,
-                                                      @RequestParam("file") MultipartFile file) {
+                                                      @Parameter(description = "要上传的 TXT 或 Markdown 文本文档。") @RequestParam("file") MultipartFile file) {
         return success(knowledgeDocumentService.uploadKnowledgeDocument(knowledgeBaseId, file));
     }
 
@@ -58,7 +58,7 @@ public class Ai1KnowledgeDocumentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文档")
+    @Operation(summary = "删除文档", description = "按请求指定的记录删除智能体知识文档，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:knowledge-document:delete')")
     public CommonResult<Boolean> deleteKnowledgeDocument(@RequestParam("id") Long id) {
@@ -67,7 +67,7 @@ public class Ai1KnowledgeDocumentController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除文档")
+    @Operation(summary = "批量删除文档", description = "按请求指定的记录删除智能体知识文档，处理结果以接口返回为准。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:knowledge-document:delete')")
     public CommonResult<Boolean> deleteKnowledgeDocumentList(@RequestParam("ids") List<Long> ids) {
@@ -103,7 +103,7 @@ public class Ai1KnowledgeDocumentController {
     }
 
     @PostMapping("/vectorize-all")
-    @Operation(summary = "知识库批量向量化")
+    @Operation(summary = "知识库批量向量化", description = "触发所选文档的批量向量化处理，用于后续语义检索。")
     @Parameter(name = "knowledgeBaseId", description = "知识库编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('ai1:knowledge-document:vectorize')")
     public CommonResult<Ai1KnowledgeDocumentVectorizeRespVO> vectorizeKnowledgeDocumentAll(

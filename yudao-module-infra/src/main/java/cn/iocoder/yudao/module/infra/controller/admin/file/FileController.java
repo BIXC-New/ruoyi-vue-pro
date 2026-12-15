@@ -33,7 +33,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUtils.writeAttachment;
 
-@Tag(name = "管理后台 - 文件存储")
+@Tag(name = "管理后台 - 文件存储", description = "维护管理端文件登记与上传；公开文件读取和管理权限为不同范围。")
 @RestController
 @RequestMapping("/infra/file")
 @Validated
@@ -78,7 +78,7 @@ public class FileController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文件")
+    @Operation(summary = "获得文件", description = "按编号查询文件登记信息；不是公开下载入口。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file:query')")
     public CommonResult<FileRespVO> getFile(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class FileController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文件")
+    @Operation(summary = "删除文件", description = "按文件编号发起删除，移除相应的文件记录和存储对象。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file:delete')")
     public CommonResult<Boolean> deleteFile(@RequestParam("id") Long id) throws Exception {
@@ -95,7 +95,7 @@ public class FileController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除文件")
+    @Operation(summary = "批量删除文件", description = "按文件编号列表逐项删除登记记录及对应存储对象，不修改未选中文件。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file:delete')")
     public CommonResult<Boolean> deleteFileList(@RequestParam("ids") List<Long> ids) throws Exception {
@@ -106,7 +106,7 @@ public class FileController {
     @GetMapping("/{configId}/get/**")
     @PermitAll
     @TenantIgnore
-    @Operation(summary = "下载文件")
+    @Operation(summary = "下载文件", description = "读取允许匿名访问的公开文件；私有文件不能通过此接口下载。")
     @Parameter(name = "configId", description = "配置编号", required = true)
     public void getFileContent(HttpServletRequest request,
                                HttpServletResponse response,
@@ -135,7 +135,7 @@ public class FileController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得文件分页")
+    @Operation(summary = "获得文件分页", description = "按文件名、类型等条件分页读取文件登记信息，不返回文件二进制内容。")
     @PreAuthorize("@ss.hasPermission('infra:file:query')")
     public CommonResult<PageResult<FileRespVO>> getFilePage(@Valid FilePageReqVO pageVO) {
         PageResult<FileDO> pageResult = fileService.getFilePage(pageVO);

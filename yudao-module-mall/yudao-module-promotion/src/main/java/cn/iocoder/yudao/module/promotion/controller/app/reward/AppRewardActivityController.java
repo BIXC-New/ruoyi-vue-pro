@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 满减送活动")
+@Tag(name = "用户 App - 满减送活动", description = "供商城买家使用，涵盖满减送活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/reward-activity")
 @Validated
@@ -29,8 +29,8 @@ public class AppRewardActivityController {
     private RewardActivityService rewardActivityService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得满减送活动")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得满减送活动", description = "根据请求标识查询指定满减送活动的明细。")
+    @Parameter(name = "id", description = "满减送活动编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppRewardActivityRespVO> getRewardActivity(@RequestParam("id") Long id) {
         RewardActivityDO activity = rewardActivityService.getRewardActivity(id);

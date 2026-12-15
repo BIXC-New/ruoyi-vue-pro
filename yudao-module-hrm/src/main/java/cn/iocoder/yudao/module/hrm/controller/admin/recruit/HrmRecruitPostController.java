@@ -51,7 +51,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getFirst;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 招聘职位")
+@Tag(name = "管理后台 - HRM 招聘职位", description = "提供招聘职位相关接口，负责管理招聘岗位、渠道和候选人进度。")
 @RestController
 @RequestMapping("/hrm/recruit/post")
 @Validated
@@ -70,14 +70,14 @@ public class HrmRecruitPostController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建招聘职位")
+    @Operation(summary = "创建招聘职位", description = "提交职位名称、部门编号、工作性质，创建招聘职位；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:create')")
     public CommonResult<Long> createRecruitPost(@Valid @RequestBody HrmRecruitPostSaveReqVO createReqVO) {
         return success(recruitPostService.createRecruitPost(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新招聘职位")
+    @Operation(summary = "更新招聘职位", description = "提交招聘职位编号、职位名称、部门编号、工作性质，更新招聘职位；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:update')")
     public CommonResult<Boolean> updateRecruitPost(@Valid @RequestBody HrmRecruitPostSaveReqVO updateReqVO) {
         recruitPostService.updateRecruitPost(updateReqVO);
@@ -85,7 +85,7 @@ public class HrmRecruitPostController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新招聘职位状态")
+    @Operation(summary = "更新招聘职位状态", description = "提交招聘职位编号、职位状态、停止原因，更新招聘职位状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:update')")
     public CommonResult<Boolean> updateRecruitPostStatus(@Valid @RequestBody HrmRecruitPostStatusReqVO reqVO) {
         recruitPostService.updateRecruitPostStatus(reqVO);
@@ -93,7 +93,7 @@ public class HrmRecruitPostController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得招聘职位")
+    @Operation(summary = "查询招聘职位", description = "传入编号，查询招聘职位；返回招聘职位详情。")
     @Parameter(name = "id", description = "招聘职位编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:query')")
     public CommonResult<HrmRecruitPostRespVO> getRecruitPost(@RequestParam("id") Long id) {
@@ -101,7 +101,7 @@ public class HrmRecruitPostController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得招聘职位分页")
+    @Operation(summary = "查询招聘职位分页", description = "按职位名称、工作性质、工作城市地区编号、部门编号等筛选条件和分页参数，查询招聘职位分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:query')")
     public CommonResult<PageResult<HrmRecruitPostRespVO>> getRecruitPostPage(
             @Validated HrmRecruitPostPageReqVO pageReqVO) {
@@ -110,7 +110,7 @@ public class HrmRecruitPostController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得招聘职位精简列表")
+    @Operation(summary = "查询招聘职位精简列表", description = "查询招聘职位精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:query')")
     public CommonResult<List<HrmRecruitPostRespVO>> getRecruitPostSimpleList() {
         return success(convertList(recruitPostService.getRecruitPostSimpleList(), post ->
@@ -119,7 +119,7 @@ public class HrmRecruitPostController {
     }
 
     @GetMapping("/status-count")
-    @Operation(summary = "获得招聘职位状态数量")
+    @Operation(summary = "查询招聘职位状态数量", description = "传入职位名称、工作性质、工作城市地区编号、部门编号，查询招聘职位状态数量；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:query')")
     public CommonResult<List<HrmRecruitStatusCountRespVO>> getRecruitPostStatusCount(
             @Validated HrmRecruitPostPageReqVO pageReqVO) {

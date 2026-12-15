@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
-@Tag(name = "管理后台 - MES 工艺路线产品 BOM")
+@Tag(name = "管理后台 - MES 工艺路线产品 BOM", description = "提供工艺路线产品 BOM相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/route-product-bom")
 @Validated
@@ -45,14 +45,14 @@ public class MesProRouteProductBomController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工艺路线产品 BOM")
+    @Operation(summary = "创建工艺路线产品 BOM", description = "提交工艺路线编号、工序编号、产品物料编号，创建工艺路线产品 BOM；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Long> createRouteProductBom(@Valid @RequestBody MesProRouteProductBomSaveReqVO createReqVO) {
         return success(routeProductBomService.createRouteProductBom(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工艺路线产品 BOM")
+    @Operation(summary = "更新工艺路线产品 BOM", description = "提交编号、工艺路线编号、工序编号、产品物料编号，更新工艺路线产品 BOM；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Boolean> updateRouteProductBom(@Valid @RequestBody MesProRouteProductBomSaveReqVO updateReqVO) {
         routeProductBomService.updateRouteProductBom(updateReqVO);
@@ -60,7 +60,7 @@ public class MesProRouteProductBomController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工艺路线产品 BOM")
+    @Operation(summary = "删除工艺路线产品 BOM", description = "传入编号，删除工艺路线产品 BOM；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Boolean> deleteRouteProductBom(@RequestParam("id") Long id) {
@@ -69,7 +69,7 @@ public class MesProRouteProductBomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工艺路线产品 BOM")
+    @Operation(summary = "查询工艺路线产品 BOM", description = "传入编号，查询工艺路线产品 BOM；返回工艺路线产品 BOM详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<MesProRouteProductBomRespVO> getRouteProductBom(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesProRouteProductBomController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "查询工艺路线产品 BOM 列表")
+    @Operation(summary = "查询工艺路线产品 BOM 列表", description = "传入参数 routeId、参数 processId、产品编号，查询工艺路线产品 BOM 列表；返回符合条件的列表。")
     @Parameters({
             @Parameter(name = "routeId", description = "工艺路线编号", required = true, example = "1"),
             @Parameter(name = "processId", description = "工序编号", example = "1"),

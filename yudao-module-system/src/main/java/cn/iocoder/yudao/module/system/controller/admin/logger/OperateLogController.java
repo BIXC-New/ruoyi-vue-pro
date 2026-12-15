@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 操作日志")
+@Tag(name = "管理后台 - 操作日志", description = "提供操作日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/operate-log")
 @Validated
@@ -41,7 +41,7 @@ public class OperateLogController {
     private OperateLogService operateLogService;
 
     @GetMapping("/get")
-    @Operation(summary = "查看操作日志")
+    @Operation(summary = "查看操作日志", description = "根据请求条件读取操作日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:operate-log:query')")
     public CommonResult<OperateLogRespVO> getOperateLog(@RequestParam("id") Long id) {
@@ -50,7 +50,7 @@ public class OperateLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "查看操作日志分页列表")
+    @Operation(summary = "查看操作日志分页列表", description = "按请求条件分页查询操作日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:operate-log:query')")
     @TransMethodResult
     public CommonResult<PageResult<OperateLogRespVO>> pageOperateLog(@Valid OperateLogPageReqVO pageReqVO) {
@@ -58,7 +58,7 @@ public class OperateLogController {
         return success(BeanUtils.toBean(pageResult, OperateLogRespVO.class));
     }
 
-    @Operation(summary = "导出操作日志")
+    @Operation(summary = "导出操作日志", description = "按请求的筛选条件导出操作日志，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @GetMapping("/export-excel")
     @PreAuthorize("@ss.hasPermission('system:operate-log:export')")
     @TransMethodResult

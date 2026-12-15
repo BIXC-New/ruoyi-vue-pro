@@ -19,7 +19,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - AI1 SKILL 内容文件")
+@Tag(name = "管理后台 - AI1 技能内容文件", description = "管理智能体技能文件及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/skill/file")
 @Validated
@@ -50,14 +50,14 @@ public class Ai1SkillFileController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建 SKILL 目录或文件")
+    @Operation(summary = "创建 SKILL 目录或文件", description = "根据提交的内容新建智能体技能文件，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:update')")
     public CommonResult<Long> createSkillFile(@Valid @RequestBody Ai1SkillFileCreateReqVO createReqVO) {
         return success(skillFileService.createSkillFile(createReqVO));
     }
 
     @PutMapping("/rename")
-    @Operation(summary = "重命名 SKILL 目录或文件")
+    @Operation(summary = "重命名 SKILL 目录或文件", description = "对指定智能体技能文件执行重命名 SKILL 目录或文件，返回处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:update')")
     public CommonResult<Boolean> renameSkillFile(@Valid @RequestBody Ai1SkillFileRenameReqVO renameReqVO) {
         skillFileService.renameSkillFile(renameReqVO);
@@ -65,7 +65,7 @@ public class Ai1SkillFileController {
     }
 
     @PutMapping("/move")
-    @Operation(summary = "移动 SKILL 目录或文件")
+    @Operation(summary = "移动 SKILL 目录或文件", description = "对指定智能体技能文件执行移动 SKILL 目录或文件，返回处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:update')")
     public CommonResult<Boolean> moveSkillFile(@Valid @RequestBody Ai1SkillFileMoveReqVO moveReqVO) {
         skillFileService.moveSkillFile(moveReqVO);
@@ -73,7 +73,7 @@ public class Ai1SkillFileController {
     }
 
     @PutMapping("/update-content")
-    @Operation(summary = "保存 SKILL 文件内容")
+    @Operation(summary = "保存 SKILL 文件内容", description = "根据提交的内容更新智能体技能文件的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:update')")
     public CommonResult<Boolean> updateSkillFileContent(@Valid @RequestBody Ai1SkillFileContentReqVO contentReqVO) {
         skillFileService.updateSkillFileContent(contentReqVO);

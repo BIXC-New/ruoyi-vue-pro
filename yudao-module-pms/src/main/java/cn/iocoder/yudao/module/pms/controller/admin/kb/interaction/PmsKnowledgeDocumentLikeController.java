@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文档点赞")
+@Tag(name = "管理后台 - PMS 知识库文档点赞", description = "项目与知识协作模块中负责知识库文档点赞相关请求，例如点赞文档、取消点赞文档。")
 @RestController
 @RequestMapping("/pms/kb/document-like")
 @Validated
@@ -27,7 +27,7 @@ public class PmsKnowledgeDocumentLikeController {
     private PmsKnowledgeDocumentLikeService documentLikeService;
 
     @PostMapping("/create")
-    @Operation(summary = "点赞文档")
+    @Operation(summary = "点赞文档", description = "按请求参数指定的业务对象执行点赞文档。")
     @Parameter(name = "documentId", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Boolean> createDocumentLike(@RequestParam("documentId") Long documentId) {
@@ -36,7 +36,7 @@ public class PmsKnowledgeDocumentLikeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "取消点赞文档")
+    @Operation(summary = "取消点赞文档", description = "按请求参数指定的业务对象执行取消点赞文档。")
     @Parameter(name = "documentId", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Boolean> deleteDocumentLike(@RequestParam("documentId") Long documentId) {

@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - AI 语音生成")
+@Tag(name = "管理后台 - AI 语音生成", description = "管理文本转语音及相关业务操作。")
 @RestController
 @RequestMapping("/ai/speech")
 @Validated
@@ -50,20 +50,20 @@ public class AiSpeechController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/generate")
-    @Operation(summary = "合成语音")
+    @Operation(summary = "合成语音", description = "按提交的任务参数执行合成语音，返回处理结果或生成记录。")
     public CommonResult<Long> generateSpeech(@Valid @RequestBody AiSpeechGenerateReqVO reqVO) {
         return success(speechService.generateSpeech(getLoginUserId(), reqVO));
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】语音分页")
+    @Operation(summary = "获得【我的】语音分页", description = "按查询条件分页返回当前用户的文本转语音及总数，用于列表展示。")
     public CommonResult<PageResult<AiSpeechRespVO>> getSpeechMyPage(@Valid PageParam pageReqVO) {
         PageResult<AiSpeechDO> pageResult = speechService.getSpeechMyPage(getLoginUserId(), pageReqVO);
         return success(new PageResult<>(convertList(pageResult.getList(), this::buildSpeech), pageResult.getTotal()));
     }
 
     @GetMapping("/get-my")
-    @Operation(summary = "获得【我的】语音")
+    @Operation(summary = "获得【我的】语音", description = "根据记录编号读取文本转语音详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<AiSpeechRespVO> getSpeechMy(@RequestParam("id") Long id) {
         AiSpeechDO speech = speechService.getSpeechMy(id, getLoginUserId());
@@ -71,7 +71,7 @@ public class AiSpeechController {
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】语音")
+    @Operation(summary = "删除【我的】语音", description = "按请求指定的记录删除当前登录用户可操作范围内的文本转语音，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<Boolean> deleteSpeechMy(@RequestParam("id") Long id) {
         speechService.deleteSpeechMy(id, getLoginUserId());
@@ -81,7 +81,7 @@ public class AiSpeechController {
     // ================ 语音生成管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得语音分页")
+    @Operation(summary = "获得语音分页", description = "按查询条件分页返回文本转语音及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:speech:query')")
     public CommonResult<PageResult<AiSpeechRespVO>> getSpeechPage(@Valid AiSpeechPageReqVO pageReqVO) {
         PageResult<AiSpeechDO> pageResult = speechService.getSpeechPage(pageReqVO);
@@ -89,7 +89,7 @@ public class AiSpeechController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得语音")
+    @Operation(summary = "获得语音", description = "根据记录编号读取文本转语音详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:speech:query')")
     public CommonResult<AiSpeechRespVO> getSpeech(@RequestParam("id") Long id) {
@@ -101,7 +101,7 @@ public class AiSpeechController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除语音")
+    @Operation(summary = "删除语音", description = "按请求指定的记录删除文本转语音，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:speech:delete')")
     public CommonResult<Boolean> deleteSpeech(@RequestParam("id") Long id) {

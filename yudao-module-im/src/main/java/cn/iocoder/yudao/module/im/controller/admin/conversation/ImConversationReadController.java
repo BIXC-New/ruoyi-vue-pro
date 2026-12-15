@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 会话读位置")
+@Tag(name = "管理后台 - IM 会话读位置", description = "同步本人的会话已读位置。")
 @RestController
 @RequestMapping("/im/conversation-read")
 @Validated
@@ -33,7 +33,7 @@ public class ImConversationReadController {
     private ImConversationReadService conversationReadService;
 
     @GetMapping("/pull")
-    @Operation(summary = "增量拉取当前用户的会话读位置（重连 / 离线补偿）")
+    @Operation(summary = "增量拉取当前用户的会话读位置（重连 / 离线补偿）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameters({
             @Parameter(name = "lastUpdateTime", description = "上次拉取到的最新更新时间（毫秒时间戳）；首次拉取不传"),
             @Parameter(name = "lastId", description = "上次拉取到的最后一条记录 id；首次拉取不传"),

@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 快递公司")
+@Tag(name = "用户 App - 快递公司", description = "供商城买家使用，涵盖快递公司相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/trade/delivery/express")
 @Validated
@@ -30,7 +30,7 @@ public class AppDeliverExpressController {
     private DeliveryExpressService deliveryExpressService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得快递公司列表")
+    @Operation(summary = "获得快递公司列表", description = "查询快递公司列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PermitAll
     public CommonResult<List<AppDeliveryExpressRespVO>> getDeliveryExpressList() {
         List<DeliveryExpressDO> list = deliveryExpressService.getDeliveryExpressListByStatus(CommonStatusEnum.ENABLE.getStatus());

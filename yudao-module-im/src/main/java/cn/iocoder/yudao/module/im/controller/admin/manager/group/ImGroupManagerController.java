@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 群聊管理")
+@Tag(name = "管理后台 - IM 群聊管理", description = "查看群并管理封禁、解散等状态。")
 @RestController
 @RequestMapping("/im/manager/group")
 @Validated
@@ -43,7 +43,7 @@ public class ImGroupManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得群分页")
+    @Operation(summary = "获得群分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:group:query')")
     public CommonResult<PageResult<ImGroupManagerRespVO>> getGroupPage(@Valid ImGroupManagerPageReqVO pageReqVO) {
         // 1. 分页查询群
@@ -65,7 +65,7 @@ public class ImGroupManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得群详情")
+    @Operation(summary = "获得群详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "群编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:group:query')")
     public CommonResult<ImGroupManagerRespVO> getGroup(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class ImGroupManagerController {
     }
 
     @PutMapping("/ban")
-    @Operation(summary = "封禁群")
+    @Operation(summary = "封禁群", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @PreAuthorize("@ss.hasPermission('im:manager:group:ban')")
     public CommonResult<Boolean> banGroup(@Valid @RequestBody ImGroupManagerBanReqVO reqVO) {
         groupService.banGroup(getLoginUserId(), reqVO);
@@ -82,7 +82,7 @@ public class ImGroupManagerController {
     }
 
     @PutMapping("/unban")
-    @Operation(summary = "解封群")
+    @Operation(summary = "解封群", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "id", description = "群编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:group:ban')")
     public CommonResult<Boolean> unbanGroup(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class ImGroupManagerController {
     }
 
     @DeleteMapping("/dissolve")
-    @Operation(summary = "解散群")
+    @Operation(summary = "解散群", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "群编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:group:dissolve')")
     public CommonResult<Boolean> dissolveGroup(@RequestParam("id") Long id) {

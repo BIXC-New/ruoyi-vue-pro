@@ -25,7 +25,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - UReport2 报表模板")
+@Tag(name = "管理后台 - UReport2 报表模板", description = "管理 UReport2 报表模板文件。")
 @RestController
 @RequestMapping("/report/ureport2/file")
 @Validated
@@ -35,7 +35,7 @@ public class UReport2FileController {
     private UReport2FileService ureport2FileService;
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 UReport2 报表模板")
+    @Operation(summary = "删除 UReport2 报表模板", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:ureport:design')")
     public CommonResult<Boolean> deleteFile(@RequestParam("id") Long id) {
@@ -44,7 +44,7 @@ public class UReport2FileController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 UReport2 报表模板分页")
+    @Operation(summary = "获得 UReport2 报表模板分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasAnyPermissions('report:ureport:query', 'report:ureport:design')")
     public CommonResult<PageResult<UReport2FileRespVO>> getFilePage(@Valid UReport2FilePageReqVO pageReqVO) {
         PageResult<UReport2FileDO> pageResult = ureport2FileService.getFilePage(pageReqVO);

@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 APP - 营销活动") // 用于提供跨多个活动的 HTTP 接口
+@Tag(name = "用户 APP - 营销活动", description = "供商城买家使用，涵盖营销活动相关接口。涉及个人记录的操作按当前账户范围处理。") // 用于提供跨多个活动的 HTTP 接口
 @RestController
 @RequestMapping("/promotion/activity")
 @Validated

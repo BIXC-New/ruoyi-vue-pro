@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - IoT 告警配置")
+@Tag(name = "管理后台 - IoT 告警配置", description = "管理后台的告警配置接口，用于查询、维护设备接入和物联网运行相关数据。")
 @RestController
 @RequestMapping("/iot/alert-config")
 @Validated
@@ -43,14 +43,14 @@ public class IotAlertConfigController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建告警配置")
+    @Operation(summary = "创建告警配置", description = "提交配置名称、配置描述、告警级别，创建告警配置；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:alert-config:create')")
     public CommonResult<Long> createAlertConfig(@Valid @RequestBody IotAlertConfigSaveReqVO createReqVO) {
         return success(alertConfigService.createAlertConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新告警配置")
+    @Operation(summary = "更新告警配置", description = "提交配置编号、配置名称、配置描述、告警级别，更新告警配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:alert-config:update')")
     public CommonResult<Boolean> updateAlertConfig(@Valid @RequestBody IotAlertConfigSaveReqVO updateReqVO) {
         alertConfigService.updateAlertConfig(updateReqVO);
@@ -58,7 +58,7 @@ public class IotAlertConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除告警配置")
+    @Operation(summary = "删除告警配置", description = "传入编号，删除告警配置；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:alert-config:delete')")
     public CommonResult<Boolean> deleteAlertConfig(@RequestParam("id") Long id) {
@@ -67,7 +67,7 @@ public class IotAlertConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得告警配置")
+    @Operation(summary = "查询告警配置", description = "传入编号，查询告警配置；返回告警配置详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:alert-config:query')")
     public CommonResult<IotAlertConfigRespVO> getAlertConfig(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class IotAlertConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得告警配置分页")
+    @Operation(summary = "查询告警配置分页", description = "按配置名称、配置状态、创建时间等筛选条件和分页参数，查询告警配置分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:alert-config:query')")
     public CommonResult<PageResult<IotAlertConfigRespVO>> getAlertConfigPage(@Valid IotAlertConfigPageReqVO pageReqVO) {
         PageResult<IotAlertConfigDO> pageResult = alertConfigService.getAlertConfigPage(pageReqVO);
@@ -94,7 +94,7 @@ public class IotAlertConfigController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得告警配置简单列表", description = "只包含被开启的告警配置，主要用于前端的下拉选项")
+    @Operation(summary = "查询告警配置简单列表", description = "只包含被开启的告警配置，主要用于前端的下拉选项；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('iot:alert-config:query')")
     public CommonResult<List<IotAlertConfigRespVO>> getAlertConfigSimpleList() {
         List<IotAlertConfigDO> list = alertConfigService.getAlertConfigListByStatus(CommonStatusEnum.ENABLE.getStatus());

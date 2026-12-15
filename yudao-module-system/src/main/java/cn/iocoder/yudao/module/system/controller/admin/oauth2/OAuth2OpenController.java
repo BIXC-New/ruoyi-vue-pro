@@ -55,7 +55,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - OAuth2.0 授权")
+@Tag(name = "管理后台 - OAuth2.0 授权", description = "OAuth2 客户端换取、检查、撤销令牌及授权确认，不支持密码授权。")
 @RestController
 @RequestMapping("/system/oauth2")
 @Validated
@@ -146,7 +146,7 @@ public class OAuth2OpenController {
 
     @DeleteMapping("/token")
     @PermitAll
-    @Operation(summary = "删除访问令牌")
+    @Operation(summary = "删除访问令牌", description = "完成客户端校验后撤销令牌，仅处理属于该客户端的凭证。")
     @Parameter(name = "token", required = true, description = "访问令牌", example = "biu")
     public CommonResult<Boolean> revokeToken(HttpServletRequest request,
                                              @RequestParam("token") String token) {
@@ -164,7 +164,7 @@ public class OAuth2OpenController {
      */
     @PostMapping("/check-token")
     @PermitAll
-    @Operation(summary = "校验访问令牌")
+    @Operation(summary = "校验访问令牌", description = "完成客户端校验后核验访问令牌的当前状态，供已集成的客户端使用。")
     @Parameter(name = "token", required = true, description = "访问令牌", example = "biu")
     public CommonResult<OAuth2OpenCheckTokenRespVO> checkToken(HttpServletRequest request,
                                                                @RequestParam("token") String token) {

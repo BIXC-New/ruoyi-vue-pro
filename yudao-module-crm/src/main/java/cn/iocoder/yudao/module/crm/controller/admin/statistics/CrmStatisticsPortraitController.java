@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - CRM 客户画像")
+@Tag(name = "管理后台 - CRM 客户画像", description = "客户关系模块中负责客户画像相关请求，例如获取客户地区统计数据、获取客户行业统计数据、获取客户级别统计数据。")
 @RestController
 @RequestMapping("/crm/statistics-portrait")
 @Validated

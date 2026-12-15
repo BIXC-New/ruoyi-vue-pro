@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识关注")
+@Tag(name = "管理后台 - PMS 知识关注", description = "项目与知识协作模块中负责知识关注相关请求，例如获得我的关注分页。")
 @RestController
 @RequestMapping("/pms/kb/favorite")
 @Validated
@@ -38,7 +38,7 @@ public class PmsKnowledgeFavoriteController {
     private PmsKnowledgeFavoriteService favoriteService;
 
     @PostMapping("/create")
-    @Operation(summary = "关注知识对象")
+    @Operation(summary = "关注知识对象", description = "按请求体指定的业务对象执行关注知识对象。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Boolean> createFavorite(@Valid @RequestBody PmsKnowledgeFavoriteSaveReqVO saveReqVO) {
         favoriteService.createFavorite(saveReqVO, getLoginUserId());
@@ -46,7 +46,7 @@ public class PmsKnowledgeFavoriteController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "取消关注知识对象")
+    @Operation(summary = "取消关注知识对象", description = "按请求参数指定的业务对象执行取消关注知识对象。")
     @Parameter(name = "type", description = "对象类型", required = true, example = "3")
     @Parameter(name = "entityId", description = "对象编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
@@ -58,7 +58,7 @@ public class PmsKnowledgeFavoriteController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得我的关注分页")
+    @Operation(summary = "获得我的关注分页", description = "获得我的关注分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PageResult<PmsKnowledgeInteractionItemRespVO>> getFavoritePage(
             @Valid PmsKnowledgeFavoritePageReqVO pageReqVO) {
@@ -66,7 +66,7 @@ public class PmsKnowledgeFavoriteController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得知识库内我的关注列表")
+    @Operation(summary = "获得知识库内我的关注列表", description = "获得知识库内我的关注列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "libraryId", description = "知识库编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<List<PmsKnowledgeInteractionItemRespVO>> getFavoriteListByLibraryId(

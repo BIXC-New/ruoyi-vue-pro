@@ -51,7 +51,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
 
-@Tag(name = "管理后台 - MES 生产报工")
+@Tag(name = "管理后台 - MES 生产报工", description = "提供生产报工相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/feedback")
 @Validated
@@ -80,14 +80,14 @@ public class MesProFeedbackController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产报工")
+    @Operation(summary = "创建生产报工", description = "提交报工单编号、报工类型、工作站编号，创建生产报工；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:create')")
     public CommonResult<Long> createFeedback(@Valid @RequestBody MesProFeedbackSaveReqVO createReqVO) {
         return success(feedbackService.createFeedback(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产报工")
+    @Operation(summary = "更新生产报工", description = "提交编号、报工单编号、报工类型、工作站编号，更新生产报工；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:update')")
     public CommonResult<Boolean> updateFeedback(@Valid @RequestBody MesProFeedbackSaveReqVO updateReqVO) {
         feedbackService.updateFeedback(updateReqVO);
@@ -95,7 +95,7 @@ public class MesProFeedbackController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产报工")
+    @Operation(summary = "删除生产报工", description = "传入编号，删除生产报工；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:delete')")
     public CommonResult<Boolean> deleteFeedback(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class MesProFeedbackController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产报工")
+    @Operation(summary = "查询生产报工", description = "传入编号，查询生产报工；返回生产报工详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:query')")
     public CommonResult<MesProFeedbackRespVO> getFeedback(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class MesProFeedbackController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产报工分页")
+    @Operation(summary = "查询生产报工分页", description = "按报工单编号、报工类型、生产工单编号、状态等筛选条件和分页参数，查询生产报工分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:query')")
     public CommonResult<PageResult<MesProFeedbackRespVO>> getFeedbackPage(@Valid MesProFeedbackPageReqVO pageReqVO) {
         PageResult<MesProFeedbackDO> pageResult = feedbackService.getFeedbackPage(pageReqVO);
@@ -124,7 +124,7 @@ public class MesProFeedbackController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产报工 Excel")
+    @Operation(summary = "导出生产报工 Excel", description = "传入报工单编号、报工类型、生产工单编号、状态，导出生产报工 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportFeedbackExcel(@Valid MesProFeedbackPageReqVO pageReqVO,
@@ -136,7 +136,7 @@ public class MesProFeedbackController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交报工")
+    @Operation(summary = "提交草稿报工单审批", description = "传入草稿报工单编号，将报工单转为审批中；返回提交结果，不覆盖工人和报工时间。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:update')")
     public CommonResult<Boolean> submitFeedback(@RequestParam("id") Long id) {
@@ -145,7 +145,7 @@ public class MesProFeedbackController {
     }
 
     @PutMapping("/reject")
-    @Operation(summary = "驳回报工")
+    @Operation(summary = "驳回审批中的报工单", description = "传入审批中的报工单编号；成功时恢复为草稿，以便修改后再次提交。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:update')")
     public CommonResult<Boolean> rejectFeedback(@RequestParam("id") Long id) {
@@ -154,7 +154,7 @@ public class MesProFeedbackController {
     }
 
     @PutMapping("/approve")
-    @Operation(summary = "审批报工")
+    @Operation(summary = "审批报工并处理生产产出", description = "传入审批中的报工单编号，处理物料消耗，关键工序按检验要求办理产出或等候检验。返回 true 表示报工已完成，false 表示等待检验。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:approve')")
     public CommonResult<Boolean> approveFeedback(@RequestParam("id") Long id) {

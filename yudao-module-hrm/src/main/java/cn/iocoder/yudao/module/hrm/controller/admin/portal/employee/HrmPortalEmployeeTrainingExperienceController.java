@@ -20,7 +20,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端培训经历")
+@Tag(name = "管理后台 - HRM 员工端培训经历", description = "提供员工端培训经历相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/employee/training-experience")
 @Validated
@@ -32,7 +32,7 @@ public class HrmPortalEmployeeTrainingExperienceController {
     private HrmEmployeeService employeeService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的培训经历列表")
+    @Operation(summary = "查询我的培训经历列表", description = "查询我的培训经历列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<List<HrmEmployeeTrainingExperienceRespVO>> getTrainingExperienceList() {
         Long employeeId = employeeService.validateEmployeeBySelf(getLoginUserId()).getId();

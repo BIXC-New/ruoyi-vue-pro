@@ -26,7 +26,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "用户 APP - 文章")
+@Tag(name = "用户 APP - 文章", description = "供商城买家使用，涵盖文章相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/article")
 @Validated
@@ -36,7 +36,7 @@ public class AppArticleController {
     private ArticleService articleService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得文章详情列表")
+    @Operation(summary = "获得文章详情列表", description = "查询文章列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameters({
             @Parameter(name = "recommendHot", description = "是否热门", example = "false"), // 场景一：查看指定的文章
             @Parameter(name = "recommendBanner", description = "是否轮播图", example = "false") // 场景二：查看指定的文章
@@ -50,7 +50,7 @@ public class AppArticleController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得文章详情分页")
+    @Operation(summary = "获得文章详情分页", description = "按请求条件分页查询文章，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppArticleRespVO>> getArticlePage(AppArticlePageReqVO pageReqVO) {
         PageResult<ArticleDO> page = articleService.getArticlePage(pageReqVO);
@@ -58,7 +58,7 @@ public class AppArticleController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文章详情")
+    @Operation(summary = "获得文章详情", description = "根据请求标识查询指定文章的明细。")
     @Parameters({
             @Parameter(name = "id", description = "文章编号", example = "1024"),
             @Parameter(name = "title", description = "文章标题", example = "1024"),
@@ -84,7 +84,7 @@ public class AppArticleController {
     }
 
     @PutMapping("/add-browse-count")
-    @Operation(summary = "增加文章浏览量")
+    @Operation(summary = "增加文章浏览量", description = "记录本次访问并更新文章浏览计数，不修改正文或发布状态。")
     @Parameter(name = "id", description = "文章编号", example = "1024")
     @PermitAll
     public CommonResult<Boolean> addBrowseCount(@RequestParam("id") Long id) {

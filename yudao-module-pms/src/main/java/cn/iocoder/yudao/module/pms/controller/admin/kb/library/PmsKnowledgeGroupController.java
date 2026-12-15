@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库分组")
+@Tag(name = "管理后台 - PMS 知识库分组", description = "项目与知识协作模块中负责知识库分组相关请求，例如创建知识库分组、修改知识库分组。")
 @RestController
 @RequestMapping("/pms/kb/group")
 @Validated
@@ -42,14 +42,14 @@ public class PmsKnowledgeGroupController {
     private PmsKnowledgeGroupService knowledgeGroupService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建知识库分组")
+    @Operation(summary = "创建知识库分组", description = "使用请求体中的字段创建知识库分组，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:create')")
     public CommonResult<Long> createGroup(@Valid @RequestBody PmsKnowledgeGroupSaveReqVO saveReqVO) {
         return success(knowledgeGroupService.createGroup(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改知识库分组")
+    @Operation(summary = "修改知识库分组", description = "使用请求提交的值修改知识库分组。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateGroup(@Valid @RequestBody PmsKnowledgeGroupSaveReqVO saveReqVO) {
         knowledgeGroupService.updateGroup(saveReqVO, getLoginUserId());
@@ -57,7 +57,7 @@ public class PmsKnowledgeGroupController {
     }
 
     @PutMapping("/update-sort")
-    @Operation(summary = "修改知识库分组排序")
+    @Operation(summary = "修改知识库分组排序", description = "使用请求提交的值修改知识库分组排序。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateGroupSort(
             @Valid @RequestBody PmsKnowledgeGroupSortReqVO sortReqVO) {
@@ -66,7 +66,7 @@ public class PmsKnowledgeGroupController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除知识库分组")
+    @Operation(summary = "删除知识库分组", description = "按请求指定的编号删除知识库分组。")
     @Parameter(name = "id", description = "知识库分组编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> deleteGroup(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class PmsKnowledgeGroupController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得知识库分组列表")
+    @Operation(summary = "获得知识库分组列表", description = "获得知识库分组列表，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<List<PmsKnowledgeGroupRespVO>> getGroupList() {
         Long userId = getLoginUserId();
@@ -87,7 +87,7 @@ public class PmsKnowledgeGroupController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得知识库分组")
+    @Operation(summary = "获得知识库分组", description = "按知识库分组编号读取知识库分组，不修改数据。")
     @Parameter(name = "id", description = "知识库分组编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeGroupRespVO> getGroup(@RequestParam("id") Long id) {
@@ -96,7 +96,7 @@ public class PmsKnowledgeGroupController {
     }
 
     @PutMapping("/move")
-    @Operation(summary = "移动知识库到个人分组")
+    @Operation(summary = "移动知识库到个人分组", description = "按请求体指定的业务对象执行移动知识库到个人分组。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> moveLibraryToGroup(
             @Valid @RequestBody PmsKnowledgeLibraryMoveGroupReqVO moveReqVO) {

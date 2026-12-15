@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 APP - 转账单")
+@Tag(name = "用户 APP - 转账单", description = "同步支付系统中的转账处理状态。")
 @RestController
 @RequestMapping("/pay/transfer")
 @Validated
@@ -26,7 +26,7 @@ public class AppPayTransferController {
     private PayTransferService transferService;
 
     @GetMapping("/sync")
-    @Operation(summary = "同步转账单") // 目的：解决微信转账的异步回调可能有延迟的问题
+    @Operation(summary = "同步转账单", description = "同步指定转账单的渠道状态；接口处理成功不代表转账已到账。") // 目的：解决微信转账的异步回调可能有延迟的问题
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<Boolean> syncTransfer(@RequestParam("id") Long id) {
         transferService.syncTransfer(id);

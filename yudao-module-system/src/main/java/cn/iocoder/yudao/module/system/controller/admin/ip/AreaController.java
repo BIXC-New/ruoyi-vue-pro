@@ -20,14 +20,14 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 地区")
+@Tag(name = "管理后台 - 地区", description = "提供地区相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/area")
 @Validated
 public class AreaController {
 
     @GetMapping("/tree")
-    @Operation(summary = "获得地区树")
+    @Operation(summary = "获得地区树", description = "根据请求条件读取地区；未命中时按现有查询规则返回。")
     public CommonResult<List<AreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
         Assert.notNull(area, "获取不到中国");
@@ -35,8 +35,8 @@ public class AreaController {
     }
 
     @GetMapping("/get-by-ip")
-    @Operation(summary = "获得 IP 对应的地区名")
-    @Parameter(name = "ip", description = "IP", required = true)
+    @Operation(summary = "获得 IP 对应的地区名", description = "根据请求条件读取地区；未命中时按现有查询规则返回。")
+    @Parameter(name = "ip", description = "需要查询归属地的 IP 地址", required = true)
     public CommonResult<String> getAreaByIp(@RequestParam("ip") String ip) {
         // 获得城市
         Area area = IPUtils.getArea(ip);

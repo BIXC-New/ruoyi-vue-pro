@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 短剧剧本")
+@Tag(name = "管理后台 - AI 短剧剧本", description = "管理短剧剧本及相关业务操作。")
 @RestController
 @RequestMapping("/ai/drama/script")
 public class AiDramaScriptController {

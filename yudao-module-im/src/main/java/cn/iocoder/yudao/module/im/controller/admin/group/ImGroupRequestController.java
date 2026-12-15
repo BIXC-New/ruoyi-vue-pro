@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - IM 加群申请")
+@Tag(name = "管理后台 - IM 加群申请", description = "发起和处理加群申请。")
 @RestController
 @RequestMapping("/im/group-request")
 @Validated
@@ -59,14 +59,14 @@ public class ImGroupRequestController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/apply")
-    @Operation(summary = "申请加群")
+    @Operation(summary = "申请加群", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Long> applyJoinGroup(@Valid @RequestBody ImGroupRequestApplyReqVO reqVO) {
         ImGroupRequestDO request = groupRequestService.applyJoinGroup(getLoginUserId(), reqVO);
         return success(request != null ? request.getId() : null);
     }
 
     @PutMapping("/agree")
-    @Operation(summary = "同意加群申请（群主或管理员）")
+    @Operation(summary = "同意加群申请（群主或管理员）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     public CommonResult<Boolean> agreeGroupRequest(
             @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id) {
@@ -75,24 +75,24 @@ public class ImGroupRequestController {
     }
 
     @PutMapping("/refuse")
-    @Operation(summary = "拒绝加群申请（群主或管理员）")
+    @Operation(summary = "拒绝加群申请（群主或管理员）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> refuseGroupRequest(
-            @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id,
-            @RequestParam(value = "handleContent", required = false)
+            @Parameter(description = "目标记录编号") @RequestParam("id") @NotNull(message = "申请编号不能为空") Long id,
+            @Parameter(description = "管理操作的处理说明") @RequestParam(value = "handleContent", required = false)
             @Size(max = 255, message = "处理理由最多 255 个字符") String handleContent) {
         groupRequestService.refuseGroupRequest(getLoginUserId(), id, handleContent);
         return success(true);
     }
 
     @GetMapping("/unhandled-list")
-    @Operation(summary = "查询「我管理的所有群」下的未处理加群申请列表（不分页）；前端 store 据此派生横幅红点 + Drawer 列表")
+    @Operation(summary = "查询「我管理的所有群」下的未处理加群申请列表（不分页）；前端 store 据此派生横幅红点 + Drawer 列表", description = "根据筛选条件分页返回记录及总数。")
     public CommonResult<List<ImGroupRequestRespVO>> getUnhandledRequestList() {
         List<ImGroupRequestDO> list = groupRequestService.getUnhandledRequestListByOwnerOrAdmin(getLoginUserId());
         return success(buildVOList(list));
     }
 
     @GetMapping("/pull")
-    @Operation(summary = "增量拉取「我管理的群」下的加群申请（重连 / 离线补偿）")
+    @Operation(summary = "增量拉取「我管理的群」下的加群申请（重连 / 离线补偿）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameters({
             @Parameter(name = "lastUpdateTime", description = "上次拉取到的最新更新时间（毫秒时间戳）；首次拉取不传"),
             @Parameter(name = "lastId", description = "上次拉取到的最后一条记录 id；首次拉取不传"),
@@ -108,7 +108,7 @@ public class ImGroupRequestController {
     }
 
     @GetMapping("/list-by-group")
-    @Operation(summary = "查询指定群下的全部加群申请（含已处理）；仅群主 / 管理员可查")
+    @Operation(summary = "查询指定群下的全部加群申请（含已处理）；仅群主 / 管理员可查", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "groupId", description = "群编号", required = true, example = "1024")
     public CommonResult<List<ImGroupRequestRespVO>> getGroupRequestListByGroupId(
             @RequestParam("groupId") @NotNull(message = "群编号不能为空") Long groupId) {
@@ -117,7 +117,7 @@ public class ImGroupRequestController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "按 id 单查申请记录（带越权过滤；WebSocket 通知到达后用）")
+    @Operation(summary = "按 id 单查申请记录（带越权过滤；WebSocket 通知到达后用）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "申请记录编号", required = true)
     public CommonResult<ImGroupRequestRespVO> getGroupRequest(@RequestParam("id") Long id) {
         ImGroupRequestDO request = groupRequestService.getGroupRequest(id);

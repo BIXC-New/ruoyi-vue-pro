@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - WMS 商品")
+@Tag(name = "管理后台 - WMS 商品", description = "仓储管理模块中负责商品相关请求，例如获得商品分页、获得商品精简列表、导出商品 Excel。")
 @RestController
 @RequestMapping("/wms/item")
 @Validated
@@ -56,14 +56,14 @@ public class WmsItemController {
     private WmsItemSkuService itemSkuService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建商品")
+    @Operation(summary = "创建商品", description = "使用请求体中的字段创建商品，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:item:create')")
     public CommonResult<Long> createItem(@Valid @RequestBody WmsItemSaveReqVO createReqVO) {
         return success(itemService.createItem(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新商品")
+    @Operation(summary = "更新商品", description = "使用请求提交的值更新商品。")
     @PreAuthorize("@ss.hasPermission('wms:item:update')")
     public CommonResult<Boolean> updateItem(@Valid @RequestBody WmsItemSaveReqVO updateReqVO) {
         itemService.updateItem(updateReqVO);
@@ -71,7 +71,7 @@ public class WmsItemController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除商品")
+    @Operation(summary = "删除商品", description = "按请求指定的编号删除商品。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:item:delete')")
     public CommonResult<Boolean> deleteItem(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class WmsItemController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得商品")
+    @Operation(summary = "获得商品", description = "按商品编号读取商品，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:item:query')")
     public CommonResult<WmsItemRespVO> getItem(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class WmsItemController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商品分页")
+    @Operation(summary = "获得商品分页", description = "获得商品分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:item:query')")
     public CommonResult<PageResult<WmsItemRespVO>> getItemPage(@Valid WmsItemPageReqVO pageReqVO) {
         PageResult<WmsItemDO> pageResult = itemService.getItemPage(pageReqVO);
@@ -97,7 +97,7 @@ public class WmsItemController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得商品精简列表")
+    @Operation(summary = "获得商品精简列表", description = "获得商品精简列表，供选择器读取展示字段，不返回完整详情。")
     @PreAuthorize("@ss.hasPermission('wms:item:query')")
     public CommonResult<List<WmsItemRespVO>> getItemSimpleList(@Valid WmsItemListReqVO listReqVO) {
         List<WmsItemDO> list = itemService.getItemList(listReqVO);
@@ -105,7 +105,7 @@ public class WmsItemController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出商品 Excel")
+    @Operation(summary = "导出商品 Excel", description = "按传入条件导出商品，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:item:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportItemExcel(@Valid WmsItemPageReqVO pageReqVO,

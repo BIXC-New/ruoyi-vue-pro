@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端工资条")
+@Tag(name = "管理后台 - HRM 员工端工资条", description = "提供员工端工资条相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/salary/slip")
 @Validated
@@ -50,7 +50,7 @@ public class HrmPortalSalarySlipController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/unread-summary")
-    @Operation(summary = "获得我的未读工资条概况")
+    @Operation(summary = "查询我的未读工资条概况", description = "查询我的未读工资条概况；返回员工端未读工资条概况。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPortalSalarySlipUnreadSummaryRespVO> getUnreadSalarySlipSummary() {
         // 1. 获得当前员工的未读工资条
@@ -67,7 +67,7 @@ public class HrmPortalSalarySlipController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的工资条列表")
+    @Operation(summary = "查询我的工资条列表", description = "传入开始月份、结束月份、排序类型、排序方向，查询我的工资条列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<List<HrmPortalSalarySlipRespVO>> getSalarySlipList(
             @Valid HrmPortalSalarySlipListReqVO reqVO) {
@@ -84,7 +84,7 @@ public class HrmPortalSalarySlipController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得我的工资条详情")
+    @Operation(summary = "查询我的工资条详情", description = "传入编号，查询我的工资条详情；返回处理结果。")
     @Parameter(name = "id", description = "工资条编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPortalSalarySlipRespVO> getSalarySlip(@RequestParam("id") Long id) {
@@ -96,7 +96,7 @@ public class HrmPortalSalarySlipController {
     }
 
     @PutMapping("/read")
-    @Operation(summary = "标记我的工资条为已读")
+    @Operation(summary = "标记我的工资条为已读", description = "传入编号列表，标记我的工资条为已读；返回操作结果。")
     @Parameter(name = "ids", description = "工资条编号列表", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<Boolean> markSalarySlipRead(

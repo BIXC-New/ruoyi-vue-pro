@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 发货通知单")
+@Tag(name = "管理后台 - MES 发货通知单", description = "提供发货通知单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/sales-notice")
 @Validated
@@ -46,14 +46,14 @@ public class MesWmSalesNoticeController {
     private MesMdClientService clientService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建发货通知单")
+    @Operation(summary = "创建发货通知单", description = "提交通知单编码、通知单名称、销售订单编号，创建发货通知单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:create')")
     public CommonResult<Long> createSalesNotice(@Valid @RequestBody MesWmSalesNoticeSaveReqVO createReqVO) {
         return success(salesNoticeService.createSalesNotice(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改发货通知单")
+    @Operation(summary = "修改发货通知单", description = "提交编号、通知单编码、通知单名称、销售订单编号，修改发货通知单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:update')")
     public CommonResult<Boolean> updateSalesNotice(@Valid @RequestBody MesWmSalesNoticeSaveReqVO updateReqVO) {
         salesNoticeService.updateSalesNotice(updateReqVO);
@@ -61,7 +61,7 @@ public class MesWmSalesNoticeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除发货通知单")
+    @Operation(summary = "删除发货通知单", description = "传入编号，删除发货通知单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:delete')")
     public CommonResult<Boolean> deleteSalesNotice(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesWmSalesNoticeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得发货通知单")
+    @Operation(summary = "查询发货通知单", description = "传入编号，查询发货通知单；返回发货通知单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:query')")
     public CommonResult<MesWmSalesNoticeRespVO> getSalesNotice(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesWmSalesNoticeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得发货通知单分页")
+    @Operation(summary = "查询发货通知单分页", description = "按通知单编码、通知单名称、销售订单编号、客户编号等筛选条件和分页参数，查询发货通知单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:query')")
     public CommonResult<PageResult<MesWmSalesNoticeRespVO>> getSalesNoticePage(
             @Valid MesWmSalesNoticePageReqVO pageReqVO) {
@@ -91,7 +91,7 @@ public class MesWmSalesNoticeController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出发货通知单 Excel")
+    @Operation(summary = "导出发货通知单 Excel", description = "传入通知单编码、通知单名称、销售订单编号、客户编号，导出发货通知单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSalesNoticeExcel(@Valid MesWmSalesNoticePageReqVO pageReqVO,
@@ -103,7 +103,7 @@ public class MesWmSalesNoticeController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交发货通知单")
+    @Operation(summary = "提交发货通知单", description = "传入编号，提交发货通知单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sales-notice:update')")
     public CommonResult<Boolean> submitSalesNotice(@RequestParam("id") Long id) {

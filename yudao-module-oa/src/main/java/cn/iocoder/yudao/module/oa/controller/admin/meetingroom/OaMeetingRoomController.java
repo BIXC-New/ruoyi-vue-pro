@@ -26,7 +26,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 会议室")
+@Tag(name = "管理后台 - 会议室", description = "管理会议室及相关业务操作。")
 @RestController
 @RequestMapping("/oa/meeting-room")
 @Validated
@@ -38,14 +38,14 @@ public class OaMeetingRoomController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建会议室")
+    @Operation(summary = "创建会议室", description = "根据提交的内容新建会议室，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:meeting-room:create')")
     public CommonResult<Long> createMeetingRoom(@Valid @RequestBody OaMeetingRoomSaveReqVO reqVO) {
         return success(meetingRoomService.createMeetingRoom(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新会议室")
+    @Operation(summary = "更新会议室", description = "根据提交的内容更新会议室的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:meeting-room:update')")
     public CommonResult<Boolean> updateMeetingRoom(@Valid @RequestBody OaMeetingRoomSaveReqVO reqVO) {
         meetingRoomService.updateMeetingRoom(reqVO);
@@ -53,7 +53,7 @@ public class OaMeetingRoomController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除会议室")
+    @Operation(summary = "删除会议室", description = "按请求指定的记录删除会议室，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "会议室编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:meeting-room:delete')")
     public CommonResult<Boolean> deleteMeetingRoom(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class OaMeetingRoomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得会议室详情")
+    @Operation(summary = "获得会议室详情", description = "根据记录编号读取会议室详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "会议室编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:meeting-room:query')")
     public CommonResult<OaMeetingRoomRespVO> getMeetingRoom(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class OaMeetingRoomController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得会议室分页")
+    @Operation(summary = "获得会议室分页", description = "按查询条件分页返回会议室及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:meeting-room:query')")
     public CommonResult<PageResult<OaMeetingRoomRespVO>> getMeetingRoomPage(@Valid OaMeetingRoomPageReqVO reqVO) {
         PageResult<OaMeetingRoomDO> pageResult = meetingRoomService.getMeetingRoomPage(reqVO);
@@ -79,7 +79,7 @@ public class OaMeetingRoomController {
     }
 
     @GetMapping("/bookable-page")
-    @Operation(summary = "获得可预定会议室分页")
+    @Operation(summary = "获得可预定会议室分页", description = "按查询条件分页返回会议室及总数，用于列表展示。")
     public CommonResult<PageResult<OaMeetingRoomRespVO>> getMeetingRoomPageByBookingUserId(@Valid OaMeetingRoomPageReqVO reqVO) {
         PageResult<OaMeetingRoomDO> pageResult = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, getLoginUserId());
         List<OaMeetingRoomRespVO> list = buildMeetingRoomRespVOList(pageResult.getList());

@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 社交用户")
+@Tag(name = "管理后台 - 社交用户", description = "提供社交用户相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/social-user")
 @Validated
@@ -40,7 +40,7 @@ public class SocialUserController {
     private SocialUserService socialUserService;
 
     @PostMapping("/bind")
-    @Operation(summary = "社交绑定，使用 code 授权码")
+    @Operation(summary = "社交绑定，使用 code 授权码", description = "处理社交用户的“社交绑定，使用 code 授权码”请求，按当前业务规则返回处理结果。")
     public CommonResult<Boolean> socialBind(@RequestBody @Valid SocialUserBindReqVO reqVO) {
         var login = getLoginUser();
         if (login == null || login.getId() == null) {
@@ -56,14 +56,14 @@ public class SocialUserController {
     }
 
     @DeleteMapping("/unbind")
-    @Operation(summary = "取消社交绑定")
+    @Operation(summary = "取消社交绑定", description = "处理社交用户的“取消社交绑定”请求，按当前业务规则返回处理结果。")
     public CommonResult<Boolean> socialUnbind(@RequestBody SocialUserUnbindReqVO reqVO) {
         socialUserService.unbindSocialUser(getLoginUserId(), UserTypeEnum.ADMIN.getValue(), reqVO.getType(), reqVO.getOpenid());
         return CommonResult.success(true);
     }
 
     @GetMapping("/get-bind-list")
-    @Operation(summary = "获得绑定社交用户列表")
+    @Operation(summary = "获得绑定社交用户列表", description = "根据请求条件读取社交用户；未命中时按现有查询规则返回。")
     public CommonResult<List<SocialUserRespVO>> getBindSocialUserList() {
         List<SocialUserDO> list = socialUserService.getSocialUserList(getLoginUserId(), UserTypeEnum.ADMIN.getValue());
         return success(convertList(list, socialUser -> new SocialUserRespVO() // 返回精简信息
@@ -74,7 +74,7 @@ public class SocialUserController {
     // ==================== 社交用户 CRUD ====================
 
     @GetMapping("/get")
-    @Operation(summary = "获得社交用户")
+    @Operation(summary = "获得社交用户", description = "根据请求条件读取社交用户；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")
     public CommonResult<SocialUserRespVO> getSocialUser(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class SocialUserController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得社交用户分页")
+    @Operation(summary = "获得社交用户分页", description = "按请求条件分页查询社交用户，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")
     public CommonResult<PageResult<SocialUserRespVO>> getSocialUserPage(@Valid SocialUserPageReqVO pageVO) {
         PageResult<SocialUserDO> pageResult = socialUserService.getSocialUserPage(pageVO);

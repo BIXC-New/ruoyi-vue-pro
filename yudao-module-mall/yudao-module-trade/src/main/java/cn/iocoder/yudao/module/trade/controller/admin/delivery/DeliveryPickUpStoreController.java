@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 自提门店")
+@Tag(name = "管理后台 - 自提门店", description = "供管理后台使用，涵盖自提门店相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/delivery/pick-up-store")
 @Validated
@@ -39,14 +39,14 @@ public class DeliveryPickUpStoreController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建自提门店")
+    @Operation(summary = "创建自提门店", description = "使用提交的数据创建自提门店，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:create')")
     public CommonResult<Long> createDeliveryPickUpStore(@Valid @RequestBody DeliveryPickUpStoreCreateReqVO createReqVO) {
         return success(deliveryPickUpStoreService.createDeliveryPickUpStore(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新自提门店")
+    @Operation(summary = "更新自提门店", description = "对指定自提门店应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:update')")
     public CommonResult<Boolean> updateDeliveryPickUpStore(@Valid @RequestBody DeliveryPickUpStoreUpdateReqVO updateReqVO) {
         deliveryPickUpStoreService.updateDeliveryPickUpStore(updateReqVO);
@@ -54,8 +54,8 @@ public class DeliveryPickUpStoreController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除自提门店")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除自提门店", description = "删除指定自提门店；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "自提门店编号", required = true)
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:delete')")
     public CommonResult<Boolean> deleteDeliveryPickUpStore(@RequestParam("id") Long id) {
         deliveryPickUpStoreService.deleteDeliveryPickUpStore(id);
@@ -63,8 +63,8 @@ public class DeliveryPickUpStoreController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得自提门店")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得自提门店", description = "根据请求标识查询指定自提门店的明细。")
+    @Parameter(name = "id", description = "自提门店编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:query')")
     public CommonResult<DeliveryPickUpStoreRespVO> getDeliveryPickUpStore(@RequestParam("id") Long id) {
         DeliveryPickUpStoreDO deliveryPickUpStore = deliveryPickUpStoreService.getDeliveryPickUpStore(id);
@@ -78,7 +78,7 @@ public class DeliveryPickUpStoreController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得自提门店精简信息列表")
+    @Operation(summary = "获得自提门店精简信息列表", description = "查询自提门店列表；返回符合请求条件的记录，供相关页面展示或选择。")
     public CommonResult<List<DeliveryPickUpStoreSimpleRespVO>> getSimpleDeliveryPickUpStoreList() {
         List<DeliveryPickUpStoreDO> list = deliveryPickUpStoreService.getDeliveryPickUpStoreListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
@@ -86,8 +86,8 @@ public class DeliveryPickUpStoreController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得自提门店列表")
-    @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
+    @Operation(summary = "获得自提门店列表", description = "查询自提门店列表；返回符合请求条件的记录，供相关页面展示或选择。")
+    @Parameter(name = "ids", description = "自提门店编号列表", required = true, example = "1024,2048")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:query')")
     public CommonResult<List<DeliveryPickUpStoreRespVO>> getDeliveryPickUpStoreList(@RequestParam("ids") Collection<Long> ids) {
         List<DeliveryPickUpStoreDO> list = deliveryPickUpStoreService.getDeliveryPickUpStoreList(ids);
@@ -95,7 +95,7 @@ public class DeliveryPickUpStoreController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得自提门店分页")
+    @Operation(summary = "获得自提门店分页", description = "按请求条件分页查询自提门店，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:query')")
     public CommonResult<PageResult<DeliveryPickUpStoreRespVO>> getDeliveryPickUpStorePage(@Valid DeliveryPickUpStorePageReqVO pageVO) {
         PageResult<DeliveryPickUpStoreDO> pageResult = deliveryPickUpStoreService.getDeliveryPickUpStorePage(pageVO);
@@ -103,7 +103,7 @@ public class DeliveryPickUpStoreController {
     }
 
     @PostMapping("/bind")
-    @Operation(summary = "绑定自提店员")
+    @Operation(summary = "绑定自提店员", description = "绑定自提店员。按请求参数和自提门店的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:pick-up-store:create')")
     public CommonResult<Boolean> bindDeliveryPickUpStore(@Valid @RequestBody DeliveryPickUpBindReqVO bindReqVO) {
         deliveryPickUpStoreService.bindDeliveryPickUpStore(bindReqVO);

@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 会计科目")
+@Tag(name = "管理后台 - FMS 会计科目", description = "财务管理模块中负责会计科目相关请求，例如更新科目状态、获得科目精简列表、导出科目。")
 @RestController
 @RequestMapping("/fms/config/subject")
 @Validated
@@ -54,14 +54,14 @@ public class FmsSubjectController {
     private FmsAuxiliaryTypeService auxiliaryTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建科目")
+    @Operation(summary = "创建科目", description = "使用请求体中的字段创建科目，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:create')")
     public CommonResult<Long> createSubject(@Valid @RequestBody FmsSubjectSaveReqVO createReqVO) {
         return success(subjectService.createSubject(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新科目")
+    @Operation(summary = "更新科目", description = "使用请求提交的值更新科目。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:update')")
     public CommonResult<Boolean> updateSubject(@Valid @RequestBody FmsSubjectSaveReqVO updateReqVO) {
         subjectService.updateSubject(updateReqVO, getLoginUserId());
@@ -69,7 +69,7 @@ public class FmsSubjectController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "删除科目")
+    @Operation(summary = "删除科目", description = "按请求指定的编号删除科目。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:delete')")
     public CommonResult<Boolean> deleteSubjectList(@Valid @RequestBody FmsSubjectDeleteReqVO deleteReqVO) {
         subjectService.deleteSubjectList(deleteReqVO, getLoginUserId());
@@ -77,7 +77,7 @@ public class FmsSubjectController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新科目状态")
+    @Operation(summary = "更新科目状态", description = "使用请求提交的值更新科目状态。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:update')")
     public CommonResult<Boolean> updateSubjectStatus(@Valid @RequestBody FmsSubjectStatusReqVO statusReqVO) {
         subjectService.updateSubjectStatus(statusReqVO, getLoginUserId());
@@ -85,7 +85,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得科目")
+    @Operation(summary = "获得科目", description = "按会计科目编号读取科目，不修改数据。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "科目编号", required = true, example = "1024")
@@ -98,7 +98,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/get-usage")
-    @Operation(summary = "获得科目使用情况")
+    @Operation(summary = "获得科目使用情况", description = "按会计科目编号读取科目使用情况，不修改数据。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "科目编号", required = true, example = "1024")
@@ -111,7 +111,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得科目列表")
+    @Operation(summary = "获得科目列表", description = "获得科目列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:query')")
     public CommonResult<List<FmsSubjectRespVO>> getSubjectList(@Valid FmsSubjectListReqVO listReqVO) {
         List<FmsSubjectDO> subjects = subjectService.getSubjectList(listReqVO, getLoginUserId());
@@ -119,7 +119,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得科目精简列表")
+    @Operation(summary = "获得科目精简列表", description = "获得科目精简列表，供选择器读取展示字段，不返回完整详情。")
     public CommonResult<List<FmsSubjectRespVO>> getSubjectSimpleList(@Valid FmsSubjectListReqVO listReqVO) {
         List<FmsSubjectDO> subjects = subjectService.getSubjectList(listReqVO, getLoginUserId());
         return success(convertList(subjects, subject -> new FmsSubjectRespVO()
@@ -131,7 +131,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出科目")
+    @Operation(summary = "导出科目", description = "按传入条件导出科目，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportSubject(@Valid FmsSubjectListReqVO listReqVO,
@@ -142,7 +142,7 @@ public class FmsSubjectController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得科目导入模板")
+    @Operation(summary = "获得科目导入模板", description = "下载会计科目批量导入所需的 Excel 模板；此接口不会导入记录。")
     @PreAuthorize("@ss.hasPermission('fms:config:subject:import')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void getSubjectImportTemplate(HttpServletResponse response) throws IOException {
@@ -156,7 +156,7 @@ public class FmsSubjectController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入科目")
+    @Operation(summary = "导入科目", description = "上传并解析会计科目 Excel 文件；导入结果由响应返回。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "file", description = "Excel 文件", required = true)

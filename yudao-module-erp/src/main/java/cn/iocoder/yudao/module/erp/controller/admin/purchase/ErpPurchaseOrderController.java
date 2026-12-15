@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 采购订单")
+@Tag(name = "管理后台 - ERP 采购订单", description = "进销存模块中负责采购订单相关请求，例如更新采购订单的状态、获得采购订单分页、导出采购订单 Excel。")
 @RestController
 @RequestMapping("/erp/purchase-order")
 @Validated
@@ -60,14 +60,14 @@ public class ErpPurchaseOrderController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建采购订单")
+    @Operation(summary = "创建采购订单", description = "使用请求体中的字段创建采购订单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:create')")
     public CommonResult<Long> createPurchaseOrder(@Valid @RequestBody ErpPurchaseOrderSaveReqVO createReqVO) {
         return success(purchaseOrderService.createPurchaseOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新采购订单")
+    @Operation(summary = "更新采购订单", description = "使用请求提交的值更新采购订单。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:update')")
     public CommonResult<Boolean> updatePurchaseOrder(@Valid @RequestBody ErpPurchaseOrderSaveReqVO updateReqVO) {
         purchaseOrderService.updatePurchaseOrder(updateReqVO);
@@ -75,16 +75,16 @@ public class ErpPurchaseOrderController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新采购订单的状态")
+    @Operation(summary = "更新采购订单的状态", description = "使用请求提交的值更新采购订单的状态。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:update-status')")
-    public CommonResult<Boolean> updatePurchaseOrderStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updatePurchaseOrderStatus(@Parameter(description = "采购订单编号", required = true) @RequestParam("id") Long id,
+                                                      @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         purchaseOrderService.updatePurchaseOrderStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除采购订单")
+    @Operation(summary = "删除采购订单", description = "按请求指定的编号删除采购订单。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:delete')")
     public CommonResult<Boolean> deletePurchaseOrder(@RequestParam("ids") List<Long> ids) {
@@ -93,7 +93,7 @@ public class ErpPurchaseOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得采购订单")
+    @Operation(summary = "获得采购订单", description = "按采购订单编号读取采购订单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:query')")
     public CommonResult<ErpPurchaseOrderRespVO> getPurchaseOrder(@RequestParam("id") Long id) {
@@ -114,7 +114,7 @@ public class ErpPurchaseOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得采购订单分页")
+    @Operation(summary = "获得采购订单分页", description = "获得采购订单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:query')")
     public CommonResult<PageResult<ErpPurchaseOrderRespVO>> getPurchaseOrderPage(@Valid ErpPurchaseOrderPageReqVO pageReqVO) {
         PageResult<ErpPurchaseOrderDO> pageResult = purchaseOrderService.getPurchaseOrderPage(pageReqVO);
@@ -122,7 +122,7 @@ public class ErpPurchaseOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出采购订单 Excel")
+    @Operation(summary = "导出采购订单 Excel", description = "按传入条件导出采购订单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPurchaseOrderExcel(@Valid ErpPurchaseOrderPageReqVO pageReqVO,

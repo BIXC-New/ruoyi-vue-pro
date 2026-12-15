@@ -22,7 +22,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 社交用户")
+@Tag(name = "用户 App - 社交用户", description = "管理会员的社交账号绑定及小程序相关能力。")
 @RestController
 @RequestMapping("/member/social-user")
 @Validated
@@ -34,7 +34,7 @@ public class AppSocialUserController {
     private SocialClientApi socialClientApi;
 
     @PostMapping("/bind")
-    @Operation(summary = "社交绑定，使用 code 授权码")
+    @Operation(summary = "社交绑定，使用 code 授权码", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @PermitAll
     public CommonResult<String> socialBind(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
         SocialUserBindReqDTO reqDTO = new SocialUserBindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
@@ -44,7 +44,7 @@ public class AppSocialUserController {
     }
 
     @DeleteMapping("/unbind")
-    @Operation(summary = "取消社交绑定")
+    @Operation(summary = "取消社交绑定", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     public CommonResult<Boolean> socialUnbind(@RequestBody AppSocialUserUnbindReqVO reqVO) {
         SocialUserUnbindReqDTO reqDTO = new SocialUserUnbindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
                 reqVO.getType(), reqVO.getOpenid());
@@ -53,7 +53,7 @@ public class AppSocialUserController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得社交用户")
+    @Operation(summary = "获得社交用户", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "type", description = "社交平台的类型，参见 SocialTypeEnum 枚举值", required = true, example = "10")
     public CommonResult<AppSocialUserRespVO> getSocialUser(@RequestParam("type") Integer type) {
         SocialUserRespDTO socialUser = socialUserApi.getSocialUserByUserId(UserTypeEnum.MEMBER.getValue(), getLoginUserId(), type);
@@ -61,7 +61,7 @@ public class AppSocialUserController {
     }
 
     @PostMapping("/wxa-qrcode")
-    @Operation(summary = "获得微信小程序码(base64 image)")
+    @Operation(summary = "获得微信小程序码(base64 image)", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @PermitAll
     public CommonResult<String> getWxaQrcode(@RequestBody @Valid AppSocialWxaQrcodeReqVO reqVO) {
         byte[] wxQrcode = socialClientApi.getWxaQrcode(BeanUtils.toBean(reqVO, SocialWxQrcodeReqDTO.class));
@@ -69,7 +69,7 @@ public class AppSocialUserController {
     }
 
     @GetMapping("/get-subscribe-template-list")
-    @Operation(summary = "获得微信小程订阅模板列表")
+    @Operation(summary = "获得微信小程订阅模板列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     @PermitAll
     public CommonResult<List<AppSocialWxaSubscribeTemplateRespVO>> getSubscribeTemplateList() {
         List<SocialWxaSubscribeTemplateRespDTO> template = socialClientApi.getWxaSubscribeTemplateList(UserTypeEnum.MEMBER.getValue());

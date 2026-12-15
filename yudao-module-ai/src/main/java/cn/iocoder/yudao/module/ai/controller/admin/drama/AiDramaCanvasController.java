@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 短剧画布")
+@Tag(name = "管理后台 - AI 短剧画布", description = "分别读取和保存项目画布、导演画布。")
 @RestController
 @RequestMapping("/ai/drama/canvas")
 public class AiDramaCanvasController {

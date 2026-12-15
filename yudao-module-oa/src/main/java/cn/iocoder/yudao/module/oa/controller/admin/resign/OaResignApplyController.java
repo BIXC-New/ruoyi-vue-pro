@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 离职申请")
+@Tag(name = "管理后台 - 离职申请", description = "管理离职申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/resign-apply")
 @Validated
@@ -43,14 +43,14 @@ public class OaResignApplyController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建离职申请草稿")
+    @Operation(summary = "创建离职申请草稿", description = "根据提交的内容新建离职申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:resign-apply:create')")
     public CommonResult<Long> createResignApply(@Valid @RequestBody OaResignApplySaveReqVO createReqVO) {
         return success(resignApplyService.createResignApply(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新离职申请草稿")
+    @Operation(summary = "更新离职申请草稿", description = "根据提交的内容更新离职申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:resign-apply:create')")
     public CommonResult<Boolean> updateResignApply(@Valid @RequestBody OaResignApplySaveReqVO saveReqVO) {
         resignApplyService.updateResignApply(saveReqVO, getLoginUserId());
@@ -58,7 +58,7 @@ public class OaResignApplyController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交离职申请")
+    @Operation(summary = "提交离职申请", description = "提交离职申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:resign-apply:create')")
     public CommonResult<Boolean> submitResignApply(@Valid @RequestBody OaResignApplySubmitReqVO submitReqVO) {
         resignApplyService.submitResignApply(submitReqVO, getLoginUserId());
@@ -66,7 +66,7 @@ public class OaResignApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人离职申请分页")
+    @Operation(summary = "获得本人离职申请分页", description = "按查询条件分页返回离职申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:resign-apply:query')")
     public CommonResult<PageResult<OaResignApplyRespVO>> getResignApplyPage(@Valid OaResignApplyPageReqVO pageReqVO) {
         PageResult<OaResignApplyDO> page = resignApplyService.getResignApplyPage(getLoginUserId(), pageReqVO);
@@ -74,7 +74,7 @@ public class OaResignApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得离职申请详情")
+    @Operation(summary = "获得离职申请详情", description = "根据记录编号读取离职申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:resign-apply:query')")
     public CommonResult<OaResignApplyRespVO> getResignApply(@RequestParam("id") Long id) {

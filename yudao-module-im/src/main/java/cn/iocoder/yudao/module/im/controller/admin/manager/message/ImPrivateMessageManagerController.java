@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - IM 私聊消息")
+@Tag(name = "管理后台 - IM 私聊消息", description = "查询私聊消息记录。")
 @RestController
 @RequestMapping("/im/manager/message/private")
 @Validated
@@ -41,7 +41,7 @@ public class ImPrivateMessageManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得私聊消息分页")
+    @Operation(summary = "获得私聊消息分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:message:query')")
     public CommonResult<PageResult<ImPrivateMessageManagerRespVO>> getPrivateMessagePage(
             @Valid ImPrivateMessageManagerPageReqVO pageReqVO) {
@@ -61,7 +61,7 @@ public class ImPrivateMessageManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得私聊消息详情")
+    @Operation(summary = "获得私聊消息详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "消息编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:message:query')")
     public CommonResult<ImPrivateMessageManagerRespVO> getPrivateMessage(@RequestParam("id") Long id) {

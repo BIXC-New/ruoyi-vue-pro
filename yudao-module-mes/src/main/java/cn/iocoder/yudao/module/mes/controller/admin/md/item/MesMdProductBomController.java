@@ -32,7 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 产品BOM")
+@Tag(name = "管理后台 - MES 产品BOM", description = "提供产品BOM相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/product-bom")
 @Validated
@@ -48,14 +48,14 @@ public class MesMdProductBomController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品BOM")
+    @Operation(summary = "创建产品BOM", description = "提交物料产品ID、BOM物料ID、物料使用比例，创建产品BOM；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:create')")
     public CommonResult<Long> createProductBom(@Valid @RequestBody MesMdProductBomSaveReqVO createReqVO) {
         return success(productBomService.createProductBom(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品BOM")
+    @Operation(summary = "更新产品BOM", description = "提交BOM编号、物料产品ID、BOM物料ID、物料使用比例，更新产品BOM；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:update')")
     public CommonResult<Boolean> updateProductBom(@Valid @RequestBody MesMdProductBomSaveReqVO updateReqVO) {
         productBomService.updateProductBom(updateReqVO);
@@ -63,7 +63,7 @@ public class MesMdProductBomController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品BOM")
+    @Operation(summary = "删除产品BOM", description = "传入编号，删除产品BOM；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-item:delete')")
     public CommonResult<Boolean> deleteProductBom(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品BOM")
+    @Operation(summary = "查询产品BOM", description = "传入编号，查询产品BOM；返回产品BOM详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<MesMdProductBomRespVO> getProductBom(@RequestParam("id") Long id) {
@@ -81,7 +81,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品BOM分页")
+    @Operation(summary = "查询产品BOM分页", description = "按物料产品ID、是否启用等筛选条件和分页参数，查询产品BOM分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<PageResult<MesMdProductBomRespVO>> getProductBomPage(@Valid MesMdProductBomPageReqVO pageReqVO) {
         PageResult<MesMdProductBomDO> pageResult = productBomService.getProductBomPage(pageReqVO);
@@ -90,7 +90,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/list-by-item-id")
-    @Operation(summary = "根据物料产品编号获得产品BOM列表")
+    @Operation(summary = "根据物料产品编号获得产品BOM列表", description = "传入参数 itemId，根据物料产品编号获得产品BOM列表；返回符合条件的列表。")
     @Parameter(name = "itemId", description = "物料产品编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<List<MesMdProductBomRespVO>> getProductBomListByItemId(

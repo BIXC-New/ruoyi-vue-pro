@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 用车申请")
+@Tag(name = "管理后台 - 用车申请", description = "管理用车申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/vehicle-apply")
 @Validated
@@ -48,7 +48,7 @@ public class OaVehicleApplyController {
     private DeptApi deptApi;
 
     @GetMapping("/vehicle-page")
-    @Operation(summary = "获得用车申请可选的车辆分页")
+    @Operation(summary = "获得用车申请可选的车辆分页", description = "按查询条件分页返回用车申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:create')")
     public CommonResult<PageResult<OaVehicleRespVO>> getAvailableVehiclePage(@Valid OaVehiclePageReqVO pageReqVO) {
         PageResult<OaVehicleDO> pageResult = vehicleService.getVehiclePage(pageReqVO);
@@ -56,14 +56,14 @@ public class OaVehicleApplyController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建用车申请草稿")
+    @Operation(summary = "创建用车申请草稿", description = "根据提交的内容新建用车申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:create')")
     public CommonResult<Long> createVehicleApply(@Valid @RequestBody OaVehicleApplySaveReqVO reqVO) {
         return success(vehicleApplyService.createVehicleApply(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用车申请草稿")
+    @Operation(summary = "更新用车申请草稿", description = "根据提交的内容更新用车申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:update')")
     public CommonResult<Boolean> updateVehicleApply(@Valid @RequestBody OaVehicleApplySaveReqVO reqVO) {
         vehicleApplyService.updateVehicleApply(reqVO, getLoginUserId());
@@ -71,7 +71,7 @@ public class OaVehicleApplyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用车申请草稿")
+    @Operation(summary = "删除用车申请草稿", description = "按请求指定的记录删除用车申请，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:delete')")
     public CommonResult<Boolean> deleteVehicleApply(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class OaVehicleApplyController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交用车申请")
+    @Operation(summary = "提交用车申请", description = "提交用车申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:create')")
     public CommonResult<Boolean> submitVehicleApply(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class OaVehicleApplyController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤销用车申请")
+    @Operation(summary = "撤销用车申请", description = "申请取消指定用车申请，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:update')")
     public CommonResult<Boolean> cancelVehicleApply(@RequestParam("id") Long id) {
@@ -98,7 +98,7 @@ public class OaVehicleApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用车申请详情")
+    @Operation(summary = "获得用车申请详情", description = "根据记录编号读取用车申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:query')")
     public CommonResult<OaVehicleApplyRespVO> getVehicleApply(@RequestParam("id") Long id) {
@@ -107,7 +107,7 @@ public class OaVehicleApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人的用车申请分页")
+    @Operation(summary = "获得本人的用车申请分页", description = "按查询条件分页返回用车申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-apply:query')")
     public CommonResult<PageResult<OaVehicleApplyRespVO>> getVehicleApplyPage(@Valid OaVehicleApplyPageReqVO pageReqVO) {
         PageResult<OaVehicleApplyDO> pageResult = vehicleApplyService.getVehicleApplyPage(getLoginUserId(), pageReqVO);

@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - CRM 销售漏斗")
+@Tag(name = "管理后台 - CRM 销售漏斗", description = "客户关系模块中负责销售漏斗相关请求，例如获取销售漏斗统计数据、获取商机结束状态统计、获取商机阶段统计。")
 @RestController
 @RequestMapping("/crm/statistics-funnel")
 @Validated

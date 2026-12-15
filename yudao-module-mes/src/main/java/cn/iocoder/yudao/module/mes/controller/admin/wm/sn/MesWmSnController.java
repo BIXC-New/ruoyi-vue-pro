@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES SN 码")
+@Tag(name = "管理后台 - MES SN 码", description = "提供SN 码相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/sn")
 @Validated
@@ -50,7 +50,7 @@ public class MesWmSnController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/generate")
-    @Operation(summary = "生成 SN 码")
+    @Operation(summary = "生成 SN 码", description = "提交物料编号、批次号、生产工单编号、生成数量，生成 SN 码；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:create')")
     public CommonResult<Boolean> generateSnCodes(@Valid @RequestBody MesWmSnGenerateReqVO reqVO) {
         snService.generateSnCodes(reqVO);
@@ -58,7 +58,7 @@ public class MesWmSnController {
     }
 
     @GetMapping("/group-page")
-    @Operation(summary = "获得 SN 码分组分页")
+    @Operation(summary = "查询 SN 码分组分页", description = "按批次 UUID、SN 码、物料编号、批次号等筛选条件和分页参数，查询 SN 码分组分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:query')")
     public CommonResult<PageResult<MesWmSnGroupRespVO>> getSnGroupPage(@Valid MesWmSnPageReqVO reqVO) {
         PageResult<MesWmSnGroupRespVO> pageResult = snService.getSnGroupPage(reqVO);
@@ -70,7 +70,7 @@ public class MesWmSnController {
     }
 
     @GetMapping("/list-by-uuid")
-    @Operation(summary = "获得批次 SN 码明细列表")
+    @Operation(summary = "查询批次 SN 码明细列表", description = "传入参数 uuid，查询批次 SN 码明细列表；返回符合条件的列表。")
     @Parameter(name = "uuid", description = "批次 UUID", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:query')")
     public CommonResult<List<MesWmSnRespVO>> getSnListByUuid(
@@ -81,7 +81,7 @@ public class MesWmSnController {
     }
 
     @DeleteMapping("/delete-batch")
-    @Operation(summary = "批量删除 SN 码（按批次 UUID）")
+    @Operation(summary = "批量删除 SN 码（按批次 UUID）", description = "传入参数 uuid，批量删除 SN 码（按批次 UUID）；返回操作结果。")
     @Parameter(name = "uuid", description = "批次 UUID", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:delete')")
     public CommonResult<Boolean> deleteSnBatch(@RequestParam("uuid") @NotBlank(message = "批次 UUID 不能为空") String uuid) {
@@ -90,7 +90,7 @@ public class MesWmSnController {
     }
 
     @GetMapping("/group-export-excel")
-    @Operation(summary = "导出 SN 码分组 Excel")
+    @Operation(summary = "导出 SN 码分组 Excel", description = "传入批次 UUID、SN 码、物料编号、批次号，导出 SN 码分组 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSnGroupExcel(@Valid MesWmSnPageReqVO reqVO, HttpServletResponse response) throws IOException {
@@ -101,7 +101,7 @@ public class MesWmSnController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出批次 SN 码明细 Excel")
+    @Operation(summary = "导出批次 SN 码明细 Excel", description = "传入参数 uuid，导出批次 SN 码明细 Excel；响应为下载文件。")
     @Parameter(name = "uuid", description = "批次 UUID", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-sn:export')")
     @ApiAccessLog(operateType = EXPORT)

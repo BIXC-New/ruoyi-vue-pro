@@ -34,7 +34,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 采购入库明细")
+@Tag(name = "管理后台 - MES 采购入库明细", description = "提供采购入库明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/item-receipt-detail")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmItemReceiptDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建采购入库明细")
+    @Operation(summary = "创建采购入库明细", description = "提交入库单行编号、入库单编号、物料编号，创建采购入库明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-item-receipt:create')")
     public CommonResult<Long> createItemReceiptDetail(@Valid @RequestBody MesWmItemReceiptDetailSaveReqVO createReqVO) {
         return success(itemReceiptDetailService.createItemReceiptDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改采购入库明细")
+    @Operation(summary = "修改采购入库明细", description = "提交编号、入库单行编号、入库单编号、物料编号，修改采购入库明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-item-receipt:update')")
     public CommonResult<Boolean> updateItemReceiptDetail(@Valid @RequestBody MesWmItemReceiptDetailSaveReqVO updateReqVO) {
         itemReceiptDetailService.updateItemReceiptDetail(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmItemReceiptDetailController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除采购入库明细")
+    @Operation(summary = "删除采购入库明细", description = "传入编号，删除采购入库明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-item-receipt:delete')")
     public CommonResult<Boolean> deleteItemReceiptDetail(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmItemReceiptDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得采购入库明细")
+    @Operation(summary = "查询采购入库明细", description = "传入编号，查询采购入库明细；返回采购入库明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-item-receipt:query')")
     public CommonResult<MesWmItemReceiptDetailRespVO> getItemReceiptDetail(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmItemReceiptDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得采购入库明细列表（按行编号）")
+    @Operation(summary = "查询采购入库明细列表（按行编号）", description = "传入参数 lineId，查询采购入库明细列表（按行编号）；返回符合条件的列表。")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-item-receipt:query')")
     public CommonResult<List<MesWmItemReceiptDetailRespVO>> getItemReceiptDetailListByLineId(

@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 产品收货单")
+@Tag(name = "管理后台 - MES 产品收货单", description = "提供产品收货单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/product-receipt")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmProductReceiptController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品收货单")
+    @Operation(summary = "创建产品收货单", description = "提交收货单编码、收货单名称、生产工单编号，创建产品收货单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:create')")
     public CommonResult<Long> createProductReceipt(@Valid @RequestBody MesWmProductReceiptSaveReqVO createReqVO) {
         return success(productReceiptService.createProductReceipt(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改产品收货单")
+    @Operation(summary = "修改产品收货单", description = "提交编号、收货单编码、收货单名称、生产工单编号，修改产品收货单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:update')")
     public CommonResult<Boolean> updateProductReceipt(@Valid @RequestBody MesWmProductReceiptSaveReqVO updateReqVO) {
         productReceiptService.updateProductReceipt(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmProductReceiptController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品收货单")
+    @Operation(summary = "删除产品收货单", description = "传入编号，删除产品收货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:delete')")
     public CommonResult<Boolean> deleteProductReceipt(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmProductReceiptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品收货单")
+    @Operation(summary = "查询产品收货单", description = "传入编号，查询产品收货单；返回产品收货单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:query')")
     public CommonResult<MesWmProductReceiptRespVO> getProductReceipt(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmProductReceiptController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品收货单分页")
+    @Operation(summary = "查询产品收货单分页", description = "按收货单编码、收货单名称、生产工单编号、产品物料编号等筛选条件和分页参数，查询产品收货单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:query')")
     public CommonResult<PageResult<MesWmProductReceiptRespVO>> getProductReceiptPage(
             @Valid MesWmProductReceiptPageReqVO pageReqVO) {
@@ -99,7 +99,7 @@ public class MesWmProductReceiptController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品收货单 Excel")
+    @Operation(summary = "导出产品收货单 Excel", description = "传入收货单编码、收货单名称、生产工单编号、产品物料编号，导出产品收货单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductReceiptExcel(@Valid MesWmProductReceiptPageReqVO pageReqVO,
@@ -111,7 +111,7 @@ public class MesWmProductReceiptController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交产品收货单")
+    @Operation(summary = "提交产品收货单", description = "传入编号，提交产品收货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:update')")
     public CommonResult<Boolean> submitProductReceipt(@RequestParam("id") Long id) {
@@ -120,7 +120,7 @@ public class MesWmProductReceiptController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "执行上架")
+    @Operation(summary = "执行上架", description = "传入编号，执行上架；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:update')")
     public CommonResult<Boolean> stockProductReceipt(@RequestParam("id") Long id) {
@@ -129,7 +129,7 @@ public class MesWmProductReceiptController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "执行入库")
+    @Operation(summary = "执行入库", description = "传入编号，执行入库；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:finish')")
     public CommonResult<Boolean> finishProductReceipt(@RequestParam("id") Long id) {
@@ -138,7 +138,7 @@ public class MesWmProductReceiptController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消产品收货单")
+    @Operation(summary = "取消产品收货单", description = "传入编号，取消产品收货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:update')")
     public CommonResult<Boolean> cancelProductReceipt(@RequestParam("id") Long id) {
@@ -147,7 +147,7 @@ public class MesWmProductReceiptController {
     }
 
     @GetMapping("/check-quantity")
-    @Operation(summary = "校验产品收货单明细数量")
+    @Operation(summary = "校验产品收货单明细数量", description = "传入编号，校验产品收货单明细数量；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:query')")
     public CommonResult<Boolean> checkProductReceiptQuantity(@RequestParam("id") Long id) {

@@ -28,7 +28,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 设备点检记录明细")
+@Tag(name = "管理后台 - MES 设备点检记录明细", description = "提供设备点检记录明细相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/check-record-line")
 @Validated
@@ -40,14 +40,14 @@ public class MesDvCheckRecordLineController {
     private MesDvSubjectService subjectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备点检记录明细")
+    @Operation(summary = "创建设备点检记录明细", description = "提交点检记录编号、点检项目编号、点检结果，创建设备点检记录明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:create')")
     public CommonResult<Long> createCheckRecordLine(@Valid @RequestBody MesDvCheckRecordLineSaveReqVO createReqVO) {
         return success(checkRecordLineService.createCheckRecordLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备点检记录明细")
+    @Operation(summary = "更新设备点检记录明细", description = "提交编号、点检记录编号、点检项目编号、点检结果，更新设备点检记录明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:update')")
     public CommonResult<Boolean> updateCheckRecordLine(@Valid @RequestBody MesDvCheckRecordLineSaveReqVO updateReqVO) {
         checkRecordLineService.updateCheckRecordLine(updateReqVO);
@@ -55,7 +55,7 @@ public class MesDvCheckRecordLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备点检记录明细")
+    @Operation(summary = "删除设备点检记录明细", description = "传入编号，删除设备点检记录明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:delete')")
     public CommonResult<Boolean> deleteCheckRecordLine(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class MesDvCheckRecordLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备点检记录明细")
+    @Operation(summary = "查询设备点检记录明细", description = "传入编号，查询设备点检记录明细；返回设备点检记录明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:query')")
     public CommonResult<MesDvCheckRecordLineRespVO> getCheckRecordLine(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class MesDvCheckRecordLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备点检记录明细分页")
+    @Operation(summary = "查询设备点检记录明细分页", description = "按点检记录编号等筛选条件和分页参数，查询设备点检记录明细分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:query')")
     public CommonResult<PageResult<MesDvCheckRecordLineRespVO>> getCheckRecordLinePage(@Valid MesDvCheckRecordLinePageReqVO pageReqVO) {
         PageResult<MesDvCheckRecordLineDO> pageResult = checkRecordLineService.getCheckRecordLinePage(pageReqVO);
@@ -84,7 +84,7 @@ public class MesDvCheckRecordLineController {
     }
 
     @GetMapping("/list-by-record-id")
-    @Operation(summary = "获得指定点检记录的明细列表")
+    @Operation(summary = "查询指定点检记录的明细列表", description = "传入记录编号，查询指定点检记录的明细列表；返回符合条件的列表。")
     @Parameter(name = "recordId", description = "点检记录编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:query')")
     public CommonResult<List<MesDvCheckRecordLineRespVO>> getCheckRecordLineListByRecordId(

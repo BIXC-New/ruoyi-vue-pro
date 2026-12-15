@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 交易中心配置")
+@Tag(name = "管理后台 - 交易中心配置", description = "供管理后台使用，涵盖交易中心配置相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/config")
 @Validated
@@ -35,14 +35,14 @@ public class TradeConfigController {
     private String tencentLbsKey;
 
     @GetMapping("/mall-language")
-    @Operation(summary = "获得商城默认语言")
+    @Operation(summary = "获得商城默认语言", description = "获得商城默认语言。按请求参数和交易中心配置的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:config:query')")
     public CommonResult<String> getMallLanguage() {
         return success(mallLocaleService.getDefaultLocale());
     }
 
     @PutMapping("/mall-language")
-    @Operation(summary = "保存商城默认语言")
+    @Operation(summary = "保存商城默认语言", description = "保存商城默认语言。按请求参数和交易中心配置的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:config:save')")
     public CommonResult<Boolean> saveMallLanguage(@Valid @RequestBody MallLocaleSaveReqVO reqVO) {
         mallLocaleService.saveDefaultLocale(reqVO.getLanguage());
@@ -50,7 +50,7 @@ public class TradeConfigController {
     }
 
     @PutMapping("/save")
-    @Operation(summary = "更新交易中心配置")
+    @Operation(summary = "更新交易中心配置", description = "对指定交易中心配置应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('trade:config:save')")
     public CommonResult<Boolean> updateConfig(@Valid @RequestBody TradeConfigSaveReqVO updateReqVO) {
         tradeConfigService.saveTradeConfig(updateReqVO);
@@ -58,7 +58,7 @@ public class TradeConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得交易中心配置")
+    @Operation(summary = "获得交易中心配置", description = "根据请求标识查询指定交易中心配置的明细。")
     @PreAuthorize("@ss.hasPermission('trade:config:query')")
     public CommonResult<TradeConfigRespVO> getConfig() {
         TradeConfigDO config = tradeConfigService.getTradeConfig();

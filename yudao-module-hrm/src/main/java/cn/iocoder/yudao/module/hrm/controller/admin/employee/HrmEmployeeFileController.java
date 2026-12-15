@@ -24,7 +24,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工材料附件")
+@Tag(name = "管理后台 - HRM 员工材料附件", description = "提供员工材料附件相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/file")
 @Validated
@@ -34,7 +34,7 @@ public class HrmEmployeeFileController {
     private HrmEmployeeFileService employeeFileService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工材料附件列表")
+    @Operation(summary = "查询员工材料附件列表", description = "传入员工编号，查询员工材料附件列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeFileRespVO>> getEmployeeFileList(
@@ -44,7 +44,7 @@ public class HrmEmployeeFileController {
     }
 
     @PutMapping("/save")
-    @Operation(summary = "保存员工材料附件")
+    @Operation(summary = "保存员工材料附件", description = "提交员工编号、附件类型，保存员工材料附件；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> saveEmployeeFiles(@Valid @RequestBody HrmEmployeeFileSaveReqVO reqVO) {
         employeeFileService.saveEmployeeFiles(reqVO);

@@ -51,7 +51,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 考勤统计")
+@Tag(name = "管理后台 - HRM 考勤统计", description = "提供考勤统计相关接口，负责管理打卡、考勤规则和考勤数据。")
 @RestController
 @RequestMapping("/hrm/attendance/statistics")
 @Validated
@@ -64,7 +64,7 @@ public class HrmAttendanceStatisticsController {
     private DeptApi deptApi;
 
     @GetMapping("/daily-detail")
-    @Operation(summary = "查询员工每日打卡明细")
+    @Operation(summary = "查询员工每日打卡明细", description = "传入员工编号、考勤日期，查询员工每日打卡明细；返回员工每日考勤明细。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<HrmAttendanceDailyDetailRespVO> getAttendanceDailyDetail(
             @Valid HrmAttendanceDailyDetailReqVO reqVO) {
@@ -72,7 +72,7 @@ public class HrmAttendanceStatisticsController {
     }
 
     @GetMapping("/month-record-page")
-    @Operation(summary = "查询员工月度考勤汇总")
+    @Operation(summary = "查询员工月度考勤汇总", description = "按员工姓名或工号、员工编号、部门编号数组、年份等筛选条件和分页参数，查询员工月度考勤汇总；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:statistics:query')")
     public CommonResult<PageResult<HrmAttendanceMonthRecordRespVO>> getAttendanceMonthRecordPage(
             @Valid HrmAttendanceMonthRecordPageReqVO reqVO) {
@@ -83,7 +83,7 @@ public class HrmAttendanceStatisticsController {
     }
 
     @GetMapping("/month-daily-page")
-    @Operation(summary = "查询员工月度打卡概况")
+    @Operation(summary = "查询员工月度打卡概况", description = "按员工姓名或工号、员工编号、部门编号数组、年份等筛选条件和分页参数，查询员工月度打卡概况；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<PageResult<HrmAttendanceMonthDailyOverviewRespVO>> getAttendanceMonthDailyOverviewPage(
             @Valid HrmAttendanceMonthRecordPageReqVO reqVO) {
@@ -94,7 +94,7 @@ public class HrmAttendanceStatisticsController {
     }
 
     @GetMapping("/month-record-export-excel")
-    @Operation(summary = "导出员工月度考勤汇总")
+    @Operation(summary = "导出员工月度考勤汇总", description = "传入员工姓名或工号、员工编号、部门编号数组、年份，导出员工月度考勤汇总；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:statistics:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAttendanceMonthRecord(@Validated HrmAttendanceMonthRecordPageReqVO exportReqVO,
@@ -107,7 +107,7 @@ public class HrmAttendanceStatisticsController {
     }
 
     @GetMapping("/month-daily-export-excel")
-    @Operation(summary = "导出员工月度打卡概况")
+    @Operation(summary = "导出员工月度打卡概况", description = "传入员工姓名或工号、员工编号、部门编号数组、年份，导出员工月度打卡概况；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAttendanceMonthDailyOverview(@Validated HrmAttendanceMonthRecordPageReqVO exportReqVO,
@@ -121,7 +121,7 @@ public class HrmAttendanceStatisticsController {
     }
 
     @GetMapping("/month-detail")
-    @Operation(summary = "查询员工月度考勤详情")
+    @Operation(summary = "查询员工月度考勤详情", description = "传入员工编号、年份、月份，查询员工月度考勤详情；返回处理结果。")
     @Parameters({
             @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024"),
             @Parameter(name = "year", description = "年份", required = true, example = "2026"),

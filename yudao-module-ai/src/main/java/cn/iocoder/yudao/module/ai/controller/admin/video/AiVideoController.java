@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - AI 视频生成")
+@Tag(name = "管理后台 - AI 视频生成", description = "管理视频生成及相关业务操作。")
 @RestController
 @RequestMapping("/ai/video")
 public class AiVideoController {
@@ -56,7 +56,7 @@ public class AiVideoController {
     // ================ 我的作品、公开作品 ================
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】视频分页")
+    @Operation(summary = "获得【我的】视频分页", description = "按查询条件分页返回当前用户的视频生成及总数，用于列表展示。")
     public CommonResult<PageResult<AiVideoRespVO>> getVideoMyPage(@Valid AiVideoMyPageReqVO pageReqVO) {
         PageResult<AiVideoDO> pageResult = videoService.getVideoMyPage(getLoginUserId(), pageReqVO);
         return success(new PageResult<>(buildVideoList(pageResult.getList(), false), pageResult.getTotal()));
@@ -78,7 +78,7 @@ public class AiVideoController {
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】视频")
+    @Operation(summary = "删除【我的】视频", description = "按请求指定的记录删除当前登录用户可操作范围内的视频生成，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "视频编号", example = "1024")
     public CommonResult<Boolean> deleteVideoMy(@RequestParam("id") Long id) {
         videoService.deleteVideoMy(id, getLoginUserId());
@@ -88,7 +88,7 @@ public class AiVideoController {
     // ================ 视频生成管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得视频分页")
+    @Operation(summary = "获得视频分页", description = "按查询条件分页返回视频生成及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:video:query')")
     public CommonResult<PageResult<AiVideoRespVO>> getVideoPage(@Valid AiVideoPageReqVO pageReqVO) {
         PageResult<AiVideoDO> pageResult = videoService.getVideoPage(pageReqVO);
@@ -96,7 +96,7 @@ public class AiVideoController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得视频")
+    @Operation(summary = "获得视频", description = "根据记录编号读取视频生成详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:video:query')")
     public CommonResult<AiVideoRespVO> getVideo(@RequestParam("id") Long id) {
@@ -121,7 +121,7 @@ public class AiVideoController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除视频")
+    @Operation(summary = "删除视频", description = "按请求指定的记录删除视频生成，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:video:delete')")
     public CommonResult<Boolean> deleteVideo(@RequestParam("id") Long id) {

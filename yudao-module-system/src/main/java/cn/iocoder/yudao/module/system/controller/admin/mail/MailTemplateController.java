@@ -21,7 +21,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 邮件模版")
+@Tag(name = "管理后台 - 邮件模版", description = "提供邮件模版相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/mail-template")
 public class MailTemplateController {
@@ -32,14 +32,14 @@ public class MailTemplateController {
     private MailSendService mailSendService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建邮件模版")
+    @Operation(summary = "创建邮件模版", description = "保存请求中的邮件模版配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-template:create')")
     public CommonResult<Long> createMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO createReqVO){
         return success(mailTempleService.createMailTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改邮件模版")
+    @Operation(summary = "修改邮件模版", description = "按请求更新目标邮件模版的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-template:update')")
     public CommonResult<Boolean> updateMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO updateReqVO){
         mailTempleService.updateMailTemplate(updateReqVO);
@@ -47,7 +47,7 @@ public class MailTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除邮件模版")
+    @Operation(summary = "删除邮件模版", description = "按请求中的编号或清理条件删除邮件模版记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplate(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class MailTemplateController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除邮件模版")
+    @Operation(summary = "批量删除邮件模版", description = "按请求中的编号或清理条件删除邮件模版记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplateList(@RequestParam("ids") List<Long> ids) {
@@ -65,7 +65,7 @@ public class MailTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得邮件模版")
+    @Operation(summary = "获得邮件模版", description = "根据请求条件读取邮件模版；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<MailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MailTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得邮件模版分页")
+    @Operation(summary = "获得邮件模版分页", description = "按请求条件分页查询邮件模版，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<PageResult<MailTemplateRespVO>> getMailTemplatePage(@Valid MailTemplatePageReqVO pageReqVO) {
         PageResult<MailTemplateDO> pageResult = mailTempleService.getMailTemplatePage(pageReqVO);
@@ -90,7 +90,7 @@ public class MailTemplateController {
     }
 
     @PostMapping("/send-mail")
-    @Operation(summary = "发送短信")
+    @Operation(summary = "发送短信", description = "根据指定接收人、业务场景和模板发起邮件模版发送，结果受实际通道状态约束。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-template:send-mail')")
     public CommonResult<Long> sendMail(@Valid @RequestBody MailTemplateSendReqVO sendReqVO) {
         return success(mailSendService.sendSingleMailToAdmin(getLoginUserId(),

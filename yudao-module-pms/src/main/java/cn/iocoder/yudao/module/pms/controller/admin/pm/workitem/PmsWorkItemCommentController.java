@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 工作项评论")
+@Tag(name = "管理后台 - PMS 工作项评论", description = "项目与知识协作模块中负责工作项评论相关请求，例如创建工作项评论、修改工作项评论。")
 @RestController
 @RequestMapping("/pms/pm/work-item-comment")
 @Validated
@@ -48,14 +48,14 @@ public class PmsWorkItemCommentController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作项评论")
+    @Operation(summary = "创建工作项评论", description = "使用请求体中的字段创建工作项评论，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Long> createWorkItemComment(@Valid @RequestBody PmsWorkItemCommentSaveReqVO saveReqVO) {
         return success(commentService.createWorkItemComment(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改工作项评论")
+    @Operation(summary = "修改工作项评论", description = "使用请求提交的值修改工作项评论。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemComment(@Valid @RequestBody PmsWorkItemCommentSaveReqVO saveReqVO) {
         commentService.updateWorkItemComment(saveReqVO, getLoginUserId());
@@ -63,7 +63,7 @@ public class PmsWorkItemCommentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工作项评论")
+    @Operation(summary = "删除工作项评论", description = "按请求指定的编号删除工作项评论。")
     @Parameter(name = "id", description = "评论编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> deleteWorkItemComment(@RequestParam("id") Long id) {
@@ -72,10 +72,10 @@ public class PmsWorkItemCommentController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得工作项评论列表")
+    @Operation(summary = "获得工作项评论列表", description = "获得工作项评论列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<List<PmsWorkItemCommentRespVO>> getWorkItemCommentList(
-            @RequestParam("workItemId") Long workItemId) {
+            @Parameter(description = "工作项编号", required = true) @RequestParam("workItemId") Long workItemId) {
         List<PmsWorkItemCommentDO> comments = commentService.getWorkItemCommentList(workItemId, getLoginUserId());
         // 拼接 VO：批量查询评论人和回复对象
         Set<Long> userIds = convertSet(comments, PmsWorkItemCommentDO::getUserId);

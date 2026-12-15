@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 领料出库单")
+@Tag(name = "管理后台 - MES 领料出库单", description = "提供领料出库单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/product-issue")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmProductIssueController {
     private MesMdClientService clientService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建领料出库单")
+    @Operation(summary = "创建领料出库单", description = "提交领料单编号、领料单名称、生产工单 ID，创建领料出库单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:create')")
     public CommonResult<Long> createProductIssue(@Valid @RequestBody MesWmProductIssueSaveReqVO createReqVO) {
         return success(issueService.createProductIssue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改领料出库单")
+    @Operation(summary = "修改领料出库单", description = "提交编号、领料单编号、领料单名称、生产工单 ID，修改领料出库单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:update')")
     public CommonResult<Boolean> updateProductIssue(@Valid @RequestBody MesWmProductIssueSaveReqVO updateReqVO) {
         issueService.updateProductIssue(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmProductIssueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除领料出库单")
+    @Operation(summary = "删除领料出库单", description = "传入编号，删除领料出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:delete')")
     public CommonResult<Boolean> deleteProductIssue(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmProductIssueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得领料出库单")
+    @Operation(summary = "查询领料出库单", description = "传入编号，查询领料出库单；返回领料出库单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:query')")
     public CommonResult<MesWmProductIssueRespVO> getProductIssue(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmProductIssueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得领料出库单分页")
+    @Operation(summary = "查询领料出库单分页", description = "按领料单编号、领料单名称、工作站ID、生产工单ID等筛选条件和分页参数，查询领料出库单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:query')")
     public CommonResult<PageResult<MesWmProductIssueRespVO>> getProductIssuePage(
             @Valid MesWmProductIssuePageReqVO pageReqVO) {
@@ -99,7 +99,7 @@ public class MesWmProductIssueController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出领料出库单 Excel")
+    @Operation(summary = "导出领料出库单 Excel", description = "传入领料单编号、领料单名称、工作站ID、生产工单ID，导出领料出库单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductIssueExcel(@Valid MesWmProductIssuePageReqVO pageReqVO,
@@ -111,7 +111,7 @@ public class MesWmProductIssueController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成领料出库单")
+    @Operation(summary = "完成领料出库单", description = "传入编号，完成领料出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:finish')")
     public CommonResult<Boolean> finishProductIssue(@RequestParam("id") Long id) {
@@ -120,7 +120,7 @@ public class MesWmProductIssueController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交领料出库单")
+    @Operation(summary = "提交领料出库单", description = "传入编号，提交领料出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:update')")
     public CommonResult<Boolean> submitProductIssue(@RequestParam("id") Long id) {
@@ -129,7 +129,7 @@ public class MesWmProductIssueController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "执行拣货")
+    @Operation(summary = "执行拣货", description = "传入编号，执行拣货；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:update')")
     public CommonResult<Boolean> stockProductIssue(@RequestParam("id") Long id) {
@@ -138,7 +138,7 @@ public class MesWmProductIssueController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消领料出库单")
+    @Operation(summary = "取消领料出库单", description = "传入编号，取消领料出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:update')")
     public CommonResult<Boolean> cancelProductIssue(@RequestParam("id") Long id) {
@@ -147,7 +147,7 @@ public class MesWmProductIssueController {
     }
 
     @GetMapping("/check-quantity")
-    @Operation(summary = "校验领料出库单数量", description = "校验每行明细数量之和是否等于行领料数量")
+    @Operation(summary = "校验领料出库单数量", description = "校验每行明细数量之和是否等于行领料数量；传入编号，返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-issue:query')")
     public CommonResult<Boolean> checkProductIssueQuantity(@RequestParam("id") Long id) {

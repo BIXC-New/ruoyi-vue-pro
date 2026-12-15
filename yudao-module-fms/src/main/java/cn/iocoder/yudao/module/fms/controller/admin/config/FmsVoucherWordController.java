@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - FMS 凭证字")
+@Tag(name = "管理后台 - FMS 凭证字", description = "财务管理模块中负责凭证字相关请求，例如获得凭证字精简列表。")
 @RestController
 @RequestMapping("/fms/config/voucher-word")
 @Validated
@@ -44,14 +44,14 @@ public class FmsVoucherWordController {
     private FmsVoucherWordService voucherWordService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建凭证字")
+    @Operation(summary = "创建凭证字", description = "使用请求体中的字段创建凭证字，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-word:create')")
     public CommonResult<Long> createVoucherWord(@Valid @RequestBody FmsVoucherWordSaveReqVO createReqVO) {
         return success(voucherWordService.createVoucherWord(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改凭证字")
+    @Operation(summary = "修改凭证字", description = "使用请求提交的值修改凭证字。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-word:update')")
     public CommonResult<Boolean> updateVoucherWord(@Valid @RequestBody FmsVoucherWordSaveReqVO updateReqVO) {
         voucherWordService.updateVoucherWord(updateReqVO, getLoginUserId());
@@ -59,18 +59,18 @@ public class FmsVoucherWordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除凭证字")
+    @Operation(summary = "删除凭证字", description = "按请求指定的编号删除凭证字。")
     @Parameter(name = "id", description = "凭证字编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-word:delete')")
     public CommonResult<Boolean> deleteVoucherWord(
-            @RequestParam("accountSetId") @NotNull Long accountSetId,
+            @Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId,
             @RequestParam("id") @NotNull Long id) {
         voucherWordService.deleteVoucherWord(accountSetId, id, getLoginUserId());
         return success(true);
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得凭证字管理列表")
+    @Operation(summary = "获得凭证字管理列表", description = "获得凭证字管理列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-word:query')")
     public CommonResult<List<FmsVoucherWordRespVO>> getVoucherWordList(
@@ -80,7 +80,7 @@ public class FmsVoucherWordController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得凭证字精简列表")
+    @Operation(summary = "获得凭证字精简列表", description = "获得凭证字精简列表，供选择器读取展示字段，不返回完整详情。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     public CommonResult<List<FmsVoucherWordRespVO>> getVoucherWordSimpleList(
             @RequestParam("accountSetId") @NotNull Long accountSetId) {

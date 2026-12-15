@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - CRM 产品分类")
+@Tag(name = "管理后台 - CRM 产品分类", description = "客户关系模块中负责产品分类相关请求，例如创建产品分类、更新产品分类。")
 @RestController
 @RequestMapping("/crm/product-category")
 @Validated
@@ -30,14 +30,14 @@ public class CrmProductCategoryController {
     private CrmProductCategoryService productCategoryService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品分类")
+    @Operation(summary = "创建产品分类", description = "使用请求体中的字段创建产品分类，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:product-category:create')")
     public CommonResult<Long> createProductCategory(@Valid @RequestBody CrmProductCategoryCreateReqVO createReqVO) {
         return success(productCategoryService.createProductCategory(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品分类")
+    @Operation(summary = "更新产品分类", description = "使用请求提交的值更新产品分类。")
     @PreAuthorize("@ss.hasPermission('crm:product-category:update')")
     public CommonResult<Boolean> updateProductCategory(@Valid @RequestBody CrmProductCategoryCreateReqVO updateReqVO) {
         productCategoryService.updateProductCategory(updateReqVO);
@@ -45,7 +45,7 @@ public class CrmProductCategoryController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品分类")
+    @Operation(summary = "删除产品分类", description = "按请求指定的编号删除产品分类。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:product-category:delete')")
     public CommonResult<Boolean> deleteProductCategory(@RequestParam("id") Long id) {
@@ -54,7 +54,7 @@ public class CrmProductCategoryController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品分类")
+    @Operation(summary = "获得产品分类", description = "按产品分类编号读取产品分类，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:product-category:query')")
     public CommonResult<CrmProductCategoryRespVO> getProductCategory(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class CrmProductCategoryController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得产品分类列表")
+    @Operation(summary = "获得产品分类列表", description = "获得产品分类列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:product-category:query')")
     public CommonResult<List<CrmProductCategoryRespVO>> getProductCategoryList(@Valid CrmProductCategoryListReqVO listReqVO) {
         List<CrmProductCategoryDO> list = productCategoryService.getProductCategoryList(listReqVO);

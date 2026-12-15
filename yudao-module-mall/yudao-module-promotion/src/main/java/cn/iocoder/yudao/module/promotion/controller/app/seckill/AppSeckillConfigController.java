@@ -19,7 +19,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 秒杀时间段")
+@Tag(name = "用户 App - 秒杀时间段", description = "供商城买家使用，涵盖秒杀时间段相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/seckill-config")
 @Validated
@@ -28,7 +28,7 @@ public class AppSeckillConfigController {
     private SeckillConfigService configService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得秒杀时间段列表")
+    @Operation(summary = "获得秒杀时间段列表", description = "查询秒杀时间段列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PermitAll
     public CommonResult<List<AppSeckillConfigRespVO>> getSeckillConfigList() {
         List<SeckillConfigDO> list = configService.getSeckillConfigListByStatus(CommonStatusEnum.ENABLE.getStatus());

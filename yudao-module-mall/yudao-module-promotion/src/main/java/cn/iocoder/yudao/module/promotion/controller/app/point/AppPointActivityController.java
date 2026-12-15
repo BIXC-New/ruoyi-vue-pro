@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "用户 App - 积分商城活动")
+@Tag(name = "用户 App - 积分商城活动", description = "供商城买家使用，涵盖积分商城活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/point-activity")
 @Validated
@@ -48,7 +48,7 @@ public class AppPointActivityController {
     private ProductSpuApi productSpuApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得积分商城活动分页")
+    @Operation(summary = "获得积分商城活动分页", description = "按请求条件分页查询积分商城活动，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppPointActivityRespVO>> getPointActivityPage(AppPointActivityPageReqVO pageReqVO) {
         // 1. 查询满足当前阶段的活动
@@ -64,7 +64,7 @@ public class AppPointActivityController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得积分商城活动明细")
+    @Operation(summary = "获得积分商城活动明细", description = "根据请求标识查询指定积分商城活动的明细。")
     @Parameter(name = "id", description = "活动编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppPointActivityDetailRespVO> getPointActivity(@RequestParam("id") Long id) {
@@ -87,7 +87,7 @@ public class AppPointActivityController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得积分商城活动列表，基于活动编号数组")
+    @Operation(summary = "获得积分商城活动列表，基于活动编号数组", description = "查询积分商城活动列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "活动编号数组", required = true, example = "[1024, 1025]")
     @PermitAll
     public CommonResult<List<AppPointActivityRespVO>> getCombinationActivityListByIds(@RequestParam("ids") List<Long> ids) {

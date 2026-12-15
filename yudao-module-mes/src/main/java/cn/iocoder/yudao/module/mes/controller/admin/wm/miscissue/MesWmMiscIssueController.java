@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 杂项出库单")
+@Tag(name = "管理后台 - MES 杂项出库单", description = "提供杂项出库单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/misc-issue")
 @Validated
@@ -39,14 +39,14 @@ public class MesWmMiscIssueController {
     private MesWmMiscIssueService miscIssueService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建杂项出库单")
+    @Operation(summary = "创建杂项出库单", description = "提交出库单编号、出库单名称、杂项类型，创建杂项出库单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:create')")
     public CommonResult<Long> createMiscIssue(@Valid @RequestBody MesWmMiscIssueSaveReqVO createReqVO) {
         return success(miscIssueService.createMiscIssue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改杂项出库单")
+    @Operation(summary = "修改杂项出库单", description = "提交编号、出库单编号、出库单名称、杂项类型，修改杂项出库单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:update')")
     public CommonResult<Boolean> updateMiscIssue(@Valid @RequestBody MesWmMiscIssueSaveReqVO updateReqVO) {
         miscIssueService.updateMiscIssue(updateReqVO);
@@ -54,7 +54,7 @@ public class MesWmMiscIssueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除杂项出库单")
+    @Operation(summary = "删除杂项出库单", description = "传入编号，删除杂项出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:delete')")
     public CommonResult<Boolean> deleteMiscIssue(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class MesWmMiscIssueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得杂项出库单")
+    @Operation(summary = "查询杂项出库单", description = "传入编号，查询杂项出库单；返回杂项出库单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:query')")
     public CommonResult<MesWmMiscIssueRespVO> getMiscIssue(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class MesWmMiscIssueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得杂项出库单分页")
+    @Operation(summary = "查询杂项出库单分页", description = "按出库单编号、出库单名称、杂项类型、来源单据编号等筛选条件和分页参数，查询杂项出库单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:query')")
     public CommonResult<PageResult<MesWmMiscIssueRespVO>> getMiscIssuePage(
             @Valid MesWmMiscIssuePageReqVO pageReqVO) {
@@ -84,7 +84,7 @@ public class MesWmMiscIssueController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出杂项出库单 Excel")
+    @Operation(summary = "导出杂项出库单 Excel", description = "传入出库单编号、出库单名称、杂项类型、来源单据编号，导出杂项出库单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMiscIssueExcel(@Valid MesWmMiscIssuePageReqVO pageReqVO,
@@ -96,7 +96,7 @@ public class MesWmMiscIssueController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交杂项出库单")
+    @Operation(summary = "提交杂项出库单", description = "传入编号，提交杂项出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:update')")
     public CommonResult<Boolean> submitMiscIssue(@RequestParam("id") Long id) {
@@ -105,7 +105,7 @@ public class MesWmMiscIssueController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "执行出库")
+    @Operation(summary = "执行出库", description = "传入编号，执行出库；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:finish')")
     public CommonResult<Boolean> finishMiscIssue(@RequestParam("id") Long id) {
@@ -114,7 +114,7 @@ public class MesWmMiscIssueController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消杂项出库单")
+    @Operation(summary = "取消杂项出库单", description = "传入编号，取消杂项出库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:update')")
     public CommonResult<Boolean> cancelMiscIssue(@RequestParam("id") Long id) {

@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - AI PPT 生成")
+@Tag(name = "管理后台 - AI PPT 生成", description = "支持演示文稿生成、单页重绘、生成恢复与结果导出。")
 @RestController
 @RequestMapping("/ai/ppt")
 public class AiPptController {
@@ -71,7 +71,7 @@ public class AiPptController {
     }
 
     @PutMapping("/update-slide-image-my")
-    @Operation(summary = "切换【我的】PPT 一页的图片版本")
+    @Operation(summary = "切换【我的】PPT 一页的图片版本", description = "根据提交的内容更新当前登录用户可操作范围内的演示文稿生成的信息，操作范围由服务端校验。")
     public CommonResult<Boolean> updateSlideImageMy(@Valid @RequestBody AiPptSlideImageReqVO reqVO) {
         pptService.updateSlideImageMy(reqVO, getLoginUserId());
         return success(true);
@@ -80,14 +80,14 @@ public class AiPptController {
     // ================ 我的 PPT ================
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】PPT 分页")
+    @Operation(summary = "获得【我的】PPT 分页", description = "按查询条件分页返回当前用户的演示文稿生成及总数，用于列表展示。")
     public CommonResult<PageResult<AiPptRespVO>> getPptMyPage(@Valid PageParam pageReqVO) {
         PageResult<AiPptDO> pageResult = pptService.getPptMyPage(getLoginUserId(), pageReqVO);
         return success(new PageResult<>(buildPptDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
     @GetMapping("/get-my")
-    @Operation(summary = "获得【我的】PPT")
+    @Operation(summary = "获得【我的】PPT", description = "根据记录编号读取演示文稿生成详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "PPT 编号", example = "1024")
     public CommonResult<AiPptRespVO> getPptMy(@RequestParam("id") Long id) {
         AiPptDO ppt = pptService.getPptMy(id, getLoginUserId());
@@ -116,7 +116,7 @@ public class AiPptController {
     // ================ PPT 生成管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得 PPT 分页")
+    @Operation(summary = "获得 PPT 分页", description = "按查询条件分页返回演示文稿生成及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:ppt:query')")
     public CommonResult<PageResult<AiPptRespVO>> getPptPage(@Valid AiPptPageReqVO pageReqVO) {
         PageResult<AiPptDO> pageResult = pptService.getPptPage(pageReqVO);
@@ -124,7 +124,7 @@ public class AiPptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 PPT")
+    @Operation(summary = "获得 PPT", description = "根据记录编号读取演示文稿生成详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "PPT 编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:ppt:query')")
     public CommonResult<AiPptRespVO> getPpt(@RequestParam("id") Long id) {

@@ -29,7 +29,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 班组排班")
+@Tag(name = "管理后台 - MES 班组排班", description = "提供班组排班相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/team-shift")
 @Validated
@@ -43,7 +43,7 @@ public class MesCalTeamShiftController {
     private MesCalPlanShiftService planShiftService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得班组排班列表")
+    @Operation(summary = "查询班组排班列表", description = "传入班组编号、班组编号集合、排班计划编号、开始日期，查询班组排班列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team-shift:query')")
     public CommonResult<List<MesCalTeamShiftRespVO>> getTeamShiftList(@Valid MesCalTeamShiftListReqVO reqVO) {
         List<MesCalTeamShiftDO> list = teamShiftService.getTeamShiftList(reqVO);

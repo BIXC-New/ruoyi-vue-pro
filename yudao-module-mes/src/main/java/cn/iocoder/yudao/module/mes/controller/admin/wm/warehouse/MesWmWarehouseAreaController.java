@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 库位")
+@Tag(name = "管理后台 - MES 库位", description = "提供库位相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/warehouse-area")
 @Validated
@@ -44,14 +44,14 @@ public class MesWmWarehouseAreaController {
     private MesWmWarehouseService warehouseService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建库位")
+    @Operation(summary = "创建库位", description = "提交库位编码、库位名称、库区编号，创建库位；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-warehouse:create')")
     public CommonResult<Long> createWarehouseArea(@Valid @RequestBody MesWmWarehouseAreaSaveReqVO createReqVO) {
         return success(areaService.createWarehouseArea(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新库位")
+    @Operation(summary = "更新库位", description = "提交编号、库位编码、库位名称、库区编号，更新库位；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-warehouse:update')")
     public CommonResult<Boolean> updateWarehouseArea(@Valid @RequestBody MesWmWarehouseAreaSaveReqVO updateReqVO) {
         areaService.updateWarehouseArea(updateReqVO);
@@ -59,7 +59,7 @@ public class MesWmWarehouseAreaController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除库位")
+    @Operation(summary = "删除库位", description = "传入编号，删除库位；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-warehouse:delete')")
     public CommonResult<Boolean> deleteWarehouseArea(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesWmWarehouseAreaController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得库位")
+    @Operation(summary = "查询库位", description = "传入编号，查询库位；返回库位详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-warehouse:query')")
     public CommonResult<MesWmWarehouseAreaRespVO> getWarehouseArea(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmWarehouseAreaController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得库位分页")
+    @Operation(summary = "查询库位分页", description = "按库位编码、库位名称、库区编号、位置 X等筛选条件和分页参数，查询库位分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-warehouse:query')")
     public CommonResult<PageResult<MesWmWarehouseAreaRespVO>> getWarehouseAreaPage(@Valid MesWmWarehouseAreaPageReqVO pageReqVO) {
         PageResult<MesWmWarehouseAreaDO> pageResult = areaService.getWarehouseAreaPage(pageReqVO);
@@ -88,7 +88,7 @@ public class MesWmWarehouseAreaController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得库位精简列表", description = "可按库区过滤")
+    @Operation(summary = "查询库位精简列表", description = "可按库区过滤；传入参数 locationId，返回符合条件的列表。")
     public CommonResult<List<MesWmWarehouseAreaRespVO>> getWarehouseAreaSimpleList(
             @Parameter(name = "locationId", description = "库区编号") @RequestParam(value = "locationId", required = false) Long locationId) {
         List<MesWmWarehouseAreaDO> list = areaService.getWarehouseAreaList(locationId);

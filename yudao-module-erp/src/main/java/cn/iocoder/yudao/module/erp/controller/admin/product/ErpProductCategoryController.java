@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 产品分类")
+@Tag(name = "管理后台 - ERP 产品分类", description = "进销存模块中负责产品分类相关请求，例如获得产品分类精简列表、导出产品分类 Excel。")
 @RestController
 @RequestMapping("/erp/product-category")
 @Validated
@@ -37,14 +37,14 @@ public class ErpProductCategoryController {
     private ErpProductCategoryService productCategoryService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品分类")
+    @Operation(summary = "创建产品分类", description = "使用请求体中的字段创建产品分类，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:product-category:create')")
     public CommonResult<Long> createProductCategory(@Valid @RequestBody ErpProductCategorySaveReqVO createReqVO) {
         return success(productCategoryService.createProductCategory(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品分类")
+    @Operation(summary = "更新产品分类", description = "使用请求提交的值更新产品分类。")
     @PreAuthorize("@ss.hasPermission('erp:product-category:update')")
     public CommonResult<Boolean> updateProductCategory(@Valid @RequestBody ErpProductCategorySaveReqVO updateReqVO) {
         productCategoryService.updateProductCategory(updateReqVO);
@@ -52,7 +52,7 @@ public class ErpProductCategoryController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品分类")
+    @Operation(summary = "删除产品分类", description = "按请求指定的编号删除产品分类。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:product-category:delete')")
     public CommonResult<Boolean> deleteProductCategory(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class ErpProductCategoryController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品分类")
+    @Operation(summary = "获得产品分类", description = "按产品分类编号读取产品分类，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:product-category:query')")
     public CommonResult<ErpProductCategoryRespVO> getProductCategory(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class ErpProductCategoryController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得产品分类列表")
+    @Operation(summary = "获得产品分类列表", description = "获得产品分类列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('erp:product-category:query')")
     public CommonResult<List<ErpProductCategoryRespVO>> getProductCategoryList(@Valid ErpProductCategoryListReqVO listReqVO) {
         List<ErpProductCategoryDO> list = productCategoryService.getProductCategoryList(listReqVO);
@@ -87,7 +87,7 @@ public class ErpProductCategoryController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品分类 Excel")
+    @Operation(summary = "导出产品分类 Excel", description = "按传入条件导出产品分类，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:product-category:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductCategoryExcel(@Valid ErpProductCategoryListReqVO listReqVO,

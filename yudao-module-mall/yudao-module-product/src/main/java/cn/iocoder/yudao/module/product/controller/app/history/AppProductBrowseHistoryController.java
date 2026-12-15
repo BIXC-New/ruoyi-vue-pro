@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 商品浏览记录")
+@Tag(name = "用户 APP - 商品浏览记录", description = "供商城买家使用，涵盖商品浏览记录相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/product/browse-history")
 public class AppProductBrowseHistoryController {
@@ -39,21 +39,21 @@ public class AppProductBrowseHistoryController {
     private ProductSpuService productSpuService;
 
     @DeleteMapping(value = "/delete")
-    @Operation(summary = "删除商品浏览记录")
+    @Operation(summary = "删除商品浏览记录", description = "删除指定商品浏览记录；是否可操作由服务端校验。")
     public CommonResult<Boolean> deleteBrowseHistory(@RequestBody @Valid AppProductBrowseHistoryDeleteReqVO reqVO) {
         productBrowseHistoryService.hideUserBrowseHistory(getLoginUserId(), reqVO.getSpuIds());
         return success(Boolean.TRUE);
     }
 
     @DeleteMapping(value = "/clean")
-    @Operation(summary = "清空商品浏览记录")
+    @Operation(summary = "清空商品浏览记录", description = "清除当前会员的商品浏览历史，不影响商品和订单。")
     public CommonResult<Boolean> deleteBrowseHistory() {
         productBrowseHistoryService.hideUserBrowseHistory(getLoginUserId(), null);
         return success(Boolean.TRUE);
     }
 
     @GetMapping(value = "/page")
-    @Operation(summary = "获得商品浏览记录分页")
+    @Operation(summary = "获得商品浏览记录分页", description = "按请求条件分页查询商品浏览记录，返回记录列表和总数。")
     public CommonResult<PageResult<AppProductBrowseHistoryRespVO>> getBrowseHistoryPage(AppProductBrowseHistoryPageReqVO reqVO) {
         ProductBrowseHistoryPageReqVO pageReqVO = BeanUtils.toBean(reqVO, ProductBrowseHistoryPageReqVO.class)
                 .setUserId(getLoginUserId())

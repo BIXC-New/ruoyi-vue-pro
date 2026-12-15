@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - CRM 回款计划")
+@Tag(name = "管理后台 - CRM 回款计划", description = "客户关系模块中负责回款计划相关请求，例如获得回款计划分页、获得回款计划分页，基于指定客户、导出回款计划 Excel。")
 @RestController
 @RequestMapping("/crm/receivable-plan")
 @Validated
@@ -65,14 +65,14 @@ public class CrmReceivablePlanController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建回款计划")
+    @Operation(summary = "创建回款计划", description = "使用请求体中的字段创建回款计划，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:create')")
     public CommonResult<Long> createReceivablePlan(@Valid @RequestBody CrmReceivablePlanSaveReqVO createReqVO) {
         return success(receivablePlanService.createReceivablePlan(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新回款计划")
+    @Operation(summary = "更新回款计划", description = "使用请求提交的值更新回款计划。")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:update')")
     public CommonResult<Boolean> updateReceivablePlan(@Valid @RequestBody CrmReceivablePlanSaveReqVO updateReqVO) {
         receivablePlanService.updateReceivablePlan(updateReqVO);
@@ -80,7 +80,7 @@ public class CrmReceivablePlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除回款计划")
+    @Operation(summary = "删除回款计划", description = "按请求指定的编号删除回款计划。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:delete')")
     public CommonResult<Boolean> deleteReceivablePlan(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class CrmReceivablePlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得回款计划")
+    @Operation(summary = "获得回款计划", description = "按回款计划编号读取回款计划，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
     public CommonResult<CrmReceivablePlanRespVO> getReceivablePlan(@RequestParam("id") Long id) {
@@ -105,7 +105,7 @@ public class CrmReceivablePlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得回款计划分页")
+    @Operation(summary = "获得回款计划分页", description = "获得回款计划分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
     public CommonResult<PageResult<CrmReceivablePlanRespVO>> getReceivablePlanPage(@Valid CrmReceivablePlanPageReqVO pageReqVO) {
         PageResult<CrmReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPage(pageReqVO, getLoginUserId());
@@ -113,7 +113,7 @@ public class CrmReceivablePlanController {
     }
 
     @GetMapping("/page-by-customer")
-    @Operation(summary = "获得回款计划分页，基于指定客户")
+    @Operation(summary = "获得回款计划分页，基于指定客户", description = "获得回款计划分页，基于指定客户。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmReceivablePlanRespVO>> getReceivablePlanPageByCustomer(@Valid CrmReceivablePlanPageReqVO pageReqVO) {
         Assert.notNull(pageReqVO.getCustomerId(), "客户编号不能为空");
         PageResult<CrmReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPageByCustomerId(pageReqVO);
@@ -121,7 +121,7 @@ public class CrmReceivablePlanController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出回款计划 Excel")
+    @Operation(summary = "导出回款计划 Excel", description = "按传入条件导出回款计划，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportReceivablePlanExcel(@Valid CrmReceivablePlanPageReqVO exportReqVO,
@@ -181,7 +181,7 @@ public class CrmReceivablePlanController {
     }
 
     @GetMapping("/remind-count")
-    @Operation(summary = "获得待回款提醒数量")
+    @Operation(summary = "获得待回款提醒数量", description = "获得待回款提醒数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
     public CommonResult<Long> getReceivablePlanRemindCount() {
         return success(receivablePlanService.getReceivablePlanRemindCount(getLoginUserId()));

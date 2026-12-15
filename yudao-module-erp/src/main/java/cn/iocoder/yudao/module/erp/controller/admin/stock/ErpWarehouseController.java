@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 仓库")
+@Tag(name = "管理后台 - ERP 仓库", description = "进销存模块中负责仓库相关请求，例如更新仓库默认状态、获得仓库分页、获得仓库精简列表。")
 @RestController
 @RequestMapping("/erp/warehouse")
 @Validated
@@ -40,14 +40,14 @@ public class ErpWarehouseController {
     private ErpWarehouseService warehouseService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建仓库")
+    @Operation(summary = "创建仓库", description = "使用请求体中的字段创建仓库，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:warehouse:create')")
     public CommonResult<Long> createWarehouse(@Valid @RequestBody ErpWarehouseSaveReqVO createReqVO) {
         return success(warehouseService.createWarehouse(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新仓库")
+    @Operation(summary = "更新仓库", description = "使用请求提交的值更新仓库。")
     @PreAuthorize("@ss.hasPermission('erp:warehouse:update')")
     public CommonResult<Boolean> updateWarehouse(@Valid @RequestBody ErpWarehouseSaveReqVO updateReqVO) {
         warehouseService.updateWarehouse(updateReqVO);
@@ -55,19 +55,19 @@ public class ErpWarehouseController {
     }
 
     @PutMapping("/update-default-status")
-    @Operation(summary = "更新仓库默认状态")
+    @Operation(summary = "更新仓库默认状态", description = "使用请求提交的值更新仓库默认状态。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
     })
     public CommonResult<Boolean> updateWarehouseDefaultStatus(@RequestParam("id") Long id,
-                                                              @RequestParam("defaultStatus") Boolean defaultStatus) {
+                                                              @Parameter(description = "默认状态", required = true) @RequestParam("defaultStatus") Boolean defaultStatus) {
         warehouseService.updateWarehouseDefaultStatus(id, defaultStatus);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除仓库")
+    @Operation(summary = "删除仓库", description = "按请求指定的编号删除仓库。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:warehouse:delete')")
     public CommonResult<Boolean> deleteWarehouse(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class ErpWarehouseController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得仓库")
+    @Operation(summary = "获得仓库", description = "按仓库编号读取仓库，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:warehouse:query')")
     public CommonResult<ErpWarehouseRespVO> getWarehouse(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class ErpWarehouseController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得仓库分页")
+    @Operation(summary = "获得仓库分页", description = "获得仓库分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:warehouse:query')")
     public CommonResult<PageResult<ErpWarehouseRespVO>> getWarehousePage(@Valid ErpWarehousePageReqVO pageReqVO) {
         PageResult<ErpWarehouseDO> pageResult = warehouseService.getWarehousePage(pageReqVO);
@@ -101,7 +101,7 @@ public class ErpWarehouseController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出仓库 Excel")
+    @Operation(summary = "导出仓库 Excel", description = "按传入条件导出仓库，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:warehouse:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWarehouseExcel(@Valid ErpWarehousePageReqVO pageReqVO,

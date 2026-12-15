@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 用户")
+@Tag(name = "管理后台 - 用户", description = "维护后台账号、状态和凭证；不提供外部自助注册。")
 @RestController
 @RequestMapping("/system/user")
 @Validated
@@ -51,7 +51,7 @@ public class UserController {
     private DeptService deptService;
 
     @PostMapping("/create")
-    @Operation(summary = "新增用户")
+    @Operation(summary = "新增用户", description = "由有用户创建权限的管理员新增后台账号；这不是外部注册接口。")
     @PreAuthorize("@ss.hasPermission('system:user:create')")
     public CommonResult<Long> createUser(@Valid @RequestBody UserSaveReqVO reqVO) {
         Long id = userService.createUser(reqVO);
@@ -59,7 +59,7 @@ public class UserController {
     }
 
     @PutMapping("update")
-    @Operation(summary = "修改用户")
+    @Operation(summary = "修改用户", description = "按请求更新目标用户的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:user:update')")
     public CommonResult<Boolean> updateUser(@Valid @RequestBody UserSaveReqVO reqVO) {
         userService.updateUser(reqVO);
@@ -67,7 +67,7 @@ public class UserController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用户")
+    @Operation(summary = "删除用户", description = "按请求中的编号或清理条件删除用户记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public CommonResult<Boolean> deleteUser(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class UserController {
 
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
-    @Operation(summary = "批量删除用户")
+    @Operation(summary = "批量删除用户", description = "按请求中的编号或清理条件删除用户记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public CommonResult<Boolean> deleteUserList(@RequestParam("ids") List<Long> ids) {
         userService.deleteUserList(ids);
@@ -85,7 +85,7 @@ public class UserController {
     }
 
     @PutMapping("/update-password")
-    @Operation(summary = "重置用户密码")
+    @Operation(summary = "重置用户密码", description = "由有权限的管理员重置指定后台账号密码，不等同于用户自助找回密码。")
     @PreAuthorize("@ss.hasPermission('system:user:update-password')")
     public CommonResult<Boolean> updateUserPassword(@Valid @RequestBody UserUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(reqVO.getId(), reqVO.getPassword());
@@ -93,7 +93,7 @@ public class UserController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "修改用户状态")
+    @Operation(summary = "修改用户状态", description = "更新指定管理员账号的启用状态，停用会影响该账号继续访问管理端。")
     @PreAuthorize("@ss.hasPermission('system:user:update')")
     public CommonResult<Boolean> updateUserStatus(@Valid @RequestBody UserUpdateStatusReqVO reqVO) {
         userService.updateUserStatus(reqVO.getId(), reqVO.getStatus());
@@ -101,7 +101,7 @@ public class UserController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得用户分页列表")
+    @Operation(summary = "获得用户分页列表", description = "按请求条件分页查询用户，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<PageResult<UserRespVO>> getUserPage(@Valid UserPageReqVO pageReqVO) {
         // 获得用户分页列表
@@ -117,7 +117,7 @@ public class UserController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得用户详情列表")
+    @Operation(summary = "获得用户详情列表", description = "根据请求条件读取用户；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true, example = "[1024]")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<List<UserRespVO>> getUserList(@RequestParam("ids") List<Long> ids) {
@@ -133,7 +133,7 @@ public class UserController {
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获取用户精简信息列表", description = "只包含被开启的用户，主要用于前端的下拉选项")
     public CommonResult<List<UserSimpleRespVO>> getSimpleUserList(
-            @RequestParam(value = "deptId", required = false) Long deptId) {
+            @Parameter(description = "部门编号，用于限定组织数据范围。") @RequestParam(value = "deptId", required = false) Long deptId) {
         List<AdminUserDO> list = userService.getUserListByStatus(
                 CommonStatusEnum.ENABLE.getStatus(), deptId);
 
@@ -144,7 +144,7 @@ public class UserController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户详情")
+    @Operation(summary = "获得用户详情", description = "根据请求条件读取用户；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<UserRespVO> getUser(@RequestParam("id") Long id) {
@@ -158,7 +158,7 @@ public class UserController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出用户")
+    @Operation(summary = "导出用户", description = "按请求的筛选条件导出用户，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:user:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportUserList(@Validated UserPageReqVO exportReqVO,
@@ -173,7 +173,7 @@ public class UserController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得导入用户模板")
+    @Operation(summary = "获得导入用户模板", description = "下载管理员导入使用的表格模板，不会写入账号数据。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<UserImportExcelVO> list = Arrays.asList(
@@ -187,7 +187,7 @@ public class UserController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入用户")
+    @Operation(summary = "导入用户", description = "读取上传表格并批量导入后台账号；是否更新已有账号由请求中的导入选项决定。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")

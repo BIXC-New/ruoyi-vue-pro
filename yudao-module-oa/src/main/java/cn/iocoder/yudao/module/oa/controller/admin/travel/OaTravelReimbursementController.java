@@ -25,7 +25,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 出差报销")
+@Tag(name = "管理后台 - 出差报销", description = "管理出差报销及相关业务操作。")
 @RestController
 @RequestMapping("/oa/travel-reimbursement")
 @Validated
@@ -42,14 +42,14 @@ public class OaTravelReimbursementController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建出差报销草稿")
+    @Operation(summary = "创建出差报销草稿", description = "根据提交的内容新建出差报销，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:save')")
     public CommonResult<Long> createTravelReimbursement(@Valid @RequestBody OaTravelReimbursementSaveReqVO reqVO) {
         return success(travelReimbursementService.createTravelReimbursement(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新出差报销草稿")
+    @Operation(summary = "更新出差报销草稿", description = "根据提交的内容更新出差报销的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:save')")
     public CommonResult<Boolean> updateTravelReimbursement(@Valid @RequestBody OaTravelReimbursementSaveReqVO reqVO) {
         travelReimbursementService.updateTravelReimbursement(reqVO, getLoginUserId());
@@ -57,7 +57,7 @@ public class OaTravelReimbursementController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交出差报销")
+    @Operation(summary = "提交出差报销", description = "提交出差报销供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:save')")
     public CommonResult<Boolean> submitTravelReimbursement(@Valid @RequestBody OaTravelReimbursementSubmitReqVO submitReqVO) {
         travelReimbursementService.submitTravelReimbursement(submitReqVO, getLoginUserId());
@@ -65,7 +65,7 @@ public class OaTravelReimbursementController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤回出差报销")
+    @Operation(summary = "撤回出差报销", description = "申请取消指定出差报销，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "报销编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:save')")
     public CommonResult<Boolean> cancelTravelReimbursement(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class OaTravelReimbursementController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除出差报销")
+    @Operation(summary = "删除出差报销", description = "按请求指定的记录删除出差报销，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "报销编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:delete')")
     public CommonResult<Boolean> deleteTravelReimbursement(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class OaTravelReimbursementController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得出差报销详情")
+    @Operation(summary = "获得出差报销详情", description = "根据记录编号读取出差报销详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "报销编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:query')")
     public CommonResult<OaTravelReimbursementRespVO> getTravelReimbursement(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class OaTravelReimbursementController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人出差报销分页")
+    @Operation(summary = "获得本人出差报销分页", description = "按查询条件分页返回出差报销及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:travel-reimbursement:query')")
     public CommonResult<PageResult<OaTravelReimbursementRespVO>> getTravelReimbursementPage(@Valid OaTravelReimbursementPageReqVO reqVO) {
         PageResult<OaTravelReimbursementDO> page = travelReimbursementService.getTravelReimbursementPage(getLoginUserId(), reqVO);

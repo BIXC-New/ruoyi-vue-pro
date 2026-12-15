@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 财务指标")
+@Tag(name = "管理后台 - FMS 财务指标", description = "财务管理模块中负责财务指标相关请求，例如创建首页财务指标、修改首页财务指标。")
 @RestController
 @RequestMapping("/fms/config/finance-indicator")
 @Validated
@@ -38,14 +38,14 @@ public class FmsFinanceIndicatorController {
     private FmsFinanceIndicatorService financeIndicatorService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建首页财务指标")
+    @Operation(summary = "创建首页财务指标", description = "使用请求体中的字段创建首页财务指标，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:finance-indicator:create')")
     public CommonResult<Long> create(@Valid @RequestBody FmsFinanceIndicatorSaveReqVO reqVO) {
         return success(financeIndicatorService.createFinanceIndicator(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改首页财务指标")
+    @Operation(summary = "修改首页财务指标", description = "使用请求提交的值修改首页财务指标。")
     @PreAuthorize("@ss.hasPermission('fms:config:finance-indicator:update')")
     public CommonResult<Boolean> update(@Valid @RequestBody FmsFinanceIndicatorSaveReqVO reqVO) {
         financeIndicatorService.updateFinanceIndicator(reqVO, getLoginUserId());
@@ -53,7 +53,7 @@ public class FmsFinanceIndicatorController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除首页财务指标")
+    @Operation(summary = "删除首页财务指标", description = "按请求指定的编号删除首页财务指标。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @Parameter(name = "id", description = "指标编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:finance-indicator:delete')")
@@ -64,7 +64,7 @@ public class FmsFinanceIndicatorController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得首页财务指标")
+    @Operation(summary = "获得首页财务指标", description = "按财务指标编号读取首页财务指标，不修改数据。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @Parameter(name = "id", description = "指标编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:finance-indicator:query')")
@@ -75,9 +75,9 @@ public class FmsFinanceIndicatorController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得首页财务指标列表")
+    @Operation(summary = "获得首页财务指标列表", description = "获得首页财务指标列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:config:finance-indicator:query')")
-    public CommonResult<List<FmsFinanceIndicatorRespVO>> getList(@RequestParam("accountSetId") @NotNull Long accountSetId) {
+    public CommonResult<List<FmsFinanceIndicatorRespVO>> getList(@Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId) {
         List<FmsFinanceIndicatorDO> list = financeIndicatorService.getFinanceIndicatorList(accountSetId,
                 getLoginUserId());
         return success(BeanUtils.toBean(list, FmsFinanceIndicatorRespVO.class));

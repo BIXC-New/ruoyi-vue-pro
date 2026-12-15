@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.iot.api.device;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
@@ -56,6 +58,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * @author haohao
  */
+@Tag(name = "物联网设备接入", description = "负责设备接入身份校验、设备与子设备登记、网关配置查询及状态维护。")
 @RestController
 @Validated
 @Slf4j
@@ -89,6 +92,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/device/auth")
+    @Operation(summary = "校验设备接入身份", description = "校验设备接入申请；返回身份校验是否通过。")
     @PermitAll
     public CommonResult<Boolean> authDevice(@RequestBody IotDeviceAuthReqDTO authReqDTO) {
         return success(deviceService.authDevice(authReqDTO));
@@ -96,6 +100,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/device/get") // 特殊：方便调用，暂时使用 POST，实际更推荐 GET
+    @Operation(summary = "查询接入设备资料", description = "按设备查询条件返回对应设备资料，供接入服务识别设备。")
     @PermitAll
     public CommonResult<IotDeviceRespDTO> getDevice(@RequestBody IotDeviceGetReqDTO getReqDTO) {
         IotDeviceDO device = getReqDTO.getId() != null ? deviceService.getDeviceFromCache(getReqDTO.getId())
@@ -113,6 +118,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/modbus/config-list")
+    @Operation(summary = "查询 Modbus 设备与测点配置", description = "根据网关查询条件返回其适用的设备和测点配置。")
     @PermitAll
     @TenantIgnore
     public CommonResult<List<IotModbusDeviceConfigRespDTO>> getModbusDeviceConfigList(
@@ -160,6 +166,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/opc-ua/config-list")
+    @Operation(summary = "查询 OPC UA 设备与测点配置", description = "根据网关查询条件返回其适用的设备和测点配置。")
     @PermitAll
     @TenantIgnore
     public CommonResult<List<IotOpcUaDeviceConfigRespDTO>> getOpcUaDeviceConfigList(
@@ -224,6 +231,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/opc-ua-server/config-list")
+    @Operation(summary = "查询 OPC UA 服务与节点清单", description = "返回 OPC UA 服务和已配置节点的清单。")
     @PermitAll
     @TenantIgnore
     public CommonResult<List<IotOpcUaServerConfigRespDTO>> getOpcUaServerConfigList() {
@@ -273,6 +281,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/device/register")
+    @Operation(summary = "登记接入设备", description = "提交设备登记信息；返回设备登记结果。")
     @PermitAll
     public CommonResult<IotDeviceRegisterRespDTO> registerDevice(@RequestBody IotDeviceRegisterReqDTO reqDTO) {
         return success(deviceService.registerDevice(reqDTO));
@@ -280,6 +289,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/device/register-sub")
+    @Operation(summary = "登记网关子设备", description = "提交网关关联的子设备登记信息；返回各子设备的登记结果。")
     @PermitAll
     public CommonResult<List<IotSubDeviceRegisterRespDTO>> registerSubDevices(@RequestBody IotSubDeviceRegisterFullReqDTO reqDTO) {
         return success(deviceService.registerSubDevices(reqDTO));
@@ -287,6 +297,7 @@ public class IoTDeviceApiImpl implements IotDeviceCommonApi {
 
     @Override
     @PostMapping(RpcConstants.RPC_API_PREFIX + "/iot/gateway-server/keep-alive")
+    @Operation(summary = "接收设备网关心跳", description = "提交网关实例状态；返回心跳记录是否成功。")
     @PermitAll // 无鉴权：前提是只有受信的网关能访问 RPC 接口
     @TenantIgnore // 网关级的全局数据，不按租户隔离；如果以后在这里访问 DB，需要重新评估租户约束
     public CommonResult<Boolean> keepAliveGatewayServers(@RequestBody IotGatewayServerAliveReqDTO reqDTO) {

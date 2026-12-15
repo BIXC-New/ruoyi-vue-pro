@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.module.mp.enums.ErrorCodeConstants.*;
 
-@Tag(name = "管理后台 - 公众号发布能力")
+@Tag(name = "管理后台 - 公众号发布能力", description = "提交公众号图文发布并管理已发布内容。")
 @RestController
 @RequestMapping("/mp/free-publish")
 @Validated
@@ -45,7 +45,7 @@ public class MpFreePublishController {
     private MpMaterialService mpMaterialService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得已发布的图文分页")
+    @Operation(summary = "获得已发布的图文分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('mp:free-publish:query')")
     public CommonResult<PageResult<WxMpFreePublishItem>> getFreePublishPage(MpFreePublishPageReqVO reqVO) {
         // 从公众号查询已发布的图文列表
@@ -81,7 +81,7 @@ public class MpFreePublishController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "发布草稿")
+    @Operation(summary = "发布草稿", description = "向微信平台提交草稿的发布申请；提交成功不代表图文已经发布。")
     @Parameters({
             @Parameter(name = "accountId", description = "公众号账号的编号", required = true, example = "1024"),
             @Parameter(name = "mediaId", description = "要发布的草稿的 media_id", required = true, example = "2048")
@@ -99,7 +99,7 @@ public class MpFreePublishController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除草稿")
+    @Operation(summary = "删除已发布的图文", description = "按文章编号从所选公众号删除已发布图文。")
     @Parameters({
             @Parameter(name = "accountId", description = "公众号账号的编号", required = true, example = "1024"),
             @Parameter(name = "articleId", description = "发布记录的编号", required = true, example = "2048")

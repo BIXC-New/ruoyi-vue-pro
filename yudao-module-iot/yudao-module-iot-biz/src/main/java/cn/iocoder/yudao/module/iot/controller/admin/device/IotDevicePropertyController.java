@@ -32,7 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - IoT 设备属性")
+@Tag(name = "管理后台 - IoT 设备属性", description = "提供设备属性相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device/property")
 @Validated
@@ -46,7 +46,7 @@ public class IotDevicePropertyController {
     private IotDeviceService deviceService;
 
     @GetMapping("/get-latest")
-    @Operation(summary = "获取设备属性最新属性")
+    @Operation(summary = "查询设备属性最新属性", description = "传入设备编号，查询设备属性最新属性；返回符合条件的列表。")
     @Parameter(name = "deviceId", description = "设备编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:device:property-query')")
     public CommonResult<List<IotDevicePropertyDetailRespVO>> getLatestDeviceProperties(
@@ -79,7 +79,7 @@ public class IotDevicePropertyController {
     }
 
     @GetMapping("/history-list")
-    @Operation(summary = "获取设备属性历史数据列表")
+    @Operation(summary = "查询设备属性历史数据列表", description = "传入设备编号、属性标识符、时间范围，查询设备属性历史数据列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('iot:device:property-query')")
     public CommonResult<List<IotDevicePropertyRespVO>> getHistoryDevicePropertyList(
             @Valid IotDevicePropertyHistoryListReqVO listReqVO) {

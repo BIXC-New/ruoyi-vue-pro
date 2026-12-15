@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.INSURANCE_MONTH_EMP_RECORD_NOT_EXISTS;
 
-@Tag(name = "管理后台 - HRM 员工端社保")
+@Tag(name = "管理后台 - HRM 员工端社保", description = "提供员工端社保相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/insurance/record")
 @Validated
@@ -48,7 +48,7 @@ public class HrmPortalInsuranceController {
     private HrmInsuranceSchemeService insuranceSchemeService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的社保记录")
+    @Operation(summary = "查询我的社保记录", description = "传入年份，查询我的社保记录；返回符合条件的列表。")
     @Parameter(name = "year", description = "年份", example = "2026")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<List<HrmPortalInsuranceRecordRespVO>> getInsuranceRecordList(
@@ -62,7 +62,7 @@ public class HrmPortalInsuranceController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得我的社保记录详情")
+    @Operation(summary = "查询我的社保记录详情", description = "传入编号，查询我的社保记录详情；返回处理结果。")
     @Parameter(name = "id", description = "社保记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPortalInsuranceRecordRespVO> getInsuranceRecord(@RequestParam("id") Long id) {

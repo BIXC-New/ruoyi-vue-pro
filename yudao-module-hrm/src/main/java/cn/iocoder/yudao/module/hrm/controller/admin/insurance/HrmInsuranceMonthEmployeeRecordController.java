@@ -49,7 +49,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 员工月度社保")
+@Tag(name = "管理后台 - HRM 员工月度社保", description = "提供员工月度社保相关接口，负责管理员工参保配置和月度社保数据。")
 @RestController
 @RequestMapping("/hrm/insurance/month-employee-record")
 @Validated
@@ -68,7 +68,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     private DeptApi deptApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得员工月度社保分页")
+    @Operation(summary = "查询员工月度社保分页", description = "按月度社保表编号、员工编号、员工姓名、社保方案编号等筛选条件和分页参数，查询员工月度社保分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<PageResult<HrmInsuranceMonthEmployeeRecordRespVO>> getMonthEmployeeRecordPage(
             @Valid HrmInsuranceMonthEmployeeRecordPageReqVO reqVO) {
@@ -79,7 +79,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得员工月度社保详情")
+    @Operation(summary = "查询员工月度社保详情", description = "传入编号，查询员工月度社保详情；返回处理结果。")
     @Parameter(name = "id", description = "员工月度社保记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<HrmInsuranceMonthEmployeeRecordRespVO> getMonthEmployeeRecord(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改员工月度参保项目")
+    @Operation(summary = "修改员工月度参保项目", description = "提交员工月度社保记录编号、社保方案编号、社保项目列表，修改员工月度参保项目；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:update')")
     public CommonResult<Boolean> updateMonthEmployeeRecord(
             @Valid @RequestBody HrmInsuranceMonthEmployeeRecordUpdateReqVO reqVO) {
@@ -102,7 +102,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     }
 
     @PutMapping("/stop-list")
-    @Operation(summary = "批量停止员工参保")
+    @Operation(summary = "批量停止员工参保", description = "提交员工月度社保表单，批量停止员工参保；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:update')")
     public CommonResult<Boolean> stopMonthEmployeeRecordList(
             @Valid @RequestBody HrmInsuranceMonthEmployeeRecordStopListReqVO reqVO) {
@@ -111,7 +111,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     }
 
     @PostMapping("/create-list")
-    @Operation(summary = "添加参保人员")
+    @Operation(summary = "添加参保人员", description = "提交月度社保表编号，添加参保人员；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:update')")
     public CommonResult<Boolean> createMonthEmployeeRecordList(
             @Valid @RequestBody HrmInsuranceMonthEmployeeRecordCreateListReqVO reqVO) {
@@ -120,7 +120,7 @@ public class HrmInsuranceMonthEmployeeRecordController {
     }
 
     @GetMapping("/uninsured-employee-list")
-    @Operation(summary = "获得本月未参保员工")
+    @Operation(summary = "查询本月未参保员工", description = "传入参数 monthRecordId，查询本月未参保员工；返回符合条件的列表。")
     @Parameter(name = "monthRecordId", description = "社保表编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:month-record:query')")
     public CommonResult<List<HrmEmployeeRespVO>> getUninsuredEmployeeList(

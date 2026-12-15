@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 字典数据")
+@Tag(name = "用户 App - 字典数据", description = "提供字典数据相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/dict-data")
 @Validated
@@ -31,7 +31,7 @@ public class AppDictDataController {
     private DictDataService dictDataService;
 
     @GetMapping("/type")
-    @Operation(summary = "根据字典类型查询字典数据信息")
+    @Operation(summary = "根据字典类型查询字典数据信息", description = "根据请求条件读取字典数据；未命中时按现有查询规则返回。")
     @Parameter(name = "type", description = "字典类型", required = true, example = "common_status")
     @PermitAll
     public CommonResult<List<AppDictDataRespVO>> getDictDataListByType(@RequestParam("type") String type) {

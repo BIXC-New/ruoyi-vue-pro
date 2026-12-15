@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - CRM 商机状态")
+@Tag(name = "管理后台 - CRM 商机状态", description = "客户关系模块中负责商机状态相关请求，例如创建商机状态、更新商机状态、删除商机状态。")
 @RestController
 @RequestMapping("/crm/business-status")
 @Validated
@@ -47,14 +47,14 @@ public class CrmBusinessStatusController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建商机状态")
+    @Operation(summary = "创建商机状态", description = "使用请求体中的字段创建商机状态，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:business-status:create')")
     public CommonResult<Long> createBusinessStatus(@Valid @RequestBody CrmBusinessStatusSaveReqVO createReqVO) {
         return success(businessStatusTypeService.createBusinessStatus(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新商机状态")
+    @Operation(summary = "更新商机状态", description = "使用请求提交的值更新商机状态。")
     @PreAuthorize("@ss.hasPermission('crm:business-status:update')")
     public CommonResult<Boolean> updateBusinessStatus(@Valid @RequestBody CrmBusinessStatusSaveReqVO updateReqVO) {
         businessStatusTypeService.updateBusinessStatus(updateReqVO);
@@ -62,7 +62,7 @@ public class CrmBusinessStatusController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除商机状态")
+    @Operation(summary = "删除商机状态", description = "按请求指定的编号删除商机状态。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business-status:delete')")
     public CommonResult<Boolean> deleteBusinessStatusType(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class CrmBusinessStatusController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得商机状态")
+    @Operation(summary = "获得商机状态", description = "按商机状态编号读取商机状态，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:business-status:query')")
     public CommonResult<CrmBusinessStatusRespVO> getBusinessStatusType(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class CrmBusinessStatusController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商机状态分页")
+    @Operation(summary = "获得商机状态分页", description = "获得商机状态分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:business-status:query')")
     public CommonResult<PageResult<CrmBusinessStatusRespVO>> getBusinessStatusPage(@Valid PageParam pageReqVO) {
         // 1. 查询数据
@@ -106,7 +106,7 @@ public class CrmBusinessStatusController {
     }
 
     @GetMapping("/type-simple-list")
-    @Operation(summary = "获得商机状态组列表")
+    @Operation(summary = "获得商机状态组列表", description = "获得商机状态组列表，用于只读展示。")
     public CommonResult<List<CrmBusinessStatusRespVO>> getBusinessStatusTypeSimpleList() {
         List<CrmBusinessStatusTypeDO> list = businessStatusTypeService.getBusinessStatusTypeList();
         // 过滤掉部门不匹配的
@@ -116,7 +116,7 @@ public class CrmBusinessStatusController {
     }
 
     @GetMapping("/status-simple-list")
-    @Operation(summary = "获得商机状态列表")
+    @Operation(summary = "获得商机状态列表", description = "获得商机状态列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "typeId", description = "商机状态组", required = true, example = "1024")
     public CommonResult<List<CrmBusinessStatusRespVO.Status>> getBusinessStatusSimpleList(@RequestParam("typeId") Long typeId) {
         List<CrmBusinessStatusDO> list = businessStatusTypeService.getBusinessStatusListByTypeId(typeId);

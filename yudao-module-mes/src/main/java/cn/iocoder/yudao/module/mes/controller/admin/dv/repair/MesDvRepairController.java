@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - MES 维修工单")
+@Tag(name = "管理后台 - MES 维修工单", description = "提供维修工单相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/repair")
 @Validated
@@ -55,14 +55,14 @@ public class MesDvRepairController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建维修工单")
+    @Operation(summary = "创建维修工单", description = "提交维修工单编码、维修工单名称、设备编号，创建维修工单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:create')")
     public CommonResult<Long> createRepair(@Valid @RequestBody MesDvRepairSaveReqVO createReqVO) {
         return success(repairService.createRepair(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新维修工单")
+    @Operation(summary = "更新维修工单", description = "提交编号、维修工单编码、维修工单名称、设备编号，更新维修工单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:update')")
     public CommonResult<Boolean> updateRepair(@Valid @RequestBody MesDvRepairSaveReqVO updateReqVO) {
         repairService.updateRepair(updateReqVO);
@@ -70,7 +70,7 @@ public class MesDvRepairController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除维修工单")
+    @Operation(summary = "删除维修工单", description = "传入编号，删除维修工单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:delete')")
     public CommonResult<Boolean> deleteRepair(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesDvRepairController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得维修工单")
+    @Operation(summary = "查询维修工单", description = "传入编号，查询维修工单；返回维修工单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:query')")
     public CommonResult<MesDvRepairRespVO> getRepair(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class MesDvRepairController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得维修工单分页")
+    @Operation(summary = "查询维修工单分页", description = "按维修工单编码、维修工单名称、设备编号、维修结果等筛选条件和分页参数，查询维修工单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:query')")
     public CommonResult<PageResult<MesDvRepairRespVO>> getRepairPage(@Valid MesDvRepairPageReqVO pageReqVO) {
         PageResult<MesDvRepairDO> pageResult = repairService.getRepairPage(pageReqVO);
@@ -99,7 +99,7 @@ public class MesDvRepairController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出维修工单 Excel")
+    @Operation(summary = "导出维修工单 Excel", description = "传入维修工单编码、维修工单名称、设备编号、维修结果，导出维修工单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRepairExcel(@Valid MesDvRepairPageReqVO pageReqVO,
@@ -114,7 +114,7 @@ public class MesDvRepairController {
     // DONE @AI：submit=>confirm=>finish（然后里面有是 resultstatus 这样的字段【对齐实体？】）
 
     @PutMapping("/submit")
-    @Operation(summary = "提交维修工单（草稿→维修中）")
+    @Operation(summary = "提交维修工单（草稿→维修中）", description = "传入编号，提交维修工单（草稿→维修中）；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:update')")
     public CommonResult<Boolean> submitRepair(@RequestParam("id") Long id) {
@@ -123,7 +123,7 @@ public class MesDvRepairController {
     }
 
     @PutMapping("/confirm")
-    @Operation(summary = "确认维修完成（维修中→待验收）")
+    @Operation(summary = "确认维修完成（维修中→待验收）", description = "提交编号、维修完成日期，确认维修完成（维修中→待验收）；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:update')")
     public CommonResult<Boolean> confirmRepair(@Valid @RequestBody cn.iocoder.yudao.module.mes.controller.admin.dv.repair.vo.MesDvRepairConfirmReqVO confirmReqVO) {
         repairService.confirmRepair(confirmReqVO);
@@ -131,7 +131,7 @@ public class MesDvRepairController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成验收（待验收→已确认）")
+    @Operation(summary = "完成验收（待验收→已确认）", description = "传入编号、参数 result，完成验收（待验收→已确认）；返回操作结果。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "result", description = "验收结果", required = true)

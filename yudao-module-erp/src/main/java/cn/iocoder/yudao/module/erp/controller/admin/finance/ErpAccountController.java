@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 结算账户")
+@Tag(name = "管理后台 - ERP 结算账户", description = "进销存模块中负责结算账户相关请求，例如更新结算账户默认状态、获得结算账户精简列表、获得结算账户分页。")
 @RestController
 @RequestMapping("/erp/account")
 @Validated
@@ -40,14 +40,14 @@ public class ErpAccountController {
     private ErpAccountService accountService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建结算账户")
+    @Operation(summary = "创建结算账户", description = "使用请求体中的字段创建结算账户，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:account:create')")
     public CommonResult<Long> createAccount(@Valid @RequestBody ErpAccountSaveReqVO createReqVO) {
         return success(accountService.createAccount(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新结算账户")
+    @Operation(summary = "更新结算账户", description = "使用请求提交的值更新结算账户。")
     @PreAuthorize("@ss.hasPermission('erp:account:update')")
     public CommonResult<Boolean> updateAccount(@Valid @RequestBody ErpAccountSaveReqVO updateReqVO) {
         accountService.updateAccount(updateReqVO);
@@ -55,19 +55,19 @@ public class ErpAccountController {
     }
 
     @PutMapping("/update-default-status")
-    @Operation(summary = "更新结算账户默认状态")
+    @Operation(summary = "更新结算账户默认状态", description = "使用请求提交的值更新结算账户默认状态。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
     })
     public CommonResult<Boolean> updateAccountDefaultStatus(@RequestParam("id") Long id,
-                                                              @RequestParam("defaultStatus") Boolean defaultStatus) {
+                                                              @Parameter(description = "默认状态", required = true) @RequestParam("defaultStatus") Boolean defaultStatus) {
         accountService.updateAccountDefaultStatus(id, defaultStatus);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除结算账户")
+    @Operation(summary = "删除结算账户", description = "按请求指定的编号删除结算账户。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:account:delete')")
     public CommonResult<Boolean> deleteAccount(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class ErpAccountController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得结算账户")
+    @Operation(summary = "获得结算账户", description = "按结算账户编号读取结算账户，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:account:query')")
     public CommonResult<ErpAccountRespVO> getAccount(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class ErpAccountController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得结算账户分页")
+    @Operation(summary = "获得结算账户分页", description = "获得结算账户分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:account:query')")
     public CommonResult<PageResult<ErpAccountRespVO>> getAccountPage(@Valid ErpAccountPageReqVO pageReqVO) {
         PageResult<ErpAccountDO> pageResult = accountService.getAccountPage(pageReqVO);
@@ -101,7 +101,7 @@ public class ErpAccountController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出结算账户 Excel")
+    @Operation(summary = "导出结算账户 Excel", description = "按传入条件导出结算账户，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:account:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportAccountExcel(@Valid ErpAccountPageReqVO pageReqVO,

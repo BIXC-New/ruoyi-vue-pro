@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库回收站")
+@Tag(name = "管理后台 - PMS 知识库回收站", description = "项目与知识协作模块中负责知识库回收站相关请求，例如恢复回收站对象、彻底删除回收站对象。")
 @RestController
 @RequestMapping("/pms/kb/recycle")
 @Validated
@@ -50,7 +50,7 @@ public class PmsKnowledgeRecycleController {
     private PmsKnowledgeDocumentService documentService;
 
     @GetMapping("/library-list")
-    @Operation(summary = "获得已删除知识库列表")
+    @Operation(summary = "获得已删除知识库列表", description = "获得已删除知识库列表，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<List<PmsKnowledgeRecycleRespVO>> getLibraryRecycleList() {
         List<PmsKnowledgeRecycleRecordDO> records = recycleService.getLibraryRecycleList(getLoginUserId());
@@ -58,7 +58,7 @@ public class PmsKnowledgeRecycleController {
     }
 
     @GetMapping("/content-list")
-    @Operation(summary = "获得知识库最近删除内容")
+    @Operation(summary = "获得知识库最近删除内容", description = "获得知识库最近删除内容，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "libraryId", description = "知识库编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<List<PmsKnowledgeRecycleRespVO>> getContentRecycleList(
@@ -69,7 +69,7 @@ public class PmsKnowledgeRecycleController {
     }
 
     @GetMapping("/content-detail")
-    @Operation(summary = "获得知识库最近删除详情")
+    @Operation(summary = "获得知识库最近删除详情", description = "按知识库回收站编号读取知识库最近删除详情，不修改数据。")
     @Parameter(name = "id", description = "回收站记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<PmsKnowledgeRecycleDetailRespVO> getContentRecycleDetail(
@@ -78,19 +78,19 @@ public class PmsKnowledgeRecycleController {
     }
 
     @GetMapping("/content-preview")
-    @Operation(summary = "预览知识库最近删除内容")
+    @Operation(summary = "预览知识库最近删除内容", description = "按请求参数指定的业务对象执行预览知识库最近删除内容。")
     @Parameter(name = "id", description = "回收站记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<PmsKnowledgeRecyclePreviewRespVO> getContentRecyclePreview(
             @RequestParam("id") Long id,
-            @RequestParam(value = "entityId", required = false) Long entityId) {
+            @Parameter(description = "关联业务记录编号", required = false) @RequestParam(value = "entityId", required = false) Long entityId) {
         PmsKnowledgeDocumentDO document = recycleService.getContentRecyclePreview(id, entityId, getLoginUserId());
         return success(BeanUtils.toBean(document, PmsKnowledgeRecyclePreviewRespVO.class,
                 o -> o.setName(document.getTitle())));
     }
 
     @PutMapping("/restore")
-    @Operation(summary = "恢复回收站对象")
+    @Operation(summary = "恢复回收站对象", description = "按请求参数指定的业务对象执行恢复回收站对象。")
     @Parameter(name = "id", description = "回收站记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> restoreContentRecycle(@RequestParam("id") Long id) {
@@ -99,7 +99,7 @@ public class PmsKnowledgeRecycleController {
     }
 
     @DeleteMapping("/permanent-delete")
-    @Operation(summary = "彻底删除回收站对象")
+    @Operation(summary = "彻底删除回收站对象", description = "按请求参数指定的业务对象执行彻底删除回收站对象。")
     @Parameter(name = "id", description = "回收站记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> deleteContentRecycle(@RequestParam("id") Long id) {

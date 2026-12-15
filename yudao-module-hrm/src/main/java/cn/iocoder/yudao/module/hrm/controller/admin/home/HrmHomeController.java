@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 首页")
+@Tag(name = "管理后台 - HRM 首页", description = "提供首页相关接口，负责查询业务概览和汇总数据。")
 @RestController
 @RequestMapping("/hrm/home")
 @Validated
@@ -34,14 +34,14 @@ public class HrmHomeController {
     private HrmHomeService homeService;
 
     @GetMapping("/hr-statistics-summary")
-    @Operation(summary = "获得 HR 工作台统计")
+    @Operation(summary = "查询 HR 工作台统计", description = "查询 HR 工作台统计；返回HR 工作台统计。")
     @PreAuthorize("@ss.hasPermission('hrm:home:hr-query')")
     public CommonResult<HrmHrHomeStatisticsRespVO> getHrHomeStatisticsSummary() {
         return success(homeService.getHrHomeStatisticsSummary());
     }
 
     @GetMapping("/hr-calendar")
-    @Operation(summary = "获得 HR 工作台日历")
+    @Operation(summary = "查询 HR 工作台日历", description = "传入开始日期、结束日期，查询 HR 工作台日历；返回符合条件的列表。")
     @Parameters({
             @Parameter(name = "startDate", description = "开始日期", required = true, example = "2026-08-01"),
             @Parameter(name = "endDate", description = "结束日期", required = true, example = "2026-08-31")
@@ -54,14 +54,14 @@ public class HrmHomeController {
     }
 
     @GetMapping("/team-statistics-summary")
-    @Operation(summary = "获得团队工作台统计")
+    @Operation(summary = "查询团队工作台统计", description = "查询团队工作台统计；返回团队工作台统计。")
     @PreAuthorize("@ss.hasPermission('hrm:home:team-query')")
     public CommonResult<HrmTeamHomeStatisticsRespVO> getTeamHomeStatisticsSummary() {
         return success(homeService.getTeamHomeStatisticsSummary(getLoginUserId()));
     }
 
     @GetMapping("/team-calendar")
-    @Operation(summary = "获得团队工作台日历")
+    @Operation(summary = "查询团队工作台日历", description = "传入开始日期、结束日期，查询团队工作台日历；返回符合条件的列表。")
     @Parameters({
             @Parameter(name = "startDate", description = "开始日期", required = true, example = "2026-08-01"),
             @Parameter(name = "endDate", description = "结束日期", required = true, example = "2026-08-31")

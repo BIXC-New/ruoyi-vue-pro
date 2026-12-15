@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 岗位")
+@Tag(name = "管理后台 - 岗位", description = "提供岗位相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/post")
 @Validated
@@ -41,7 +41,7 @@ public class PostController {
     private PostService postService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建岗位")
+    @Operation(summary = "创建岗位", description = "保存请求中的岗位配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:create')")
     public CommonResult<Long> createPost(@Valid @RequestBody PostSaveReqVO createReqVO) {
         Long postId = postService.createPost(createReqVO);
@@ -49,7 +49,7 @@ public class PostController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改岗位")
+    @Operation(summary = "修改岗位", description = "按请求更新目标岗位的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:update')")
     public CommonResult<Boolean> updatePost(@Valid @RequestBody PostSaveReqVO updateReqVO) {
         postService.updatePost(updateReqVO);
@@ -57,23 +57,23 @@ public class PostController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除岗位")
+    @Operation(summary = "删除岗位", description = "按请求中的编号或清理条件删除岗位记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:delete')")
-    public CommonResult<Boolean> deletePost(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> deletePost(@Parameter(description = "岗位记录的编号。") @RequestParam("id") Long id) {
         postService.deletePost(id);
         return success(true);
     }
 
     @DeleteMapping("delete-list")
-    @Operation(summary = "批量删除岗位")
+    @Operation(summary = "批量删除岗位", description = "按请求中的编号或清理条件删除岗位记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:delete')")
-    public CommonResult<Boolean> deletePostList(@RequestParam("ids") List<Long> ids) {
+    public CommonResult<Boolean> deletePostList(@Parameter(description = "要操作的岗位记录编号列表。") @RequestParam("ids") List<Long> ids) {
         postService.deletePostList(ids);
         return success(true);
     }
 
     @GetMapping(value = "/get")
-    @Operation(summary = "获得岗位信息")
+    @Operation(summary = "获得岗位信息", description = "根据请求条件读取岗位；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "岗位编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:post:query')")
     public CommonResult<PostRespVO> getPost(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class PostController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得岗位分页列表")
+    @Operation(summary = "获得岗位分页列表", description = "按请求条件分页查询岗位，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:query')")
     public CommonResult<PageResult<PostRespVO>> getPostPage(@Validated PostPageReqVO pageReqVO) {
         PageResult<PostDO> pageResult = postService.getPostPage(pageReqVO);
@@ -100,7 +100,7 @@ public class PostController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "岗位管理")
+    @Operation(summary = "岗位管理", description = "按请求的筛选条件导出岗位，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:post:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void export(HttpServletResponse response, @Validated PostPageReqVO reqVO) throws IOException {

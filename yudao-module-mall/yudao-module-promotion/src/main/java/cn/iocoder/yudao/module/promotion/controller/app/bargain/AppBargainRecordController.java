@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 砍价记录")
+@Tag(name = "用户 App - 砍价记录", description = "供商城买家使用，涵盖砍价记录相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/bargain-record")
 @Validated
@@ -82,7 +82,7 @@ public class AppBargainRecordController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得砍价记录的明细")
+    @Operation(summary = "获得砍价记录的明细", description = "根据请求标识查询指定砍价记录的明细。")
     @Parameters({
             @Parameter(name = "id", description = "砍价记录编号", example = "111"), // 场景一：查看指定的砍价记录
             @Parameter(name = "activityId", description = "砍价活动编号", example = "222") // 场景二：查看指定的砍价活动
@@ -136,7 +136,7 @@ public class AppBargainRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得砍价记录的分页")
+    @Operation(summary = "获得砍价记录的分页", description = "按请求条件分页查询砍价记录，返回记录列表和总数。")
     public CommonResult<PageResult<AppBargainRecordRespVO>> getBargainRecordPage(PageParam pageParam) {
         PageResult<BargainRecordDO> pageResult = bargainRecordService.getBargainRecordPage(getLoginUserId(), pageParam);
         if (CollUtil.isEmpty(pageResult.getList())) {

@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.bpm.enums.ErrorCodeConstants.MODEL_IMPORT_FAIL_INVALID;
 
-@Tag(name = "管理后台 - 流程模型")
+@Tag(name = "管理后台 - 流程模型", description = "维护、导入、导出和部署流程模型；流程定义由部署生成。")
 @RestController
 @RequestMapping("/bpm/model")
 @Validated
@@ -67,7 +67,7 @@ public class BpmModelController {
     private DeptApi deptApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得模型分页")
+    @Operation(summary = "获得模型分页", description = "按请求条件读取流程模型列表。")
     @Parameter(name = "name", description = "模型名称", example = "芋艿")
     public CommonResult<List<BpmModelRespVO>> getModelList(@RequestParam(value = "name", required = false) String name) {
         List<Model> list = modelService.getModelList(name);
@@ -107,7 +107,7 @@ public class BpmModelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得模型")
+    @Operation(summary = "获得模型", description = "根据记录编号读取流程模型详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:model:query')")
     public CommonResult<BpmModelRespVO> getModel(@RequestParam("id") String id) {
@@ -121,7 +121,7 @@ public class BpmModelController {
     }
 
     @GetMapping("/export")
-    @Operation(summary = "导出模型")
+    @Operation(summary = "导出模型", description = "根据请求条件生成流程模型导出文件并返回下载内容。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:model:export')")
     public CommonResult<BpmModelSaveReqVO> exportModel(@RequestParam("id") String id) {
@@ -129,14 +129,14 @@ public class BpmModelController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "新建模型")
+    @Operation(summary = "新建模型", description = "根据提交的内容新建流程模型，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('bpm:model:create')")
     public CommonResult<String> createModel(@Valid @RequestBody BpmModelSaveReqVO createRetVO) {
         return success(modelService.createModel(createRetVO));
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入模型")
+    @Operation(summary = "导入模型", description = "用于导入模型；返回该操作的处理结果或业务数据。")
     @Parameters({
             @Parameter(name = "file", description = "流程模型 JSON 文件", required = true),
             @Parameter(name = "key", description = "流程标识，替换导入文件中的标识", example = "process_yudao"),
@@ -166,7 +166,7 @@ public class BpmModelController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改模型")
+    @Operation(summary = "修改模型", description = "根据提交的内容更新流程模型的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
     public CommonResult<Boolean> updateModel(@Valid @RequestBody BpmModelSaveReqVO modelVO) {
         modelService.updateModel(getLoginUserId(), modelVO);
@@ -174,7 +174,7 @@ public class BpmModelController {
     }
 
     @PutMapping("/update-sort-batch")
-    @Operation(summary = "批量修改模型排序")
+    @Operation(summary = "批量修改模型排序", description = "根据提交的内容更新流程模型的信息，操作范围由服务端校验。")
     @Parameter(name = "ids", description = "编号数组", required = true, example = "1,2,3")
     public CommonResult<Boolean> updateModelSortBatch(@RequestParam("ids") List<String> ids) {
         modelService.updateModelSortBatch(getLoginUserId(), ids);
@@ -182,7 +182,7 @@ public class BpmModelController {
     }
 
     @PostMapping("/deploy")
-    @Operation(summary = "部署模型")
+    @Operation(summary = "部署模型", description = "将指定模型部署为可发起的流程定义；不会新建业务流程实例。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:model:deploy')")
     public CommonResult<Boolean> deployModel(@RequestParam("id") String id) {
@@ -200,7 +200,7 @@ public class BpmModelController {
 
     @Deprecated
     @PutMapping("/update-bpmn")
-    @Operation(summary = "修改模型的 BPMN")
+    @Operation(summary = "修改模型的 BPMN", description = "根据提交的内容更新流程模型的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
     public CommonResult<Boolean> updateModelBpmn(@Valid @RequestBody BpmModeUpdateBpmnReqVO reqVO) {
         modelService.updateModelBpmnXml(reqVO.getId(), reqVO.getBpmnXml());
@@ -208,7 +208,7 @@ public class BpmModelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除模型")
+    @Operation(summary = "删除模型", description = "按请求指定的记录删除流程模型，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:model:delete')")
     public CommonResult<Boolean> deleteModel(@RequestParam("id") String id) {
@@ -217,7 +217,7 @@ public class BpmModelController {
     }
 
     @DeleteMapping("/clean")
-    @Operation(summary = "清理模型")
+    @Operation(summary = "清理模型", description = "清理指定模型关联的流程测试数据；不会修改模型设计内容。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:model:clean')")
     public CommonResult<Boolean> cleanModel(@RequestParam("id") String id) {
@@ -228,15 +228,15 @@ public class BpmModelController {
     // ========== 仿钉钉/飞书的精简模型 =========
 
     @GetMapping("/simple/get")
-    @Operation(summary = "获得仿钉钉流程设计模型")
+    @Operation(summary = "获得仿钉钉流程设计模型", description = "根据记录编号读取流程模型详情，用于查看或回填表单。")
     @Parameter(name = "modelId", description = "流程模型编号", required = true, example = "a2c5eee0-eb6c-11ee-abf4-0c37967c420a")
-    public CommonResult<BpmSimpleModelNodeVO> getSimpleModel(@RequestParam("id") String modelId){
+    public CommonResult<BpmSimpleModelNodeVO> getSimpleModel(@Parameter(description = "流程模型记录的编号") @RequestParam("id") String modelId){
         return success(modelService.getSimpleModel(modelId));
     }
 
     @Deprecated
     @PostMapping("/simple/update")
-    @Operation(summary = "保存仿钉钉流程设计模型")
+    @Operation(summary = "保存仿钉钉流程设计模型", description = "根据提交的内容更新流程模型的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
     public CommonResult<Boolean> updateSimpleModel(@Valid @RequestBody BpmSimpleModelUpdateReqVO reqVO) {
         modelService.updateSimpleModel(getLoginUserId(), reqVO);

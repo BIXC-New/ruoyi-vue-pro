@@ -64,7 +64,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 工作项")
+@Tag(name = "管理后台 - PMS 工作项", description = "项目与知识协作模块中负责工作项相关请求，例如更新工作项状态、将工作项移入回收站、彻底删除回收站中的工作项。")
 @RestController
 @RequestMapping("/pms/pm/work-item")
 @Validated
@@ -83,14 +83,14 @@ public class PmsWorkItemController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作项")
+    @Operation(summary = "创建工作项", description = "使用请求体中的字段创建工作项，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:create')")
     public CommonResult<Long> createWorkItem(@Valid @RequestBody PmsWorkItemSaveReqVO saveReqVO) {
         return success(workItemService.createWorkItem(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工作项")
+    @Operation(summary = "更新工作项", description = "使用请求提交的值更新工作项。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItem(@Valid @RequestBody PmsWorkItemSaveReqVO saveReqVO) {
         workItemService.updateWorkItem(saveReqVO, getLoginUserId());
@@ -98,7 +98,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/update-name")
-    @Operation(summary = "更新工作项名称")
+    @Operation(summary = "更新工作项名称", description = "使用请求提交的值更新工作项名称。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemName(@Valid @RequestBody PmsWorkItemNameUpdateReqVO updateReqVO) {
         workItemService.updateWorkItemName(updateReqVO, getLoginUserId());
@@ -106,7 +106,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新工作项状态")
+    @Operation(summary = "更新工作项状态", description = "使用请求提交的值更新工作项状态。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemStatus(@Valid @RequestBody PmsWorkItemStatusUpdateReqVO updateReqVO) {
         workItemService.updateWorkItemStatus(updateReqVO, getLoginUserId());
@@ -114,7 +114,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/update-iteration")
-    @Operation(summary = "更新工作项所属迭代")
+    @Operation(summary = "更新工作项所属迭代", description = "使用请求提交的值更新工作项所属迭代。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemIteration(@Valid @RequestBody PmsWorkItemIterationUpdateReqVO updateReqVO) {
         workItemService.updateWorkItemIteration(updateReqVO, getLoginUserId());
@@ -122,7 +122,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/update-sort")
-    @Operation(summary = "更新看板列内工作项顺序")
+    @Operation(summary = "更新看板列内工作项顺序", description = "使用请求提交的值更新看板列内工作项顺序。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemSort(@Valid @RequestBody PmsWorkItemSortReqVO sortReqVO) {
         workItemService.updateWorkItemSort(sortReqVO, getLoginUserId());
@@ -130,7 +130,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/update-planning-sort")
-    @Operation(summary = "更新待规划或迭代内工作项顺序")
+    @Operation(summary = "更新待规划或迭代内工作项顺序", description = "使用请求提交的值更新待规划或迭代内工作项顺序。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemPlanningSort(@Valid @RequestBody PmsWorkItemPlanningSortReqVO sortReqVO) {
         workItemService.updateWorkItemPlanningSort(sortReqVO, getLoginUserId());
@@ -138,7 +138,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/archive")
-    @Operation(summary = "归档工作项")
+    @Operation(summary = "归档工作项", description = "按请求参数指定的业务对象执行归档工作项。")
     @Parameter(name = "id", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> archiveWorkItem(@RequestParam("id") Long id) {
@@ -147,7 +147,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/recycle")
-    @Operation(summary = "将工作项移入回收站")
+    @Operation(summary = "将工作项移入回收站", description = "按请求参数指定的业务对象执行将工作项移入回收站。")
     @Parameter(name = "id", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> recycleWorkItem(@RequestParam("id") Long id) {
@@ -156,7 +156,7 @@ public class PmsWorkItemController {
     }
 
     @PutMapping("/restore")
-    @Operation(summary = "恢复工作项")
+    @Operation(summary = "恢复工作项", description = "按请求参数指定的业务对象执行恢复工作项。")
     @Parameter(name = "id", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> restoreWorkItem(@RequestParam("id") Long id) {
@@ -165,7 +165,7 @@ public class PmsWorkItemController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "彻底删除回收站中的工作项")
+    @Operation(summary = "彻底删除回收站中的工作项", description = "按请求参数指定的业务对象执行彻底删除回收站中的工作项。")
     @Parameter(name = "id", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:delete')")
     public CommonResult<Boolean> deleteWorkItem(@RequestParam("id") Long id) {
@@ -174,7 +174,7 @@ public class PmsWorkItemController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工作项详情")
+    @Operation(summary = "获得工作项详情", description = "按工作项编号读取工作项详情，不修改数据。")
     @Parameter(name = "id", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<PmsWorkItemRespVO> getWorkItem(@RequestParam("id") Long id) {
@@ -184,7 +184,7 @@ public class PmsWorkItemController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工作项分页")
+    @Operation(summary = "获得工作项分页", description = "获得工作项分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<PageResult<PmsWorkItemRespVO>> getWorkItemPage(@Valid PmsWorkItemPageReqVO pageReqVO) {
         PageResult<PmsWorkItemDO> pageResult = workItemService.getWorkItemPage(pageReqVO, getLoginUserId());
@@ -192,7 +192,7 @@ public class PmsWorkItemController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出工作项")
+    @Operation(summary = "导出工作项", description = "按传入条件导出工作项，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:export')")
     public void exportWorkItemList(@Valid PmsWorkItemPageReqVO pageReqVO,
                                     HttpServletResponse response) throws IOException {
@@ -203,7 +203,7 @@ public class PmsWorkItemController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "下载工作项导入模板")
+    @Operation(summary = "下载工作项导入模板", description = "下载工作项批量导入所需的 Excel 模板；此接口不会导入记录。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:import')")
     public void getWorkItemImportTemplate(HttpServletResponse response) throws IOException {
         LocalDateTime now = LocalDateTime.now();
@@ -219,7 +219,7 @@ public class PmsWorkItemController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入工作项")
+    @Operation(summary = "导入工作项", description = "上传并解析工作项 Excel 文件；导入结果由响应返回。")
     @Parameters({
             @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024"),
             @Parameter(name = "type", description = "工作项类型（需求、任务、缺陷）", required = true, example = "1"),
@@ -235,7 +235,7 @@ public class PmsWorkItemController {
     }
 
     @GetMapping("/board")
-    @Operation(summary = "获得工作项看板")
+    @Operation(summary = "获得工作项看板", description = "获得工作项看板，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<List<PmsWorkItemBoardRespVO>> getWorkItemBoard(@Valid PmsWorkItemBoardReqVO queryReqVO) {
         List<PmsWorkItemBoardRespVO> columns = workItemService.getWorkItemBoard(queryReqVO, getLoginUserId());

@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - WMS 仓库")
+@Tag(name = "管理后台 - WMS 仓库", description = "仓储管理模块中负责仓库相关请求，例如获得仓库分页、获得仓库精简列表、导出仓库 Excel。")
 @RestController
 @RequestMapping("/wms/warehouse")
 @Validated
@@ -37,14 +37,14 @@ public class WmsWarehouseController {
     private WmsWarehouseService warehouseService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建仓库")
+    @Operation(summary = "创建仓库", description = "使用请求体中的字段创建仓库，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:warehouse:create')")
     public CommonResult<Long> createWarehouse(@Valid @RequestBody WmsWarehouseSaveReqVO createReqVO) {
         return success(warehouseService.createWarehouse(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新仓库")
+    @Operation(summary = "更新仓库", description = "使用请求提交的值更新仓库。")
     @PreAuthorize("@ss.hasPermission('wms:warehouse:update')")
     public CommonResult<Boolean> updateWarehouse(@Valid @RequestBody WmsWarehouseSaveReqVO updateReqVO) {
         warehouseService.updateWarehouse(updateReqVO);
@@ -52,7 +52,7 @@ public class WmsWarehouseController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除仓库")
+    @Operation(summary = "删除仓库", description = "按请求指定的编号删除仓库。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:warehouse:delete')")
     public CommonResult<Boolean> deleteWarehouse(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class WmsWarehouseController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得仓库")
+    @Operation(summary = "获得仓库", description = "按仓库编号读取仓库，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:warehouse:query')")
     public CommonResult<WmsWarehouseRespVO> getWarehouse(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class WmsWarehouseController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得仓库分页")
+    @Operation(summary = "获得仓库分页", description = "获得仓库分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:warehouse:query')")
     public CommonResult<PageResult<WmsWarehouseRespVO>> getWarehousePage(@Valid WmsWarehousePageReqVO pageReqVO) {
         PageResult<WmsWarehouseDO> pageResult = warehouseService.getWarehousePage(pageReqVO);
@@ -86,7 +86,7 @@ public class WmsWarehouseController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出仓库 Excel")
+    @Operation(summary = "导出仓库 Excel", description = "按传入条件导出仓库，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:warehouse:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWarehouseExcel(@Valid WmsWarehousePageReqVO pageReqVO,

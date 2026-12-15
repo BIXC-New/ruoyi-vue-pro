@@ -52,7 +52,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 生产任务")
+@Tag(name = "管理后台 - MES 生产任务", description = "提供生产任务相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/task")
 @Validated
@@ -76,14 +76,14 @@ public class MesProTaskController {
     private MesProRouteProcessService routeProcessService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产任务")
+    @Operation(summary = "创建生产任务", description = "提交生产工单编号、工作站编号、工艺路线编号，创建生产任务；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:create')")
     public CommonResult<Long> createTask(@Valid @RequestBody MesProTaskSaveReqVO createReqVO) {
         return success(taskService.createTask(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产任务")
+    @Operation(summary = "更新生产任务", description = "提交编号、生产工单编号、工作站编号、工艺路线编号，更新生产任务；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:update')")
     public CommonResult<Boolean> updateTask(@Valid @RequestBody MesProTaskSaveReqVO updateReqVO) {
         taskService.updateTask(updateReqVO);
@@ -91,7 +91,7 @@ public class MesProTaskController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产任务")
+    @Operation(summary = "删除生产任务", description = "传入编号，删除生产任务；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-task:delete')")
     public CommonResult<Boolean> deleteTask(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class MesProTaskController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产任务")
+    @Operation(summary = "查询生产任务", description = "传入编号，查询生产任务；返回生产任务详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:query')")
     public CommonResult<MesProTaskRespVO> getTask(@RequestParam("id") Long id) {
@@ -112,7 +112,7 @@ public class MesProTaskController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产任务分页")
+    @Operation(summary = "查询生产任务分页", description = "按任务编码、任务名称、生产工单编号、工艺路线编号等筛选条件和分页参数，查询生产任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:query')")
     public CommonResult<PageResult<MesProTaskRespVO>> getTaskPage(@Valid MesProTaskPageReqVO pageReqVO) {
         PageResult<MesProTaskDO> pageResult = taskService.getTaskPage(pageReqVO);
@@ -120,7 +120,7 @@ public class MesProTaskController {
     }
 
     @GetMapping("/gantt-list")
-    @Operation(summary = "获得甘特图任务列表", description = "后端组装工单=project + 任务=task 列表")
+    @Operation(summary = "查询甘特图任务列表", description = "后端组装工单=project + 任务=task 列表；传入工单编码、工单名称、工单类型、来源单据编号，返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:query')")
     public CommonResult<List<GanttDataRespVO>> listGanttTaskList(@Valid MesProWorkOrderPageReqVO reqVO) {
         // 1.1 查询匹配的工单（不分页）
@@ -191,7 +191,7 @@ public class MesProTaskController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产任务 Excel")
+    @Operation(summary = "导出生产任务 Excel", description = "传入任务编码、任务名称、生产工单编号、工艺路线编号，导出生产任务 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTaskExcel(@Valid MesProTaskPageReqVO pageReqVO,

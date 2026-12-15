@@ -52,7 +52,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文档")
+@Tag(name = "管理后台 - PMS 知识库文档", description = "项目与知识协作模块中负责知识库文档相关请求，例如将文档移入回收站。")
 @RestController
 @RequestMapping("/pms/kb/document")
 @Validated
@@ -77,14 +77,14 @@ public class PmsKnowledgeDocumentController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文档")
+    @Operation(summary = "创建文档", description = "使用请求体中的字段创建文档，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Long> createDocument(@Valid @RequestBody PmsKnowledgeDocumentCreateReqVO createReqVO) {
         return success(documentService.createDocument(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新文档内容")
+    @Operation(summary = "更新文档内容", description = "使用请求提交的值更新文档内容。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateDocument(@Valid @RequestBody PmsKnowledgeDocumentUpdateReqVO updateReqVO) {
         documentService.updateDocument(updateReqVO, getLoginUserId());
@@ -92,7 +92,7 @@ public class PmsKnowledgeDocumentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "将文档移入回收站")
+    @Operation(summary = "将文档移入回收站", description = "按请求参数指定的业务对象执行将文档移入回收站。")
     @Parameter(name = "id", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> deleteDocument(@RequestParam("id") Long id) {
@@ -101,7 +101,7 @@ public class PmsKnowledgeDocumentController {
     }
 
     @PutMapping("/move")
-    @Operation(summary = "移动文档")
+    @Operation(summary = "移动文档", description = "按请求体指定的业务对象执行移动文档。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> moveDocument(@Valid @RequestBody PmsKnowledgeDocumentMoveReqVO moveReqVO) {
         documentService.moveDocument(moveReqVO, getLoginUserId());
@@ -109,7 +109,7 @@ public class PmsKnowledgeDocumentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文档详情")
+    @Operation(summary = "获得文档详情", description = "按知识库文档编号读取文档详情，不修改数据。")
     @Parameter(name = "id", description = "文档编号", required = true, example = "1024")
     @Parameter(name = "view", description = "是否记录本次浏览", example = "true")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
@@ -128,7 +128,7 @@ public class PmsKnowledgeDocumentController {
     }
 
     @GetMapping("/search-page")
-    @Operation(summary = "使用 MySQL 全局搜索文档")
+    @Operation(summary = "使用 MySQL 全局搜索文档", description = "使用 MySQL 全局搜索文档。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PageResult<PmsKnowledgeDocumentRespVO>> getDocumentSearchPage(
             @Valid PmsKnowledgeDocumentSearchPageReqVO pageReqVO) {

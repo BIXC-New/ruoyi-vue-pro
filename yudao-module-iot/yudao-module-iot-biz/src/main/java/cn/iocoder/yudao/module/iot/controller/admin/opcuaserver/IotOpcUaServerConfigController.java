@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - IoT OPC UA Server 配置")
+@Tag(name = "管理后台 - IoT OPC UA Server 配置", description = "管理后台的OPC UA Server 配置接口，用于查询、维护设备接入和物联网运行相关数据。")
 @RestController
 @RequestMapping("/iot/opc-ua-server-config")
 @Validated
@@ -29,14 +29,14 @@ public class IotOpcUaServerConfigController {
     private IotOpcUaServerConfigService opcUaServerConfigService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 OPC UA Server 配置")
+    @Operation(summary = "创建 OPC UA Server 配置", description = "提交主键、配置名称、凭据别名、最大会话数，创建 OPC UA Server 配置；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:create')")
     public CommonResult<Long> createOpcUaServerConfig(@Valid @RequestBody IotOpcUaServerConfigSaveReqVO createReqVO) {
         return success(opcUaServerConfigService.createOpcUaServerConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新 OPC UA Server 配置")
+    @Operation(summary = "更新 OPC UA Server 配置", description = "提交主键、配置名称、凭据别名、最大会话数，更新 OPC UA Server 配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:update')")
     public CommonResult<Boolean> updateOpcUaServerConfig(@Valid @RequestBody IotOpcUaServerConfigSaveReqVO updateReqVO) {
         opcUaServerConfigService.updateOpcUaServerConfig(updateReqVO);
@@ -44,7 +44,7 @@ public class IotOpcUaServerConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 OPC UA Server 配置")
+    @Operation(summary = "删除 OPC UA Server 配置", description = "传入编号，删除 OPC UA Server 配置；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:delete')")
     public CommonResult<Boolean> deleteOpcUaServerConfig(@RequestParam("id") Long id) {
@@ -53,7 +53,7 @@ public class IotOpcUaServerConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 OPC UA Server 配置")
+    @Operation(summary = "查询 OPC UA Server 配置", description = "传入编号，查询 OPC UA Server 配置；返回OPC UA Server 配置详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:query')")
     public CommonResult<IotOpcUaServerConfigRespVO> getOpcUaServerConfig(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class IotOpcUaServerConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 OPC UA Server 配置分页")
+    @Operation(summary = "查询 OPC UA Server 配置分页", description = "按配置名称、状态等筛选条件和分页参数，查询 OPC UA Server 配置分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:opc-ua-server:query')")
     public CommonResult<PageResult<IotOpcUaServerConfigRespVO>> getOpcUaServerConfigPage(
             @Valid IotOpcUaServerConfigPageReqVO pageReqVO) {

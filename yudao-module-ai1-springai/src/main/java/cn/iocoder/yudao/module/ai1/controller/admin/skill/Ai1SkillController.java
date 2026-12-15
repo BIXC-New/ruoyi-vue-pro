@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AI1 SKILL")
+@Tag(name = "管理后台 - AI1 技能", description = "管理智能体技能及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/skill")
 @Validated
@@ -40,7 +40,7 @@ public class Ai1SkillController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新 SKILL")
+    @Operation(summary = "更新 SKILL", description = "根据提交的内容更新智能体技能的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:update')")
     public CommonResult<Boolean> updateSkill(@Valid @RequestBody Ai1SkillSaveReqVO updateReqVO) {
         skillService.updateSkill(updateReqVO);
@@ -66,7 +66,7 @@ public class Ai1SkillController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 SKILL")
+    @Operation(summary = "获得 SKILL", description = "根据记录编号读取智能体技能详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:skill:query')")
     public CommonResult<Ai1SkillRespVO> getSkill(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class Ai1SkillController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 SKILL 分页")
+    @Operation(summary = "获得 SKILL 分页", description = "按查询条件分页返回智能体技能及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:skill:query')")
     public CommonResult<PageResult<Ai1SkillRespVO>> getSkillPage(@Valid Ai1SkillPageReqVO pageReqVO) {
         PageResult<Ai1SkillDO> pageResult = skillService.getSkillPage(pageReqVO);

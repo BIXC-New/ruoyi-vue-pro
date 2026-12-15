@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAnd
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - CRM 业绩目标设置")
+@Tag(name = "管理后台 - CRM 业绩目标设置", description = "客户关系模块中负责业绩目标设置相关请求，例如获得业绩目标分页。")
 @RestController
 @RequestMapping("/crm/performance-config")
 @Validated
@@ -48,14 +48,14 @@ public class CrmPerformanceConfigController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建业绩目标")
+    @Operation(summary = "创建业绩目标", description = "使用请求体中的字段创建业绩目标，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:performance-config:create')")
     public CommonResult<Long> createPerformanceConfig(@Valid @RequestBody CrmPerformanceConfigSaveReqVO createReqVO) {
         return success(performanceConfigService.createPerformanceConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新业绩目标")
+    @Operation(summary = "更新业绩目标", description = "使用请求提交的值更新业绩目标。")
     @PreAuthorize("@ss.hasPermission('crm:performance-config:update')")
     public CommonResult<Boolean> updatePerformanceConfig(@Valid @RequestBody CrmPerformanceConfigSaveReqVO updateReqVO) {
         performanceConfigService.updatePerformanceConfig(updateReqVO);
@@ -63,7 +63,7 @@ public class CrmPerformanceConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除业绩目标")
+    @Operation(summary = "删除业绩目标", description = "按请求指定的编号删除业绩目标。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:performance-config:delete')")
     public CommonResult<Boolean> deletePerformanceConfig(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class CrmPerformanceConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得业绩目标")
+    @Operation(summary = "获得业绩目标", description = "按业绩目标设置编号读取业绩目标，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:performance-config:query')")
     public CommonResult<CrmPerformanceConfigRespVO> getPerformanceConfig(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class CrmPerformanceConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得业绩目标分页")
+    @Operation(summary = "获得业绩目标分页", description = "获得业绩目标分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:performance-config:query')")
     public CommonResult<PageResult<CrmPerformanceConfigRespVO>> getPerformanceConfigPage(@Valid CrmPerformanceConfigPageReqVO pageReqVO) {
         // 1. 查询业绩目标分页

@@ -29,7 +29,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - CRM 客户限制配置")
+@Tag(name = "管理后台 - CRM 客户限制配置", description = "客户关系模块中负责客户限制配置相关请求，例如获得客户限制配置分页。")
 @RestController
 @RequestMapping("/crm/customer-limit-config")
 @Validated
@@ -44,14 +44,14 @@ public class CrmCustomerLimitConfigController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建客户限制配置")
+    @Operation(summary = "创建客户限制配置", description = "使用请求体中的字段创建客户限制配置，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:create')")
     public CommonResult<Long> createCustomerLimitConfig(@Valid @RequestBody CrmCustomerLimitConfigSaveReqVO createReqVO) {
         return success(customerLimitConfigService.createCustomerLimitConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新客户限制配置")
+    @Operation(summary = "更新客户限制配置", description = "使用请求提交的值更新客户限制配置。")
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:update')")
     public CommonResult<Boolean> updateCustomerLimitConfig(@Valid @RequestBody CrmCustomerLimitConfigSaveReqVO updateReqVO) {
         customerLimitConfigService.updateCustomerLimitConfig(updateReqVO);
@@ -59,7 +59,7 @@ public class CrmCustomerLimitConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除客户限制配置")
+    @Operation(summary = "删除客户限制配置", description = "按请求指定的编号删除客户限制配置。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:delete')")
     public CommonResult<Boolean> deleteCustomerLimitConfig(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class CrmCustomerLimitConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得客户限制配置")
+    @Operation(summary = "获得客户限制配置", description = "按客户限制配置编号读取客户限制配置，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:query')")
     public CommonResult<CrmCustomerLimitConfigRespVO> getCustomerLimitConfig(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class CrmCustomerLimitConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得客户限制配置分页")
+    @Operation(summary = "获得客户限制配置分页", description = "获得客户限制配置分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:query')")
     public CommonResult<PageResult<CrmCustomerLimitConfigRespVO>> getCustomerLimitConfigPage(@Valid CrmCustomerLimitConfigPageReqVO pageVO) {
         PageResult<CrmCustomerLimitConfigDO> pageResult = customerLimitConfigService.getCustomerLimitConfigPage(pageVO);

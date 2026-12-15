@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 供应商")
+@Tag(name = "管理后台 - ERP 供应商", description = "进销存模块中负责供应商相关请求，例如获得供应商分页、获得供应商精简列表、导出供应商 Excel。")
 @RestController
 @RequestMapping("/erp/supplier")
 @Validated
@@ -39,14 +39,14 @@ public class ErpSupplierController {
     private ErpSupplierService supplierService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建供应商")
+    @Operation(summary = "创建供应商", description = "使用请求体中的字段创建供应商，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:supplier:create')")
     public CommonResult<Long> createSupplier(@Valid @RequestBody ErpSupplierSaveReqVO createReqVO) {
         return success(supplierService.createSupplier(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新供应商")
+    @Operation(summary = "更新供应商", description = "使用请求提交的值更新供应商。")
     @PreAuthorize("@ss.hasPermission('erp:supplier:update')")
     public CommonResult<Boolean> updateSupplier(@Valid @RequestBody ErpSupplierSaveReqVO updateReqVO) {
         supplierService.updateSupplier(updateReqVO);
@@ -54,7 +54,7 @@ public class ErpSupplierController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除供应商")
+    @Operation(summary = "删除供应商", description = "按请求指定的编号删除供应商。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:supplier:delete')")
     public CommonResult<Boolean> deleteSupplier(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class ErpSupplierController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得供应商")
+    @Operation(summary = "获得供应商", description = "按供应商编号读取供应商，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:supplier:query')")
     public CommonResult<ErpSupplierRespVO> getSupplier(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class ErpSupplierController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得供应商分页")
+    @Operation(summary = "获得供应商分页", description = "获得供应商分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:supplier:query')")
     public CommonResult<PageResult<ErpSupplierRespVO>> getSupplierPage(@Valid ErpSupplierPageReqVO pageReqVO) {
         PageResult<ErpSupplierDO> pageResult = supplierService.getSupplierPage(pageReqVO);
@@ -87,7 +87,7 @@ public class ErpSupplierController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出供应商 Excel")
+    @Operation(summary = "导出供应商 Excel", description = "按传入条件导出供应商，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:supplier:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSupplierExcel(@Valid ErpSupplierPageReqVO pageReqVO,

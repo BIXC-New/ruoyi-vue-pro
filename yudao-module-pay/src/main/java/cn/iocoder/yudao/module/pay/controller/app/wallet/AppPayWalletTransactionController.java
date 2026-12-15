@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 钱包余额明细")
+@Tag(name = "用户 APP - 钱包余额明细", description = "查询本人的钱包收支及金额统计。")
 @RestController
 @RequestMapping("/pay/wallet-transaction")
 @Validated
@@ -40,7 +40,7 @@ public class AppPayWalletTransactionController {
     private PayWalletTransactionService payWalletTransactionService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得钱包流水分页")
+    @Operation(summary = "获得钱包流水分页", description = "按条件查询当前登录用户的钱包收支流水。")
     public CommonResult<PageResult<AppPayWalletTransactionRespVO>> getWalletTransactionPage(
             @Valid AppPayWalletTransactionPageReqVO pageReqVO) {
         PageResult<PayWalletTransactionDO> pageResult = payWalletTransactionService.getWalletTransactionPage(
@@ -49,10 +49,10 @@ public class AppPayWalletTransactionController {
     }
 
     @GetMapping("/get-summary")
-    @Operation(summary = "获得钱包流水统计")
+    @Operation(summary = "获得钱包流水统计", description = "按时间范围汇总当前登录用户的钱包收支金额。")
     @Parameter(name = "times", description = "时间段", required = true)
     public CommonResult<AppPayWalletTransactionSummaryRespVO> getWalletTransactionSummary(
-            @RequestParam("createTime") @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND) LocalDateTime[] createTime) {
+            @Parameter(description = "统计的创建时间范围，传入开始时间和结束时间") @RequestParam("createTime") @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND) LocalDateTime[] createTime) {
         AppPayWalletTransactionSummaryRespVO summary = payWalletTransactionService.getWalletTransactionSummary(
                 getLoginUserId(), UserTypeEnum.MEMBER.getValue(), createTime);
         return success(summary);

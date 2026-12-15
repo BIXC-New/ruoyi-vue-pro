@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 APP - IM 频道素材")
+@Tag(name = "用户 APP - IM 频道素材", description = "查询频道消息卡片引用的图文素材。")
 @RestController
 @RequestMapping("/im/channel/material")
 @Validated
@@ -27,7 +27,7 @@ public class ImChannelMaterialController {
     private ImChannelMaterialService channelMaterialService;
 
     @GetMapping("/get")
-    @Operation(summary = "获取素材详情；用于客户端点击图文卡片渲染详情页")
+    @Operation(summary = "获取素材详情；用于客户端点击图文卡片渲染详情页", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "素材编号", required = true, example = "1024")
     public CommonResult<ImChannelMaterialRespVO> getMaterial(@RequestParam("id") Long id) {
         ImChannelMaterialDO material = channelMaterialService.validateMaterialExists(id);

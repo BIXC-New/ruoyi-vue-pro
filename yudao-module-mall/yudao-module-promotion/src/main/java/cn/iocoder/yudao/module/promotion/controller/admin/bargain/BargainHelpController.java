@@ -25,7 +25,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 砍价助力")
+@Tag(name = "管理后台 - 砍价助力", description = "供管理后台使用，涵盖砍价助力相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/bargain-help")
 @Validated
@@ -38,7 +38,7 @@ public class BargainHelpController {
     private MemberUserApi memberUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得砍价助力分页")
+    @Operation(summary = "获得砍价助力分页", description = "按请求条件分页查询砍价助力，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:bargain-help:query')")
     public CommonResult<PageResult<BargainHelpRespVO>> getBargainHelpPage(@Valid BargainHelpPageReqVO pageVO) {
         PageResult<BargainHelpDO> pageResult = bargainHelpService.getBargainHelpPage(pageVO);

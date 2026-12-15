@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - ERP 付款单")
+@Tag(name = "管理后台 - ERP 付款单", description = "进销存模块中负责付款单相关请求，例如更新付款单的状态、获得付款单分页、导出付款单 Excel。")
 @RestController
 @RequestMapping("/erp/finance-payment")
 @Validated
@@ -57,14 +57,14 @@ public class ErpFinancePaymentController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建付款单")
+    @Operation(summary = "创建付款单", description = "使用请求体中的字段创建付款单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:create')")
     public CommonResult<Long> createFinancePayment(@Valid @RequestBody ErpFinancePaymentSaveReqVO createReqVO) {
         return success(financePaymentService.createFinancePayment(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新付款单")
+    @Operation(summary = "更新付款单", description = "使用请求提交的值更新付款单。")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:update')")
     public CommonResult<Boolean> updateFinancePayment(@Valid @RequestBody ErpFinancePaymentSaveReqVO updateReqVO) {
         financePaymentService.updateFinancePayment(updateReqVO);
@@ -72,16 +72,16 @@ public class ErpFinancePaymentController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新付款单的状态")
+    @Operation(summary = "更新付款单的状态", description = "按付款单编号和目标状态执行状态变更，不是对外付款接口。")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:update-status')")
-    public CommonResult<Boolean> updateFinancePaymentStatus(@RequestParam("id") Long id,
-                                                           @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updateFinancePaymentStatus(@Parameter(description = "付款单编号", required = true) @RequestParam("id") Long id,
+                                                           @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         financePaymentService.updateFinancePaymentStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除付款单")
+    @Operation(summary = "删除付款单", description = "按请求指定的编号删除付款单。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:delete')")
     public CommonResult<Boolean> deleteFinancePayment(@RequestParam("ids") List<Long> ids) {
@@ -90,7 +90,7 @@ public class ErpFinancePaymentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得付款单")
+    @Operation(summary = "获得付款单", description = "按付款单编号读取付款单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:query')")
     public CommonResult<ErpFinancePaymentRespVO> getFinancePayment(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class ErpFinancePaymentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得付款单分页")
+    @Operation(summary = "获得付款单分页", description = "获得付款单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:query')")
     public CommonResult<PageResult<ErpFinancePaymentRespVO>> getFinancePaymentPage(@Valid ErpFinancePaymentPageReqVO pageReqVO) {
         PageResult<ErpFinancePaymentDO> pageResult = financePaymentService.getFinancePaymentPage(pageReqVO);
@@ -112,7 +112,7 @@ public class ErpFinancePaymentController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出付款单 Excel")
+    @Operation(summary = "导出付款单 Excel", description = "按传入条件导出付款单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:finance-payment:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportFinancePaymentExcel(@Valid ErpFinancePaymentPageReqVO pageReqVO,

@@ -82,7 +82,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.sum;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.getYearsBetween;
 
-@Tag(name = "管理后台 - HRM 员工档案")
+@Tag(name = "管理后台 - HRM 员工档案", description = "提供员工档案相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee")
 @Validated
@@ -103,14 +103,14 @@ public class HrmEmployeeController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工档案")
+    @Operation(summary = "创建员工档案", description = "提交员工姓名、工号、系统用户编号，创建员工档案；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
     public CommonResult<Long> createEmployee(@Valid @RequestBody HrmEmployeeSaveReqVO createReqVO) {
         return success(employeeService.createEmployee(createReqVO));
     }
 
     @PostMapping("/create-list")
-    @Operation(summary = "从未建档后台用户批量创建员工档案")
+    @Operation(summary = "从未建档后台用户批量创建员工档案", description = "提交后台用户编号、工号、员工手机号、部门编号，从未建档后台用户批量创建员工档案；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
     public CommonResult<List<Long>> createEmployeeList(
             @RequestBody @NotEmpty(message = "待创建员工列表不能为空")
@@ -120,14 +120,14 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/bound-user-id-list")
-    @Operation(summary = "获得已经建立员工档案的后台用户编号列表")
+    @Operation(summary = "查询已经建立员工档案的后台用户编号列表", description = "查询已经建立员工档案的后台用户编号列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
     public CommonResult<List<Long>> getBoundUserIdList() {
         return success(employeeService.getBoundUserIdList());
     }
 
     @PostMapping("/send-profile-fill-message")
-    @Operation(summary = "发送填写员工档案通知")
+    @Operation(summary = "发送填写员工档案通知", description = "提交编号列表，发送填写员工档案通知；返回处理结果。")
     @Parameter(name = "ids", description = "员工编号数组", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<HrmEmployeeNotifyRespVO> sendEmployeeProfileFillMessage(
@@ -137,7 +137,7 @@ public class HrmEmployeeController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工档案")
+    @Operation(summary = "更新员工档案", description = "提交员工档案编号、员工姓名、工号、系统用户编号，更新员工档案；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateEmployee(@Valid @RequestBody HrmEmployeeSaveReqVO updateReqVO) {
         employeeService.updateEmployee(updateReqVO);
@@ -145,7 +145,7 @@ public class HrmEmployeeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工档案")
+    @Operation(summary = "删除员工档案", description = "传入编号，删除员工档案；返回操作结果。")
     @Parameter(name = "id", description = "员工档案编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteEmployee(@RequestParam("id") Long id) {
@@ -154,7 +154,7 @@ public class HrmEmployeeController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除员工档案")
+    @Operation(summary = "批量删除员工档案", description = "传入编号列表，批量删除员工档案；返回操作结果。")
     @Parameter(name = "ids", description = "员工档案编号数组", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteEmployeeList(@RequestParam("ids") @NotEmpty List<Long> ids) {
@@ -163,7 +163,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得员工档案")
+    @Operation(summary = "查询员工档案", description = "传入编号，查询员工档案；返回员工档案详情。")
     @Parameter(name = "id", description = "员工档案编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<HrmEmployeeRespVO> getEmployee(@RequestParam("id") Long id) {
@@ -171,7 +171,7 @@ public class HrmEmployeeController {
     }
 
     @PutMapping("/confirm-entry")
-    @Operation(summary = "确认员工入职")
+    @Operation(summary = "确认员工入职", description = "提交员工档案表单，确认员工入职；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> confirmEmployeeEntry(@Valid @RequestBody HrmEmployeeConfirmEntryReqVO reqVO) {
         employeeService.confirmEmployeeEntry(reqVO);
@@ -179,7 +179,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/rehire")
-    @Operation(summary = "办理离职员工再入职")
+    @Operation(summary = "办理离职员工再入职", description = "提交员工编号，办理离职员工再入职；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> rehireEmployee(@Valid @RequestBody HrmEmployeeRehireReqVO reqVO) {
         employeeService.rehireEmployee(reqVO);
@@ -187,7 +187,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/regular")
-    @Operation(summary = "办理员工转正")
+    @Operation(summary = "办理员工转正", description = "提交员工编号、异动原因、新部门编号；未填写表示不变、新岗位名称；未填写表示不变，办理员工转正；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> regularEmployee(@Valid @RequestBody HrmEmployeeRegularReqVO reqVO) {
         employeeService.regularEmployee(reqVO);
@@ -195,7 +195,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/transfer")
-    @Operation(summary = "办理员工调岗")
+    @Operation(summary = "办理员工调岗", description = "提交员工编号、异动原因、新部门编号、新岗位名称，办理员工调岗；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> transferEmployee(@Valid @RequestBody HrmEmployeeTransferReqVO reqVO) {
         employeeService.transferEmployee(reqVO);
@@ -203,7 +203,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/promote")
-    @Operation(summary = "办理员工晋升")
+    @Operation(summary = "办理员工晋升", description = "提交员工编号、异动原因、新部门编号、新岗位名称，办理员工晋升；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> promoteEmployee(@Valid @RequestBody HrmEmployeePromoteReqVO reqVO) {
         employeeService.promoteEmployee(reqVO);
@@ -211,7 +211,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/demote")
-    @Operation(summary = "办理员工降级")
+    @Operation(summary = "办理员工降级", description = "提交员工编号、异动原因、新部门编号、新岗位名称，办理员工降级；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> demoteEmployee(@Valid @RequestBody HrmEmployeeDemoteReqVO reqVO) {
         employeeService.demoteEmployee(reqVO);
@@ -219,7 +219,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/convert-to-full-time")
-    @Operation(summary = "办理员工转为全职")
+    @Operation(summary = "办理员工转为全职", description = "提交员工编号、异动原因、试用期、新部门编号；未填写表示不变，办理员工转为全职；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> convertEmployeeToFullTime(
             @Valid @RequestBody HrmEmployeeConvertToFullTimeReqVO reqVO) {
@@ -228,7 +228,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/quit")
-    @Operation(summary = "办理员工离职")
+    @Operation(summary = "办理员工离职", description = "提交员工编号、计划离职时间、申请离职时间、薪资结算时间，办理员工离职；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> quitEmployee(@Valid @RequestBody HrmEmployeeQuitReqVO reqVO) {
         employeeService.quitEmployee(reqVO);
@@ -236,7 +236,7 @@ public class HrmEmployeeController {
     }
 
     @PutMapping("/cancel-quit")
-    @Operation(summary = "取消员工离职")
+    @Operation(summary = "取消员工离职", description = "提交员工编号、取消原因，取消员工离职；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> cancelEmployeeQuit(@Valid @RequestBody HrmEmployeeCancelQuitReqVO reqVO) {
         employeeService.cancelEmployeeQuit(reqVO);
@@ -244,7 +244,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得员工档案分页")
+    @Operation(summary = "查询员工档案分页", description = "按员工编号列表、员工姓名、工号或手机号、员工姓名、工号等筛选条件和分页参数，查询员工档案分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<PageResult<HrmEmployeeRespVO>> getEmployeePage(@Validated HrmEmployeePageReqVO pageReqVO) {
         PageResult<HrmEmployeeDO> pageResult = employeeService.getEmployeePage(pageReqVO);
@@ -252,7 +252,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工列表", description = "用于表单回显已选员工")
+    @Operation(summary = "查询员工列表", description = "用于表单回显已选员工；传入编号列表，返回符合条件的列表。")
     @Parameter(name = "ids", description = "员工编号列表", required = true, example = "[1024]")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeRespVO>> getEmployeeList(@RequestParam("ids") @NotEmpty List<Long> ids) {
@@ -260,7 +260,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/simple-page")
-    @Operation(summary = "获得员工精简分页", description = "只返回员工选择器需要的非敏感字段")
+    @Operation(summary = "查询员工精简分页", description = "只返回员工选择器需要的非敏感字段；按员工编号列表、员工姓名、工号或手机号、员工姓名、工号等筛选条件和分页参数，返回当前页记录和总条数。")
     public CommonResult<PageResult<HrmEmployeeRespVO>> getEmployeeSimplePage(
             @Validated HrmEmployeePageReqVO pageReqVO) {
         PageResult<HrmEmployeeDO> pageResult = employeeService.getEmployeePage(pageReqVO);
@@ -268,7 +268,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得员工精简列表", description = "用于员工选择器回显已选员工")
+    @Operation(summary = "查询员工精简列表", description = "用于员工选择器回显已选员工；传入编号列表，返回符合条件的列表。")
     @Parameter(name = "ids", description = "员工编号列表", required = true, example = "[1024]")
     public CommonResult<List<HrmEmployeeRespVO>> getEmployeeSimpleList(
             @RequestParam("ids") @NotEmpty List<Long> ids) {
@@ -276,7 +276,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出员工档案")
+    @Operation(summary = "导出员工档案", description = "传入员工编号列表、员工姓名、工号或手机号、员工姓名、工号，导出员工档案；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportEmployee(@Validated HrmEmployeePageReqVO exportReqVO,
@@ -288,7 +288,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得员工档案导入模板")
+    @Operation(summary = "查询员工档案导入模板", description = "查询员工档案导入模板；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:import')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void importTemplate(HttpServletResponse response) throws IOException {
@@ -321,7 +321,7 @@ public class HrmEmployeeController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入员工档案")
+    @Operation(summary = "导入员工档案", description = "提交文件、参数 duplicateStrategy，导入员工档案；返回处理结果。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "duplicateStrategy", description = "重复员工处理策略：1 跳过，2 覆盖，3 判失败", example = "3")
@@ -337,7 +337,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/status-count")
-    @Operation(summary = "获得员工状态统计")
+    @Operation(summary = "查询员工状态统计", description = "传入员工编号列表、员工姓名、工号或手机号、员工姓名、工号，查询员工状态统计；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeStatusCountRespVO>> getEmployeeStatusCount(
             @Validated HrmEmployeePageReqVO pageReqVO) {
@@ -348,7 +348,7 @@ public class HrmEmployeeController {
     }
 
     @GetMapping("/dept-statistics")
-    @Operation(summary = "获得员工部门统计")
+    @Operation(summary = "查询员工部门统计", description = "查询员工部门统计；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeDeptStatisticsRespVO>> getEmployeeDeptStatistics() {
         Map<Long, Map<Integer, Long>> countMap = employeeService.getEmployeeCountMapByDeptAndType();

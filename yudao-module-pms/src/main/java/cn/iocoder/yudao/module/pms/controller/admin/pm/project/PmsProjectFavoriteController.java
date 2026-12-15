@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 项目收藏")
+@Tag(name = "管理后台 - PMS 项目收藏", description = "项目与知识协作模块中负责项目收藏相关请求，例如收藏项目、取消收藏项目。")
 @RestController
 @RequestMapping("/pms/pm/project-favorite")
 @Validated
@@ -27,7 +27,7 @@ public class PmsProjectFavoriteController {
     private PmsProjectFavoriteService projectFavoriteService;
 
     @PostMapping("/create")
-    @Operation(summary = "收藏项目")
+    @Operation(summary = "收藏项目", description = "按请求参数指定的业务对象执行收藏项目。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<Boolean> createProjectFavorite(@RequestParam("projectId") Long projectId) {
@@ -36,7 +36,7 @@ public class PmsProjectFavoriteController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "取消收藏项目")
+    @Operation(summary = "取消收藏项目", description = "按请求参数指定的业务对象执行取消收藏项目。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<Boolean> deleteProjectFavorite(@RequestParam("projectId") Long projectId) {

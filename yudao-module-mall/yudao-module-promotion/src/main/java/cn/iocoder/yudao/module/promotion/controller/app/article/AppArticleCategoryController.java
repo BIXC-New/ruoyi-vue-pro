@@ -22,7 +22,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
-@Tag(name = "用户 APP - 文章分类")
+@Tag(name = "用户 APP - 文章分类", description = "供商城买家使用，涵盖文章分类相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/article-category")
 @Validated
@@ -32,7 +32,7 @@ public class AppArticleCategoryController {
     private ArticleCategoryService articleCategoryService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得文章分类列表")
+    @Operation(summary = "获得文章分类列表", description = "查询文章分类列表；返回符合请求条件的记录，供相关页面展示或选择。")
     public CommonResult<List<AppArticleCategoryRespVO>> getArticleCategoryList() {
         List<ArticleCategoryDO> categoryList = articleCategoryService.getArticleCategoryListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());

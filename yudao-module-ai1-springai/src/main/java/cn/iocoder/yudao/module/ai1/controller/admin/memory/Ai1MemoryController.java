@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI1 长期记忆")
+@Tag(name = "管理后台 - AI1 长期记忆", description = "管理智能体长期记忆及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/memory")
 @Validated
@@ -45,7 +45,7 @@ public class Ai1MemoryController {
     private AdminUserApi adminUserApi;
 
     @PutMapping("/update")
-    @Operation(summary = "更新长期记忆")
+    @Operation(summary = "更新长期记忆", description = "根据提交的内容更新智能体长期记忆的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:memory:update')")
     public CommonResult<Boolean> updateMemory(@Valid @RequestBody Ai1MemoryUpdateReqVO updateReqVO) {
         memoryService.updateMemory(updateReqVO);
@@ -71,7 +71,7 @@ public class Ai1MemoryController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得长期记忆")
+    @Operation(summary = "获得长期记忆", description = "根据记录编号读取智能体长期记忆详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:memory:query')")
     public CommonResult<Ai1MemoryRespVO> getMemory(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class Ai1MemoryController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得长期记忆分页")
+    @Operation(summary = "获得长期记忆分页", description = "按查询条件分页返回智能体长期记忆及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:memory:query')")
     public CommonResult<PageResult<Ai1MemoryRespVO>> getMemoryPage(@Valid Ai1MemoryPageReqVO pageReqVO) {
         PageResult<Ai1MemoryDO> pageResult = memoryService.getMemoryPage(pageReqVO);

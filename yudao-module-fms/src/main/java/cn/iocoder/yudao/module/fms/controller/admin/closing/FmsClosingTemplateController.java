@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 结账模板")
+@Tag(name = "管理后台 - FMS 结账模板", description = "财务管理模块中负责结账模板相关请求，例如获得结账模板列表、创建结账模板、更新结账模板。")
 @RestController
 @RequestMapping("/fms/closing/template")
 @Validated
@@ -37,7 +37,7 @@ public class FmsClosingTemplateController {
     private FmsClosingTemplateService closingTemplateService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得结账模板列表")
+    @Operation(summary = "获得结账模板列表", description = "获得结账模板列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:closing:query')")
     public CommonResult<List<FmsClosingTemplateRespVO>> getClosingTemplateList(
@@ -46,7 +46,7 @@ public class FmsClosingTemplateController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建结账模板")
+    @Operation(summary = "创建结账模板", description = "使用请求体中的字段创建结账模板，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Long> createClosingTemplate(
             @Valid @RequestBody FmsClosingTemplateSaveReqVO createReqVO) {
@@ -54,7 +54,7 @@ public class FmsClosingTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新结账模板")
+    @Operation(summary = "更新结账模板", description = "使用请求提交的值更新结账模板。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Boolean> updateClosingTemplate(
             @Valid @RequestBody FmsClosingTemplateSaveReqVO updateReqVO) {
@@ -63,7 +63,7 @@ public class FmsClosingTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除结账模板")
+    @Operation(summary = "删除结账模板", description = "按请求指定的编号删除结账模板。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "结账模板编号", required = true, example = "1024")

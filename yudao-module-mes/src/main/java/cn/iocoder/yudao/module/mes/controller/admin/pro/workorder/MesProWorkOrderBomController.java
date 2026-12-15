@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 生产工单 BOM")
+@Tag(name = "管理后台 - MES 生产工单 BOM", description = "提供生产工单 BOM相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/work-order-bom")
 @Validated
@@ -53,14 +53,14 @@ public class MesProWorkOrderBomController {
     private MesMdProductBomService productBomService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工单 BOM")
+    @Operation(summary = "创建工单 BOM", description = "提交生产工单编号、BOM 物料编号、预计使用量，创建工单 BOM；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Long> createWorkOrderBom(@Valid @RequestBody MesProWorkOrderBomSaveReqVO createReqVO) {
         return success(workOrderBomService.createWorkOrderBom(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工单 BOM")
+    @Operation(summary = "更新工单 BOM", description = "提交编号、生产工单编号、BOM 物料编号、预计使用量，更新工单 BOM；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> updateWorkOrderBom(@Valid @RequestBody MesProWorkOrderBomSaveReqVO updateReqVO) {
         workOrderBomService.updateWorkOrderBom(updateReqVO);
@@ -68,7 +68,7 @@ public class MesProWorkOrderBomController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工单 BOM")
+    @Operation(summary = "删除工单 BOM", description = "传入编号，删除工单 BOM；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> deleteWorkOrderBom(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class MesProWorkOrderBomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工单 BOM")
+    @Operation(summary = "查询工单 BOM", description = "传入编号，查询工单 BOM；返回生产工单 BOM。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<MesProWorkOrderBomRespVO> getWorkOrderBom(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class MesProWorkOrderBomController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工单 BOM 分页")
+    @Operation(summary = "查询工单 BOM 分页", description = "按生产工单编号等筛选条件和分页参数，查询工单 BOM 分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<PageResult<MesProWorkOrderBomRespVO>> getWorkOrderBomPage(@Valid MesProWorkOrderBomPageReqVO pageReqVO) {
         PageResult<MesProWorkOrderBomDO> pageResult = workOrderBomService.getWorkOrderBomPage(pageReqVO);
@@ -97,7 +97,7 @@ public class MesProWorkOrderBomController {
     }
 
     @GetMapping("/list-by-work-order-id")
-    @Operation(summary = "获得工单 BOM 列表")
+    @Operation(summary = "查询工单 BOM 列表", description = "传入工单编号，查询工单 BOM 列表；返回符合条件的列表。")
     @Parameter(name = "workOrderId", description = "工单编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<List<MesProWorkOrderBomRespVO>> getWorkOrderBomListByWorkOrderId(
@@ -107,7 +107,7 @@ public class MesProWorkOrderBomController {
     }
 
     @GetMapping("/item-list-by-work-order-id")
-    @Operation(summary = "获得工单物料需求列表")
+    @Operation(summary = "查询工单物料需求列表", description = "传入工单编号，查询工单物料需求列表；返回符合条件的列表。")
     @Parameter(name = "workOrderId", description = "工单编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<List<MesProWorkOrderItemRespVO>> getWorkOrderBomItemListByWorkOrderId(

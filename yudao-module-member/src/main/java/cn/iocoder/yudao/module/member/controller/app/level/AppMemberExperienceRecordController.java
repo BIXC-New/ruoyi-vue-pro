@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 会员经验记录")
+@Tag(name = "用户 App - 会员经验记录", description = "查询本人的会员经验明细。")
 @RestController
 @RequestMapping("/member/experience-record")
 @Validated
@@ -30,7 +30,7 @@ public class AppMemberExperienceRecordController {
     private MemberExperienceRecordService experienceLogService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得会员经验记录分页")
+    @Operation(summary = "获得会员经验记录分页", description = "根据筛选条件分页返回记录及总数。")
     public CommonResult<PageResult<AppMemberExperienceRecordRespVO>> getExperienceRecordPage(
             @Valid PageParam pageParam) {
         PageResult<MemberExperienceRecordDO> pageResult = experienceLogService.getExperienceRecordPage(

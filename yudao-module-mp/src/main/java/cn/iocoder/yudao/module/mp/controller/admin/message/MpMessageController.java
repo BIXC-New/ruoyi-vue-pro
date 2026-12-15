@@ -19,7 +19,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 公众号消息")
+@Tag(name = "管理后台 - 公众号消息", description = "查询公众号消息并向指定粉丝发送消息。")
 @RestController
 @RequestMapping("/mp/message")
 @Validated
@@ -29,7 +29,7 @@ public class MpMessageController {
     private MpMessageService mpMessageService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得公众号消息分页")
+    @Operation(summary = "获得公众号消息分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('mp:message:query')")
     public CommonResult<PageResult<MpMessageRespVO>> getMessagePage(@Valid MpMessagePageReqVO pageVO) {
         PageResult<MpMessageDO> pageResult = mpMessageService.getMessagePage(pageVO);
@@ -37,7 +37,7 @@ public class MpMessageController {
     }
 
     @PostMapping("/send")
-    @Operation(summary = "给粉丝发送消息")
+    @Operation(summary = "给粉丝发送消息", description = "把指定内容发送给本次请求选定的接收对象，由服务端校验发送范围。")
     @PreAuthorize("@ss.hasPermission('mp:message:send')")
     public CommonResult<MpMessageRespVO> sendMessage(@Valid @RequestBody MpMessageSendReqVO reqVO) {
         MpMessageDO message = mpMessageService.sendKefuMessage(reqVO);

@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 物料产品")
+@Tag(name = "管理后台 - MES 物料产品", description = "提供物料产品相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/item")
 @Validated
@@ -54,14 +54,14 @@ public class MesMdItemController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建物料产品")
+    @Operation(summary = "创建物料产品", description = "提交物料编码、物料名称、规格型号，创建物料产品；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:create')")
     public CommonResult<Long> createItem(@Valid @RequestBody MesMdItemSaveReqVO createReqVO) {
         return success(itemService.createItem(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新物料产品")
+    @Operation(summary = "更新物料产品", description = "提交物料编号、物料编码、物料名称、规格型号，更新物料产品；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:update')")
     public CommonResult<Boolean> updateItem(@Valid @RequestBody MesMdItemSaveReqVO updateReqVO) {
         itemService.updateItem(updateReqVO);
@@ -69,7 +69,7 @@ public class MesMdItemController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新物料产品状态")
+    @Operation(summary = "更新物料产品状态", description = "传入编号、状态，更新物料产品状态；返回操作结果。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
@@ -82,7 +82,7 @@ public class MesMdItemController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除物料产品")
+    @Operation(summary = "删除物料产品", description = "传入编号，删除物料产品；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-item:delete')")
     public CommonResult<Boolean> deleteItem(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class MesMdItemController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得物料产品")
+    @Operation(summary = "查询物料产品", description = "传入编号，查询物料产品；返回物料产品详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<MesMdItemRespVO> getItem(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class MesMdItemController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得物料产品分页")
+    @Operation(summary = "查询物料产品分页", description = "按物料编码、物料名称、物料分类编号、状态等筛选条件和分页参数，查询物料产品分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<PageResult<MesMdItemRespVO>> getItemPage(@Valid MesMdItemPageReqVO pageReqVO) {
         PageResult<MesMdItemDO> pageResult = itemService.getItemPage(pageReqVO);
@@ -108,7 +108,7 @@ public class MesMdItemController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出物料产品 Excel")
+    @Operation(summary = "导出物料产品 Excel", description = "传入物料编码、物料名称、物料分类编号、状态，导出物料产品 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-item:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportItemExcel(@Valid MesMdItemPageReqVO pageReqVO,
@@ -121,7 +121,7 @@ public class MesMdItemController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得物料导入模板")
+    @Operation(summary = "查询物料导入模板", description = "查询物料导入模板；响应为下载文件。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<MesMdItemImportExcelVO> list = Collections.singletonList(
@@ -133,7 +133,7 @@ public class MesMdItemController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入物料")
+    @Operation(summary = "导入物料", description = "提交文件、参数 updateSupport，导入物料；返回处理结果。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")

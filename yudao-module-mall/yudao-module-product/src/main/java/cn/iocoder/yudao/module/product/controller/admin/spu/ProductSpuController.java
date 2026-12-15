@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 
-@Tag(name = "管理后台 - 商品 SPU")
+@Tag(name = "管理后台 - 商品 SPU", description = "供管理后台使用，涵盖商品 SPU相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/product/spu")
 @Validated
@@ -47,21 +47,21 @@ public class ProductSpuController {
     private ProductSourceImportService productSourceImportService;
 
     @PostMapping("/import-preview")
-    @Operation(summary = "从第三方平台采集商品信息（预览回填）")
+    @Operation(summary = "从第三方平台采集商品信息（预览回填）", description = "预览所选货源平台的商品采集结果，供运营回填；不会在此操作中自动发布商品。")
     @PreAuthorize("@ss.hasPermission('product:spu:import') or @ss.hasPermission('product:spu:create')")
     public CommonResult<ProductSpuImportRespVO> importPreview(@Valid @RequestBody ProductSpuImportReqVO reqVO) {
         return success(productSourceImportService.importPreview(reqVO));
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建商品 SPU")
+    @Operation(summary = "创建商品 SPU", description = "使用提交的数据创建商品 SPU，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('product:spu:create')")
     public CommonResult<Long> createProductSpu(@Valid @RequestBody ProductSpuSaveReqVO createReqVO) {
         return success(productSpuService.createSpu(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新商品 SPU")
+    @Operation(summary = "更新商品 SPU", description = "对指定商品 SPU应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('product:spu:update')")
     public CommonResult<Boolean> updateSpu(@Valid @RequestBody ProductSpuSaveReqVO updateReqVO) {
         productSpuService.updateSpu(updateReqVO);
@@ -69,7 +69,7 @@ public class ProductSpuController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新商品 SPU Status")
+    @Operation(summary = "更新商品 SPU Status", description = "对指定商品 SPU应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('product:spu:update')")
     public CommonResult<Boolean> updateStatus(@Valid @RequestBody ProductSpuUpdateStatusReqVO updateReqVO) {
         productSpuService.updateSpuStatus(updateReqVO);
@@ -77,7 +77,7 @@ public class ProductSpuController {
     }
 
     @PutMapping("/batch-update-status")
-    @Operation(summary = "批量更新商品 SPU 状态")
+    @Operation(summary = "批量更新商品 SPU 状态", description = "对指定商品 SPU应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('product:spu:update')")
     public CommonResult<ProductSpuBatchUpdateStatusRespVO> batchUpdateStatus(
             @Valid @RequestBody ProductSpuBatchUpdateStatusReqVO reqVO) {
@@ -85,8 +85,8 @@ public class ProductSpuController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除商品 SPU")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "删除商品 SPU", description = "删除指定商品 SPU；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "商品 SPU编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('product:spu:delete')")
     public CommonResult<Boolean> deleteSpu(@RequestParam("id") Long id) {
         productSpuService.deleteSpu(id);
@@ -94,8 +94,8 @@ public class ProductSpuController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得商品 SPU 明细")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得商品 SPU 明细", description = "根据请求标识查询指定商品 SPU的明细。")
+    @Parameter(name = "id", description = "商品 SPU编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('product:spu:query')")
     public CommonResult<ProductSpuRespVO> getSpuDetail(@RequestParam("id") Long id) {
         // 获得商品 SPU
@@ -109,7 +109,7 @@ public class ProductSpuController {
     }
 
     @GetMapping("/list-all-simple")
-    @Operation(summary = "获得商品 SPU 精简列表")
+    @Operation(summary = "获得商品 SPU 精简列表", description = "查询商品 SPU列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PreAuthorize("@ss.hasPermission('product:spu:query')")
     public CommonResult<List<ProductSpuSimpleRespVO>> getSpuSimpleList() {
         List<ProductSpuDO> list = productSpuService.getSpuListByStatus(ProductSpuStatusEnum.ENABLE.getStatus());
@@ -119,7 +119,7 @@ public class ProductSpuController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得商品 SPU 详情列表")
+    @Operation(summary = "获得商品 SPU 详情列表", description = "查询商品 SPU列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "spuIds", description = "spu 编号列表", required = true, example = "[1,2,3]")
     @PreAuthorize("@ss.hasPermission('product:spu:query')")
     public CommonResult<List<ProductSpuRespVO>> getSpuList(@RequestParam("spuIds") Collection<Long> spuIds) {
@@ -128,7 +128,7 @@ public class ProductSpuController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商品 SPU 分页")
+    @Operation(summary = "获得商品 SPU 分页", description = "按请求条件分页查询商品 SPU，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('product:spu:query')")
     public CommonResult<PageResult<ProductSpuRespVO>> getSpuPage(@Valid ProductSpuPageReqVO pageVO) {
         PageResult<ProductSpuDO> pageResult = productSpuService.getSpuPage(pageVO);
@@ -136,14 +136,14 @@ public class ProductSpuController {
     }
 
     @GetMapping("/get-count")
-    @Operation(summary = "获得商品 SPU 分页 tab count（支持按 name/categoryId/createTime 筛选）")
+    @Operation(summary = "获得商品 SPU 分页 tab count（支持按 name/categoryId/createTime 筛选）", description = "按请求条件分页查询商品 SPU，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('product:spu:query')")
     public CommonResult<Map<Integer, Long>> getSpuCount(ProductSpuPageReqVO reqVO) {
         return success(productSpuService.getTabsCount(reqVO));
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出商品")
+    @Operation(summary = "导出商品", description = "按请求筛选条件导出商品 SPU数据，返回可下载的文件；不变更业务记录。")
     @PreAuthorize("@ss.hasPermission('product:spu:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSpuList(@Validated ProductSpuPageReqVO reqVO,

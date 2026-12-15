@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 车辆")
+@Tag(name = "管理后台 - 车辆", description = "管理车辆及相关业务操作。")
 @RestController
 @RequestMapping("/oa/vehicle")
 @Validated
@@ -36,14 +36,14 @@ public class OaVehicleController {
     private OaVehicleService vehicleService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建车辆")
+    @Operation(summary = "创建车辆", description = "根据提交的内容新建车辆，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle:create')")
     public CommonResult<Long> createVehicle(@Valid @RequestBody OaVehicleSaveReqVO createReqVO) {
         return success(vehicleService.createVehicle(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新车辆")
+    @Operation(summary = "更新车辆", description = "根据提交的内容更新车辆的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle:update')")
     public CommonResult<Boolean> updateVehicle(@Valid @RequestBody OaVehicleSaveReqVO updateReqVO) {
         vehicleService.updateVehicle(updateReqVO);
@@ -51,7 +51,7 @@ public class OaVehicleController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除车辆")
+    @Operation(summary = "删除车辆", description = "按请求指定的记录删除车辆，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle:delete')")
     public CommonResult<Boolean> deleteVehicle(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class OaVehicleController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得车辆")
+    @Operation(summary = "获得车辆", description = "根据记录编号读取车辆详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle:query')")
     public CommonResult<OaVehicleRespVO> getVehicle(@RequestParam("id") Long id) {
@@ -69,7 +69,7 @@ public class OaVehicleController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得车辆分页")
+    @Operation(summary = "获得车辆分页", description = "按查询条件分页返回车辆及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle:query')")
     public CommonResult<PageResult<OaVehicleRespVO>> getVehiclePage(@Valid OaVehiclePageReqVO pageReqVO) {
         PageResult<OaVehicleDO> pageResult = vehicleService.getVehiclePage(pageReqVO);

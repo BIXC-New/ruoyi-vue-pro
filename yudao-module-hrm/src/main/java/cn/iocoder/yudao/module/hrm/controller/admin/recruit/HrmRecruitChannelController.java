@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - HRM 招聘渠道")
+@Tag(name = "管理后台 - HRM 招聘渠道", description = "提供招聘渠道相关接口，负责管理招聘岗位、渠道和候选人进度。")
 @RestController
 @RequestMapping("/hrm/recruit/channel")
 @Validated
@@ -41,14 +41,14 @@ public class HrmRecruitChannelController {
     private HrmRecruitChannelService recruitChannelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建招聘渠道")
+    @Operation(summary = "创建招聘渠道", description = "提交渠道名称、显示顺序、备注，创建招聘渠道；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:create')")
     public CommonResult<Long> createRecruitChannel(@Valid @RequestBody HrmRecruitChannelSaveReqVO createReqVO) {
         return success(recruitChannelService.createRecruitChannel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新招聘渠道")
+    @Operation(summary = "更新招聘渠道", description = "提交招聘渠道编号、渠道名称、显示顺序、备注，更新招聘渠道；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:update')")
     public CommonResult<Boolean> updateRecruitChannel(@Valid @RequestBody HrmRecruitChannelSaveReqVO updateReqVO) {
         recruitChannelService.updateRecruitChannel(updateReqVO);
@@ -56,7 +56,7 @@ public class HrmRecruitChannelController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新招聘渠道状态")
+    @Operation(summary = "更新招聘渠道状态", description = "提交招聘渠道编号、状态，更新招聘渠道状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:update')")
     public CommonResult<Boolean> updateRecruitChannelStatus(
             @Valid @RequestBody HrmRecruitChannelStatusReqVO statusReqVO) {
@@ -65,7 +65,7 @@ public class HrmRecruitChannelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除招聘渠道")
+    @Operation(summary = "删除招聘渠道", description = "提交待删除招聘渠道编号、承接招聘渠道编号，删除招聘渠道；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:delete')")
     public CommonResult<Boolean> deleteRecruitChannel(@Valid @RequestBody HrmRecruitChannelDeleteReqVO deleteReqVO) {
         recruitChannelService.deleteRecruitChannel(deleteReqVO);
@@ -73,7 +73,7 @@ public class HrmRecruitChannelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得招聘渠道")
+    @Operation(summary = "查询招聘渠道", description = "传入编号，查询招聘渠道；返回招聘渠道详情。")
     @Parameter(name = "id", description = "招聘渠道编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:query')")
     public CommonResult<HrmRecruitChannelRespVO> getRecruitChannel(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class HrmRecruitChannelController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得招聘渠道分页")
+    @Operation(summary = "查询招聘渠道分页", description = "按渠道名称、状态等筛选条件和分页参数，查询招聘渠道分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:channel:query')")
     public CommonResult<PageResult<HrmRecruitChannelRespVO>> getRecruitChannelPage(@Validated HrmRecruitChannelPageReqVO pageReqVO) {
         PageResult<HrmRecruitChannelDO> pageResult = recruitChannelService.getRecruitChannelPage(pageReqVO);
@@ -90,7 +90,7 @@ public class HrmRecruitChannelController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得招聘渠道精简列表", description = "用于招聘职位、候选人等表单的下拉选项")
+    @Operation(summary = "查询招聘渠道精简列表", description = "用于招聘职位、候选人等表单的下拉选项；返回符合条件的列表。")
     public CommonResult<List<HrmRecruitChannelRespVO>> getRecruitChannelSimpleList() {
         return success(convertList(recruitChannelService.getRecruitChannelSimpleList(), channel ->
                 new HrmRecruitChannelRespVO().setId(channel.getId()).setName(channel.getName()).setStatus(channel.getStatus())));

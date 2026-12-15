@@ -17,7 +17,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 会员设置")
+@Tag(name = "管理后台 - 会员设置", description = "查看与维护会员体系的业务配置。")
 @RestController
 @RequestMapping("/member/config")
 @Validated
@@ -27,7 +27,7 @@ public class MemberConfigController {
     private MemberConfigService memberConfigService;
 
     @PutMapping("/save")
-    @Operation(summary = "保存会员配置")
+    @Operation(summary = "保存会员配置", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:config:save')")
     public CommonResult<Boolean> saveConfig(@Valid @RequestBody MemberConfigSaveReqVO saveReqVO) {
         memberConfigService.saveConfig(saveReqVO);
@@ -35,7 +35,7 @@ public class MemberConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得会员配置")
+    @Operation(summary = "获得会员配置", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('member:config:query')")
     public CommonResult<MemberConfigRespVO> getConfig() {
         MemberConfigDO config = memberConfigService.getConfig();

@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 用户组")
+@Tag(name = "管理后台 - 用户组", description = "管理流程用户组及相关业务操作。")
 @RestController
 @RequestMapping("/bpm/user-group")
 @Validated
@@ -33,14 +33,14 @@ public class BpmUserGroupController {
     private BpmUserGroupService userGroupService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建用户组")
+    @Operation(summary = "创建用户组", description = "根据提交的内容新建流程用户组，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('bpm:user-group:create')")
     public CommonResult<Long> createUserGroup(@Valid @RequestBody BpmUserGroupSaveReqVO createReqVO) {
         return success(userGroupService.createUserGroup(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用户组")
+    @Operation(summary = "更新用户组", description = "根据提交的内容更新流程用户组的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('bpm:user-group:update')")
     public CommonResult<Boolean> updateUserGroup(@Valid @RequestBody BpmUserGroupSaveReqVO updateReqVO) {
         userGroupService.updateUserGroup(updateReqVO);
@@ -48,7 +48,7 @@ public class BpmUserGroupController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用户组")
+    @Operation(summary = "删除用户组", description = "按请求指定的记录删除流程用户组，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:user-group:delete')")
     public CommonResult<Boolean> deleteUserGroup(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class BpmUserGroupController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户组")
+    @Operation(summary = "获得用户组", description = "根据记录编号读取流程用户组详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('bpm:user-group:query')")
     public CommonResult<BpmUserGroupRespVO> getUserGroup(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class BpmUserGroupController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得用户组分页")
+    @Operation(summary = "获得用户组分页", description = "按查询条件分页返回流程用户组及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('bpm:user-group:query')")
     public CommonResult<PageResult<BpmUserGroupRespVO>> getUserGroupPage(@Valid BpmUserGroupPageReqVO pageVO) {
         PageResult<BpmUserGroupDO> pageResult = userGroupService.getUserGroupPage(pageVO);

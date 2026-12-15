@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 排班计划")
+@Tag(name = "管理后台 - MES 排班计划", description = "提供排班计划相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/plan")
 @Validated
@@ -37,14 +37,14 @@ public class MesCalPlanController {
     private MesCalPlanService planService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建排班计划")
+    @Operation(summary = "创建排班计划", description = "提交计划编码、计划名称、班组类型，创建排班计划；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:create')")
     public CommonResult<Long> createPlan(@Valid @RequestBody MesCalPlanSaveReqVO createReqVO) {
         return success(planService.createPlan(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新排班计划")
+    @Operation(summary = "更新排班计划", description = "提交计划编号、计划编码、计划名称、班组类型，更新排班计划；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Boolean> updatePlan(@Valid @RequestBody MesCalPlanSaveReqVO updateReqVO) {
         planService.updatePlan(updateReqVO);
@@ -52,7 +52,7 @@ public class MesCalPlanController {
     }
 
     @PutMapping("/confirm")
-    @Operation(summary = "确认排班计划")
+    @Operation(summary = "确认排班计划", description = "传入编号，确认排班计划；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Boolean> confirmPlan(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesCalPlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除排班计划")
+    @Operation(summary = "删除排班计划", description = "传入编号，删除排班计划；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:delete')")
     public CommonResult<Boolean> deletePlan(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesCalPlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得排班计划")
+    @Operation(summary = "查询排班计划", description = "传入编号，查询排班计划；返回排班计划详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<MesCalPlanRespVO> getPlan(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesCalPlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得排班计划分页")
+    @Operation(summary = "查询排班计划分页", description = "按计划编码、计划名称、轮班方式、状态等筛选条件和分页参数，查询排班计划分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<PageResult<MesCalPlanRespVO>> getPlanPage(@Valid MesCalPlanPageReqVO pageReqVO) {
         PageResult<MesCalPlanDO> pageResult = planService.getPlanPage(pageReqVO);
@@ -87,7 +87,7 @@ public class MesCalPlanController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出排班计划 Excel")
+    @Operation(summary = "导出排班计划 Excel", description = "传入计划编码、计划名称、轮班方式、状态，导出排班计划 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPlanExcel(@Valid MesCalPlanPageReqVO pageReqVO,

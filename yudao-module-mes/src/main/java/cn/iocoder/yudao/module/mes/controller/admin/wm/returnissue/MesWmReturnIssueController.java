@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 生产退料单")
+@Tag(name = "管理后台 - MES 生产退料单", description = "提供生产退料单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/return-issue")
 @Validated
@@ -50,14 +50,14 @@ public class MesWmReturnIssueController {
     private MesProWorkOrderService workOrderService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产退料单")
+    @Operation(summary = "创建生产退料单", description = "提交退料单编号、退料单名称、生产工单 ID，创建生产退料单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:create')")
     public CommonResult<Long> createReturnIssue(@Valid @RequestBody MesWmReturnIssueSaveReqVO createReqVO) {
         return success(issueService.createReturnIssue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改生产退料单")
+    @Operation(summary = "修改生产退料单", description = "提交编号、退料单编号、退料单名称、生产工单 ID，修改生产退料单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:update')")
     public CommonResult<Boolean> updateReturnIssue(@Valid @RequestBody MesWmReturnIssueSaveReqVO updateReqVO) {
         issueService.updateReturnIssue(updateReqVO);
@@ -65,7 +65,7 @@ public class MesWmReturnIssueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产退料单")
+    @Operation(summary = "删除生产退料单", description = "传入编号，删除生产退料单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:delete')")
     public CommonResult<Boolean> deleteReturnIssue(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MesWmReturnIssueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产退料单")
+    @Operation(summary = "查询生产退料单", description = "传入编号，查询生产退料单；返回生产退料单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:query')")
     public CommonResult<MesWmReturnIssueRespVO> getReturnIssue(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class MesWmReturnIssueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产退料单分页")
+    @Operation(summary = "查询生产退料单分页", description = "按退料单编号、退料单名称、工作站 ID、生产工单 ID等筛选条件和分页参数，查询生产退料单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:query')")
     public CommonResult<PageResult<MesWmReturnIssueRespVO>> getReturnIssuePage(
             @Valid MesWmReturnIssuePageReqVO pageReqVO) {
@@ -95,7 +95,7 @@ public class MesWmReturnIssueController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产退料单 Excel")
+    @Operation(summary = "导出生产退料单 Excel", description = "传入退料单编号、退料单名称、工作站 ID、生产工单 ID，导出生产退料单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportReturnIssueExcel(@Valid MesWmReturnIssuePageReqVO pageReqVO,
@@ -107,7 +107,7 @@ public class MesWmReturnIssueController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成生产退料单")
+    @Operation(summary = "完成生产退料单", description = "传入编号，完成生产退料单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:finish')")
     public CommonResult<Boolean> finishReturnIssue(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class MesWmReturnIssueController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交生产退料单（草稿 → 待检验/待上架）")
+    @Operation(summary = "提交生产退料单（草稿 → 待检验/待上架）", description = "传入编号，提交生产退料单（草稿 → 待检验/待上架）；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:update')")
     public CommonResult<Boolean> submitReturnIssue(@RequestParam("id") Long id) {
@@ -125,7 +125,7 @@ public class MesWmReturnIssueController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "入库上架")
+    @Operation(summary = "入库上架", description = "传入编号，入库上架；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:update')")
     public CommonResult<Boolean> stockReturnIssue(@RequestParam("id") Long id) {
@@ -134,7 +134,7 @@ public class MesWmReturnIssueController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消生产退料单")
+    @Operation(summary = "取消生产退料单", description = "传入编号，取消生产退料单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-issue:update')")
     public CommonResult<Boolean> cancelReturnIssue(@RequestParam("id") Long id) {

@@ -18,14 +18,14 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 地区")
+@Tag(name = "用户 App - 地区", description = "提供地区相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/area")
 @Validated
 public class AppAreaController {
 
     @GetMapping("/tree")
-    @Operation(summary = "获得地区树")
+    @Operation(summary = "获得地区树", description = "根据请求条件读取地区；未命中时按现有查询规则返回。")
     @PermitAll
     public CommonResult<List<AppAreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);

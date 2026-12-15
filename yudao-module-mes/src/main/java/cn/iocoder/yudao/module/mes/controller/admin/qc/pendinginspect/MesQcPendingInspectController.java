@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 待检任务")
+@Tag(name = "管理后台 - MES 待检任务", description = "提供待检任务相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/pending-inspect")
 @Validated
@@ -57,7 +57,7 @@ public class MesQcPendingInspectController {
     private MesProTaskService taskService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得待检任务分页")
+    @Operation(summary = "查询待检任务分页", description = "按来源单据编号、检验类型、物料编号等筛选条件和分页参数，查询待检任务分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-pending-inspect:query')")
     public CommonResult<PageResult<MesQcPendingInspectRespVO>> getPendingInspectPage(
             @Valid MesQcPendingInspectPageReqVO pageReqVO) {

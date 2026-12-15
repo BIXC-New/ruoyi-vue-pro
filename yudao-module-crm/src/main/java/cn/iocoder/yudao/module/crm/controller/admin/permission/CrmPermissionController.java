@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - CRM 数据权限")
+@Tag(name = "管理后台 - CRM 数据权限", description = "客户关系模块中负责数据权限相关请求，例如创建数据权限、编辑数据权限。")
 @RestController
 @RequestMapping("/crm/permission")
 @Validated
@@ -56,14 +56,14 @@ public class CrmPermissionController {
     private PostApi postApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建数据权限")
+    @Operation(summary = "创建数据权限", description = "使用请求体中的字段创建数据权限。")
     public CommonResult<Boolean> create(@Valid @RequestBody CrmPermissionSaveReqVO reqVO) {
         permissionService.createPermission(reqVO, getLoginUserId());
         return success(true);
     }
 
     @PutMapping("/update")
-    @Operation(summary = "编辑数据权限")
+    @Operation(summary = "编辑数据权限", description = "使用请求提交的值编辑数据权限。")
     @CrmPermission(bizTypeValue = "#updateReqVO.bizType", bizId = "#updateReqVO.bizId"
             , level = CrmPermissionLevelEnum.OWNER)
     public CommonResult<Boolean> updatePermission(@Valid @RequestBody CrmPermissionUpdateReqVO updateReqVO) {
@@ -72,7 +72,7 @@ public class CrmPermissionController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除数据权限")
+    @Operation(summary = "删除数据权限", description = "按请求指定的编号删除数据权限。")
     @Parameter(name = "ids", description = "数据权限编号", required = true, example = "1024")
     public CommonResult<Boolean> deletePermission(@RequestParam("ids") Collection<Long> ids) {
         permissionService.deletePermissionBatch(ids, getLoginUserId());
@@ -80,7 +80,7 @@ public class CrmPermissionController {
     }
 
     @DeleteMapping("/delete-self")
-    @Operation(summary = "删除自己的数据权限")
+    @Operation(summary = "删除自己的数据权限", description = "按请求指定的编号删除自己的数据权限。")
     @Parameter(name = "id", description = "数据权限编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteSelfPermission(@RequestParam("id") Long id) {
         permissionService.deleteSelfPermission(id, getLoginUserId());
@@ -88,7 +88,7 @@ public class CrmPermissionController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得数据权限列表")
+    @Operation(summary = "获得数据权限列表", description = "获得数据权限列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameters({
             @Parameter(name = "bizType", description = "CRM 类型", required = true, example = "2"),
             @Parameter(name = "bizId", description = "CRM 类型数据编号", required = true, example = "1024")

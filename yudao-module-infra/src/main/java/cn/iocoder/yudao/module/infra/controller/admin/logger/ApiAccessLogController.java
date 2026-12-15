@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - API 访问日志")
+@Tag(name = "管理后台 - API 访问日志", description = "提供API 访问日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/infra/api-access-log")
 @Validated
@@ -39,7 +39,7 @@ public class ApiAccessLogController {
     private ApiAccessLogService apiAccessLogService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得 API 访问日志")
+    @Operation(summary = "获得 API 访问日志", description = "根据请求条件读取API 访问日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:api-access-log:query')")
     public CommonResult<ApiAccessLogRespVO> getApiAccessLog(@RequestParam("id") Long id) {
@@ -48,7 +48,7 @@ public class ApiAccessLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得API 访问日志分页")
+    @Operation(summary = "获得API 访问日志分页", description = "按请求条件分页查询API 访问日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:api-access-log:query')")
     public CommonResult<PageResult<ApiAccessLogRespVO>> getApiAccessLogPage(@Valid ApiAccessLogPageReqVO pageReqVO) {
         PageResult<ApiAccessLogDO> pageResult = apiAccessLogService.getApiAccessLogPage(pageReqVO);
@@ -56,7 +56,7 @@ public class ApiAccessLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出API 访问日志 Excel")
+    @Operation(summary = "导出API 访问日志 Excel", description = "按请求的筛选条件导出API 访问日志，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:api-access-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportApiAccessLogExcel(@Valid ApiAccessLogPageReqVO exportReqVO,

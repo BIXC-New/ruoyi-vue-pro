@@ -26,7 +26,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 人力资源")
+@Tag(name = "管理后台 - MES 人力资源", description = "提供人力资源相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-workstation-worker")
 @Validated
@@ -39,14 +39,14 @@ public class MesMdWorkstationWorkerController {
     private PostApi postApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建人力资源")
+    @Operation(summary = "创建人力资源", description = "提交工作站编号、岗位编号、数量，创建人力资源；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Long> createWorkstationWorker(@Valid @RequestBody MesMdWorkstationWorkerSaveReqVO createReqVO) {
         return success(workstationWorkerService.createWorkstationWorker(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新人力资源")
+    @Operation(summary = "更新人力资源", description = "提交编号、工作站编号、岗位编号、数量，更新人力资源；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Boolean> updateWorkstationWorker(@Valid @RequestBody MesMdWorkstationWorkerSaveReqVO updateReqVO) {
         workstationWorkerService.updateWorkstationWorker(updateReqVO);
@@ -54,7 +54,7 @@ public class MesMdWorkstationWorkerController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除人力资源")
+    @Operation(summary = "删除人力资源", description = "传入编号，删除人力资源；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Boolean> deleteWorkstationWorker(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class MesMdWorkstationWorkerController {
     }
 
     @GetMapping("/list-by-workstation")
-    @Operation(summary = "获得人力资源列表")
+    @Operation(summary = "查询人力资源列表", description = "传入参数 workstationId，查询人力资源列表；返回符合条件的列表。")
     @Parameter(name = "workstationId", description = "工作站编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:query')")
     public CommonResult<List<MesMdWorkstationWorkerRespVO>> getWorkstationWorkerList(

@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 计划班次")
+@Tag(name = "管理后台 - MES 计划班次", description = "提供计划班次相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/plan-shift")
 @Validated
@@ -31,14 +31,14 @@ public class MesCalPlanShiftController {
     private MesCalPlanShiftService planShiftService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建计划班次")
+    @Operation(summary = "创建计划班次", description = "提交排班计划编号、显示顺序、班次名称，创建计划班次；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Long> createPlanShift(@Valid @RequestBody MesCalPlanShiftSaveReqVO createReqVO) {
         return success(planShiftService.createPlanShift(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新计划班次")
+    @Operation(summary = "更新计划班次", description = "提交班次编号、排班计划编号、显示顺序、班次名称，更新计划班次；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Boolean> updatePlanShift(@Valid @RequestBody MesCalPlanShiftSaveReqVO updateReqVO) {
         planShiftService.updatePlanShift(updateReqVO);
@@ -46,7 +46,7 @@ public class MesCalPlanShiftController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除计划班次")
+    @Operation(summary = "删除计划班次", description = "传入编号，删除计划班次；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:update')")
     public CommonResult<Boolean> deletePlanShift(@RequestParam("id") Long id) {
@@ -55,7 +55,7 @@ public class MesCalPlanShiftController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得计划班次")
+    @Operation(summary = "查询计划班次", description = "传入编号，查询计划班次；返回计划班次详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<MesCalPlanShiftRespVO> getPlanShift(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class MesCalPlanShiftController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得计划班次分页")
+    @Operation(summary = "查询计划班次分页", description = "按排班计划编号、班次名称等筛选条件和分页参数，查询计划班次分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<PageResult<MesCalPlanShiftRespVO>> getPlanShiftPage(@Valid MesCalPlanShiftPageReqVO pageReqVO) {
         PageResult<MesCalPlanShiftDO> pageResult = planShiftService.getPlanShiftPage(pageReqVO);
@@ -72,7 +72,7 @@ public class MesCalPlanShiftController {
     }
 
     @GetMapping("/list-by-plan")
-    @Operation(summary = "获得指定排班计划的班次列表")
+    @Operation(summary = "查询指定排班计划的班次列表", description = "传入参数 planId，查询指定排班计划的班次列表；返回符合条件的列表。")
     @Parameter(name = "planId", description = "排班计划编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-plan:query')")
     public CommonResult<List<MesCalPlanShiftRespVO>> getPlanShiftListByPlan(@RequestParam("planId") Long planId) {

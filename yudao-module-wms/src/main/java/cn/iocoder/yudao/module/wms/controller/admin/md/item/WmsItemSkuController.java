@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * <p>SKU 的新增 / 修改 / 删除仍随商品弹窗一并维护，不在本 Controller 暴露。
  */
-@Tag(name = "管理后台 - WMS 商品 SKU")
+@Tag(name = "管理后台 - WMS 商品 SKU", description = "仓储管理模块中负责商品 SKU相关请求，例如获得商品 SKU 分页。")
 @RestController
 @RequestMapping("/wms/item-sku")
 @Validated

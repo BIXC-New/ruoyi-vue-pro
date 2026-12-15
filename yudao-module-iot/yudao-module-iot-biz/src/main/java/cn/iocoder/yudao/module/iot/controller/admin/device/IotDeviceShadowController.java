@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - IoT 设备影子")
+@Tag(name = "管理后台 - IoT 设备影子", description = "提供设备影子相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device/shadow")
 @Validated
@@ -51,7 +51,7 @@ public class IotDeviceShadowController {
     private IotThingModelService thingModelService;
 
     @GetMapping("/get")
-    @Operation(summary = "获取设备影子")
+    @Operation(summary = "查询设备影子", description = "传入设备编号，查询设备影子；返回设备影子详情。")
     @Parameter(name = "deviceId", description = "设备编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:device:shadow-query')")
     public CommonResult<IotDeviceShadowRespVO> getDeviceShadow(@RequestParam("deviceId") Long deviceId) {
@@ -78,7 +78,7 @@ public class IotDeviceShadowController {
     }
 
     @PutMapping("/update-desired")
-    @Operation(summary = "更新设备影子期望状态")
+    @Operation(summary = "更新设备影子期望状态", description = "提交设备编号、期望状态，更新设备影子期望状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device:shadow-update')")
     public CommonResult<Boolean> updateDesiredState(@Valid @RequestBody IotDeviceShadowUpdateDesiredReqVO reqVO) {
         deviceShadowService.updateDesiredState(reqVO.getDeviceId(), reqVO.getDesired());
@@ -86,7 +86,7 @@ public class IotDeviceShadowController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新设备影子开关状态")
+    @Operation(summary = "更新设备影子开关状态", description = "提交设备编号、状态，更新设备影子开关状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device:shadow-update')")
     public CommonResult<Boolean> updateShadowStatus(@Valid @RequestBody IotDeviceShadowUpdateStatusReqVO reqVO) {
         deviceShadowService.updateStatus(reqVO.getDeviceId(), reqVO.getStatus());
@@ -94,7 +94,7 @@ public class IotDeviceShadowController {
     }
 
     @DeleteMapping("/reset")
-    @Operation(summary = "重置设备影子")
+    @Operation(summary = "重置设备影子", description = "传入设备编号，重置设备影子；返回操作结果。")
     @Parameter(name = "deviceId", description = "设备编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:device:shadow-update')")
     public CommonResult<Boolean> resetShadow(@RequestParam("deviceId") Long deviceId) {

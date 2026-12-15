@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.fms.dal.dataobject.config.FmsVoucherTemplateDO;
 import cn.iocoder.yudao.module.fms.service.config.FmsAccountSetService;
 import cn.iocoder.yudao.module.fms.service.config.FmsVoucherTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -31,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 凭证模板")
+@Tag(name = "管理后台 - FMS 凭证模板", description = "财务管理模块中负责凭证模板相关请求，例如获得凭证模板精简列表。")
 @RestController
 @RequestMapping("/fms/config/voucher-template")
 @Validated
@@ -43,7 +44,7 @@ public class FmsVoucherTemplateController {
     private FmsAccountSetService accountSetService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建凭证模板")
+    @Operation(summary = "创建凭证模板", description = "使用请求体中的字段创建凭证模板，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-template:create')")
     public CommonResult<Long> createVoucherTemplate(
             @Valid @RequestBody FmsVoucherTemplateSaveReqVO createReqVO) {
@@ -51,7 +52,7 @@ public class FmsVoucherTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改凭证模板")
+    @Operation(summary = "修改凭证模板", description = "使用请求提交的值修改凭证模板。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-template:update')")
     public CommonResult<Boolean> updateVoucherTemplate(
             @Valid @RequestBody FmsVoucherTemplateSaveReqVO updateReqVO) {
@@ -60,19 +61,19 @@ public class FmsVoucherTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除凭证模板")
+    @Operation(summary = "删除凭证模板", description = "按请求指定的编号删除凭证模板。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-template:delete')")
-    public CommonResult<Boolean> deleteVoucherTemplate(@RequestParam("accountSetId") @NotNull Long accountSetId,
-                                                       @RequestParam("id") @NotNull Long id) {
+    public CommonResult<Boolean> deleteVoucherTemplate(@Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId,
+                                                       @Parameter(description = "凭证模板编号", required = true) @RequestParam("id") @NotNull Long id) {
         voucherTemplateService.deleteVoucherTemplate(accountSetId, id, getLoginUserId());
         return success(true);
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得凭证模板列表")
+    @Operation(summary = "获得凭证模板列表", description = "获得凭证模板列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:config:voucher-template:query')")
     public CommonResult<List<FmsVoucherTemplateRespVO>> getVoucherTemplateList(
-            @RequestParam("accountSetId") @NotNull Long accountSetId) {
+            @Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId) {
         accountSetService.validateAccountSetReadPermission(accountSetId, getLoginUserId());
         return success(buildVoucherTemplateRespVOList(accountSetId));
     }
@@ -80,7 +81,7 @@ public class FmsVoucherTemplateController {
     @GetMapping("/simple-list")
     @Operation(summary = "获得凭证模板精简列表", description = "主要用于录凭证时套用凭证模板")
     public CommonResult<List<FmsVoucherTemplateRespVO>> getVoucherTemplateSimpleList(
-            @RequestParam("accountSetId") @NotNull Long accountSetId) {
+            @Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId) {
         accountSetService.validateAccountSetReadPermission(accountSetId, getLoginUserId());
         return success(buildVoucherTemplateRespVOList(accountSetId));
     }

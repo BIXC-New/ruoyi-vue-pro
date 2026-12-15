@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库成员")
+@Tag(name = "管理后台 - PMS 知识库成员", description = "项目与知识协作模块中负责知识库成员相关请求，例如获得知识库成员列表、更新知识库成员。")
 @RestController
 @RequestMapping("/pms/kb/library-member")
 @Validated
@@ -51,7 +51,7 @@ public class PmsKnowledgeLibraryMemberController {
     private DeptApi deptApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得知识库成员列表")
+    @Operation(summary = "获得知识库成员列表", description = "获得知识库成员列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "libraryId", description = "知识库编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<List<PmsKnowledgeLibraryMemberRespVO>> getLibraryMemberList(@RequestParam("libraryId") Long libraryId) {
@@ -60,7 +60,7 @@ public class PmsKnowledgeLibraryMemberController {
     }
 
     @PutMapping("/update-list")
-    @Operation(summary = "更新知识库成员")
+    @Operation(summary = "更新知识库成员", description = "使用请求提交的值更新知识库成员。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateLibraryMemberList(@Valid @RequestBody PmsKnowledgeLibraryUpdateMemberListReqVO updateReqVO) {
         memberService.updateLibraryMemberList(updateReqVO, getLoginUserId());
@@ -68,7 +68,7 @@ public class PmsKnowledgeLibraryMemberController {
     }
 
     @DeleteMapping("/exit")
-    @Operation(summary = "主动退出知识库")
+    @Operation(summary = "主动退出知识库", description = "按请求参数指定的业务对象执行主动退出知识库。")
     @Parameter(name = "libraryId", description = "知识库编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Boolean> exitLibrary(@RequestParam("libraryId") Long libraryId) {

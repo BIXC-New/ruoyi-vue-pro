@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 班组")
+@Tag(name = "管理后台 - MES 班组", description = "提供班组相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/team")
 @Validated
@@ -37,14 +37,14 @@ public class MesCalTeamController {
     private MesCalTeamService teamService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建班组")
+    @Operation(summary = "创建班组", description = "提交班组编码、班组名称、班组类型，创建班组；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:create')")
     public CommonResult<Long> createTeam(@Valid @RequestBody MesCalTeamSaveReqVO createReqVO) {
         return success(teamService.createTeam(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新班组")
+    @Operation(summary = "更新班组", description = "提交班组编号、班组编码、班组名称、班组类型，更新班组；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:update')")
     public CommonResult<Boolean> updateTeam(@Valid @RequestBody MesCalTeamSaveReqVO updateReqVO) {
         teamService.updateTeam(updateReqVO);
@@ -52,7 +52,7 @@ public class MesCalTeamController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除班组")
+    @Operation(summary = "删除班组", description = "传入编号，删除班组；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-team:delete')")
     public CommonResult<Boolean> deleteTeam(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesCalTeamController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得班组")
+    @Operation(summary = "查询班组", description = "传入编号，查询班组；返回班组详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<MesCalTeamRespVO> getTeam(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesCalTeamController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得班组分页")
+    @Operation(summary = "查询班组分页", description = "按班组编码、班组名称、班组类型等筛选条件和分页参数，查询班组分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<PageResult<MesCalTeamRespVO>> getTeamPage(@Valid MesCalTeamPageReqVO pageReqVO) {
         PageResult<MesCalTeamDO> pageResult = teamService.getTeamPage(pageReqVO);
@@ -78,7 +78,7 @@ public class MesCalTeamController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得班组列表")
+    @Operation(summary = "查询班组列表", description = "查询班组列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<List<MesCalTeamRespVO>> getTeamList() {
         List<MesCalTeamDO> list = teamService.getTeamList();
@@ -86,7 +86,7 @@ public class MesCalTeamController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出班组 Excel")
+    @Operation(summary = "导出班组 Excel", description = "传入班组编码、班组名称、班组类型，导出班组 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTeamExcel(@Valid MesCalTeamPageReqVO pageReqVO,

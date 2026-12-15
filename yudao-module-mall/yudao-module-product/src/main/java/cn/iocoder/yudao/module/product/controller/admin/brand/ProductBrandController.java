@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 商品品牌")
+@Tag(name = "管理后台 - 商品品牌", description = "供管理后台使用，涵盖商品品牌相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/product/brand")
 @Validated
@@ -31,14 +31,14 @@ public class ProductBrandController {
     private ProductBrandService brandService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建品牌")
+    @Operation(summary = "创建品牌", description = "使用提交的数据创建商品品牌，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('product:brand:create')")
     public CommonResult<Long> createBrand(@Valid @RequestBody ProductBrandCreateReqVO createReqVO) {
         return success(brandService.createBrand(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新品牌")
+    @Operation(summary = "更新品牌", description = "对指定商品品牌应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('product:brand:update')")
     public CommonResult<Boolean> updateBrand(@Valid @RequestBody ProductBrandUpdateReqVO updateReqVO) {
         brandService.updateBrand(updateReqVO);
@@ -46,8 +46,8 @@ public class ProductBrandController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除品牌")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "删除品牌", description = "删除指定商品品牌；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "商品品牌编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('product:brand:delete')")
     public CommonResult<Boolean> deleteBrand(@RequestParam("id") Long id) {
         brandService.deleteBrand(id);
@@ -55,8 +55,8 @@ public class ProductBrandController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得品牌")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得品牌", description = "根据请求标识查询指定商品品牌的明细。")
+    @Parameter(name = "id", description = "商品品牌编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('product:brand:query')")
     public CommonResult<ProductBrandRespVO> getBrand(@RequestParam("id") Long id) {
         ProductBrandDO brand = brandService.getBrand(id);
@@ -73,7 +73,7 @@ public class ProductBrandController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得品牌分页")
+    @Operation(summary = "获得品牌分页", description = "按请求条件分页查询商品品牌，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('product:brand:query')")
     public CommonResult<PageResult<ProductBrandRespVO>> getBrandPage(@Valid ProductBrandPageReqVO pageVO) {
         PageResult<ProductBrandDO> pageResult = brandService.getBrandPage(pageVO);
@@ -81,7 +81,7 @@ public class ProductBrandController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得品牌列表")
+    @Operation(summary = "获得品牌列表", description = "查询商品品牌列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PreAuthorize("@ss.hasPermission('product:brand:query')")
     public CommonResult<List<ProductBrandRespVO>> getBrandList(@Valid ProductBrandListReqVO listVO) {
         List<ProductBrandDO> list = brandService.getBrandList(listVO);

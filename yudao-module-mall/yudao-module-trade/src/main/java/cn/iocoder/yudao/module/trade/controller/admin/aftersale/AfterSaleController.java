@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 售后订单")
+@Tag(name = "管理后台 - 售后订单", description = "供管理后台使用，涵盖售后订单相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/after-sale")
 @Validated
@@ -57,8 +57,11 @@ public class AfterSaleController {
     private AfterSaleEvidenceService evidence;
 
     @GetMapping("/evidence/content")
+    @Operation(summary = "读取后台售后凭证", description = "在具有售后查询权限时读取与指定售后单关联的附件文件。")
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
+    @Parameter(name = "afterSaleId", description = "售后单编号", required = true)
+    @Parameter(name = "attachmentRef", description = "售后附件引用", required = true)
     public ResponseEntity<byte[]> getEvidence(@RequestParam("afterSaleId") long afterSaleId,
                                               @RequestParam("attachmentRef") String ref) {
         return evidence.adminContent(afterSaleId, ref);
@@ -80,7 +83,7 @@ public class AfterSaleController {
     private MemberUserApi memberUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得售后订单分页")
+    @Operation(summary = "获得售后订单分页", description = "后台按当前租户分页筛选售后单及处理进度。")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
     public CommonResult<PageResult<AfterSaleRespPageItemVO>> getAfterSalePage(@Valid AfterSalePageReqVO pageVO) {
         // 查询售后
@@ -109,13 +112,14 @@ public class AfterSaleController {
     private TradeOrderExceptionService exceptionService;
 
     @PutMapping("/sync-refunded")
+    @Operation(summary = "同步现有退款结果", description = "后台在已有退款结果与交易售后不一致时使用。请求 id 为售后编号，只核对现有退款记录并同步，可能推进售后或订单商品状态，但不重新发起退款。已同步时不重复执行后续处理。")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query') and @ss.hasPermission('trade:after-sale:refund')")
     public CommonResult<RefundResult> syncRefunded(@Valid @RequestBody SyncRequest request) {
         return success(exceptionService.syncRefunded(request.id()));
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得售后订单详情")
+    @Operation(summary = "获得售后订单详情", description = "查询当前租户一笔售后、关联商品行和处理日志，用于核对申请及资金状态。")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
     public CommonResult<AfterSaleDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
@@ -154,7 +158,7 @@ public class AfterSaleController {
     }
 
     @PutMapping("/agree")
-    @Operation(summary = "同意售后")
+    @Operation(summary = "同意售后", description = "审批待处理售后；仅退款进入待退款，退货退款进入等待买家寄回，不表示已到账。")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:agree')")
     public CommonResult<Boolean> agreeAfterSale(@RequestParam("id") Long id) {
@@ -163,7 +167,7 @@ public class AfterSaleController {
     }
 
     @PutMapping("/disagree")
-    @Operation(summary = "拒绝售后")
+    @Operation(summary = "拒绝售后", description = "驳回待审核申请，记录拒绝理由并结束当前申请。")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:disagree')")
     public CommonResult<Boolean> disagreeAfterSale(@RequestBody AfterSaleDisagreeReqVO confirmReqVO) {
         afterSaleService.disagreeAfterSale(getLoginUserId(), confirmReqVO);
@@ -171,9 +175,10 @@ public class AfterSaleController {
     }
 
     @PutMapping("/receive")
-    @Operation(summary = "确认收货")
+    @Operation(summary = "确认收货", description = "用于运营确认收到买家退回的商品。id 为售后编号，qualifiedCount 为合格实收件数，不得超出原订单行数量。符合状态时登记验收并进入待退款，会安排通知；响应不表示已退款。只允许从可验收状态推进，已验收后不要重复提交。")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
+    @Parameter(name = "qualifiedCount", description = "合格实收件数", required = false)
     public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id,
                                                   @RequestParam(value = "qualifiedCount", defaultValue = "0") Integer qualifiedCount) {
         afterSaleService.receiveAfterSale(getLoginUserId(), id, qualifiedCount);
@@ -181,7 +186,7 @@ public class AfterSaleController {
     }
 
     @PutMapping("/refuse")
-    @Operation(summary = "拒绝收货")
+    @Operation(summary = "拒绝收货", description = "拒绝不符合条件的已寄回退货并记录原因，不发起退款。")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
     public CommonResult<Boolean> refuseAfterSale(AfterSaleRefuseReqVO refuseReqVO) {
@@ -190,7 +195,7 @@ public class AfterSaleController {
     }
 
     @PutMapping("/refund")
-    @Operation(summary = "确认退款")
+    @Operation(summary = "确认退款", description = "后台在核对待退款的售后单后使用，id 为售后编号；金额由系统按已核定的订单行计算，单位分。非零金额可能向支付渠道发起原路退款，成功响应不代表到账，随后查看退款状态。不要把超时当退款失败盲目重发。")
     @Parameter(name = "id", description = "售后编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:refund')")
     public CommonResult<Boolean> refundAfterSale(@RequestParam("id") Long id) {
@@ -200,7 +205,7 @@ public class AfterSaleController {
     }
 
     @PostMapping("/update-refunded")
-    @Operation(summary = "更新售后订单为已退款") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新售后订单为已退款", description = "供支付服务同步退款结果，核对售后、订单、退款单和金额；已处理的同一笔成功结果不重复推进。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录，安全由 AfterSaleService 内部校验实现
     public CommonResult<Boolean> updateAfterSaleRefunded(@RequestBody PayRefundNotifyReqDTO notifyReqDTO) {
         log.info("[updateAfterRefund][notifyReqDTO({})]", notifyReqDTO);

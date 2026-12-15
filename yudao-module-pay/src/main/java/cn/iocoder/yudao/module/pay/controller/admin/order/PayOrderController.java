@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCli
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserType;
 
-@Tag(name = "管理后台 - 支付订单")
+@Tag(name = "管理后台 - 支付订单", description = "查询、导出和提交支付订单。")
 @RestController
 @RequestMapping("/pay/order")
 @Validated
@@ -57,7 +57,7 @@ public class PayOrderController {
     private PayWalletService payWalletService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得支付订单")
+    @Operation(summary = "获得支付订单", description = "根据支付单编号查询对应支付记录；可根据请求同步等待支付的订单状态。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true, example = "1024"),
             @Parameter(name = "sync", description = "是否同步", example = "true")
@@ -76,7 +76,7 @@ public class PayOrderController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得支付订单详情")
+    @Operation(summary = "获得支付订单详情", description = "查询支付订单详情及关联支付扩展信息，供获授权的管理人员排查。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:order:query')")
     public CommonResult<PayOrderDetailsRespVO> getOrderDetail(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class PayOrderController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交支付订单")
+    @Operation(summary = "提交支付订单", description = "向指定渠道提交支付请求；提交结果不等同于资金已到账，以服务端最终支付状态为准。")
     public CommonResult<PayOrderSubmitRespVO> submitPayOrder(@RequestBody PayOrderSubmitReqVO reqVO) {
         // 1. 钱包支付事，需要额外传 user_id 和 user_type
         if (Objects.equals(reqVO.getChannelCode(), PayChannelEnum.WALLET.getCode())) {
@@ -109,7 +109,7 @@ public class PayOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得支付订单分页")
+    @Operation(summary = "获得支付订单分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('pay:order:query')")
     public CommonResult<PageResult<PayOrderPageItemRespVO>> getOrderPage(@Valid PayOrderPageReqVO pageVO) {
         PageResult<PayOrderDO> pageResult = orderService.getOrderPage(pageVO);
@@ -123,7 +123,7 @@ public class PayOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出支付订单 Excel")
+    @Operation(summary = "导出支付订单 Excel", description = "根据筛选条件生成表格文件，需相应的导出权限。")
     @PreAuthorize("@ss.hasPermission('pay:order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportOrderExcel(@Valid PayOrderExportReqVO exportReqVO,

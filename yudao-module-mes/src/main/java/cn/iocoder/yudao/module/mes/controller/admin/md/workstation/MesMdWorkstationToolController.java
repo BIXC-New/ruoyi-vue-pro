@@ -26,7 +26,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 工装夹具资源")
+@Tag(name = "管理后台 - MES 工装夹具资源", description = "提供工装夹具资源相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-workstation-tool")
 @Validated
@@ -38,14 +38,14 @@ public class MesMdWorkstationToolController {
     private MesTmToolTypeService toolTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工装夹具资源")
+    @Operation(summary = "创建工装夹具资源", description = "提交工作站编号、工具类型编号、数量，创建工装夹具资源；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Long> createWorkstationTool(@Valid @RequestBody MesMdWorkstationToolSaveReqVO createReqVO) {
         return success(workstationToolService.createWorkstationTool(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工装夹具资源")
+    @Operation(summary = "更新工装夹具资源", description = "提交编号、工作站编号、工具类型编号、数量，更新工装夹具资源；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Boolean> updateWorkstationTool(@Valid @RequestBody MesMdWorkstationToolSaveReqVO updateReqVO) {
         workstationToolService.updateWorkstationTool(updateReqVO);
@@ -53,7 +53,7 @@ public class MesMdWorkstationToolController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工装夹具资源")
+    @Operation(summary = "删除工装夹具资源", description = "传入编号，删除工装夹具资源；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Boolean> deleteWorkstationTool(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class MesMdWorkstationToolController {
     }
 
     @GetMapping("/list-by-workstation")
-    @Operation(summary = "获得工装夹具资源列表")
+    @Operation(summary = "查询工装夹具资源列表", description = "传入参数 workstationId，查询工装夹具资源列表；返回符合条件的列表。")
     @Parameter(name = "workstationId", description = "工作站编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:query')")
     public CommonResult<List<MesMdWorkstationToolRespVO>> getWorkstationToolList(

@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - IM 加群申请管理")
+@Tag(name = "管理后台 - IM 加群申请管理", description = "查询平台内的加群申请记录。")
 @RestController
 @RequestMapping("/im/manager/group-request")
 @Validated
@@ -46,7 +46,7 @@ public class ImGroupRequestManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得加群申请分页")
+    @Operation(summary = "获得加群申请分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:group-request:query')")
     public CommonResult<PageResult<ImGroupRequestManagerRespVO>> getGroupRequestPage(
             @Valid ImGroupRequestManagerPageReqVO pageReqVO) {

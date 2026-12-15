@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 文章分类")
+@Tag(name = "管理后台 - 文章分类", description = "供管理后台使用，涵盖文章分类相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/article-category")
 @Validated
@@ -31,14 +31,14 @@ public class ArticleCategoryController {
     private ArticleCategoryService articleCategoryService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文章分类")
+    @Operation(summary = "创建文章分类", description = "使用提交的数据创建文章分类，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('promotion:article-category:create')")
     public CommonResult<Long> createArticleCategory(@Valid @RequestBody ArticleCategoryCreateReqVO createReqVO) {
         return success(articleCategoryService.createArticleCategory(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新文章分类")
+    @Operation(summary = "更新文章分类", description = "对指定文章分类应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:article-category:update')")
     public CommonResult<Boolean> updateArticleCategory(@Valid @RequestBody ArticleCategoryUpdateReqVO updateReqVO) {
         articleCategoryService.updateArticleCategory(updateReqVO);
@@ -46,8 +46,8 @@ public class ArticleCategoryController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文章分类")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除文章分类", description = "删除指定文章分类；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "文章分类编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:article-category:delete')")
     public CommonResult<Boolean> deleteArticleCategory(@RequestParam("id") Long id) {
         articleCategoryService.deleteArticleCategory(id);
@@ -55,8 +55,8 @@ public class ArticleCategoryController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文章分类")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得文章分类", description = "根据请求标识查询指定文章分类的明细。")
+    @Parameter(name = "id", description = "文章分类编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('promotion:article-category:query')")
     public CommonResult<ArticleCategoryRespVO> getArticleCategory(@RequestParam("id") Long id) {
         ArticleCategoryDO category = articleCategoryService.getArticleCategory(id);
@@ -74,7 +74,7 @@ public class ArticleCategoryController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得文章分类分页")
+    @Operation(summary = "获得文章分类分页", description = "按请求条件分页查询文章分类，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:article-category:query')")
     public CommonResult<PageResult<ArticleCategoryRespVO>> getArticleCategoryPage(@Valid ArticleCategoryPageReqVO pageVO) {
         PageResult<ArticleCategoryDO> pageResult = articleCategoryService.getArticleCategoryPage(pageVO);

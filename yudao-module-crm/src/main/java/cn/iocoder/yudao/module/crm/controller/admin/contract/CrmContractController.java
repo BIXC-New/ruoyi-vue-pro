@@ -54,7 +54,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAnd
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - CRM 合同")
+@Tag(name = "管理后台 - CRM 合同", description = "客户关系模块中负责合同相关请求，例如获得合同分页、获得合同分页，基于指定客户、获得合同分页，基于指定商机。")
 @RestController
 @RequestMapping("/crm/contract")
 @Validated
@@ -79,14 +79,14 @@ public class CrmContractController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建合同")
+    @Operation(summary = "创建合同", description = "使用请求体中的字段创建合同，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:contract:create')")
     public CommonResult<Long> createContract(@Valid @RequestBody CrmContractSaveReqVO createReqVO) {
         return success(contractService.createContract(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新合同")
+    @Operation(summary = "更新合同", description = "使用请求提交的值更新合同。")
     @PreAuthorize("@ss.hasPermission('crm:contract:update')")
     public CommonResult<Boolean> updateContract(@Valid @RequestBody CrmContractSaveReqVO updateReqVO) {
         contractService.updateContract(updateReqVO);
@@ -94,7 +94,7 @@ public class CrmContractController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除合同")
+    @Operation(summary = "删除合同", description = "按请求指定的编号删除合同。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:contract:delete')")
     public CommonResult<Boolean> deleteContract(@RequestParam("id") Long id) {
@@ -103,7 +103,7 @@ public class CrmContractController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得合同")
+    @Operation(summary = "获得合同", description = "按合同编号读取合同，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<CrmContractRespVO> getContract(@RequestParam("id") Long id) {
@@ -128,7 +128,7 @@ public class CrmContractController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得合同分页")
+    @Operation(summary = "获得合同分页", description = "获得合同分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<PageResult<CrmContractRespVO>> getContractPage(@Valid CrmContractPageReqVO pageVO) {
         PageResult<CrmContractDO> pageResult = contractService.getContractPage(pageVO, getLoginUserId());
@@ -136,7 +136,7 @@ public class CrmContractController {
     }
 
     @GetMapping("/page-by-customer")
-    @Operation(summary = "获得合同分页，基于指定客户")
+    @Operation(summary = "获得合同分页，基于指定客户", description = "获得合同分页，基于指定客户。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmContractRespVO>> getContractPageByCustomer(@Valid CrmContractPageReqVO pageVO) {
         Assert.notNull(pageVO.getCustomerId(), "客户编号不能为空");
         PageResult<CrmContractDO> pageResult = contractService.getContractPageByCustomerId(pageVO);
@@ -144,7 +144,7 @@ public class CrmContractController {
     }
 
     @GetMapping("/page-by-business")
-    @Operation(summary = "获得合同分页，基于指定商机")
+    @Operation(summary = "获得合同分页，基于指定商机", description = "获得合同分页，基于指定商机。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmContractRespVO>> getContractPageByBusiness(@Valid CrmContractPageReqVO pageVO) {
         Assert.notNull(pageVO.getBusinessId(), "商机编号不能为空");
         PageResult<CrmContractDO> pageResult = contractService.getContractPageByBusinessId(pageVO);
@@ -152,7 +152,7 @@ public class CrmContractController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出合同 Excel")
+    @Operation(summary = "导出合同 Excel", description = "按传入条件导出合同，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:contract:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportContractExcel(@Valid CrmContractPageReqVO exportReqVO,
@@ -164,7 +164,7 @@ public class CrmContractController {
     }
 
     @PutMapping("/transfer")
-    @Operation(summary = "合同转移")
+    @Operation(summary = "合同转移", description = "按请求体指定的业务对象执行合同转移。")
     @PreAuthorize("@ss.hasPermission('crm:contract:update')")
     public CommonResult<Boolean> transferContract(@Valid @RequestBody CrmContractTransferReqVO reqVO) {
         contractService.transferContract(reqVO, getLoginUserId());
@@ -172,9 +172,9 @@ public class CrmContractController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交合同审批")
+    @Operation(summary = "提交合同审批", description = "按合同编号以当前操作人提交审批，提交成功不代表合同审批通过。")
     @PreAuthorize("@ss.hasPermission('crm:contract:update')")
-    public CommonResult<Boolean> submitContract(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> submitContract(@Parameter(description = "合同编号", required = true) @RequestParam("id") Long id) {
         contractService.submitContract(id, getLoginUserId());
         return success(true);
     }
@@ -220,14 +220,14 @@ public class CrmContractController {
     }
 
     @GetMapping("/audit-count")
-    @Operation(summary = "获得待审核合同数量")
+    @Operation(summary = "获得待审核合同数量", description = "获得待审核合同数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<Long> getAuditContractCount() {
         return success(contractService.getAuditContractCount(getLoginUserId()));
     }
 
     @GetMapping("/remind-count")
-    @Operation(summary = "获得即将到期（提醒）的合同数量")
+    @Operation(summary = "获得即将到期（提醒）的合同数量", description = "获得即将到期（提醒）的合同数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<Long> getRemindContractCount() {
         return success(contractService.getRemindContractCount(getLoginUserId()));

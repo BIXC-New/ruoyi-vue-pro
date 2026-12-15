@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 到货通知单")
+@Tag(name = "管理后台 - MES 到货通知单", description = "提供到货通知单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/arrival-notice")
 @Validated
@@ -46,14 +46,14 @@ public class MesWmArrivalNoticeController {
     private MesMdVendorService vendorService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建到货通知单")
+    @Operation(summary = "创建到货通知单", description = "提交通知单编码、通知单名称、采购订单编号，创建到货通知单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:create')")
     public CommonResult<Long> createArrivalNotice(@Valid @RequestBody MesWmArrivalNoticeSaveReqVO createReqVO) {
         return success(arrivalNoticeService.createArrivalNotice(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改到货通知单")
+    @Operation(summary = "修改到货通知单", description = "提交编号、通知单编码、通知单名称、采购订单编号，修改到货通知单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:update')")
     public CommonResult<Boolean> updateArrivalNotice(@Valid @RequestBody MesWmArrivalNoticeSaveReqVO updateReqVO) {
         arrivalNoticeService.updateArrivalNotice(updateReqVO);
@@ -61,7 +61,7 @@ public class MesWmArrivalNoticeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除到货通知单")
+    @Operation(summary = "删除到货通知单", description = "传入编号，删除到货通知单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:delete')")
     public CommonResult<Boolean> deleteArrivalNotice(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesWmArrivalNoticeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得到货通知单")
+    @Operation(summary = "查询到货通知单", description = "传入编号，查询到货通知单；返回到货通知单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:query')")
     public CommonResult<MesWmArrivalNoticeRespVO> getArrivalNotice(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesWmArrivalNoticeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得到货通知单分页")
+    @Operation(summary = "查询到货通知单分页", description = "按通知单编码、通知单名称、采购订单编号、供应商编号等筛选条件和分页参数，查询到货通知单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:query')")
     public CommonResult<PageResult<MesWmArrivalNoticeRespVO>> getArrivalNoticePage(
             @Valid MesWmArrivalNoticePageReqVO pageReqVO) {
@@ -91,7 +91,7 @@ public class MesWmArrivalNoticeController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出到货通知单 Excel")
+    @Operation(summary = "导出到货通知单 Excel", description = "传入通知单编码、通知单名称、采购订单编号、供应商编号，导出到货通知单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportArrivalNoticeExcel(@Valid MesWmArrivalNoticePageReqVO pageReqVO,
@@ -103,7 +103,7 @@ public class MesWmArrivalNoticeController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交到货通知单")
+    @Operation(summary = "提交到货通知单", description = "传入编号，提交到货通知单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-arrival-notice:update')")
     public CommonResult<Boolean> submitArrivalNotice(@RequestParam("id") Long id) {

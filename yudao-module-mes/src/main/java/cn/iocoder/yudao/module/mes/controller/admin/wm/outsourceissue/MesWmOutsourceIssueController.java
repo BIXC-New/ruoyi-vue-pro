@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 外协发料单")
+@Tag(name = "管理后台 - MES 外协发料单", description = "提供外协发料单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/outsource-issue")
 @Validated
@@ -50,14 +50,14 @@ public class MesWmOutsourceIssueController {
     private MesProWorkOrderService workOrderService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建外协发料单")
+    @Operation(summary = "创建外协发料单", description = "提交发料单ID、发料单编号、发料单名称、供应商ID，创建外协发料单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:create')")
     public CommonResult<Long> createOutsourceIssue(@Valid @RequestBody MesWmOutsourceIssueSaveReqVO createReqVO) {
         return success(outsourceIssueService.createOutsourceIssue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改外协发料单")
+    @Operation(summary = "修改外协发料单", description = "提交发料单ID、发料单编号、发料单名称、供应商ID，修改外协发料单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:update')")
     public CommonResult<Boolean> updateOutsourceIssue(@Valid @RequestBody MesWmOutsourceIssueSaveReqVO updateReqVO) {
         outsourceIssueService.updateOutsourceIssue(updateReqVO);
@@ -65,7 +65,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除外协发料单")
+    @Operation(summary = "删除外协发料单", description = "传入编号，删除外协发料单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:delete')")
     public CommonResult<Boolean> deleteOutsourceIssue(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得外协发料单")
+    @Operation(summary = "查询外协发料单", description = "传入编号，查询外协发料单；返回外协发料单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:query')")
     public CommonResult<MesWmOutsourceIssueRespVO> getOutsourceIssue(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得外协发料单分页")
+    @Operation(summary = "查询外协发料单分页", description = "按发料单编号、发料单名称、供应商ID、生产工单ID等筛选条件和分页参数，查询外协发料单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:query')")
     public CommonResult<PageResult<MesWmOutsourceIssueRespVO>> getOutsourceIssuePage(
             @Valid MesWmOutsourceIssuePageReqVO pageReqVO) {
@@ -95,7 +95,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出外协发料单 Excel")
+    @Operation(summary = "导出外协发料单 Excel", description = "传入发料单编号、发料单名称、供应商ID、生产工单ID，导出外协发料单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportOutsourceIssueExcel(@Valid MesWmOutsourceIssuePageReqVO pageReqVO,
@@ -107,7 +107,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交到待拣货")
+    @Operation(summary = "提交到待拣货", description = "传入编号，提交到待拣货；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:update')")
     public CommonResult<Boolean> submitOutsourceIssue(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "执行拣货")
+    @Operation(summary = "执行拣货", description = "传入编号，执行拣货；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:update')")
     public CommonResult<Boolean> stockOutsourceIssue(@RequestParam("id") Long id) {
@@ -125,7 +125,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成外协发料出库")
+    @Operation(summary = "完成外协发料出库", description = "传入编号，完成外协发料出库；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:finish')")
     public CommonResult<Boolean> finishOutsourceIssue(@RequestParam("id") Long id) {
@@ -134,7 +134,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消外协发料单")
+    @Operation(summary = "取消外协发料单", description = "传入编号，取消外协发料单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:update')")
     public CommonResult<Boolean> cancelOutsourceIssue(@RequestParam("id") Long id) {
@@ -143,7 +143,7 @@ public class MesWmOutsourceIssueController {
     }
 
     @GetMapping("/check-quantity")
-    @Operation(summary = "校验外协发料单数量", description = "校验每行明细数量之和是否等于行发料数量")
+    @Operation(summary = "校验外协发料单数量", description = "校验每行明细数量之和是否等于行发料数量；传入编号，返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-issue:query')")
     public CommonResult<Boolean> checkOutsourceIssueQuantity(@RequestParam("id") Long id) {

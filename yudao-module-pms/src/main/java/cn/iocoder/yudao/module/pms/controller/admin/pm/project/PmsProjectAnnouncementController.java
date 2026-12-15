@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 项目公告")
+@Tag(name = "管理后台 - PMS 项目公告", description = "项目与知识协作模块中负责项目公告相关请求，例如创建项目公告、更新项目公告。")
 @RestController
 @RequestMapping("/pms/pm/project-announcement")
 @Validated
@@ -48,14 +48,14 @@ public class PmsProjectAnnouncementController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目公告")
+    @Operation(summary = "创建项目公告", description = "使用请求体中的字段创建项目公告，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Long> createProjectAnnouncement(@Valid @RequestBody PmsProjectAnnouncementSaveReqVO saveReqVO) {
         return success(projectAnnouncementService.createProjectAnnouncement(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新项目公告")
+    @Operation(summary = "更新项目公告", description = "使用请求提交的值更新项目公告。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> updateProjectAnnouncement(
             @Valid @RequestBody PmsProjectAnnouncementSaveReqVO saveReqVO) {
@@ -64,7 +64,7 @@ public class PmsProjectAnnouncementController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除项目公告")
+    @Operation(summary = "删除项目公告", description = "按请求指定的编号删除项目公告。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> deleteProjectAnnouncement(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class PmsProjectAnnouncementController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得项目公告详情")
+    @Operation(summary = "获得项目公告详情", description = "按项目公告编号读取项目公告详情，不修改数据。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<PmsProjectAnnouncementRespVO> getProjectAnnouncement(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class PmsProjectAnnouncementController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得项目公告列表")
+    @Operation(summary = "获得项目公告列表", description = "获得项目公告列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<List<PmsProjectAnnouncementRespVO>> getProjectAnnouncementList(

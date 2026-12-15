@@ -25,7 +25,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - IoT 数据统计")
+@Tag(name = "管理后台 - IoT 数据统计", description = "提供数据统计相关接口，负责查询物联网设备或消息统计。")
 @RestController
 @RequestMapping("/iot/statistics")
 @Validated
@@ -41,7 +41,7 @@ public class IotStatisticsController {
     private IotDeviceMessageService deviceMessageService;
 
     @GetMapping("/get-summary")
-    @Operation(summary = "获取全局的数据统计")
+    @Operation(summary = "查询全局的数据统计", description = "查询全局的数据统计；返回全局的数据统计。")
     public CommonResult<IotStatisticsSummaryRespVO> getStatisticsSummary(){
         IotStatisticsSummaryRespVO respVO = new IotStatisticsSummaryRespVO();
         // 1.1 获取总数
@@ -68,7 +68,7 @@ public class IotStatisticsController {
     }
 
     @GetMapping("/get-device-message-summary-by-date")
-    @Operation(summary = "获取设备消息的数据统计")
+    @Operation(summary = "查询设备消息的数据统计", description = "传入时间间隔类型、时间范围，查询设备消息的数据统计；返回符合条件的列表。")
     public CommonResult<List<IotStatisticsDeviceMessageSummaryByDateRespVO>> getDeviceMessageSummaryByDate(
             @Valid IotStatisticsDeviceMessageReqVO reqVO) {
         return success(deviceMessageService.getDeviceMessageSummaryByDate(reqVO));

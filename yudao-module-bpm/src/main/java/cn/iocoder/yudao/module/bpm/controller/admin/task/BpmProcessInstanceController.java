@@ -45,7 +45,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.bpm.enums.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
 
-@Tag(name = "管理后台 - 流程实例") // 流程实例，通过流程定义创建的一次“申请”
+@Tag(name = "管理后台 - 流程实例", description = "发起和撤销流程申请，并查看审批详情、后续节点和流程模型视图。") // 流程实例，通过流程定义创建的一次“申请”
 @RestController
 @RequestMapping("/bpm/process-instance")
 @Validated
@@ -130,7 +130,7 @@ public class BpmProcessInstanceController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "新建流程实例")
+    @Operation(summary = "新建流程实例", description = "根据提交的内容新建流程实例，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
     public CommonResult<String> createProcessInstance(@Valid @RequestBody BpmProcessInstanceCreateReqVO createReqVO) {
         return success(processInstanceUpdateService.createProcessInstance(getLoginUserId(), createReqVO));
@@ -179,7 +179,7 @@ public class BpmProcessInstanceController {
     }
 
     @GetMapping("/get-approval-detail")
-    @Operation(summary = "获得审批详情")
+    @Operation(summary = "获得审批详情", description = "按请求指定的范围查询流程实例，返回审批详情。")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
     @PreAuthorize("@ss.hasAnyPermissions('bpm:process-instance:query', 'bpm:task:query')")
     @SuppressWarnings("unchecked")
@@ -192,7 +192,7 @@ public class BpmProcessInstanceController {
     }
 
     @GetMapping("/get-next-approval-nodes")
-    @Operation(summary = "获取下一个执行的流程节点")
+    @Operation(summary = "获取下一个执行的流程节点", description = "按当前流程节点和提交变量预览可能的后续审批节点，不执行审批。")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
     @SuppressWarnings("unchecked")
     public CommonResult<List<BpmApprovalDetailRespVO.ActivityNode>> getNextApprovalNodes(@Valid BpmApprovalDetailReqVO reqVO) {
@@ -232,11 +232,11 @@ public class BpmProcessInstanceController {
     }
 
     @GetMapping("/get-print-data")
-    @Operation(summary = "获得流程实例的打印数据")
+    @Operation(summary = "获得流程实例的打印数据", description = "按请求指定的范围查询流程实例，返回流程实例的打印数据。")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
     public CommonResult<BpmProcessPrintDataRespVO> getProcessInstancePrintData(
-            @RequestParam("processInstanceId") String processInstanceId) {
+            @Parameter(description = "已发起的流程实例编号") @RequestParam("processInstanceId") String processInstanceId) {
         HistoricProcessInstance historicProcessInstance = processInstanceQueryService.getHistoricProcessInstance(processInstanceId);
         if (historicProcessInstance == null) {
             throw exception(PROCESS_INSTANCE_NOT_EXISTS);

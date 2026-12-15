@@ -32,7 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 装箱明细")
+@Tag(name = "管理后台 - MES 装箱明细", description = "提供装箱明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/package-line")
 @Validated
@@ -48,14 +48,14 @@ public class MesWmPackageLineController {
         private MesProWorkOrderService workOrderService;
 
         @PostMapping("/create")
-        @Operation(summary = "创建装箱明细")
+        @Operation(summary = "创建装箱明细", description = "提交装箱单 ID、库存记录 ID、产品物料 ID，创建装箱明细；返回新记录编号。")
         @PreAuthorize("@ss.hasPermission('mes:wm-package:create')")
         public CommonResult<Long> createPackageLine(@Valid @RequestBody MesWmPackageLineSaveReqVO createReqVO) {
                 return success(packageLineService.createPackageLine(createReqVO));
         }
 
         @PutMapping("/update")
-        @Operation(summary = "修改装箱明细")
+        @Operation(summary = "修改装箱明细", description = "提交编号、装箱单 ID、库存记录 ID、产品物料 ID，修改装箱明细；返回操作结果。")
         @PreAuthorize("@ss.hasPermission('mes:wm-package:update')")
         public CommonResult<Boolean> updatePackageLine(@Valid @RequestBody MesWmPackageLineSaveReqVO updateReqVO) {
                 packageLineService.updatePackageLine(updateReqVO);
@@ -63,7 +63,7 @@ public class MesWmPackageLineController {
         }
 
         @DeleteMapping("/delete")
-        @Operation(summary = "删除装箱明细")
+        @Operation(summary = "删除装箱明细", description = "传入编号，删除装箱明细；返回操作结果。")
         @Parameter(name = "id", description = "编号", required = true)
         @PreAuthorize("@ss.hasPermission('mes:wm-package:delete')")
         public CommonResult<Boolean> deletePackageLine(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesWmPackageLineController {
         }
 
         @GetMapping("/get")
-        @Operation(summary = "获得装箱明细")
+        @Operation(summary = "查询装箱明细", description = "传入编号，查询装箱明细；返回装箱明细详情。")
         @Parameter(name = "id", description = "编号", required = true, example = "1024")
         @PreAuthorize("@ss.hasPermission('mes:wm-package:query')")
         public CommonResult<MesWmPackageLineRespVO> getPackageLine(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class MesWmPackageLineController {
         }
 
         @GetMapping("/page")
-        @Operation(summary = "获得装箱明细分页")
+        @Operation(summary = "查询装箱明细分页", description = "按装箱单 ID等筛选条件和分页参数，查询装箱明细分页；返回当前页记录和总条数。")
         @PreAuthorize("@ss.hasPermission('mes:wm-package:query')")
         public CommonResult<PageResult<MesWmPackageLineRespVO>> getPackageLinePage(
                         @Valid MesWmPackageLinePageReqVO pageReqVO) {

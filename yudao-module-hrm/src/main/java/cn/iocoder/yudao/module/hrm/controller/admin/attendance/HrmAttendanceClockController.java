@@ -52,7 +52,7 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 打卡记录")
+@Tag(name = "管理后台 - HRM 打卡记录", description = "提供打卡记录相关接口，负责管理打卡、考勤规则和考勤数据。")
 @RestController
 @RequestMapping("/hrm/attendance/clock")
 @Validated
@@ -68,14 +68,14 @@ public class HrmAttendanceClockController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建打卡记录")
+    @Operation(summary = "创建打卡记录", description = "提交打卡员工编号、打卡时间、打卡类型，创建打卡记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:create')")
     public CommonResult<Long> createAttendanceClock(@Valid @RequestBody HrmAttendanceClockSaveReqVO createReqVO) {
         return success(attendanceClockService.createAttendanceClock(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改打卡记录")
+    @Operation(summary = "修改打卡记录", description = "提交打卡记录编号、打卡员工编号、打卡时间、打卡类型，修改打卡记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:update')")
     public CommonResult<Boolean> updateAttendanceClock(@Valid @RequestBody HrmAttendanceClockSaveReqVO updateReqVO) {
         attendanceClockService.updateAttendanceClock(updateReqVO);
@@ -83,7 +83,7 @@ public class HrmAttendanceClockController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除打卡记录")
+    @Operation(summary = "删除打卡记录", description = "传入编号，删除打卡记录；返回操作结果。")
     @Parameter(name = "id", description = "打卡记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:delete')")
     public CommonResult<Boolean> deleteAttendanceClock(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class HrmAttendanceClockController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除打卡记录")
+    @Operation(summary = "批量删除打卡记录", description = "传入编号列表，批量删除打卡记录；返回操作结果。")
     @Parameter(name = "ids", description = "打卡记录编号列表", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:delete')")
     public CommonResult<Boolean> deleteAttendanceClockList(
@@ -102,7 +102,7 @@ public class HrmAttendanceClockController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得打卡记录")
+    @Operation(summary = "查询打卡记录", description = "传入编号，查询打卡记录；返回打卡记录详情。")
     @Parameter(name = "id", description = "打卡记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<HrmAttendanceClockRespVO> getAttendanceClock(@RequestParam("id") Long id) {
@@ -112,7 +112,7 @@ public class HrmAttendanceClockController {
     }
 
     @GetMapping("/get-shift")
-    @Operation(summary = "获得员工实际班次和允许打卡时间")
+    @Operation(summary = "查询员工实际班次和允许打卡时间", description = "传入员工编号、考勤时间，查询员工实际班次和允许打卡时间；返回员工实际班次和允许打卡时间。")
     @PreAuthorize("@ss.hasAnyPermissions('hrm:attendance:clock:create', 'hrm:attendance:clock:update')")
     public CommonResult<HrmAttendanceClockShiftRespVO> getAttendanceClockShift(
             @Valid HrmAttendanceClockShiftReqVO reqVO) {
@@ -122,7 +122,7 @@ public class HrmAttendanceClockController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得打卡记录分页")
+    @Operation(summary = "查询打卡记录分页", description = "按员工姓名或工号、员工编号、部门编号数组、考勤打卡类型等筛选条件和分页参数，查询打卡记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<PageResult<HrmAttendanceClockRespVO>> getAttendanceClockPage(
             @Validated HrmAttendanceClockPageReqVO pageReqVO) {
@@ -131,7 +131,7 @@ public class HrmAttendanceClockController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出打卡记录")
+    @Operation(summary = "导出打卡记录", description = "传入员工姓名或工号、员工编号、部门编号数组、考勤打卡类型，导出打卡记录；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAttendanceClock(@Validated HrmAttendanceClockPageReqVO exportReqVO,

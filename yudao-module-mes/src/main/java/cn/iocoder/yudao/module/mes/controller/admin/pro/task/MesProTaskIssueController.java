@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
 // TODO @芋艿：【对齐】前端没地方调用，这里只先写后端代码；
-@Tag(name = "管理后台 - MES 生产任务投料")
+@Tag(name = "管理后台 - MES 生产任务投料", description = "提供生产任务投料相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/task-issue")
 @Validated
@@ -46,14 +46,14 @@ public class MesProTaskIssueController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产任务投料")
+    @Operation(summary = "创建生产任务投料", description = "提交生产任务编号、生产工单编号、工作站编号，创建生产任务投料；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:create')")
     public CommonResult<Long> createTaskIssue(@Valid @RequestBody MesProTaskIssueSaveReqVO createReqVO) {
         return success(taskIssueService.createTaskIssue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产任务投料")
+    @Operation(summary = "更新生产任务投料", description = "提交编号、生产任务编号、生产工单编号、工作站编号，更新生产任务投料；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:update')")
     public CommonResult<Boolean> updateTaskIssue(@Valid @RequestBody MesProTaskIssueSaveReqVO updateReqVO) {
         taskIssueService.updateTaskIssue(updateReqVO);
@@ -61,7 +61,7 @@ public class MesProTaskIssueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产任务投料")
+    @Operation(summary = "删除生产任务投料", description = "传入编号，删除生产任务投料；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:delete')")
     public CommonResult<Boolean> deleteTaskIssue(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesProTaskIssueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产任务投料")
+    @Operation(summary = "查询生产任务投料", description = "传入编号，查询生产任务投料；返回生产任务投料详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:query')")
     public CommonResult<MesProTaskIssueRespVO> getTaskIssue(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesProTaskIssueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产任务投料分页")
+    @Operation(summary = "查询生产任务投料分页", description = "按生产任务编号、生产工单编号、产品物料编号、来源单据类型等筛选条件和分页参数，查询生产任务投料分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:query')")
     public CommonResult<PageResult<MesProTaskIssueRespVO>> getTaskIssuePage(@Valid MesProTaskIssuePageReqVO pageReqVO) {
         PageResult<MesProTaskIssueDO> pageResult = taskIssueService.getTaskIssuePage(pageReqVO);
@@ -90,7 +90,7 @@ public class MesProTaskIssueController {
     }
 
     @GetMapping("/list-by-task")
-    @Operation(summary = "根据任务获得投料列表")
+    @Operation(summary = "根据任务获得投料列表", description = "传入任务编号，根据任务获得投料列表；返回符合条件的列表。")
     @Parameter(name = "taskId", description = "任务编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-task-issue:query')")
     public CommonResult<List<MesProTaskIssueRespVO>> getTaskIssueListByTask(@RequestParam("taskId") Long taskId) {

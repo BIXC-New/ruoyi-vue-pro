@@ -34,7 +34,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 调拨明细")
+@Tag(name = "管理后台 - MES 调拨明细", description = "提供调拨明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/transfer-detail")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmTransferDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建调拨明细")
+    @Operation(summary = "创建调拨明细", description = "提交转移单行编号、转移单编号、物料编号，创建调拨明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-transfer:create')")
     public CommonResult<Long> createTransferDetail(@Valid @RequestBody MesWmTransferDetailSaveReqVO createReqVO) {
         return success(transferDetailService.createTransferDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改调拨明细")
+    @Operation(summary = "修改调拨明细", description = "提交编号、转移单行编号、转移单编号、物料编号，修改调拨明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-transfer:update')")
     public CommonResult<Boolean> updateTransferDetail(@Valid @RequestBody MesWmTransferDetailSaveReqVO updateReqVO) {
         transferDetailService.updateTransferDetail(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmTransferDetailController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除调拨明细")
+    @Operation(summary = "删除调拨明细", description = "传入编号，删除调拨明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-transfer:delete')")
     public CommonResult<Boolean> deleteTransferDetail(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmTransferDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得调拨明细")
+    @Operation(summary = "查询调拨明细", description = "传入编号，查询调拨明细；返回调拨明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-transfer:query')")
     public CommonResult<MesWmTransferDetailRespVO> getTransferDetail(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmTransferDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得调拨明细列表（按行编号）")
+    @Operation(summary = "查询调拨明细列表（按行编号）", description = "传入参数 lineId，查询调拨明细列表（按行编号）；返回符合条件的列表。")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-transfer:query')")
     public CommonResult<List<MesWmTransferDetailRespVO>> getTransferDetailListByLineId(

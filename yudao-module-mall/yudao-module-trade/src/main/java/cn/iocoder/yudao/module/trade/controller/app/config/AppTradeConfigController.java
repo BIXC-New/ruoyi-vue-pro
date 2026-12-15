@@ -25,7 +25,7 @@ import jakarta.annotation.Resource;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 交易配置")
+@Tag(name = "用户 App - 交易配置", description = "供商城买家使用，涵盖交易配置相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/trade/config")
 @RequiredArgsConstructor
@@ -42,14 +42,14 @@ public class AppTradeConfigController {
     private String tencentLbsKey;
 
     @GetMapping("/mall-language")
-    @Operation(summary = "获得商城默认语言")
+    @Operation(summary = "获得商城默认语言", description = "获得商城默认语言。按请求参数和交易配置的当前业务规则处理。")
     @PermitAll
     public CommonResult<String> getMallLanguage() {
         return success(mallLocaleService.getDefaultLocale());
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得交易配置")
+    @Operation(summary = "获得交易配置", description = "根据请求标识查询指定交易配置的明细。")
     @PermitAll
     public CommonResult<AppTradeConfigRespVO> getTradeConfig() {
         TradeConfigDO config = ObjUtil.defaultIfNull(tradeConfigService.getTradeConfig(), new TradeConfigDO());

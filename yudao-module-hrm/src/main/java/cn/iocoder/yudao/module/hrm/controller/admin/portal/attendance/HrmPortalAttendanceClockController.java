@@ -36,7 +36,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端考勤打卡")
+@Tag(name = "管理后台 - HRM 员工端考勤打卡", description = "提供员工端考勤打卡相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/attendance/clock")
 @Validated
@@ -50,7 +50,7 @@ public class HrmPortalAttendanceClockController {
     private HrmAttendanceClockService attendanceClockService;
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得我的打卡详情")
+    @Operation(summary = "查询我的打卡详情", description = "查询我的打卡详情；返回处理结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmPortalAttendanceClockDetailRespVO> getAttendanceClockDetail() {
         HrmPortalAttendanceClockDetailRespVO detail =
@@ -59,7 +59,7 @@ public class HrmPortalAttendanceClockController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "手机端打卡")
+    @Operation(summary = "手机端打卡", description = "提交打卡地址、经度、纬度、WiFi 名称，手机端打卡；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<Long> createAttendanceClock(
             @Valid @RequestBody HrmPortalAttendanceClockCreateReqVO createReqVO) {
@@ -67,7 +67,7 @@ public class HrmPortalAttendanceClockController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的考勤记录")
+    @Operation(summary = "查询我的考勤记录", description = "传入年份、月份，查询我的考勤记录；返回符合条件的列表。")
     @Parameters({
             @Parameter(name = "year", description = "年份", example = "2026"),
             @Parameter(name = "month", description = "月份", example = "8")

@@ -52,7 +52,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getSumValue;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 绩效计划")
+@Tag(name = "管理后台 - HRM 绩效计划", description = "提供绩效计划相关接口，负责管理绩效考核配置和执行结果。")
 @RestController
 @RequestMapping("/hrm/performance/plan")
 @Validated
@@ -64,7 +64,7 @@ public class HrmPerformancePlanController {
     private HrmPerformanceAssessmentService performanceAssessmentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建绩效计划")
+    @Operation(summary = "创建绩效计划", description = "提交绩效计划名称、考核周期类型、考核周期，创建绩效计划；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:create')")
     public CommonResult<Long> createPerformancePlan(
             @Valid @RequestBody HrmPerformancePlanSaveReqVO reqVO) {
@@ -72,7 +72,7 @@ public class HrmPerformancePlanController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新绩效计划")
+    @Operation(summary = "更新绩效计划", description = "提交编号、绩效计划名称、考核周期类型、考核周期，更新绩效计划；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> updatePerformancePlan(@Valid @RequestBody HrmPerformancePlanSaveReqVO reqVO) {
         performancePlanService.updatePerformancePlan(reqVO);
@@ -80,7 +80,7 @@ public class HrmPerformancePlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除绩效计划")
+    @Operation(summary = "删除绩效计划", description = "传入编号，删除绩效计划；返回操作结果。")
     @Parameter(name = "id", description = "计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:delete')")
     public CommonResult<Boolean> deletePerformancePlan(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class HrmPerformancePlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得绩效计划")
+    @Operation(summary = "查询绩效计划", description = "传入编号，查询绩效计划；返回绩效计划详情。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<HrmPerformancePlanRespVO> getPerformancePlan(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class HrmPerformancePlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得绩效计划分页")
+    @Operation(summary = "查询绩效计划分页", description = "按绩效计划名称、绩效计划状态、阶段状态等筛选条件和分页参数，查询绩效计划分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<PageResult<HrmPerformancePlanRespVO>> getPerformancePlanPage(
             @Validated HrmPerformancePlanPageReqVO reqVO) {
@@ -106,7 +106,7 @@ public class HrmPerformancePlanController {
     }
 
     @PostMapping("/start")
-    @Operation(summary = "启动绩效计划")
+    @Operation(summary = "启动绩效计划", description = "提交编号，启动绩效计划；返回操作结果。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> startPerformancePlan(@RequestParam("id") Long id) {
@@ -115,7 +115,7 @@ public class HrmPerformancePlanController {
     }
 
     @PostMapping("/open-scoring")
-    @Operation(summary = "开启绩效评分")
+    @Operation(summary = "开启绩效评分", description = "提交编号，开启绩效评分；返回操作结果。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> openPerformancePlanScoring(@RequestParam("id") Long id) {
@@ -124,7 +124,7 @@ public class HrmPerformancePlanController {
     }
 
     @PostMapping("/start-interview")
-    @Operation(summary = "发起绩效面谈")
+    @Operation(summary = "发起绩效面谈", description = "提交编号，发起绩效面谈；返回操作结果。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> startPerformancePlanInterview(@RequestParam("id") Long id) {
@@ -133,7 +133,7 @@ public class HrmPerformancePlanController {
     }
 
     @PostMapping("/archive")
-    @Operation(summary = "归档绩效计划")
+    @Operation(summary = "归档绩效计划", description = "提交编号，归档绩效计划；返回操作结果。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> archivePerformancePlan(@RequestParam("id") Long id) {
@@ -142,7 +142,7 @@ public class HrmPerformancePlanController {
     }
 
     @PostMapping("/terminate")
-    @Operation(summary = "终止绩效计划")
+    @Operation(summary = "终止绩效计划", description = "提交编号，终止绩效计划；返回操作结果。")
     @Parameter(name = "id", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> terminatePerformancePlan(@RequestParam("id") Long id) {
@@ -151,7 +151,7 @@ public class HrmPerformancePlanController {
     }
 
     @GetMapping("/status-count")
-    @Operation(summary = "获得绩效计划状态统计")
+    @Operation(summary = "查询绩效计划状态统计", description = "传入绩效计划名称、绩效计划状态、阶段状态，查询绩效计划状态统计；返回绩效计划状态统计。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<Map<Integer, Long>> getPerformancePlanStatusCount(
             @Validated HrmPerformancePlanPageReqVO reqVO) {
@@ -159,7 +159,7 @@ public class HrmPerformancePlanController {
     }
 
     @GetMapping("/stage-count")
-    @Operation(summary = "获得绩效计划阶段统计")
+    @Operation(summary = "查询绩效计划阶段统计", description = "传入参数 planId，查询绩效计划阶段统计；返回符合条件的列表。")
     @Parameter(name = "planId", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<List<HrmPerformancePlanStageCountRespVO>> getPerformancePlanStageCount(
@@ -180,7 +180,7 @@ public class HrmPerformancePlanController {
     }
 
     @GetMapping("/level-count")
-    @Operation(summary = "获得绩效结果等级统计")
+    @Operation(summary = "查询绩效结果等级统计", description = "传入参数 planId，查询绩效结果等级统计；返回符合条件的列表。")
     @Parameter(name = "planId", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<List<HrmPerformancePlanResultLevelCountRespVO>> getPerformancePlanLevelCount(

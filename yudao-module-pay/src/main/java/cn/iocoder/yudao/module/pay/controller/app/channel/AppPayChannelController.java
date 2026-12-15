@@ -19,7 +19,7 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "用户 App - 支付渠道")
+@Tag(name = "用户 App - 支付渠道", description = "查看支付应用当前启用的渠道。")
 @RestController
 @RequestMapping("/pay/channel")
 @Validated
@@ -29,7 +29,7 @@ public class AppPayChannelController {
     private PayChannelService channelService;
 
     @GetMapping("/get-enable-code-list")
-    @Operation(summary = "获得指定应用的开启的支付渠道编码列表")
+    @Operation(summary = "获得指定应用的开启的支付渠道编码列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     @Parameter(name = "appId", description = "应用编号", required = true, example = "1")
     public CommonResult<Set<String>> getEnableChannelCodeList(@RequestParam("appId") Long appId) {
         List<PayChannelDO> channels = channelService.getEnableChannelList(appId);

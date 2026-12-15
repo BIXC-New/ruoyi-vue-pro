@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - MES 工作站")
+@Tag(name = "管理后台 - MES 工作站", description = "提供工作站相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-workstation")
 @Validated
@@ -51,14 +51,14 @@ public class MesMdWorkstationController {
     private MesProProcessService processService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作站")
+    @Operation(summary = "创建工作站", description = "提交工作站编码、工作站名称、工作站地点，创建工作站；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:create')")
     public CommonResult<Long> createWorkstation(@Valid @RequestBody MesMdWorkstationSaveReqVO createReqVO) {
         return success(workstationService.createWorkstation(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工作站")
+    @Operation(summary = "更新工作站", description = "提交工作站编号、工作站编码、工作站名称、工作站地点，更新工作站；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:update')")
     public CommonResult<Boolean> updateWorkstation(@Valid @RequestBody MesMdWorkstationSaveReqVO updateReqVO) {
         workstationService.updateWorkstation(updateReqVO);
@@ -66,7 +66,7 @@ public class MesMdWorkstationController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工作站")
+    @Operation(summary = "删除工作站", description = "传入编号，删除工作站；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:delete')")
     public CommonResult<Boolean> deleteWorkstation(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class MesMdWorkstationController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工作站")
+    @Operation(summary = "查询工作站", description = "传入编号，查询工作站；返回工作站详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:query')")
     public CommonResult<MesMdWorkstationRespVO> getWorkstation(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class MesMdWorkstationController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工作站分页")
+    @Operation(summary = "查询工作站分页", description = "按工作站编码、工作站名称、所在车间编号、工序编号等筛选条件和分页参数，查询工作站分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:query')")
     public CommonResult<PageResult<MesMdWorkstationRespVO>> getWorkstationPage(@Valid MesMdWorkstationPageReqVO pageReqVO) {
         PageResult<MesMdWorkstationDO> pageResult = workstationService.getWorkstationPage(pageReqVO);
@@ -93,7 +93,7 @@ public class MesMdWorkstationController {
 
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出工作站 Excel")
+    @Operation(summary = "导出工作站 Excel", description = "传入工作站编码、工作站名称、所在车间编号、工序编号，导出工作站 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-workstation:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWorkstationExcel(@Valid MesMdWorkstationPageReqVO pageReqVO,

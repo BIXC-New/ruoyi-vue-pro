@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AI 工具")
+@Tag(name = "管理后台 - AI 工具", description = "管理AI工具及相关业务操作。")
 @RestController
 @RequestMapping("/ai/tool")
 @Validated
@@ -33,14 +33,14 @@ public class AiToolController {
     private AiToolService toolService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工具")
+    @Operation(summary = "创建工具", description = "根据提交的内容新建AI工具，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:tool:create')")
     public CommonResult<Long> createTool(@Valid @RequestBody AiToolSaveReqVO createReqVO) {
         return success(toolService.createTool(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工具")
+    @Operation(summary = "更新工具", description = "根据提交的内容更新AI工具的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:tool:update')")
     public CommonResult<Boolean> updateTool(@Valid @RequestBody AiToolSaveReqVO updateReqVO) {
         toolService.updateTool(updateReqVO);
@@ -48,7 +48,7 @@ public class AiToolController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工具")
+    @Operation(summary = "删除工具", description = "按请求指定的记录删除AI工具，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:tool:delete')")
     public CommonResult<Boolean> deleteTool(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class AiToolController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工具")
+    @Operation(summary = "获得工具", description = "根据记录编号读取AI工具详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:tool:query')")
     public CommonResult<AiToolRespVO> getTool(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class AiToolController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工具分页")
+    @Operation(summary = "获得工具分页", description = "按查询条件分页返回AI工具及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:tool:query')")
     public CommonResult<PageResult<AiToolRespVO>> getToolPage(@Valid AiToolPageReqVO pageReqVO) {
         PageResult<AiToolDO> pageResult = toolService.getToolPage(pageReqVO);
@@ -74,7 +74,7 @@ public class AiToolController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得工具列表")
+    @Operation(summary = "获得工具列表", description = "返回用于选择控件的AI工具精简选项，不返回完整配置。")
     public CommonResult<List<AiToolRespVO>> getToolSimpleList() {
         List<AiToolDO> list = toolService.getToolListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, tool -> new AiToolRespVO()

@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserType;
 import static cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.PAY_ORDER_NOT_FOUND;
 
-@Tag(name = "用户 APP - 支付订单")
+@Tag(name = "用户 APP - 支付订单", description = "查询本人的支付订单并提交支付请求。")
 @RestController
 @RequestMapping("/pay/order")
 @Validated
@@ -48,7 +48,7 @@ public class AppPayOrderController {
     private PayWalletService payWalletService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得支付订单")
+    @Operation(summary = "获得支付订单", description = "查询当前登录用户所属的支付单；找不到或不属于本人时返回空。仅等待支付的订单可请求同步，然后读取服务端最新状态。")
     @Parameters({
             @Parameter(name = "id", description = "编号", example = "1024"),
             @Parameter(name = "no", description = "支付订单号", example = "Pxxx"),
@@ -82,7 +82,7 @@ public class AppPayOrderController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交支付订单")
+    @Operation(summary = "提交支付订单", description = "为当前登录用户自己的支付单发起选定渠道的支付。返回渠道交互信息和服务端支付状态，不能把提交成功当作到账。")
     public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@Valid @RequestBody AppPayOrderSubmitReqVO reqVO) {
         // 1. 重要：校验订单是否是当前用户，避免越权
         PayOrderDO order = payOrderService.getOrder(reqVO.getId());

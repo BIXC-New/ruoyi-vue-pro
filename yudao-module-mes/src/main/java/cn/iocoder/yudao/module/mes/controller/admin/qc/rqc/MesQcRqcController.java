@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 退货检验单（RQC）")
+@Tag(name = "管理后台 - MES 退货检验单（RQC）", description = "提供退货检验单（RQC）相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/rqc")
 @Validated
@@ -55,14 +55,14 @@ public class MesQcRqcController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建退货检验单")
+    @Operation(summary = "创建退货检验单", description = "提交检验单编号、检验单名称、检验模板 ID，创建退货检验单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:create')")
     public CommonResult<Long> createRqc(@Valid @RequestBody MesQcRqcSaveReqVO createReqVO) {
         return success(rqcService.createRqc(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新退货检验单")
+    @Operation(summary = "更新退货检验单", description = "提交编号、检验单编号、检验单名称、检验模板 ID，更新退货检验单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:update')")
     public CommonResult<Boolean> updateRqc(@Valid @RequestBody MesQcRqcSaveReqVO updateReqVO) {
         rqcService.updateRqc(updateReqVO);
@@ -70,7 +70,7 @@ public class MesQcRqcController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成退货检验单")
+    @Operation(summary = "完成退货检验单", description = "传入编号，完成退货检验单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:finish')")
     public CommonResult<Boolean> finishRqc(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesQcRqcController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除退货检验单")
+    @Operation(summary = "删除退货检验单", description = "传入编号，删除退货检验单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:delete')")
     public CommonResult<Boolean> deleteRqc(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class MesQcRqcController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得退货检验单")
+    @Operation(summary = "查询退货检验单", description = "传入编号，查询退货检验单；返回退货检验单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:query')")
     public CommonResult<MesQcRqcRespVO> getRqc(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class MesQcRqcController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得退货检验单分页")
+    @Operation(summary = "查询退货检验单分页", description = "按检验单编号、来源单据类型、来源单据编码、产品物料 ID等筛选条件和分页参数，查询退货检验单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:query')")
     public CommonResult<PageResult<MesQcRqcRespVO>> getRqcPage(@Valid MesQcRqcPageReqVO pageReqVO) {
         PageResult<MesQcRqcDO> pageResult = rqcService.getRqcPage(pageReqVO);
@@ -105,7 +105,7 @@ public class MesQcRqcController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出退货检验单 Excel")
+    @Operation(summary = "导出退货检验单 Excel", description = "传入检验单编号、来源单据类型、来源单据编码、产品物料 ID，导出退货检验单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRqcExcel(@Valid MesQcRqcPageReqVO pageReqVO,

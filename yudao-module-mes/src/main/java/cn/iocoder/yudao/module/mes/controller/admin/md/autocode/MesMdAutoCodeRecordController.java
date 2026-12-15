@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 编码生成记录")
+@Tag(name = "管理后台 - MES 编码生成记录", description = "提供编码生成记录相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/auto-code-record")
 @Validated
@@ -23,7 +23,7 @@ public class MesMdAutoCodeRecordController {
     private MesMdAutoCodeRecordService autoCodeRecordService;
 
     @PostMapping("/generate")
-    @Operation(summary = "生成编码")
+    @Operation(summary = "生成编码", description = "提交规则编码、输入字符，生成编码；返回处理结果。")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:query')")
     public CommonResult<String> generateAutoCode(@Valid @RequestBody MesMdAutoCodeGenerateReqVO generateReqVO) {
         String code = autoCodeRecordService.generateAutoCode(generateReqVO.getRuleCode(), generateReqVO.getInputChar());

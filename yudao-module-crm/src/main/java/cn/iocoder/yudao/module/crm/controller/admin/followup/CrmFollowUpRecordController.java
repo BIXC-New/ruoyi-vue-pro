@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.CRM_PERMISSIO
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.FOLLOW_UP_RECORD_NOT_EXISTS;
 
 
-@Tag(name = "管理后台 - 跟进记录")
+@Tag(name = "管理后台 - 跟进记录", description = "客户关系模块中负责跟进记录相关请求，例如获得跟进记录分页。")
 @RestController
 @RequestMapping("/crm/follow-up-record")
 @Validated
@@ -58,13 +58,13 @@ public class CrmFollowUpRecordController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建跟进记录")
+    @Operation(summary = "创建跟进记录", description = "使用请求体中的字段创建跟进记录，返回新记录编号。")
     public CommonResult<Long> createFollowUpRecord(@Valid @RequestBody CrmFollowUpRecordSaveReqVO createReqVO) {
         return success(followUpRecordService.createFollowUpRecord(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除跟进记录")
+    @Operation(summary = "删除跟进记录", description = "按请求指定的编号删除跟进记录。")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<Boolean> deleteFollowUpRecord(@RequestParam("id") Long id) {
         followUpRecordService.deleteFollowUpRecord(id, getLoginUserId());
@@ -72,7 +72,7 @@ public class CrmFollowUpRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得跟进记录")
+    @Operation(summary = "获得跟进记录", description = "按跟进记录编号读取跟进记录，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<CrmFollowUpRecordRespVO> getFollowUpRecord(@RequestParam("id") Long id) {
         CrmFollowUpRecordDO followUpRecord = followUpRecordService.getFollowUpRecord(id);
@@ -87,7 +87,7 @@ public class CrmFollowUpRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得跟进记录分页")
+    @Operation(summary = "获得跟进记录分页", description = "获得跟进记录分页。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmFollowUpRecordRespVO>> getFollowUpRecordPage(@Valid CrmFollowUpRecordPageReqVO pageReqVO) {
         PageResult<CrmFollowUpRecordDO> pageResult = followUpRecordService.getFollowUpRecordPage(pageReqVO);
         // 1.1 查询联系人和商机

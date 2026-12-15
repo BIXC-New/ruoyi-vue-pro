@@ -25,7 +25,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 快递公司")
+@Tag(name = "管理后台 - 快递公司", description = "供管理后台使用，涵盖快递公司相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/delivery/express")
 @Validated
@@ -35,14 +35,14 @@ public class DeliveryExpressController {
     private DeliveryExpressService deliveryExpressService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建快递公司")
+    @Operation(summary = "创建快递公司", description = "使用提交的数据创建快递公司，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:create')")
     public CommonResult<Long> createDeliveryExpress(@Valid @RequestBody DeliveryExpressCreateReqVO createReqVO) {
         return success(deliveryExpressService.createDeliveryExpress(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新快递公司")
+    @Operation(summary = "更新快递公司", description = "对指定快递公司应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:update')")
     public CommonResult<Boolean> updateDeliveryExpress(@Valid @RequestBody DeliveryExpressUpdateReqVO updateReqVO) {
         deliveryExpressService.updateDeliveryExpress(updateReqVO);
@@ -50,8 +50,8 @@ public class DeliveryExpressController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除快递公司")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除快递公司", description = "删除指定快递公司；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "快递公司编号", required = true)
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:delete')")
     public CommonResult<Boolean> deleteDeliveryExpress(@RequestParam("id") Long id) {
         deliveryExpressService.deleteDeliveryExpress(id);
@@ -59,8 +59,8 @@ public class DeliveryExpressController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得快递公司")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得快递公司", description = "根据请求标识查询指定快递公司的明细。")
+    @Parameter(name = "id", description = "快递公司编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:query')")
     public CommonResult<DeliveryExpressRespVO> getDeliveryExpress(@RequestParam("id") Long id) {
         DeliveryExpressDO deliveryExpress = deliveryExpressService.getDeliveryExpress(id);
@@ -75,7 +75,7 @@ public class DeliveryExpressController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得快递公司分页")
+    @Operation(summary = "获得快递公司分页", description = "按请求条件分页查询快递公司，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:query')")
     public CommonResult<PageResult<DeliveryExpressRespVO>> getDeliveryExpressPage(@Valid DeliveryExpressPageReqVO pageVO) {
         PageResult<DeliveryExpressDO> pageResult = deliveryExpressService.getDeliveryExpressPage(pageVO);
@@ -83,7 +83,7 @@ public class DeliveryExpressController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出快递公司 Excel")
+    @Operation(summary = "导出快递公司 Excel", description = "按请求筛选条件导出快递公司数据，返回可下载的文件；不变更业务记录。")
     @PreAuthorize("@ss.hasPermission('trade:delivery:express:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportDeliveryExpressExcel(@Valid DeliveryExpressExportReqVO exportReqVO,

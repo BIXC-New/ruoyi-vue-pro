@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 商品收藏")
+@Tag(name = "用户 APP - 商品收藏", description = "供商城买家使用，涵盖商品收藏相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/product/favorite")
 public class AppFavoriteController {
@@ -34,20 +34,20 @@ public class AppFavoriteController {
     private ProductSpuService productSpuService;
 
     @PostMapping(value = "/create")
-    @Operation(summary = "添加商品收藏")
+    @Operation(summary = "添加商品收藏", description = "将指定商品加入当前会员的收藏，供个人收藏列表展示。")
     public CommonResult<Long> createFavorite(@RequestBody @Valid AppFavoriteReqVO reqVO) {
         return success(productFavoriteService.createFavorite(getLoginUserId(), reqVO.getSpuId()));
     }
 
     @DeleteMapping(value = "/delete")
-    @Operation(summary = "取消单个商品收藏")
+    @Operation(summary = "取消单个商品收藏", description = "从当前会员的收藏移除指定商品，不改变商品状态。")
     public CommonResult<Boolean> deleteFavorite(@RequestBody @Valid AppFavoriteReqVO reqVO) {
         productFavoriteService.deleteFavorite(getLoginUserId(), reqVO.getSpuId());
         return success(Boolean.TRUE);
     }
 
     @GetMapping(value = "/page")
-    @Operation(summary = "获得商品收藏分页")
+    @Operation(summary = "获得商品收藏分页", description = "按请求条件分页查询商品收藏，返回记录列表和总数。")
     public CommonResult<PageResult<AppFavoriteRespVO>> getFavoritePage(AppFavoritePageReqVO reqVO) {
         PageResult<ProductFavoriteDO> favoritePage = productFavoriteService.getFavoritePage(getLoginUserId(), reqVO);
         if (CollUtil.isEmpty(favoritePage.getList())) {
@@ -66,14 +66,14 @@ public class AppFavoriteController {
     }
 
     @GetMapping(value = "/exits")
-    @Operation(summary = "检查是否收藏过商品")
+    @Operation(summary = "检查是否收藏过商品", description = "检查当前会员是否已收藏指定商品，不创建收藏记录。")
     public CommonResult<Boolean> isFavoriteExists(AppFavoriteReqVO reqVO) {
         ProductFavoriteDO favorite = productFavoriteService.getFavorite(getLoginUserId(), reqVO.getSpuId());
         return success(favorite != null);
     }
 
     @GetMapping(value = "/get-count")
-    @Operation(summary = "获得商品收藏数量")
+    @Operation(summary = "获得商品收藏数量", description = "返回当前会员收藏条目数量，供个人中心展示。")
     public CommonResult<Long> getFavoriteCount() {
         return success(productFavoriteService.getFavoriteCount(getLoginUserId()));
     }

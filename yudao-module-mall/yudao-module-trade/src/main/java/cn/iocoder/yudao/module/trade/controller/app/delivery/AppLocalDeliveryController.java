@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.controller.app.delivery;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
@@ -23,6 +24,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.DELIVERY_LOCAL_UNAVAILABLE;
 
+@Tag(name = "用户 App - 同城配送范围", description = "根据商品及当前位置查询配送预判，不创建订单或承诺最终运费。")
 @RestController
 @RequestMapping("/trade/delivery/local")
 @RequiredArgsConstructor
@@ -33,7 +35,7 @@ public class AppLocalDeliveryController {
 
     @PostMapping("/preview")
     @ApiAccessLog(requestEnable = false)
-    @Operation(summary = "按当前位置预判商品的同城配送范围")
+    @Operation(summary = "预判同城配送覆盖范围", description = "使用商品与经纬度查询指定地点是否可能配送；此结果仅为结算前提示，最终是否可配送和运费以下单时核验为准。")
     public CommonResult<String> preview(@RequestBody PreviewRequest request) {
         if (request.spuId() == null || request.latitude() == null || request.longitude() == null) {
             throw LocalDeliveryMessages.localizeException(exception(DELIVERY_LOCAL_UNAVAILABLE, "缺少商品或位置信息"));

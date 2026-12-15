@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 工作项工时")
+@Tag(name = "管理后台 - PMS 工作项工时", description = "项目与知识协作模块中负责工作项工时相关请求，例如创建工作项工时记录、更新工作项工时记录。")
 @RestController
 @RequestMapping("/pms/pm/work-item-work-log")
 @Validated
@@ -55,14 +55,14 @@ public class PmsWorkItemWorkLogController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作项工时记录")
+    @Operation(summary = "创建工作项工时记录", description = "使用请求体中的字段创建工作项工时记录，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Long> createWorkItemWorkLog(@Valid @RequestBody PmsWorkItemWorkLogSaveReqVO saveReqVO) {
         return success(workLogService.createWorkItemWorkLog(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工作项工时记录")
+    @Operation(summary = "更新工作项工时记录", description = "使用请求提交的值更新工作项工时记录。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:update')")
     public CommonResult<Boolean> updateWorkItemWorkLog(@Valid @RequestBody PmsWorkItemWorkLogSaveReqVO saveReqVO) {
         workLogService.updateWorkItemWorkLog(saveReqVO, getLoginUserId());
@@ -70,7 +70,7 @@ public class PmsWorkItemWorkLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工作项工时记录")
+    @Operation(summary = "获得工作项工时记录", description = "按工作项工时编号读取工作项工时记录，不修改数据。")
     @Parameter(name = "id", description = "工时记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<PmsWorkItemWorkLogRespVO> getWorkItemWorkLog(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class PmsWorkItemWorkLogController {
     }
 
     @GetMapping("/summary")
-    @Operation(summary = "获得工作项工时汇总")
+    @Operation(summary = "获得工作项工时汇总", description = "获得工作项工时汇总，响应为统计结果，不返回原始业务明细。")
     @Parameter(name = "workItemId", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<PmsWorkItemWorkLogSummaryRespVO> getWorkItemWorkLogSummary(
@@ -93,7 +93,7 @@ public class PmsWorkItemWorkLogController {
     }
 
     @GetMapping("/project-report")
-    @Operation(summary = "获得项目工时报表")
+    @Operation(summary = "获得项目工时报表", description = "获得项目工时报表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<PmsProjectWorkLogReportRespVO> getProjectWorkItemWorkLogReport(
             @Valid PmsProjectWorkLogReportReqVO reqVO) {

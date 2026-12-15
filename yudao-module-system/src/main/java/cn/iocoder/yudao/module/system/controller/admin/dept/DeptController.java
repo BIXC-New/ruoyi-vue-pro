@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 部门")
+@Tag(name = "管理后台 - 部门", description = "提供部门相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/dept")
 @Validated
@@ -33,7 +33,7 @@ public class DeptController {
     private DeptService deptService;
 
     @PostMapping("create")
-    @Operation(summary = "创建部门")
+    @Operation(summary = "创建部门", description = "保存请求中的部门配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dept:create')")
     public CommonResult<Long> createDept(@Valid @RequestBody DeptSaveReqVO createReqVO) {
         Long deptId = deptService.createDept(createReqVO);
@@ -41,7 +41,7 @@ public class DeptController {
     }
 
     @PutMapping("update")
-    @Operation(summary = "更新部门")
+    @Operation(summary = "更新部门", description = "按请求更新目标部门的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dept:update')")
     public CommonResult<Boolean> updateDept(@Valid @RequestBody DeptSaveReqVO updateReqVO) {
         deptService.updateDept(updateReqVO);
@@ -49,7 +49,7 @@ public class DeptController {
     }
 
     @DeleteMapping("delete")
-    @Operation(summary = "删除部门")
+    @Operation(summary = "删除部门", description = "按请求中的编号或清理条件删除部门记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dept:delete')")
     public CommonResult<Boolean> deleteDept(@RequestParam("id") Long id) {
@@ -58,7 +58,7 @@ public class DeptController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除部门")
+    @Operation(summary = "批量删除部门", description = "按请求中的编号或清理条件删除部门记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:dept:delete')")
     public CommonResult<Boolean> deleteDeptList(@RequestParam("ids") List<Long> ids) {
@@ -67,7 +67,7 @@ public class DeptController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获取部门列表")
+    @Operation(summary = "获取部门列表", description = "根据请求条件读取部门；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<List<DeptRespVO>> getDeptList(DeptListReqVO reqVO) {
         List<DeptDO> list = deptService.getDeptList(reqVO);
@@ -83,7 +83,7 @@ public class DeptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得部门信息")
+    @Operation(summary = "获得部门信息", description = "根据请求条件读取部门；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<DeptRespVO> getDept(@RequestParam("id") Long id) {

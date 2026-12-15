@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - 印章")
+@Tag(name = "管理后台 - 印章", description = "管理印章及相关业务操作。")
 @RestController
 @RequestMapping("/oa/seal")
 @Validated
@@ -41,14 +41,14 @@ public class OaSealController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建印章")
+    @Operation(summary = "创建印章", description = "根据提交的内容新建印章，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:seal:create')")
     public CommonResult<Long> createSeal(@Valid @RequestBody OaSealSaveReqVO createReqVO) {
         return success(sealService.createSeal(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新印章")
+    @Operation(summary = "更新印章", description = "根据提交的内容更新印章的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:seal:update')")
     public CommonResult<Boolean> updateSeal(@Valid @RequestBody OaSealSaveReqVO updateReqVO) {
         sealService.updateSeal(updateReqVO);
@@ -56,7 +56,7 @@ public class OaSealController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除印章")
+    @Operation(summary = "删除印章", description = "按请求指定的记录删除印章，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal:delete')")
     public CommonResult<Boolean> deleteSeal(@RequestParam("id") Long id) {
@@ -65,7 +65,7 @@ public class OaSealController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得印章")
+    @Operation(summary = "获得印章", description = "根据记录编号读取印章详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal:query')")
     public CommonResult<OaSealRespVO> getSeal(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class OaSealController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得印章分页")
+    @Operation(summary = "获得印章分页", description = "按查询条件分页返回印章及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:seal:query')")
     public CommonResult<PageResult<OaSealRespVO>> getSealPage(@Valid OaSealPageReqVO pageReqVO) {
         PageResult<OaSealDO> pageResult = sealService.getSealPage(pageReqVO);

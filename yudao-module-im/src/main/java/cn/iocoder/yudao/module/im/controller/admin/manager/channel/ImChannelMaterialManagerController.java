@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - IM 频道素材")
+@Tag(name = "管理后台 - IM 频道素材", description = "维护频道发布所需的素材。")
 @RestController
 @RequestMapping("/im/manager/channel-material")
 @Validated
@@ -40,14 +40,14 @@ public class ImChannelMaterialManagerController {
     private ImChannelService channelService;
 
     @PostMapping("/create")
-    @Operation(summary = "新增素材")
+    @Operation(summary = "新增素材", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-material:create')")
     public CommonResult<Long> createMaterial(@Valid @RequestBody ImChannelMaterialSaveReqVO reqVO) {
         return success(channelMaterialService.createMaterial(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改素材")
+    @Operation(summary = "修改素材", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-material:update')")
     public CommonResult<Boolean> updateMaterial(@Valid @RequestBody ImChannelMaterialSaveReqVO reqVO) {
         channelMaterialService.updateMaterial(reqVO);
@@ -55,7 +55,7 @@ public class ImChannelMaterialManagerController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除素材")
+    @Operation(summary = "删除素材", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-material:delete')")
     public CommonResult<Boolean> deleteMaterial(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class ImChannelMaterialManagerController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得素材分页；含频道名回填")
+    @Operation(summary = "获得素材分页；含频道名回填", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-material:query')")
     public CommonResult<PageResult<ImChannelMaterialRespVO>> getMaterialPage(@Valid ImChannelMaterialPageReqVO pageReqVO) {
         PageResult<ImChannelMaterialDO> pageResult = channelMaterialService.getMaterialPage(pageReqVO);
@@ -80,7 +80,7 @@ public class ImChannelMaterialManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得素材详情（含富文本正文）")
+    @Operation(summary = "获得素材详情（含富文本正文）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-material:query')")
     public CommonResult<ImChannelMaterialRespVO> getMaterial(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class ImChannelMaterialManagerController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得指定频道下的素材精简列表；用于推送弹窗的素材下拉")
+    @Operation(summary = "获得指定频道下的素材精简列表；用于推送弹窗的素材下拉", description = "返回前端选择器所需的简要信息，不返回完整配置详情。")
     @Parameter(name = "channelId", description = "频道编号", required = true, example = "1")
     public CommonResult<List<ImChannelMaterialRespVO>> getSimpleMaterialList(@RequestParam("channelId") Long channelId) {
         List<ImChannelMaterialDO> list = channelMaterialService.getMaterialListByChannelId(channelId);

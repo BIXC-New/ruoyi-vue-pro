@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 租户")
+@Tag(name = "管理后台 - 租户", description = "登录前租户识别，以及有权限时维护和导出租户信息。")
 @RestController
 @RequestMapping("/system/tenant")
 @Validated
@@ -76,14 +76,14 @@ public class TenantController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建租户")
+    @Operation(summary = "创建租户", description = "新增租户并初始化其管理账号等租户资源，供有租户创建权限的管理员使用。")
     @PreAuthorize("@ss.hasPermission('system:tenant:create')")
     public CommonResult<Long> createTenant(@Valid @RequestBody TenantSaveReqVO createReqVO) {
         return success(tenantService.createTenant(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新租户")
+    @Operation(summary = "更新租户", description = "维护指定租户的基础信息和管理配置，可能影响其后续登录及功能范围。")
     @PreAuthorize("@ss.hasPermission('system:tenant:update')")
     public CommonResult<Boolean> updateTenant(@Valid @RequestBody TenantSaveReqVO updateReqVO) {
         tenantService.updateTenant(updateReqVO);
@@ -91,7 +91,7 @@ public class TenantController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除租户")
+    @Operation(summary = "删除租户", description = "删除指定租户记录，只限有相应权限的管理员操作。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenant(@RequestParam("id") Long id) {
@@ -101,7 +101,7 @@ public class TenantController {
 
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号列表", required = true)
-    @Operation(summary = "批量删除租户")
+    @Operation(summary = "批量删除租户", description = "按请求中的编号或清理条件删除租户记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenantList(@RequestParam("ids") List<Long> ids) {
         tenantService.deleteTenantList(ids);
@@ -109,7 +109,7 @@ public class TenantController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得租户")
+    @Operation(summary = "获得租户", description = "根据请求条件读取租户；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<TenantRespVO> getTenant(@RequestParam("id") Long id) {
@@ -118,7 +118,7 @@ public class TenantController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得租户分页")
+    @Operation(summary = "获得租户分页", description = "按请求条件分页查询租户，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<PageResult<TenantRespVO>> getTenantPage(@Valid TenantPageReqVO pageVO) {
         PageResult<TenantDO> pageResult = tenantService.getTenantPage(pageVO);
@@ -126,7 +126,7 @@ public class TenantController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出租户 Excel")
+    @Operation(summary = "导出租户 Excel", description = "按请求的筛选条件导出租户，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:tenant:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTenantExcel(@Valid TenantPageReqVO exportReqVO, HttpServletResponse response) throws IOException {

@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 设备保养记录")
+@Tag(name = "管理后台 - MES 设备保养记录", description = "提供设备保养记录相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/mainten-record")
 @Validated
@@ -55,14 +55,14 @@ public class MesDvMaintenRecordController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备保养记录")
+    @Operation(summary = "创建设备保养记录", description = "提交计划编号、设备编号、保养时间，创建设备保养记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:create')")
     public CommonResult<Long> createMaintenRecord(@Valid @RequestBody MesDvMaintenRecordSaveReqVO createReqVO) {
         return success(maintenRecordService.createMaintenRecord(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备保养记录")
+    @Operation(summary = "更新设备保养记录", description = "提交编号、计划编号、设备编号、保养时间，更新设备保养记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:update')")
     public CommonResult<Boolean> updateMaintenRecord(@Valid @RequestBody MesDvMaintenRecordSaveReqVO updateReqVO) {
         maintenRecordService.updateMaintenRecord(updateReqVO);
@@ -70,7 +70,7 @@ public class MesDvMaintenRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备保养记录")
+    @Operation(summary = "删除设备保养记录", description = "传入编号，删除设备保养记录；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:delete')")
     public CommonResult<Boolean> deleteMaintenRecord(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesDvMaintenRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备保养记录")
+    @Operation(summary = "查询设备保养记录", description = "传入编号，查询设备保养记录；返回设备保养记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:query')")
     public CommonResult<MesDvMaintenRecordRespVO> getMaintenRecord(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class MesDvMaintenRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备保养记录分页")
+    @Operation(summary = "查询设备保养记录分页", description = "按保养计划编号、设备编号、保养人编号、保养时间等筛选条件和分页参数，查询设备保养记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:query')")
     public CommonResult<PageResult<MesDvMaintenRecordRespVO>> getMaintenRecordPage(@Valid MesDvMaintenRecordPageReqVO pageReqVO) {
         PageResult<MesDvMaintenRecordDO> pageResult = maintenRecordService.getMaintenRecordPage(pageReqVO);
@@ -99,7 +99,7 @@ public class MesDvMaintenRecordController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出设备保养记录 Excel")
+    @Operation(summary = "导出设备保养记录 Excel", description = "传入保养计划编号、设备编号、保养人编号、保养时间，导出设备保养记录 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMaintenRecordExcel(@Valid MesDvMaintenRecordPageReqVO pageReqVO,
@@ -112,7 +112,7 @@ public class MesDvMaintenRecordController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交设备保养记录（草稿→已提交）")
+    @Operation(summary = "提交设备保养记录（草稿→已提交）", description = "传入编号，提交设备保养记录（草稿→已提交）；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-mainten-record:update')")
     public CommonResult<Boolean> submitMaintenRecord(@RequestParam("id") Long id) {

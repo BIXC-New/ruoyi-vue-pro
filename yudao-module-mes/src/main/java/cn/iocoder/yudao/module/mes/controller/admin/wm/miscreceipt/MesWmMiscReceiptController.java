@@ -26,7 +26,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 杂项入库单")
+@Tag(name = "管理后台 - MES 杂项入库单", description = "提供杂项入库单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/misc-receipt")
 @Validated
@@ -36,14 +36,14 @@ public class MesWmMiscReceiptController {
     private MesWmMiscReceiptService miscReceiptService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建杂项入库单")
+    @Operation(summary = "创建杂项入库单", description = "提交入库单编码、入库单名称、杂项类型，创建杂项入库单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:create')")
     public CommonResult<Long> createMiscReceipt(@Valid @RequestBody MesWmMiscReceiptSaveReqVO createReqVO) {
         return success(miscReceiptService.createMiscReceipt(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改杂项入库单")
+    @Operation(summary = "修改杂项入库单", description = "提交编号、入库单编码、入库单名称、杂项类型，修改杂项入库单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:update')")
     public CommonResult<Boolean> updateMiscReceipt(@Valid @RequestBody MesWmMiscReceiptSaveReqVO updateReqVO) {
         miscReceiptService.updateMiscReceipt(updateReqVO);
@@ -51,7 +51,7 @@ public class MesWmMiscReceiptController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除杂项入库单")
+    @Operation(summary = "删除杂项入库单", description = "传入编号，删除杂项入库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:delete')")
     public CommonResult<Boolean> deleteMiscReceipt(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class MesWmMiscReceiptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得杂项入库单")
+    @Operation(summary = "查询杂项入库单", description = "传入编号，查询杂项入库单；返回杂项入库单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:query')")
     public CommonResult<MesWmMiscReceiptRespVO> getMiscReceipt(@RequestParam("id") Long id) {
@@ -69,7 +69,7 @@ public class MesWmMiscReceiptController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得杂项入库单分页")
+    @Operation(summary = "查询杂项入库单分页", description = "按入库单编码、入库单名称、杂项类型、来源单据编号等筛选条件和分页参数，查询杂项入库单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:query')")
     public CommonResult<PageResult<MesWmMiscReceiptRespVO>> getMiscReceiptPage(@Valid MesWmMiscReceiptPageReqVO pageReqVO) {
         PageResult<MesWmMiscReceiptDO> pageResult = miscReceiptService.getMiscReceiptPage(pageReqVO);
@@ -77,7 +77,7 @@ public class MesWmMiscReceiptController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交审批")
+    @Operation(summary = "提交审批", description = "传入编号，提交审批；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:submit')")
     public CommonResult<Boolean> submitMiscReceipt(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class MesWmMiscReceiptController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "执行入库")
+    @Operation(summary = "执行入库", description = "传入编号，执行入库；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:finish')")
     public CommonResult<Boolean> finishMiscReceipt(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class MesWmMiscReceiptController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消杂项入库单")
+    @Operation(summary = "取消杂项入库单", description = "传入编号，取消杂项入库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:cancel')")
     public CommonResult<Boolean> cancelMiscReceipt(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class MesWmMiscReceiptController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出杂项入库单 Excel")
+    @Operation(summary = "导出杂项入库单 Excel", description = "传入入库单编码、入库单名称、杂项类型、来源单据编号，导出杂项入库单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm:misc-receipt:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMiscReceiptExcel(@Valid MesWmMiscReceiptPageReqVO pageReqVO,

@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.INITIAL_BALANCE_IMPORT_TEMPLATE_INVALID;
 
-@Tag(name = "管理后台 - FMS 初始余额")
+@Tag(name = "管理后台 - FMS 初始余额", description = "财务管理模块中负责初始余额相关请求，例如导出初始余额、获得初始余额导入模板、导入初始余额。")
 @RestController
 @RequestMapping("/fms/config/initial-balance")
 @Validated
@@ -51,7 +51,7 @@ public class FmsInitialBalanceController {
     private FmsAccountSetService accountSetService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得初始余额列表")
+    @Operation(summary = "获得初始余额列表", description = "获得初始余额列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @Parameter(name = "subjectType", description = "科目类型", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:query')")
@@ -62,7 +62,7 @@ public class FmsInitialBalanceController {
     }
 
     @PutMapping("/save")
-    @Operation(summary = "保存初始余额")
+    @Operation(summary = "保存初始余额", description = "按请求体指定的业务对象执行保存初始余额。")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:update')")
     public CommonResult<Boolean> saveInitialBalance(@Valid @RequestBody FmsInitialBalanceSaveReqVO saveReqVO) {
         initialBalanceService.saveInitialBalance(saveReqVO, getLoginUserId());
@@ -70,7 +70,7 @@ public class FmsInitialBalanceController {
     }
 
     @GetMapping("/trial-balance")
-    @Operation(summary = "获得试算平衡结果")
+    @Operation(summary = "获得试算平衡结果", description = "获得试算平衡结果，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:query')")
     public CommonResult<FmsTrialBalanceRespVO> getTrialBalance(
@@ -79,7 +79,7 @@ public class FmsInitialBalanceController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出初始余额")
+    @Operation(summary = "导出初始余额", description = "按传入条件导出初始余额，返回下载文件，不返回普通分页响应。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -95,7 +95,7 @@ public class FmsInitialBalanceController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得初始余额导入模板")
+    @Operation(summary = "获得初始余额导入模板", description = "下载初始余额批量导入所需的 Excel 模板；此接口不会导入记录。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:import')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -115,13 +115,13 @@ public class FmsInitialBalanceController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入初始余额")
+    @Operation(summary = "导入初始余额", description = "上传并解析初始余额 Excel 文件；导入结果由响应返回。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:initial-balance:import')")
     @ApiAccessLog(operateType = OperateTypeEnum.IMPORT)
     public CommonResult<Integer> importInitialBalance(
             @RequestParam("accountSetId") @NotNull Long accountSetId,
-            @RequestParam("file") MultipartFile file) throws IOException {
+            @Parameter(description = "待导入的 Excel 文件", required = true) @RequestParam("file") MultipartFile file) throws IOException {
         // 1. 读取 Excel
         List<FmsInitialBalanceExcelVO> rows;
         try {

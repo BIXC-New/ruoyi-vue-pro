@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - HRM 薪资组")
+@Tag(name = "管理后台 - HRM 薪资组", description = "提供薪资组相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/group")
 @Validated
@@ -58,14 +58,14 @@ public class HrmSalaryGroupController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建薪资组")
+    @Operation(summary = "创建薪资组", description = "提交薪资组名称、计税规则编号、适用部门编号列表，创建薪资组；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:create')")
     public CommonResult<Long> createSalaryGroup(@Valid @RequestBody HrmSalaryGroupSaveReqVO reqVO) {
         return success(salaryGroupService.createSalaryGroup(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改薪资组")
+    @Operation(summary = "修改薪资组", description = "提交薪资组编号、薪资组名称、计税规则编号、适用部门编号列表，修改薪资组；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:update')")
     public CommonResult<Boolean> updateSalaryGroup(@Valid @RequestBody HrmSalaryGroupSaveReqVO reqVO) {
         salaryGroupService.updateSalaryGroup(reqVO);
@@ -73,7 +73,7 @@ public class HrmSalaryGroupController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除薪资组")
+    @Operation(summary = "删除薪资组", description = "传入编号，删除薪资组；返回操作结果。")
     @Parameter(name = "id", description = "薪资组编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:delete')")
     public CommonResult<Boolean> deleteSalaryGroup(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class HrmSalaryGroupController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得薪资组")
+    @Operation(summary = "查询薪资组", description = "传入编号，查询薪资组；返回薪资组详情。")
     @Parameter(name = "id", description = "薪资组编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:query')")
     public CommonResult<HrmSalaryGroupRespVO> getSalaryGroup(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class HrmSalaryGroupController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得薪资组分页")
+    @Operation(summary = "查询薪资组分页", description = "按薪资组名称、计税规则编号等筛选条件和分页参数，查询薪资组分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:query')")
     public CommonResult<PageResult<HrmSalaryGroupRespVO>> getSalaryGroupPage(
             @Validated HrmSalaryGroupPageReqVO reqVO) {
@@ -99,7 +99,7 @@ public class HrmSalaryGroupController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得薪资组精简列表")
+    @Operation(summary = "查询薪资组精简列表", description = "查询薪资组精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:group:query')")
     public CommonResult<List<HrmSalaryGroupRespVO>> getSalaryGroupSimpleList() {
         return success(convertList(salaryGroupService.getSalaryGroupList(),

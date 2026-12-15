@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 工作项动态")
+@Tag(name = "管理后台 - PMS 工作项动态", description = "项目与知识协作模块中负责工作项动态相关请求，例如获得工作项动态列表。")
 @RestController
 @RequestMapping("/pms/pm/work-item-activity")
 @Validated
@@ -42,7 +42,7 @@ public class PmsWorkItemActivityController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得工作项动态列表")
+    @Operation(summary = "获得工作项动态列表", description = "获得工作项动态列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "workItemId", description = "工作项编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:work-item:query')")
     public CommonResult<List<PmsWorkItemActivityRespVO>> getWorkItemActivityList(

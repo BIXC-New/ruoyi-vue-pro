@@ -23,7 +23,7 @@ import jakarta.validation.Valid;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - GoView 项目")
+@Tag(name = "管理后台 - GoView 项目", description = "维护 GoView 看板项目。")
 @RestController
 @RequestMapping("/report/go-view/project")
 @Validated
@@ -33,14 +33,14 @@ public class GoViewProjectController {
     private GoViewProjectService goViewProjectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目")
+    @Operation(summary = "创建项目", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('report:go-view-project:create')")
     public CommonResult<Long> createProject(@Valid @RequestBody GoViewProjectCreateReqVO createReqVO) {
         return success(goViewProjectService.createProject(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新项目")
+    @Operation(summary = "更新项目", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('report:go-view-project:update')")
     public CommonResult<Boolean> updateProject(@Valid @RequestBody GoViewProjectUpdateReqVO updateReqVO) {
         goViewProjectService.updateProject(updateReqVO);
@@ -48,7 +48,7 @@ public class GoViewProjectController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 GoView 项目")
+    @Operation(summary = "删除 GoView 项目", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:go-view-project:delete')")
     public CommonResult<Boolean> deleteProject(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class GoViewProjectController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得项目")
+    @Operation(summary = "获得项目", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:go-view-project:query')")
     public CommonResult<GoViewProjectRespVO> getProject(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class GoViewProjectController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得我的项目分页")
+    @Operation(summary = "获得我的项目分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('report:go-view-project:query')")
     public CommonResult<PageResult<GoViewProjectRespVO>> getMyProjectPage(@Valid PageParam pageVO) {
         PageResult<GoViewProjectDO> pageResult = goViewProjectService.getMyProjectPage(

@@ -47,7 +47,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 
-@Tag(name = "管理后台 - CRM 商机")
+@Tag(name = "管理后台 - CRM 商机", description = "客户关系模块中负责商机相关请求，例如更新商机状态、获得商机的精简列表、获得商机分页。")
 @RestController
 @RequestMapping("/crm/business")
 @Validated
@@ -70,14 +70,14 @@ public class CrmBusinessController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建商机")
+    @Operation(summary = "创建商机", description = "使用请求体中的字段创建商机，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:business:create')")
     public CommonResult<Long> createBusiness(@Valid @RequestBody CrmBusinessSaveReqVO createReqVO) {
         return success(businessService.createBusiness(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新商机")
+    @Operation(summary = "更新商机", description = "使用请求提交的值更新商机。")
     @PreAuthorize("@ss.hasPermission('crm:business:update')")
     public CommonResult<Boolean> updateBusiness(@Valid @RequestBody CrmBusinessSaveReqVO updateReqVO) {
         businessService.updateBusiness(updateReqVO);
@@ -85,7 +85,7 @@ public class CrmBusinessController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新商机状态")
+    @Operation(summary = "更新商机状态", description = "使用请求提交的值更新商机状态。")
     @PreAuthorize("@ss.hasPermission('crm:business:update')")
     public CommonResult<Boolean> updateBusinessStatus(@Valid @RequestBody CrmBusinessUpdateStatusReqVO updateStatusReqVO) {
         businessService.updateBusinessStatus(updateStatusReqVO);
@@ -93,7 +93,7 @@ public class CrmBusinessController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除商机")
+    @Operation(summary = "删除商机", description = "按请求指定的编号删除商机。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business:delete')")
     public CommonResult<Boolean> deleteBusiness(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得商机")
+    @Operation(summary = "获得商机", description = "按商机编号读取商机，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<CrmBusinessRespVO> getBusiness(@RequestParam("id") Long id) {
@@ -127,7 +127,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/simple-all-list")
-    @Operation(summary = "获得商机的精简列表")
+    @Operation(summary = "获得商机的精简列表", description = "获得商机的精简列表，供选择器读取展示字段，不返回完整详情。")
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getSimpleContactList() {
         CrmBusinessPageReqVO reqVO = new CrmBusinessPageReqVO();
@@ -139,7 +139,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/list-by-customer")
-    @Operation(summary = "获得商机列表，基于指定客户")
+    @Operation(summary = "获得商机列表，基于指定客户", description = "获得商机列表，基于指定客户，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "customerId", description = "客户编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getBusinessListByCustomer(@RequestParam("customerId") Long customerId) {
@@ -150,7 +150,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/list-by-contact")
-    @Operation(summary = "获得商机列表，基于指定联系人")
+    @Operation(summary = "获得商机列表，基于指定联系人", description = "获得商机列表，基于指定联系人，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "contactId", description = "联系人编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getBusinessListByContact(@RequestParam("contactId") Long contactId) {
@@ -159,7 +159,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商机分页")
+    @Operation(summary = "获得商机分页", description = "获得商机分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<PageResult<CrmBusinessRespVO>> getBusinessPage(@Valid CrmBusinessPageReqVO pageVO) {
         PageResult<CrmBusinessDO> pageResult = businessService.getBusinessPage(pageVO, getLoginUserId());
@@ -167,7 +167,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/page-by-customer")
-    @Operation(summary = "获得商机分页，基于指定客户")
+    @Operation(summary = "获得商机分页，基于指定客户", description = "获得商机分页，基于指定客户。按请求筛选条件分页，响应包含列表与总数。")
     public CommonResult<PageResult<CrmBusinessRespVO>> getBusinessPageByCustomer(@Valid CrmBusinessPageReqVO pageReqVO) {
         if (pageReqVO.getCustomerId() == null) {
             throw exception(CUSTOMER_NOT_EXISTS);
@@ -177,7 +177,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/page-by-contact")
-    @Operation(summary = "获得联系人的商机分页")
+    @Operation(summary = "获得联系人的商机分页", description = "获得联系人的商机分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<PageResult<CrmBusinessRespVO>> getBusinessContactPage(@Valid CrmBusinessPageReqVO pageReqVO) {
         PageResult<CrmBusinessDO> pageResult = businessService.getBusinessPageByContact(pageReqVO);
@@ -185,7 +185,7 @@ public class CrmBusinessController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出商机 Excel")
+    @Operation(summary = "导出商机 Excel", description = "按传入条件导出商机，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:business:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportBusinessExcel(@Valid CrmBusinessPageReqVO exportReqVO,
@@ -232,7 +232,7 @@ public class CrmBusinessController {
     }
 
     @PutMapping("/transfer")
-    @Operation(summary = "商机转移")
+    @Operation(summary = "商机转移", description = "按请求体指定的业务对象执行商机转移。")
     @PreAuthorize("@ss.hasPermission('crm:business:update')")
     public CommonResult<Boolean> transferBusiness(@Valid @RequestBody CrmBusinessTransferReqVO reqVO) {
         businessService.transferBusiness(reqVO, getLoginUserId());

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 首页")
+@Tag(name = "管理后台 - FMS 首页", description = "财务管理模块中负责首页相关请求，例如获得首页、获得财务指标明细。")
 @RestController
 @RequestMapping("/fms/home")
 @Validated
@@ -31,7 +31,7 @@ public class FmsHomeController {
     private FmsHomeService homeService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得首页")
+    @Operation(summary = "获得首页", description = "获得首页，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:home:query')")
     public CommonResult<FmsHomeRespVO> getHome(@RequestParam("accountSetId") @NotNull Long accountSetId) {
@@ -39,7 +39,7 @@ public class FmsHomeController {
     }
 
     @GetMapping("/metric-detail")
-    @Operation(summary = "获得财务指标明细")
+    @Operation(summary = "获得财务指标明细", description = "获得财务指标明细，查询范围以显式传入的编号和筛选条件为准。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "metricKey", description = "财务指标标识", required = true, example = "income")

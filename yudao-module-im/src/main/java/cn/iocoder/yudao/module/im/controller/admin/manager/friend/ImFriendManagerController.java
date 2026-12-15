@@ -28,7 +28,7 @@ import java.util.stream.Stream;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - IM 好友管理")
+@Tag(name = "管理后台 - IM 好友管理", description = "查询平台内的好友关系记录。")
 @RestController
 @RequestMapping("/im/manager/friend")
 @Validated
@@ -40,7 +40,7 @@ public class ImFriendManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得好友关系分页")
+    @Operation(summary = "获得好友关系分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:friend:query')")
     public CommonResult<PageResult<ImFriendManagerRespVO>> getFriendPage(
             @Valid ImFriendManagerPageReqVO pageReqVO) {

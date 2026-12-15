@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 短剧资产")
+@Tag(name = "管理后台 - AI 短剧资产", description = "维护短剧的角色、场景、道具与音频素材。")
 @RestController
 @RequestMapping("/ai/drama/asset")
 public class AiDramaAssetController {
@@ -36,7 +36,7 @@ public class AiDramaAssetController {
     }
 
     @PutMapping("/character/update")
-    @Operation(summary = "修改角色")
+    @Operation(summary = "修改角色", description = "根据提交的内容更新短剧资产的信息，操作范围由服务端校验。")
     public CommonResult<Boolean> updateCharacter(@Valid @RequestBody AiDramaCharacterSaveReqVO updateReqVO) {
         assetService.updateCharacterMy(getLoginUserId(), updateReqVO);
         return success(true);
@@ -53,7 +53,7 @@ public class AiDramaAssetController {
     // ================ 角色形象 ================
 
     @PostMapping("/appearance/create")
-    @Operation(summary = "创建角色形象")
+    @Operation(summary = "创建角色形象", description = "根据提交的内容新建短剧资产，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createAppearance(@Valid @RequestBody AiDramaAppearanceSaveReqVO createReqVO) {
         return success(assetService.createAppearanceMy(getLoginUserId(), createReqVO));
     }
@@ -66,7 +66,7 @@ public class AiDramaAssetController {
     }
 
     @DeleteMapping("/appearance/delete")
-    @Operation(summary = "删除角色形象")
+    @Operation(summary = "删除角色形象", description = "按请求指定的记录删除短剧资产，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "角色形象编号", example = "1024")
     public CommonResult<Boolean> deleteAppearance(@RequestParam("id") Long id) {
         assetService.deleteAppearanceMy(getLoginUserId(), id);
@@ -102,7 +102,7 @@ public class AiDramaAssetController {
     // ================ 场景 ================
 
     @PostMapping("/location/create")
-    @Operation(summary = "创建场景")
+    @Operation(summary = "创建场景", description = "根据提交的内容新建短剧资产，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createLocation(@Valid @RequestBody AiDramaLocationSaveReqVO createReqVO) {
         return success(assetService.createLocationMy(getLoginUserId(), createReqVO));
     }
@@ -115,7 +115,7 @@ public class AiDramaAssetController {
     }
 
     @DeleteMapping("/location/delete")
-    @Operation(summary = "删除场景")
+    @Operation(summary = "删除场景", description = "按请求指定的记录删除短剧资产，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "场景编号", example = "1024")
     public CommonResult<Boolean> deleteLocation(@RequestParam("id") Long id) {
         assetService.deleteLocationMy(getLoginUserId(), id);
@@ -151,13 +151,13 @@ public class AiDramaAssetController {
     // ================ 视觉资产 ================
 
     @PostMapping("/visual-asset/create")
-    @Operation(summary = "创建道具")
+    @Operation(summary = "创建道具", description = "根据提交的内容新建短剧资产，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createVisualAsset(@Valid @RequestBody AiDramaVisualAssetSaveReqVO createReqVO) {
         return success(assetService.createVisualAssetMy(getLoginUserId(), createReqVO));
     }
 
     @PutMapping("/visual-asset/update")
-    @Operation(summary = "修改道具")
+    @Operation(summary = "修改道具", description = "根据提交的内容更新短剧资产的信息，操作范围由服务端校验。")
     public CommonResult<Boolean> updateVisualAsset(@Valid @RequestBody AiDramaVisualAssetSaveReqVO updateReqVO) {
         assetService.updateVisualAssetMy(getLoginUserId(), updateReqVO);
         return success(true);
@@ -222,7 +222,7 @@ public class AiDramaAssetController {
     }
 
     @DeleteMapping("/audio/delete")
-    @Operation(summary = "删除音频")
+    @Operation(summary = "删除音频", description = "按请求指定的记录删除短剧资产，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "音频编号", example = "1024")
     public CommonResult<Boolean> deleteAudio(@RequestParam("id") Long id) {
         assetService.deleteAudioMy(getLoginUserId(), id);
@@ -244,7 +244,7 @@ public class AiDramaAssetController {
     }
 
     @DeleteMapping("/motion-reference/delete")
-    @Operation(summary = "删除动作参考视频")
+    @Operation(summary = "删除动作参考视频", description = "按请求指定的记录删除短剧资产，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "动作参考编号", example = "1024")
     public CommonResult<Boolean> deleteMotionReference(@RequestParam("id") Long id) {
         assetService.deleteMotionReferenceMy(getLoginUserId(), id);

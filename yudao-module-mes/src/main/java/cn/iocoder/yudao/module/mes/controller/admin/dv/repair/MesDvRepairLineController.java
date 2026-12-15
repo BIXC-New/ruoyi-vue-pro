@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 维修工单行")
+@Tag(name = "管理后台 - MES 维修工单行", description = "提供维修工单行相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/repair-line")
 @Validated
@@ -46,14 +46,14 @@ public class MesDvRepairLineController {
     private MesDvSubjectService subjectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建维修工单行")
+    @Operation(summary = "创建维修工单行", description = "提交维修工单编号、点检保养项目编号、故障描述，创建维修工单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:create')")
     public CommonResult<Long> createRepairLine(@Valid @RequestBody MesDvRepairLineSaveReqVO createReqVO) {
         return success(repairLineService.createRepairLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新维修工单行")
+    @Operation(summary = "更新维修工单行", description = "提交编号、维修工单编号、点检保养项目编号、故障描述，更新维修工单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:update')")
     public CommonResult<Boolean> updateRepairLine(@Valid @RequestBody MesDvRepairLineSaveReqVO updateReqVO) {
         repairLineService.updateRepairLine(updateReqVO);
@@ -61,7 +61,7 @@ public class MesDvRepairLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除维修工单行")
+    @Operation(summary = "删除维修工单行", description = "传入编号，删除维修工单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:delete')")
     public CommonResult<Boolean> deleteRepairLine(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesDvRepairLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得维修工单行")
+    @Operation(summary = "查询维修工单行", description = "传入编号，查询维修工单行；返回维修工单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:query')")
     public CommonResult<MesDvRepairLineRespVO> getRepairLine(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesDvRepairLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得维修工单行分页")
+    @Operation(summary = "查询维修工单行分页", description = "按维修工单编号等筛选条件和分页参数，查询维修工单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:query')")
     public CommonResult<PageResult<MesDvRepairLineRespVO>> getRepairLinePage(@Valid MesDvRepairLinePageReqVO pageReqVO) {
         PageResult<MesDvRepairLineDO> pageResult = repairLineService.getRepairLinePage(pageReqVO);
@@ -90,7 +90,7 @@ public class MesDvRepairLineController {
     }
 
     @GetMapping("/list-by-repair-id")
-    @Operation(summary = "获得指定维修工单的明细列表")
+    @Operation(summary = "查询指定维修工单的明细列表", description = "传入参数 repairId，查询指定维修工单的明细列表；返回符合条件的列表。")
     @Parameter(name = "repairId", description = "维修工单编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:query')")
     public CommonResult<List<MesDvRepairLineRespVO>> getRepairLineListByRepairId(
@@ -100,7 +100,7 @@ public class MesDvRepairLineController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出维修工单行 Excel")
+    @Operation(summary = "导出维修工单行 Excel", description = "传入维修工单编号，导出维修工单行 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-repair:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRepairLineExcel(@Valid MesDvRepairLinePageReqVO pageReqVO,

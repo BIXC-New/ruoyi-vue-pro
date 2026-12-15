@@ -21,7 +21,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端首页")
+@Tag(name = "管理后台 - HRM 员工端首页", description = "提供员工端首页相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/home")
 @Validated
@@ -31,7 +31,7 @@ public class HrmPortalHomeController {
     private HrmHomeService homeService;
 
     @GetMapping("/calendar")
-    @Operation(summary = "获得员工端首页日历")
+    @Operation(summary = "查询员工端首页日历", description = "传入开始日期、结束日期，查询员工端首页日历；返回符合条件的列表。")
     @Parameters({
             @Parameter(name = "startDate", description = "开始日期", required = true, example = "2026-08-01"),
             @Parameter(name = "endDate", description = "结束日期", required = true, example = "2026-08-31")

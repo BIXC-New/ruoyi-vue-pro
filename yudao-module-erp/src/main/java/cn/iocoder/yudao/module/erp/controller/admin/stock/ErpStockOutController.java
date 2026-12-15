@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 其它出库单")
+@Tag(name = "管理后台 - ERP 其它出库单", description = "进销存模块中负责其它出库单相关请求，例如更新其它出库单的状态、获得其它出库单分页、导出其它出库单 Excel。")
 @RestController
 @RequestMapping("/erp/stock-out")
 @Validated
@@ -61,14 +61,14 @@ public class ErpStockOutController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建其它出库单")
+    @Operation(summary = "创建其它出库单", description = "使用请求体中的字段创建其它出库单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:create')")
     public CommonResult<Long> createStockOut(@Valid @RequestBody ErpStockOutSaveReqVO createReqVO) {
         return success(stockOutService.createStockOut(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新其它出库单")
+    @Operation(summary = "更新其它出库单", description = "使用请求提交的值更新其它出库单。")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:update')")
     public CommonResult<Boolean> updateStockOut(@Valid @RequestBody ErpStockOutSaveReqVO updateReqVO) {
         stockOutService.updateStockOut(updateReqVO);
@@ -76,16 +76,16 @@ public class ErpStockOutController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新其它出库单的状态")
+    @Operation(summary = "更新其它出库单的状态", description = "使用请求提交的值更新其它出库单的状态。")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:update-status')")
-    public CommonResult<Boolean> updateStockOutStatus(@RequestParam("id") Long id,
-                                                     @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updateStockOutStatus(@Parameter(description = "其它出库单编号", required = true) @RequestParam("id") Long id,
+                                                     @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         stockOutService.updateStockOutStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除其它出库单")
+    @Operation(summary = "删除其它出库单", description = "按请求指定的编号删除其它出库单。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:stock-out:delete')")
     public CommonResult<Boolean> deleteStockOut(@RequestParam("ids") List<Long> ids) {
@@ -94,7 +94,7 @@ public class ErpStockOutController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得其它出库单")
+    @Operation(summary = "获得其它出库单", description = "按其它出库单编号读取其它出库单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:query')")
     public CommonResult<ErpStockOutRespVO> getStockOut(@RequestParam("id") Long id) {
@@ -115,7 +115,7 @@ public class ErpStockOutController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得其它出库单分页")
+    @Operation(summary = "获得其它出库单分页", description = "获得其它出库单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:query')")
     public CommonResult<PageResult<ErpStockOutRespVO>> getStockOutPage(@Valid ErpStockOutPageReqVO pageReqVO) {
         PageResult<ErpStockOutDO> pageResult = stockOutService.getStockOutPage(pageReqVO);
@@ -123,7 +123,7 @@ public class ErpStockOutController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出其它出库单 Excel")
+    @Operation(summary = "导出其它出库单 Excel", description = "按传入条件导出其它出库单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:stock-out:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStockOutExcel(@Valid ErpStockOutPageReqVO pageReqVO,

@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - PMS 知识库模板")
+@Tag(name = "管理后台 - PMS 知识库模板", description = "项目与知识协作模块中负责知识库模板相关请求，例如获得知识库模板分页。")
 @RestController
 @RequestMapping("/pms/kb/library-template")
 @Validated
@@ -45,7 +45,7 @@ public class PmsKnowledgeLibraryTemplateController {
     private PmsKnowledgeLibraryTemplateService libraryTemplateService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建知识库模板")
+    @Operation(summary = "创建知识库模板", description = "使用请求体中的字段创建知识库模板，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library-template:create')")
     public CommonResult<Long> createLibraryTemplate(
             @Valid @RequestBody PmsKnowledgeLibraryTemplateSaveReqVO createReqVO) {
@@ -53,7 +53,7 @@ public class PmsKnowledgeLibraryTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新知识库模板")
+    @Operation(summary = "更新知识库模板", description = "使用请求提交的值更新知识库模板。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library-template:update')")
     public CommonResult<Boolean> updateLibraryTemplate(
             @Valid @RequestBody PmsKnowledgeLibraryTemplateSaveReqVO updateReqVO) {
@@ -62,7 +62,7 @@ public class PmsKnowledgeLibraryTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除知识库模板")
+    @Operation(summary = "删除知识库模板", description = "按请求指定的编号删除知识库模板。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library-template:delete')")
     public CommonResult<Boolean> deleteLibraryTemplate(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class PmsKnowledgeLibraryTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得知识库模板")
+    @Operation(summary = "获得知识库模板", description = "按知识库模板编号读取知识库模板，不修改数据。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library-template:query')")
     public CommonResult<PmsKnowledgeLibraryTemplateRespVO> getLibraryTemplate(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class PmsKnowledgeLibraryTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得知识库模板分页")
+    @Operation(summary = "获得知识库模板分页", description = "获得知识库模板分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library-template:query')")
     public CommonResult<PageResult<PmsKnowledgeLibraryTemplateRespVO>> getLibraryTemplatePage(
             @Valid PmsKnowledgeLibraryTemplatePageReqVO pageReqVO) {

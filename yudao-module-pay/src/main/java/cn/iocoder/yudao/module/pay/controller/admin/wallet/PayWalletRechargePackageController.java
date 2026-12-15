@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 
-@Tag(name = "管理后台 - 钱包充值套餐")
+@Tag(name = "管理后台 - 钱包充值套餐", description = "维护钱包充值套餐及赠送金额。")
 @RestController
 @RequestMapping("/pay/wallet-recharge-package")
 @Validated
@@ -32,14 +32,14 @@ public class PayWalletRechargePackageController {
     private PayWalletRechargePackageService walletRechargePackageService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建钱包充值套餐")
+    @Operation(summary = "创建钱包充值套餐", description = "维护商城充值套餐的金额、赠送金额等设置，现有充值记录仍以创建时的信息为准。")
     @PreAuthorize("@ss.hasPermission('pay:wallet-recharge-package:create')")
     public CommonResult<Long> createWalletRechargePackage(@Valid @RequestBody WalletRechargePackageCreateReqVO createReqVO) {
         return success(walletRechargePackageService.createWalletRechargePackage(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新钱包充值套餐")
+    @Operation(summary = "更新钱包充值套餐", description = "维护商城充值套餐的金额、赠送金额等设置，现有充值记录仍以创建时的信息为准。")
     @PreAuthorize("@ss.hasPermission('pay:wallet-recharge-package:update')")
     public CommonResult<Boolean> updateWalletRechargePackage(@Valid @RequestBody WalletRechargePackageUpdateReqVO updateReqVO) {
         walletRechargePackageService.updateWalletRechargePackage(updateReqVO);
@@ -47,7 +47,7 @@ public class PayWalletRechargePackageController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除钱包充值套餐")
+    @Operation(summary = "删除钱包充值套餐", description = "按编号或筛选条件访问所维护的充值套餐。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('pay:wallet-recharge-package:delete')")
     public CommonResult<Boolean> deleteWalletRechargePackage(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class PayWalletRechargePackageController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得钱包充值套餐")
+    @Operation(summary = "获得钱包充值套餐", description = "按编号或筛选条件访问所维护的充值套餐。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:wallet-recharge-package:query')")
     public CommonResult<WalletRechargePackageRespVO> getWalletRechargePackage(@RequestParam("id") Long id) {
@@ -65,7 +65,7 @@ public class PayWalletRechargePackageController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得钱包充值套餐分页")
+    @Operation(summary = "获得钱包充值套餐分页", description = "按编号或筛选条件访问所维护的充值套餐。")
     @PreAuthorize("@ss.hasPermission('pay:wallet-recharge-package:query')")
     public CommonResult<PageResult<WalletRechargePackageRespVO>> getWalletRechargePackagePage(@Valid WalletRechargePackagePageReqVO pageVO) {
         PageResult<PayWalletRechargePackageDO> pageResult = walletRechargePackageService.getWalletRechargePackagePage(pageVO);

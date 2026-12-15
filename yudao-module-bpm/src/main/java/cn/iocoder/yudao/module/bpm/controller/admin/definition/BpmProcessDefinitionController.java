@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 流程定义")
+@Tag(name = "管理后台 - 流程定义", description = "查询已部署的流程定义和流程发起时的选择列表。")
 @RestController
 @RequestMapping("/bpm/process-definition")
 @Validated
@@ -50,7 +50,7 @@ public class BpmProcessDefinitionController {
     private BpmCategoryService categoryService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得流程定义分页")
+    @Operation(summary = "获得流程定义分页", description = "按查询条件分页返回已部署流程定义及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('bpm:process-definition:query')")
     public CommonResult<PageResult<BpmProcessDefinitionRespVO>> getProcessDefinitionPage(
             BpmProcessDefinitionPageReqVO pageReqVO) {
@@ -76,7 +76,7 @@ public class BpmProcessDefinitionController {
     }
 
     @GetMapping ("/list")
-    @Operation(summary = "获得流程定义列表")
+    @Operation(summary = "获得流程定义列表", description = "根据挂起状态筛选已部署流程定义；返回符合可见性配置的流程列表。")
     @Parameter(name = "suspensionState", description = "挂起状态", required = true, example = "1") // 参见 Flowable SuspensionState 枚举
     public CommonResult<List<BpmProcessDefinitionRespVO>> getProcessDefinitionList(
             @RequestParam("suspensionState") Integer suspensionState) {
@@ -113,9 +113,9 @@ public class BpmProcessDefinitionController {
     }
 
     @GetMapping ("/get")
-    @Operation(summary = "获得流程定义")
-    @Parameter(name = "id", description = "流程编号", required = true, example = "1024")
-    @Parameter(name = "key", description = "流程定义标识", required = true, example = "1024")
+    @Operation(summary = "获得流程定义", description = "按定义编号或流程标识查询已部署定义；同时提交时优先使用编号，按标识查询时只查启用定义。")
+    @Parameter(name = "id", description = "已部署流程定义编号；有编号时优先使用", example = "1024")
+    @Parameter(name = "key", description = "未提供编号时使用的流程定义业务标识", example = "leave")
     public CommonResult<BpmProcessDefinitionRespVO> getProcessDefinition(
             @RequestParam(value = "id", required = false) String id,
             @RequestParam(value = "key", required = false) String key) {

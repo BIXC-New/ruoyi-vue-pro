@@ -43,7 +43,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 考勤")
+@Tag(name = "管理后台 - OA 考勤", description = "支持打卡、本人考勤查询和按周或按月汇总。")
 @RestController
 @RequestMapping("/oa/attendance")
 @Validated
@@ -60,13 +60,13 @@ public class OaAttendanceController {
     // ==================== 我的考勤 ====================
 
     @PostMapping("/clock")
-    @Operation(summary = "执行当前用户打卡")
+    @Operation(summary = "执行当前用户打卡", description = "用于执行当前用户打卡；返回该操作的处理结果或业务数据。")
     public CommonResult<Long> clockAttendance() {
         return success(attendanceService.clockAttendance(getLoginUserId(), getClientIP()));
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得我的考勤分页列表")
+    @Operation(summary = "获得我的考勤分页列表", description = "按查询条件分页返回当前用户的考勤及总数，用于列表展示。")
     public CommonResult<PageResult<OaAttendanceRespVO>> getMyAttendancePage(
             @Valid OaAttendancePageReqVO pageReqVO) {
         PageResult<OaAttendanceDO> pageResult = attendanceService.getMyAttendancePage(
@@ -75,7 +75,7 @@ public class OaAttendanceController {
     }
 
     @GetMapping("/my-today-list")
-    @Operation(summary = "获得我的今日考勤列表")
+    @Operation(summary = "获得我的今日考勤列表", description = "用于获得我的今日考勤列表；返回该操作的处理结果或业务数据。")
     public CommonResult<List<OaAttendanceRespVO>> getMyTodayAttendanceList() {
         return success(buildAttendanceRespVOList(
                 attendanceService.getTodayAttendanceList(getLoginUserId())));
@@ -84,7 +84,7 @@ public class OaAttendanceController {
     // ==================== 考勤管理 ====================
 
     @PutMapping("/update")
-    @Operation(summary = "更新考勤记录")
+    @Operation(summary = "更新考勤记录", description = "根据提交的内容更新考勤的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:attendance:update')")
     public CommonResult<Boolean> updateAttendance(@Valid @RequestBody OaAttendanceUpdateReqVO updateReqVO) {
         attendanceService.updateAttendance(updateReqVO, getLoginUserId());
@@ -92,7 +92,7 @@ public class OaAttendanceController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除考勤记录")
+    @Operation(summary = "删除考勤记录", description = "按请求指定的记录删除考勤，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "考勤记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:attendance:delete')")
     public CommonResult<Boolean> deleteAttendance(@RequestParam("id") Long id) {
@@ -101,7 +101,7 @@ public class OaAttendanceController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得考勤详情")
+    @Operation(summary = "获得考勤详情", description = "根据记录编号读取考勤详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "考勤记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:attendance:query')")
     public CommonResult<OaAttendanceRespVO> getAttendance(@RequestParam("id") Long id) {
@@ -110,7 +110,7 @@ public class OaAttendanceController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得考勤分页列表")
+    @Operation(summary = "获得考勤分页列表", description = "按查询条件分页返回考勤及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:attendance:query')")
     public CommonResult<PageResult<OaAttendanceRespVO>> getAttendancePage(
             @Valid OaAttendancePageReqVO pageReqVO) {
@@ -121,7 +121,7 @@ public class OaAttendanceController {
     // ==================== 考勤报表 ====================
 
     @GetMapping("/week-report")
-    @Operation(summary = "获得考勤周报")
+    @Operation(summary = "获得考勤周报", description = "用于获得考勤周报；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('oa:attendance:query')")
     public CommonResult<List<OaAttendanceWeekReportRespVO>> getAttendanceWeekReport(
             @Valid OaAttendanceWeekReportReqVO reqVO) {
@@ -130,7 +130,7 @@ public class OaAttendanceController {
     }
 
     @GetMapping("/month-report")
-    @Operation(summary = "获得考勤月报")
+    @Operation(summary = "获得考勤月报", description = "用于获得考勤月报；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('oa:attendance:query')")
     public CommonResult<List<OaAttendanceMonthReportRespVO>> getAttendanceMonthReport(
             @Valid OaAttendanceMonthReportReqVO reqVO) {

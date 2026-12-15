@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - OAuth2.0 用户")
+@Tag(name = "管理后台 - OAuth2.0 用户", description = "提供OAuth2.0 用户相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/oauth2/user")
 @Validated
@@ -49,7 +49,7 @@ public class OAuth2UserController {
     private PostService postService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户基本信息")
+    @Operation(summary = "获得用户基本信息", description = "根据请求条件读取OAuth2.0 用户；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasScope('user.read')") //
     public CommonResult<OAuth2UserInfoRespVO> getUserInfo() {
         // 获得用户基本信息
@@ -69,7 +69,7 @@ public class OAuth2UserController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用户基本信息")
+    @Operation(summary = "更新用户基本信息", description = "按请求更新目标OAuth2.0 用户的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasScope('user.write')")
     public CommonResult<Boolean> updateUserInfo(@Valid @RequestBody OAuth2UserUpdateReqVO reqVO) {
         // 这里将 UserProfileUpdateReqVO =》UserProfileUpdateReqVO 对象，实现接口的复用。

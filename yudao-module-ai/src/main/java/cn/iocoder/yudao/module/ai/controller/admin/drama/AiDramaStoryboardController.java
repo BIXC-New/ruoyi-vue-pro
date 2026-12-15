@@ -16,7 +16,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 短剧分镜")
+@Tag(name = "管理后台 - AI 短剧分镜", description = "管理短剧分镜及相关业务操作。")
 @RestController
 @RequestMapping("/ai/drama/storyboard")
 public class AiDramaStoryboardController {
@@ -25,7 +25,7 @@ public class AiDramaStoryboardController {
     private AiDramaStoryboardService storyboardService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建分镜")
+    @Operation(summary = "创建分镜", description = "根据提交的内容新建短剧分镜，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createStoryboard(@Valid @RequestBody AiDramaStoryboardSaveReqVO createReqVO) {
         return success(storyboardService.createStoryboardMy(getLoginUserId(), createReqVO));
     }
@@ -38,7 +38,7 @@ public class AiDramaStoryboardController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除分镜")
+    @Operation(summary = "删除分镜", description = "按请求指定的记录删除短剧分镜，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "分镜编号", example = "1024")
     public CommonResult<Boolean> deleteStoryboard(@RequestParam("id") Long id) {
         storyboardService.deleteStoryboardMy(getLoginUserId(), id);
@@ -96,7 +96,7 @@ public class AiDramaStoryboardController {
     }
 
     @PostMapping("/render-material")
-    @Operation(summary = "素材图片渲染为镜头视频")
+    @Operation(summary = "素材图片渲染为镜头视频", description = "用于素材图片渲染为镜头视频；返回该操作的处理结果或业务数据。")
     @Parameter(name = "id", required = true, description = "分镜编号", example = "1024")
     public CommonResult<Boolean> renderMaterial(@RequestParam("id") Long id) {
         storyboardService.renderStoryboardMaterialMy(getLoginUserId(), id);

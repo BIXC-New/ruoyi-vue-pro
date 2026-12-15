@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 现金流量表")
+@Tag(name = "管理后台 - FMS 现金流量表", description = "财务管理模块中负责现金流量表相关请求，例如导出现金流量表。")
 @RestController
 @RequestMapping("/fms/report/cash-flow-statement")
 @Validated
@@ -41,7 +41,7 @@ public class FmsCashFlowStatementController {
     private FmsCashFlowStatementService cashFlowStatementService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得现金流量表")
+    @Operation(summary = "获得现金流量表", description = "获得现金流量表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:query')")
     public CommonResult<List<FmsReportItemRespVO>> getCashFlowStatement(
             @Valid FmsReportListReqVO listReqVO) {
@@ -49,7 +49,7 @@ public class FmsCashFlowStatementController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出现金流量表")
+    @Operation(summary = "导出现金流量表", description = "按传入条件导出现金流量表，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportCashFlowStatement(@Valid FmsReportListReqVO listReqVO,
@@ -60,7 +60,7 @@ public class FmsCashFlowStatementController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新现金流量表")
+    @Operation(summary = "更新现金流量表", description = "使用请求提交的值更新现金流量表。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:update')")
     public CommonResult<Boolean> updateCashFlowStatement(
             @Valid @RequestBody FmsCashFlowStatementUpdateReqVO updateReqVO) {
@@ -69,7 +69,7 @@ public class FmsCashFlowStatementController {
     }
 
     @GetMapping("/check")
-    @Operation(summary = "检查现金流量表")
+    @Operation(summary = "检查现金流量表", description = "检查现金流量表。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:query')")
     public CommonResult<FmsCashFlowCheckRespVO> checkCashFlowStatement(
             @Valid FmsReportListReqVO listReqVO) {
@@ -77,14 +77,14 @@ public class FmsCashFlowStatementController {
     }
 
     @GetMapping("/adjustment/list")
-    @Operation(summary = "获得现金流量辅助数据列表")
+    @Operation(summary = "获得现金流量辅助数据列表", description = "获得现金流量辅助数据列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:query')")
     public CommonResult<List<FmsCashFlowAdjustmentRespVO>> getCashFlowAdjustmentList(@Valid FmsReportListReqVO listReqVO) {
         return success(cashFlowStatementService.getCashFlowAdjustmentList(listReqVO, getLoginUserId()));
     }
 
     @PutMapping("/adjustment/update")
-    @Operation(summary = "更新现金流量辅助数据")
+    @Operation(summary = "更新现金流量辅助数据", description = "使用请求提交的值更新现金流量辅助数据。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:update')")
     public CommonResult<Boolean> updateCashFlowAdjustment(@Valid @RequestBody FmsCashFlowAdjustmentUpdateReqVO updateReqVO) {
         cashFlowStatementService.updateCashFlowAdjustment(updateReqVO, getLoginUserId());
@@ -92,7 +92,7 @@ public class FmsCashFlowStatementController {
     }
 
     @PutMapping("/adjustment/update-formula")
-    @Operation(summary = "更新现金流量辅助数据公式")
+    @Operation(summary = "更新现金流量辅助数据公式", description = "使用请求提交的值更新现金流量辅助数据公式。")
     @PreAuthorize("@ss.hasPermission('fms:report:cash-flow-statement:update')")
     public CommonResult<Boolean> updateCashFlowAdjustmentFormula(@Valid @RequestBody FmsReportFormulaUpdateReqVO updateReqVO) {
         cashFlowStatementService.updateCashFlowAdjustmentFormula(updateReqVO, getLoginUserId());

@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 采购入库")
+@Tag(name = "管理后台 - ERP 采购入库", description = "进销存模块中负责采购入库相关请求，例如更新采购入库的状态、获得采购入库分页、导出采购入库 Excel。")
 @RestController
 @RequestMapping("/erp/purchase-in")
 @Validated
@@ -61,14 +61,14 @@ public class ErpPurchaseInController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建采购入库")
+    @Operation(summary = "创建采购入库", description = "使用请求体中的字段创建采购入库，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:create')")
     public CommonResult<Long> createPurchaseIn(@Valid @RequestBody ErpPurchaseInSaveReqVO createReqVO) {
         return success(purchaseInService.createPurchaseIn(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新采购入库")
+    @Operation(summary = "更新采购入库", description = "使用请求提交的值更新采购入库。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:update')")
     public CommonResult<Boolean> updatePurchaseIn(@Valid @RequestBody ErpPurchaseInSaveReqVO updateReqVO) {
         purchaseInService.updatePurchaseIn(updateReqVO);
@@ -76,16 +76,16 @@ public class ErpPurchaseInController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新采购入库的状态")
+    @Operation(summary = "更新采购入库的状态", description = "使用请求提交的值更新采购入库的状态。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:update-status')")
-    public CommonResult<Boolean> updatePurchaseInStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updatePurchaseInStatus(@Parameter(description = "采购入库编号", required = true) @RequestParam("id") Long id,
+                                                      @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         purchaseInService.updatePurchaseInStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除采购入库")
+    @Operation(summary = "删除采购入库", description = "按请求指定的编号删除采购入库。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:delete')")
     public CommonResult<Boolean> deletePurchaseIn(@RequestParam("ids") List<Long> ids) {
@@ -94,7 +94,7 @@ public class ErpPurchaseInController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得采购入库")
+    @Operation(summary = "获得采购入库", description = "按采购入库编号读取采购入库，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:query')")
     public CommonResult<ErpPurchaseInRespVO> getPurchaseIn(@RequestParam("id") Long id) {
@@ -115,7 +115,7 @@ public class ErpPurchaseInController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得采购入库分页")
+    @Operation(summary = "获得采购入库分页", description = "获得采购入库分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:query')")
     public CommonResult<PageResult<ErpPurchaseInRespVO>> getPurchaseInPage(@Valid ErpPurchaseInPageReqVO pageReqVO) {
         PageResult<ErpPurchaseInDO> pageResult = purchaseInService.getPurchaseInPage(pageReqVO);
@@ -123,7 +123,7 @@ public class ErpPurchaseInController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出采购入库 Excel")
+    @Operation(summary = "导出采购入库 Excel", description = "按传入条件导出采购入库，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-in:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPurchaseInExcel(@Valid ErpPurchaseInPageReqVO pageReqVO,

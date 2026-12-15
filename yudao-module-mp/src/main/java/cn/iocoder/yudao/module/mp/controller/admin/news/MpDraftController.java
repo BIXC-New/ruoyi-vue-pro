@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.module.mp.enums.ErrorCodeConstants.*;
 
-@Tag(name = "管理后台 - 公众号草稿")
+@Tag(name = "管理后台 - 公众号草稿", description = "维护微信公众号图文草稿。")
 @RestController
 @RequestMapping("/mp/draft")
 @Validated
@@ -44,7 +44,7 @@ public class MpDraftController {
     private MpMaterialService mpMaterialService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得草稿分页")
+    @Operation(summary = "获得草稿分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('mp:draft:query')")
     public CommonResult<PageResult<WxMpDraftItem>> getDraftPage(MpDraftPageReqVO reqVO) {
         // 从公众号查询草稿箱
@@ -79,7 +79,7 @@ public class MpDraftController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建草稿")
+    @Operation(summary = "创建草稿", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @Parameter(name = "accountId", description = "公众号账号的编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mp:draft:create')")
     public CommonResult<String> deleteDraft(@RequestParam("accountId") Long accountId,
@@ -94,7 +94,7 @@ public class MpDraftController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新草稿")
+    @Operation(summary = "更新草稿", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @Parameters({
             @Parameter(name = "accountId", description = "公众号账号的编号", required = true, example = "1024"),
             @Parameter(name = "mediaId", description = "草稿素材的编号", required = true, example = "xxx")
@@ -116,7 +116,7 @@ public class MpDraftController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除草稿")
+    @Operation(summary = "删除草稿", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameters({
             @Parameter(name = "accountId", description = "公众号账号的编号", required = true, example = "1024"),
             @Parameter(name = "mediaId", description = "草稿素材的编号", required = true, example = "xxx")

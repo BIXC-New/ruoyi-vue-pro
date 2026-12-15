@@ -26,7 +26,7 @@ import java.util.Optional;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 商品浏览记录")
+@Tag(name = "管理后台 - 商品浏览记录", description = "供管理后台使用，涵盖商品浏览记录相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/product/browse-history")
 @Validated
@@ -38,7 +38,7 @@ public class ProductBrowseHistoryController {
     private ProductSpuService productSpuService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得商品浏览记录分页")
+    @Operation(summary = "获得商品浏览记录分页", description = "按请求条件分页查询商品浏览记录，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('product:browse-history:query')")
     public CommonResult<PageResult<ProductBrowseHistoryRespVO>> getBrowseHistoryPage(@Valid ProductBrowseHistoryPageReqVO pageReqVO) {
         PageResult<ProductBrowseHistoryDO> pageResult = browseHistoryService.getBrowseHistoryPage(pageReqVO);

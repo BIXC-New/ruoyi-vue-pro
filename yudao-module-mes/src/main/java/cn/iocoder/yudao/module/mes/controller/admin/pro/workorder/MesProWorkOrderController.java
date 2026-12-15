@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 生产工单")
+@Tag(name = "管理后台 - MES 生产工单", description = "提供生产工单相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/work-order")
 @Validated
@@ -57,14 +57,14 @@ public class MesProWorkOrderController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产工单")
+    @Operation(summary = "创建生产工单", description = "提交工单编码、工单名称、工单类型，创建生产工单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:create')")
     public CommonResult<Long> createWorkOrder(@Valid @RequestBody MesProWorkOrderSaveReqVO createReqVO) {
         return success(workOrderService.createWorkOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产工单")
+    @Operation(summary = "更新生产工单", description = "提交编号、工单编码、工单名称、工单类型，更新生产工单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> updateWorkOrder(@Valid @RequestBody MesProWorkOrderSaveReqVO updateReqVO) {
         workOrderService.updateWorkOrder(updateReqVO);
@@ -72,7 +72,7 @@ public class MesProWorkOrderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产工单")
+    @Operation(summary = "删除生产工单", description = "传入编号，删除生产工单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:delete')")
     public CommonResult<Boolean> deleteWorkOrder(@RequestParam("id") Long id) {
@@ -81,7 +81,7 @@ public class MesProWorkOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产工单")
+    @Operation(summary = "查询生产工单", description = "传入编号，查询生产工单；返回生产工单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<MesProWorkOrderRespVO> getWorkOrder(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class MesProWorkOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产工单分页")
+    @Operation(summary = "查询生产工单分页", description = "按工单编码、工单名称、工单类型、来源单据编号等筛选条件和分页参数，查询生产工单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:query')")
     public CommonResult<PageResult<MesProWorkOrderRespVO>> getWorkOrderPage(@Valid MesProWorkOrderPageReqVO pageReqVO) {
         PageResult<MesProWorkOrderDO> pageResult = workOrderService.getWorkOrderPage(pageReqVO);
@@ -101,7 +101,7 @@ public class MesProWorkOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产工单 Excel")
+    @Operation(summary = "导出生产工单 Excel", description = "传入工单编码、工单名称、工单类型、来源单据编号，导出生产工单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWorkOrderExcel(@Valid MesProWorkOrderPageReqVO pageReqVO,
@@ -113,7 +113,7 @@ public class MesProWorkOrderController {
     }
 
     @PutMapping("/confirm")
-    @Operation(summary = "确认工单")
+    @Operation(summary = "确认工单", description = "传入编号，确认工单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> confirmWorkOrder(@RequestParam("id") Long id) {
@@ -122,7 +122,7 @@ public class MesProWorkOrderController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成工单")
+    @Operation(summary = "完成已确认生产工单", description = "传入已确认的生产工单编号，完成关联生产任务并将工单置为已完成；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> finishWorkOrder(@RequestParam("id") Long id) {
@@ -131,7 +131,7 @@ public class MesProWorkOrderController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消工单")
+    @Operation(summary = "取消工单", description = "传入编号，取消工单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-work-order:update')")
     public CommonResult<Boolean> cancelWorkOrder(@RequestParam("id") Long id) {

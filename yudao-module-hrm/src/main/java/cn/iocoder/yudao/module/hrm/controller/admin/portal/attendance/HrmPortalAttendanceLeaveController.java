@@ -25,7 +25,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端请假")
+@Tag(name = "管理后台 - HRM 员工端请假", description = "提供员工端请假相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/attendance/leave")
 @Validated
@@ -35,7 +35,7 @@ public class HrmPortalAttendanceLeaveController {
     private HrmAttendanceLeaveService attendanceLeaveService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得我的请假申请列表")
+    @Operation(summary = "查询我的请假申请列表", description = "查询我的请假申请列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<List<HrmAttendanceLeaveRespVO>> getAttendanceLeaveList() {
         List<HrmAttendanceLeaveDO> list = attendanceLeaveService.getMyAttendanceLeaveList(getLoginUserId());
@@ -43,7 +43,7 @@ public class HrmPortalAttendanceLeaveController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建我的请假申请")
+    @Operation(summary = "创建我的请假申请", description = "提交请假类型、请假开始时间、请假结束时间、请假天数，创建我的请假申请；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:attendance:leave')")
     public CommonResult<Long> createAttendanceLeave(
             @Valid @RequestBody HrmAttendanceLeaveCreateReqVO reqVO) {
@@ -51,7 +51,7 @@ public class HrmPortalAttendanceLeaveController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消我的请假申请")
+    @Operation(summary = "取消我的请假申请", description = "提交请假记录编号、取消原因，取消我的请假申请；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:attendance:leave')")
     public CommonResult<Boolean> cancelAttendanceLeave(
             @Valid @RequestBody HrmAttendanceLeaveCancelReqVO reqVO) {

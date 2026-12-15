@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 流程评论")
+@Tag(name = "管理后台 - 流程评论", description = "管理流程评论及相关业务操作。")
 @RestController
 @RequestMapping("/bpm/comment")
 @Validated
@@ -46,7 +46,7 @@ public class BpmCommentController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/list-by-process-instance-id")
-    @Operation(summary = "获得指定流程实例的评论列表")
+    @Operation(summary = "获得指定流程实例的评论列表", description = "用于获得指定流程实例的评论列表；返回该操作的处理结果或业务数据。")
     @Parameter(name = "processInstanceId", description = "流程实例的编号", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:task:query')")
     public CommonResult<List<BpmCommentRespVO>> getCommentListByProcessInstanceId(
@@ -71,7 +71,7 @@ public class BpmCommentController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建流程评论")
+    @Operation(summary = "创建流程评论", description = "根据提交的内容新建流程评论，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> createComment(@Valid @RequestBody BpmCommentCreateReqVO reqVO) {
         commentService.createComment(reqVO);

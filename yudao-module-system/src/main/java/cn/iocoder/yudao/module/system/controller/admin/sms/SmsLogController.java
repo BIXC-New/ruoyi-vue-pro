@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 短信日志")
+@Tag(name = "管理后台 - 短信日志", description = "提供短信日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/sms-log")
 @Validated
@@ -39,7 +39,7 @@ public class SmsLogController {
     private SmsLogService smsLogService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得短信日志分页")
+    @Operation(summary = "获得短信日志分页", description = "按请求条件分页查询短信日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<PageResult<SmsLogRespVO>> getSmsLogPage(@Valid SmsLogPageReqVO pageReqVO) {
         PageResult<SmsLogDO> pageResult = smsLogService.getSmsLogPage(pageReqVO);
@@ -47,7 +47,7 @@ public class SmsLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得短信日志")
+    @Operation(summary = "获得短信日志", description = "根据请求条件读取短信日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<SmsLogRespVO> getSmsLog(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class SmsLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出短信日志 Excel")
+    @Operation(summary = "导出短信日志 Excel", description = "按请求的筛选条件导出短信日志，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:sms-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSmsLogExcel(@Valid SmsLogPageReqVO exportReqVO,

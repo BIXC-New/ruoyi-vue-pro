@@ -18,7 +18,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 会员等级")
+@Tag(name = "管理后台 - 会员等级", description = "维护会员等级及升级条件。")
 @RestController
 @RequestMapping("/member/level")
 @Validated
@@ -28,14 +28,14 @@ public class MemberLevelController {
     private MemberLevelService levelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建会员等级")
+    @Operation(summary = "创建会员等级", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('member:level:create')")
     public CommonResult<Long> createLevel(@Valid @RequestBody MemberLevelCreateReqVO createReqVO) {
         return success(levelService.createLevel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新会员等级")
+    @Operation(summary = "更新会员等级", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:level:update')")
     public CommonResult<Boolean> updateLevel(@Valid @RequestBody MemberLevelUpdateReqVO updateReqVO) {
         levelService.updateLevel(updateReqVO);
@@ -43,7 +43,7 @@ public class MemberLevelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除会员等级")
+    @Operation(summary = "删除会员等级", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('member:level:delete')")
     public CommonResult<Boolean> deleteLevel(@RequestParam("id") Long id) {
@@ -52,7 +52,7 @@ public class MemberLevelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得会员等级")
+    @Operation(summary = "获得会员等级", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('member:level:query')")
     public CommonResult<MemberLevelRespVO> getLevel(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MemberLevelController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得会员等级列表")
+    @Operation(summary = "获得会员等级列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     @PreAuthorize("@ss.hasPermission('member:level:query')")
     public CommonResult<List<MemberLevelRespVO>> getLevelList(@Valid MemberLevelListReqVO listReqVO) {
         List<MemberLevelDO> result = levelService.getLevelList(listReqVO);

@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.CHANNEL_NOT_FOUND;
 
-@Tag(name = "管理后台 - 回调通知")
+@Tag(name = "管理后台 - 回调通知", description = "接收支付渠道通知，并管理支付结果通知记录。")
 @RestController
 @RequestMapping("/pay/notify")
 @Validated
@@ -61,13 +61,13 @@ public class PayNotifyController {
     private PayChannelService channelService;
 
     @PostMapping(value = "/order/{channelId}")
-    @Operation(summary = "支付渠道的统一【支付】回调")
+    @Operation(summary = "支付渠道的统一【支付】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
     @PermitAll
     @TenantIgnore
-    public String notifyOrder(@PathVariable("channelId") Long channelId,
-                              @RequestParam(required = false) Map<String, String> params,
+    public String notifyOrder(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
+                              @Parameter(description = "渠道通知的查询参数集合") @RequestParam(required = false) Map<String, String> params,
                               @RequestBody(required = false) String body,
-                              @RequestHeader Map<String, String> headers) {
+                              @Parameter(description = "支付渠道回调携带的请求头集合") @RequestHeader Map<String, String> headers) {
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
         if (payClient == null) {
@@ -84,13 +84,13 @@ public class PayNotifyController {
     }
 
     @PostMapping(value = "/refund/{channelId}")
-    @Operation(summary = "支付渠道的统一【退款】回调")
+    @Operation(summary = "支付渠道的统一【退款】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
     @PermitAll
     @TenantIgnore
-    public String notifyRefund(@PathVariable("channelId") Long channelId,
-                               @RequestParam(required = false) Map<String, String> params,
+    public String notifyRefund(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
+                               @Parameter(description = "渠道通知的查询参数集合") @RequestParam(required = false) Map<String, String> params,
                                @RequestBody(required = false) String body,
-                               @RequestHeader Map<String, String> headers) {
+                               @Parameter(description = "支付渠道回调携带的请求头集合") @RequestHeader Map<String, String> headers) {
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
         if (payClient == null) {
@@ -107,13 +107,13 @@ public class PayNotifyController {
     }
 
     @PostMapping(value = "/transfer/{channelId}")
-    @Operation(summary = "支付渠道的统一【转账】回调")
+    @Operation(summary = "支付渠道的统一【转账】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
     @PermitAll
     @TenantIgnore
-    public String notifyTransfer(@PathVariable("channelId") Long channelId,
-                                 @RequestParam(required = false) Map<String, String> params,
+    public String notifyTransfer(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
+                                 @Parameter(description = "渠道通知的查询参数集合") @RequestParam(required = false) Map<String, String> params,
                                  @RequestBody(required = false) String body,
-                                 @RequestHeader Map<String, String> headers) {
+                                 @Parameter(description = "支付渠道回调携带的请求头集合") @RequestHeader Map<String, String> headers) {
         log.info("[notifyTransfer][channelId({}) 回调数据({}/{})]", channelId, params, body);
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
@@ -129,7 +129,7 @@ public class PayNotifyController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得回调通知的明细")
+    @Operation(summary = "获得回调通知的明细", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:notify:query')")
     public CommonResult<PayNotifyTaskDetailRespVO> getNotifyTaskDetail(@RequestParam("id") Long id) {
@@ -149,7 +149,7 @@ public class PayNotifyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得回调通知分页")
+    @Operation(summary = "获得回调通知分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('pay:notify:query')")
     public CommonResult<PageResult<PayNotifyTaskRespVO>> getNotifyTaskPage(@Valid PayNotifyTaskPageReqVO pageVO) {
         PageResult<PayNotifyTaskDO> pageResult = notifyService.getNotifyTaskPage(pageVO);

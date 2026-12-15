@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 物料消耗记录行")
+@Tag(name = "管理后台 - MES 物料消耗记录行", description = "提供物料消耗记录行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/item-consume-line")
 @Validated
@@ -41,7 +41,7 @@ public class MesWmItemConsumeLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @GetMapping("/page")
-    @Operation(summary = "根据报工编号分页获取消耗行列表")
+    @Operation(summary = "根据报工编号分页获取消耗行列表", description = "按报工记录编号等筛选条件和分页参数，根据报工编号分页获取消耗行列表；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-feedback:query')")
     public CommonResult<PageResult<MesWmItemConsumeLineRespVO>> getItemConsumeLinePage(
             @Valid MesWmItemConsumeLinePageReqVO pageReqVO) {

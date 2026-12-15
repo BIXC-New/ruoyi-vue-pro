@@ -27,7 +27,7 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - IM 数据看板")
+@Tag(name = "管理后台 - IM 数据看板", description = "汇总消息、活跃用户及群聊规模等运营指标。")
 @RestController
 @RequestMapping("/im/manager/statistics")
 @Validated
@@ -52,7 +52,7 @@ public class ImStatisticsManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/overview")
-    @Operation(summary = "获得数据概览")
+    @Operation(summary = "获得数据概览", description = "按请求范围汇总业务数据，供运营看板使用。")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<ImStatisticsManagerOverviewRespVO> getOverview() {
         LocalDateTime todayBegin = LocalDate.now().atStartOfDay();
@@ -76,7 +76,7 @@ public class ImStatisticsManagerController {
     }
 
     @GetMapping("/message-trend")
-    @Operation(summary = "获得消息趋势（私聊 / 群聊双线）")
+    @Operation(summary = "获得消息趋势（私聊 / 群聊双线）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "days", description = "回看天数（含今日）", example = "7")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<ImStatisticsManagerTrendRespVO> getMessageTrend(
@@ -95,7 +95,7 @@ public class ImStatisticsManagerController {
     }
 
     @GetMapping("/user-trend")
-    @Operation(summary = "获得用户趋势（新增注册 / 日活双线）")
+    @Operation(summary = "获得用户趋势（新增注册 / 日活双线）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "days", description = "回看天数（含今日）", example = "7")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<ImStatisticsManagerTrendRespVO> getUserTrend(
@@ -114,7 +114,7 @@ public class ImStatisticsManagerController {
     }
 
     @GetMapping("/message-type-distribution")
-    @Operation(summary = "获得内容类型分布（最近 30 天）")
+    @Operation(summary = "获得内容类型分布（最近 30 天）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<List<ImStatisticsManagerMessageTypeRespVO>> getMessageTypeDistribution() {
         LocalDateTime endTime = LocalDate.now().plusDays(1).atStartOfDay();
@@ -126,7 +126,7 @@ public class ImStatisticsManagerController {
     }
 
     @GetMapping("/group-size-distribution")
-    @Operation(summary = "获得群规模分布")
+    @Operation(summary = "获得群规模分布", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<List<ImStatisticsManagerGroupSizeRespVO>> getGroupSizeDistribution() {
         Map<String, Long> groupSizeMap = statisticsService.getGroupSizeCountMap();
@@ -136,7 +136,7 @@ public class ImStatisticsManagerController {
     }
 
     @GetMapping("/top-senders")
-    @Operation(summary = "获得消息 TOP 发送者（最近 30 天）")
+    @Operation(summary = "获得消息 TOP 发送者（最近 30 天）", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('im:manager:statistics:query')")
     public CommonResult<List<ImStatisticsManagerTopSenderRespVO>> getTopSenders() {
         LocalDateTime endTime = LocalDate.now().plusDays(1).atStartOfDay();

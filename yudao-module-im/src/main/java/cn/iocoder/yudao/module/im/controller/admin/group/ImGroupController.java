@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 群")
+@Tag(name = "管理后台 - 群", description = "维护群聊信息、成员角色和群聊管理状态。")
 @RestController
 @RequestMapping("/im/group")
 @Validated
@@ -46,7 +46,7 @@ public class ImGroupController {
     // ==================== 群的写操作 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建群")
+    @Operation(summary = "创建群", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     public CommonResult<ImGroupRespVO> createGroup(@Valid @RequestBody ImGroupCreateReqVO createReqVO) {
         ImGroupDO group = groupService.createGroup(createReqVO, getLoginUserId());
         // 新建群必无 pinnedMessages，跳过关联回填
@@ -54,14 +54,14 @@ public class ImGroupController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新群")
+    @Operation(summary = "更新群", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     public CommonResult<ImGroupRespVO> updateGroup(@Valid @RequestBody ImGroupUpdateReqVO updateReqVO) {
         ImGroupDO group = groupService.updateGroup(updateReqVO, getLoginUserId());
         return success(buildGroupRespVO(group, getLoginUserId()));
     }
 
     @DeleteMapping("/dissolve")
-    @Operation(summary = "解散群")
+    @Operation(summary = "解散群", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "群编号", required = true)
     public CommonResult<Boolean> dissolveGroup(@RequestParam("id") Long id) {
         groupService.dissolveGroup(id, getLoginUserId());
@@ -71,7 +71,7 @@ public class ImGroupController {
     // ==================== 群的读操作 ====================
 
     @GetMapping("/get")
-    @Operation(summary = "获得群")
+    @Operation(summary = "获得群", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<ImGroupRespVO> getGroup(@RequestParam("id") Long id) {
         ImGroupDO group = groupService.getGroup(id);
@@ -79,7 +79,7 @@ public class ImGroupController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得当前登录用户的群列表")
+    @Operation(summary = "获得当前登录用户的群列表", description = "按当前登录身份获取关联记录，不接受替换登录用户的参数。")
     public CommonResult<List<ImGroupRespVO>> getMyGroupList() {
         Long loginUserId = getLoginUserId();
         List<ImGroupDO> groups = groupService.getMyGroupList(loginUserId);
@@ -89,14 +89,14 @@ public class ImGroupController {
     // ==================== 群成员的写操作 ====================
 
     @PostMapping("/invite")
-    @Operation(summary = "邀请用户加入群")
+    @Operation(summary = "邀请用户加入群", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> inviteGroupMember(@Valid @RequestBody ImGroupMemberInviteReqVO inviteReqVO) {
         groupService.inviteGroupMember(getLoginUserId(), inviteReqVO);
         return success(true);
     }
 
     @DeleteMapping("/quit")
-    @Operation(summary = "退出群")
+    @Operation(summary = "退出群", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "groupId", description = "群编号", required = true)
     public CommonResult<Boolean> quitGroup(@RequestParam("groupId") Long groupId) {
         groupService.quitGroup(groupId, getLoginUserId());
@@ -104,28 +104,28 @@ public class ImGroupController {
     }
 
     @DeleteMapping("/kicking")
-    @Operation(summary = "移除群成员")
+    @Operation(summary = "移除群成员", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     public CommonResult<Boolean> removeGroupMember(@Valid @RequestBody ImGroupMemberRemoveReqVO removeReqVO) {
         groupService.removeGroupMember(getLoginUserId(), removeReqVO);
         return success(true);
     }
 
     @PutMapping("/add-admin")
-    @Operation(summary = "添加群管理员")
+    @Operation(summary = "添加群管理员", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> addGroupAdmin(@Valid @RequestBody ImGroupAdminAddReqVO reqVO) {
         groupService.addGroupAdmin(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/remove-admin")
-    @Operation(summary = "撤销群管理员")
+    @Operation(summary = "撤销群管理员", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> removeGroupAdmin(@Valid @RequestBody ImGroupAdminRemoveReqVO reqVO) {
         groupService.removeGroupAdmin(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/transfer-owner")
-    @Operation(summary = "转让群主")
+    @Operation(summary = "转让群主", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> transferGroupOwner(@Valid @RequestBody ImGroupTransferOwnerReqVO transferReqVO) {
         groupService.transferGroupOwner(getLoginUserId(), transferReqVO);
         return success(true);
@@ -134,14 +134,14 @@ public class ImGroupController {
     // ==================== 群消息置顶 ====================
 
     @PutMapping("/pin-message")
-    @Operation(summary = "置顶群消息（群主 / 管理员）")
+    @Operation(summary = "置顶群消息（群主 / 管理员）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> pinGroupMessage(@Valid @RequestBody ImGroupMessagePinReqVO reqVO) {
         groupService.pinGroupMessage(getLoginUserId(), reqVO.getId(), reqVO.getMessageId());
         return success(true);
     }
 
     @PutMapping("/unpin-message")
-    @Operation(summary = "取消置顶群消息（群主 / 管理员）")
+    @Operation(summary = "取消置顶群消息（群主 / 管理员）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> unpinGroupMessage(@Valid @RequestBody ImGroupMessagePinReqVO reqVO) {
         groupService.unpinGroupMessage(getLoginUserId(), reqVO.getId(), reqVO.getMessageId());
         return success(true);
@@ -150,21 +150,21 @@ public class ImGroupController {
     // ==================== 群禁言 ====================
 
     @PutMapping("/mute-all")
-    @Operation(summary = "全群禁言 / 取消（群主 / 管理员）")
+    @Operation(summary = "全群禁言 / 取消（群主 / 管理员）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> muteAll(@Valid @RequestBody ImGroupMuteAllReqVO reqVO) {
         groupService.muteAll(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/mute-member")
-    @Operation(summary = "禁言成员")
+    @Operation(summary = "禁言成员", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> muteMember(@Valid @RequestBody ImGroupMuteMemberReqVO reqVO) {
         groupService.muteMember(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/cancel-mute-member")
-    @Operation(summary = "取消成员禁言")
+    @Operation(summary = "取消成员禁言", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     public CommonResult<Boolean> cancelMuteMember(@Valid @RequestBody ImGroupCancelMuteMemberReqVO reqVO) {
         groupService.cancelMuteMember(getLoginUserId(), reqVO);
         return success(true);

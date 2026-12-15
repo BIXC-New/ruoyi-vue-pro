@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - MES 工艺路线")
+@Tag(name = "管理后台 - MES 工艺路线", description = "提供工艺路线相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/route")
 @Validated
@@ -40,14 +40,14 @@ public class MesProRouteController {
     private MesProRouteService routeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工艺路线")
+    @Operation(summary = "创建工艺路线", description = "提交工艺路线编码、工艺路线名称、工艺路线说明，创建工艺路线；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:create')")
     public CommonResult<Long> createRoute(@Valid @RequestBody MesProRouteSaveReqVO createReqVO) {
         return success(routeService.createRoute(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工艺路线")
+    @Operation(summary = "更新工艺路线", description = "提交编号、工艺路线编码、工艺路线名称、工艺路线说明，更新工艺路线；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Boolean> updateRoute(@Valid @RequestBody MesProRouteSaveReqVO updateReqVO) {
         routeService.updateRoute(updateReqVO);
@@ -55,7 +55,7 @@ public class MesProRouteController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新工艺路线状态")
+    @Operation(summary = "更新工艺路线状态", description = "传入编号、状态，更新工艺路线状态；返回操作结果。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
@@ -68,7 +68,7 @@ public class MesProRouteController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工艺路线")
+    @Operation(summary = "删除工艺路线", description = "传入编号，删除工艺路线；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-route:delete')")
     public CommonResult<Boolean> deleteRoute(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class MesProRouteController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工艺路线")
+    @Operation(summary = "查询工艺路线", description = "传入编号，查询工艺路线；返回工艺路线详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<MesProRouteRespVO> getRoute(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class MesProRouteController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工艺路线分页")
+    @Operation(summary = "查询工艺路线分页", description = "按工艺路线编码、工艺路线名称、状态、创建时间等筛选条件和分页参数，查询工艺路线分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<PageResult<MesProRouteRespVO>> getRoutePage(@Valid MesProRoutePageReqVO pageReqVO) {
         PageResult<MesProRouteDO> pageResult = routeService.getRoutePage(pageReqVO);
@@ -94,7 +94,7 @@ public class MesProRouteController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得工艺路线精简列表", description = "只包含被开启的工艺路线，主要用于前端的下拉选项")
+    @Operation(summary = "查询工艺路线精简列表", description = "只包含被开启的工艺路线，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesProRouteRespVO>> getRouteSimpleList() {
         List<MesProRouteDO> list = routeService.getRouteListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, route -> new MesProRouteRespVO()
@@ -102,7 +102,7 @@ public class MesProRouteController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出工艺路线 Excel")
+    @Operation(summary = "导出工艺路线 Excel", description = "传入工艺路线编码、工艺路线名称、状态、创建时间，导出工艺路线 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportRouteExcel(@Valid MesProRoutePageReqVO pageReqVO,

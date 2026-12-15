@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 公文收文")
+@Tag(name = "管理后台 - 公文收文", description = "管理公文收文及相关业务操作。")
 @RestController
 @RequestMapping("/oa/officialdoc-receive")
 @Validated
@@ -53,14 +53,14 @@ public class OaOfficialDocReceiveController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建公文收文")
+    @Operation(summary = "创建公文收文", description = "根据提交的内容新建公文收文，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:create')")
     public CommonResult<Long> createOfficialDocReceive(@Valid @RequestBody OaOfficialDocReceiveSaveReqVO reqVO) {
         return success(officialDocReceiveService.createOfficialDocReceive(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新公文收文")
+    @Operation(summary = "更新公文收文", description = "根据提交的内容更新公文收文的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:update')")
     public CommonResult<Boolean> updateOfficialDocReceive(@Valid @RequestBody OaOfficialDocReceiveSaveReqVO reqVO) {
         officialDocReceiveService.updateOfficialDocReceive(reqVO, getLoginUserId());
@@ -68,7 +68,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除公文收文")
+    @Operation(summary = "删除公文收文", description = "按请求指定的记录删除公文收文，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "收文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:delete')")
     public CommonResult<Boolean> deleteOfficialDocReceive(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交公文收文审批")
+    @Operation(summary = "提交公文收文审批", description = "提交公文收文供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "收文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:update')")
     public CommonResult<Boolean> submitOfficialDocReceive(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤销公文收文审批")
+    @Operation(summary = "撤销公文收文审批", description = "申请取消指定公文收文，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "收文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:update')")
     public CommonResult<Boolean> cancelOfficialDocReceive(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @PutMapping("/claim")
-    @Operation(summary = "签收公文收文")
+    @Operation(summary = "签收公文收文", description = "用于签收公文收文；返回该操作的处理结果或业务数据。")
     @Parameter(name = "id", description = "收文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:update')")
     public CommonResult<Boolean> claimOfficialDocReceive(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得公文收文分页列表")
+    @Operation(summary = "获得公文收文分页列表", description = "按查询条件分页返回公文收文及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:query')")
     public CommonResult<PageResult<OaOfficialDocReceiveRespVO>> getOfficialDocReceivePage(
             @Valid OaOfficialDocReceivePageReqVO pageReqVO) {
@@ -113,7 +113,7 @@ public class OaOfficialDocReceiveController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得公文收文详情")
+    @Operation(summary = "获得公文收文详情", description = "根据记录编号读取公文收文详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "收文编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:officialdoc-receive:query')")
     public CommonResult<OaOfficialDocReceiveRespVO> getOfficialDocReceive(@RequestParam("id") Long id) {

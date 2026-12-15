@@ -37,7 +37,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 盘点结果")
+@Tag(name = "管理后台 - MES 盘点结果", description = "提供盘点结果相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/stocktaking-task-result")
 @Validated
@@ -57,7 +57,7 @@ public class MesWmStockTakingTaskResultController {
     private MesWmWarehouseAreaService areaService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得盘点结果")
+    @Operation(summary = "查询盘点结果", description = "传入编号，查询盘点结果；返回盘点结果详情。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:query')")
     public CommonResult<MesWmStockTakingTaskResultRespVO> getStockTakingTaskResult(@RequestParam("id") Long id) {
@@ -69,7 +69,7 @@ public class MesWmStockTakingTaskResultController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得盘点结果分页")
+    @Operation(summary = "查询盘点结果分页", description = "按任务编号、物料编号、仓库编号、库区编号等筛选条件和分页参数，查询盘点结果分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:query')")
     public CommonResult<PageResult<MesWmStockTakingTaskResultRespVO>> getStockTakingTaskResultPage(
             @Valid MesWmStockTakingTaskResultPageReqVO pageReqVO) {
@@ -78,7 +78,7 @@ public class MesWmStockTakingTaskResultController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建盘点结果")
+    @Operation(summary = "创建盘点结果", description = "提交任务 ID、任务行 ID、库存台账 ID，创建盘点结果；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     @Transactional(rollbackFor = Exception.class)
     public CommonResult<Long> createStockTakingTaskResult(@Valid @RequestBody MesWmStockTakingTaskResultSaveReqVO createReqVO) {
@@ -86,7 +86,7 @@ public class MesWmStockTakingTaskResultController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新盘点结果")
+    @Operation(summary = "更新盘点结果", description = "提交编号、任务 ID、任务行 ID、库存台账 ID，更新盘点结果；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     @Transactional(rollbackFor = Exception.class)
     public CommonResult<Boolean> updateStockTakingTaskResult(@Valid @RequestBody MesWmStockTakingTaskResultSaveReqVO updateReqVO) {
@@ -95,7 +95,7 @@ public class MesWmStockTakingTaskResultController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除盘点结果")
+    @Operation(summary = "删除盘点结果", description = "传入编号，删除盘点结果；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     @Transactional(rollbackFor = Exception.class)

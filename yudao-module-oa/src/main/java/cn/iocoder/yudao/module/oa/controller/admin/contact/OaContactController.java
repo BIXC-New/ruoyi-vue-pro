@@ -48,7 +48,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 通讯录")
+@Tag(name = "管理后台 - OA 通讯录", description = "管理通讯录及相关业务操作。")
 @RestController
 @RequestMapping("/oa/contact")
 @Validated
@@ -65,14 +65,14 @@ public class OaContactController {
     // ==================== 我的联系人 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建外部联系人")
+    @Operation(summary = "创建外部联系人", description = "根据提交的内容新建通讯录，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:contact:create')")
     public CommonResult<Long> createContact(@Valid @RequestBody OaContactSaveReqVO createReqVO) {
         return success(contactService.createContact(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新外部联系人")
+    @Operation(summary = "更新外部联系人", description = "根据提交的内容更新通讯录的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:contact:update')")
     public CommonResult<Boolean> updateContact(@Valid @RequestBody OaContactSaveReqVO updateReqVO) {
         contactService.updateContact(updateReqVO, getLoginUserId());
@@ -80,7 +80,7 @@ public class OaContactController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除外部联系人")
+    @Operation(summary = "删除外部联系人", description = "按请求指定的记录删除通讯录，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "联系人编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:contact:delete')")
     public CommonResult<Boolean> deleteContact(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class OaContactController {
     }
 
     @PostMapping("/share")
-    @Operation(summary = "共享外部联系人")
+    @Operation(summary = "共享外部联系人", description = "用于共享外部联系人；返回该操作的处理结果或业务数据。")
     public CommonResult<Boolean> shareContact(@Valid @RequestBody OaContactShareReqVO shareReqVO) {
         contactService.shareContact(shareReqVO.getContactId(), shareReqVO.getUserIds(), getLoginUserId());
         return success(true);
@@ -98,7 +98,7 @@ public class OaContactController {
     // ==================== 共享与我 ====================
 
     @DeleteMapping("/delete-received")
-    @Operation(summary = "删除接收到的共享联系人")
+    @Operation(summary = "删除接收到的共享联系人", description = "按请求指定的记录删除通讯录，处理结果以接口返回为准。")
     @Parameter(name = "contactId", description = "联系人编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteReceivedContact(@RequestParam("contactId") Long contactId) {
         contactService.deleteReceivedContact(contactId, getLoginUserId());
@@ -106,7 +106,7 @@ public class OaContactController {
     }
 
     @PutMapping("/handle-share")
-    @Operation(summary = "处理外部联系人共享")
+    @Operation(summary = "处理外部联系人共享", description = "处理发给当前用户的联系人共享记录，状态依据提交的处理动作更新。")
     public CommonResult<Boolean> handleContactShare(@Valid @RequestBody OaContactHandleReqVO handleReqVO) {
         contactService.handleContactShare(handleReqVO.getContactId(), handleReqVO.getCategoryId(), getLoginUserId());
         return success(true);
@@ -115,7 +115,7 @@ public class OaContactController {
     // ==================== 公共查询 ====================
 
     @GetMapping("/get")
-    @Operation(summary = "获得外部联系人详情")
+    @Operation(summary = "获得外部联系人详情", description = "根据记录编号读取通讯录详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "联系人编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:contact:query')")
     public CommonResult<OaContactRespVO> getContact(@RequestParam("id") Long id) {
@@ -124,7 +124,7 @@ public class OaContactController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得我的联系人分页")
+    @Operation(summary = "获得我的联系人分页", description = "按查询条件分页返回当前用户的通讯录及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:contact:query')")
     public CommonResult<PageResult<OaContactRespVO>> getMyContactPage(@Valid OaContactPageReqVO pageReqVO) {
         PageResult<OaContactDO> pageResult = contactService.getMyContactPage(pageReqVO, getLoginUserId());
@@ -132,7 +132,7 @@ public class OaContactController {
     }
 
     @GetMapping("/received-page")
-    @Operation(summary = "获得共享给我的联系人分页")
+    @Operation(summary = "获得共享给我的联系人分页", description = "按查询条件分页返回通讯录及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:contact:query')")
     public CommonResult<PageResult<OaContactRespVO>> getReceivedContactPage(@Valid OaContactPageReqVO pageReqVO) {
         PageResult<OaContactDO> pageResult = contactService.getReceivedContactPage(pageReqVO, getLoginUserId());
@@ -140,7 +140,7 @@ public class OaContactController {
     }
 
     @GetMapping("/shared-page")
-    @Operation(summary = "获得我共享的联系人分页")
+    @Operation(summary = "获得我共享的联系人分页", description = "按查询条件分页返回通讯录及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:contact:query')")
     public CommonResult<PageResult<OaContactRespVO>> getSharedContactPage(@Valid OaContactPageReqVO pageReqVO) {
         PageResult<OaContactShareDO> pageResult = contactService.getSharedContactPage(pageReqVO, getLoginUserId());

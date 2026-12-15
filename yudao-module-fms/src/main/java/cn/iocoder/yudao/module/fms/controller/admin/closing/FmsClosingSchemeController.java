@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsProfitLossSett
 import cn.iocoder.yudao.module.fms.controller.admin.closing.vo.FmsSpecialClosingSettingsSaveReqVO;
 import cn.iocoder.yudao.module.fms.service.closing.FmsClosingSchemeService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -28,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 结账方案")
+@Tag(name = "管理后台 - FMS 结账方案", description = "财务管理模块中负责结账方案相关请求，例如获得结账方案列表、创建结账方案、修改结账方案。")
 @RestController
 @RequestMapping("/fms/closing/scheme")
 @Validated
@@ -38,21 +39,21 @@ public class FmsClosingSchemeController {
     private FmsClosingSchemeService closingSchemeService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得结账方案列表")
+    @Operation(summary = "获得结账方案列表", description = "获得结账方案列表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:closing:query')")
     public CommonResult<List<FmsClosingSchemeRespVO>> getClosingSchemeList(@Valid FmsClosingQueryReqVO queryReqVO) {
         return success(closingSchemeService.getClosingSchemeList(queryReqVO, getLoginUserId()));
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建结账方案")
+    @Operation(summary = "创建结账方案", description = "使用请求体中的字段创建结账方案，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Long> createClosingScheme(@Valid @RequestBody FmsClosingSchemeSaveReqVO createReqVO) {
         return success(closingSchemeService.createClosingScheme(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改结账方案")
+    @Operation(summary = "修改结账方案", description = "使用请求提交的值修改结账方案。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Boolean> updateClosingScheme(@Valid @RequestBody FmsClosingSchemeSaveReqVO updateReqVO) {
         closingSchemeService.updateClosingScheme(updateReqVO, getLoginUserId());
@@ -60,14 +61,14 @@ public class FmsClosingSchemeController {
     }
 
     @PutMapping("/update-profit-loss-settings")
-    @Operation(summary = "保存结转损益设置")
+    @Operation(summary = "保存结转损益设置", description = "按请求体指定的业务对象执行保存结转损益设置。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Long> saveProfitLossSettings(@Valid @RequestBody FmsProfitLossSettingsSaveReqVO saveReqVO) {
         return success(closingSchemeService.saveProfitLossSettings(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update-special-settings")
-    @Operation(summary = "保存专用结转设置")
+    @Operation(summary = "保存专用结转设置", description = "按请求体指定的业务对象执行保存专用结转设置。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
     public CommonResult<Boolean> updateSpecialClosingSettings(@Valid @RequestBody FmsSpecialClosingSettingsSaveReqVO updateReqVO) {
         closingSchemeService.updateSpecialClosingSettings(updateReqVO, getLoginUserId());
@@ -75,10 +76,10 @@ public class FmsClosingSchemeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除结账方案")
+    @Operation(summary = "删除结账方案", description = "按请求指定的编号删除结账方案。")
     @PreAuthorize("@ss.hasPermission('fms:closing:update')")
-    public CommonResult<Boolean> deleteClosingScheme(@RequestParam("accountSetId") @NotNull Long accountSetId,
-                                                     @RequestParam("id") @NotNull Long id) {
+    public CommonResult<Boolean> deleteClosingScheme(@Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId,
+                                                     @Parameter(description = "结账方案编号", required = true) @RequestParam("id") @NotNull Long id) {
         closingSchemeService.deleteClosingScheme(accountSetId, id, getLoginUserId());
         return success(true);
     }

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 质检缺陷记录")
+@Tag(name = "管理后台 - MES 质检缺陷记录", description = "提供质检缺陷记录相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/defect-record")
 @Validated
@@ -29,14 +29,14 @@ public class MesQcDefectRecordController {
     private MesQcDefectRecordService defectRecordService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建质检缺陷记录")
+    @Operation(summary = "创建质检缺陷记录", description = "提交检验类型、检验单 ID、检验行 ID，创建质检缺陷记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:create')")
     public CommonResult<Long> createDefectRecord(@Valid @RequestBody MesQcDefectRecordSaveReqVO createReqVO) {
         return success(defectRecordService.createDefectRecord(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新质检缺陷记录")
+    @Operation(summary = "更新质检缺陷记录", description = "提交编号、检验类型、检验单 ID、检验行 ID，更新质检缺陷记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:update')")
     public CommonResult<Boolean> updateDefectRecord(@Valid @RequestBody MesQcDefectRecordSaveReqVO updateReqVO) {
         defectRecordService.updateDefectRecord(updateReqVO);
@@ -44,7 +44,7 @@ public class MesQcDefectRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除质检缺陷记录")
+    @Operation(summary = "删除质检缺陷记录", description = "传入编号，删除质检缺陷记录；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:delete')")
     public CommonResult<Boolean> deleteDefectRecord(@RequestParam("id") Long id) {
@@ -53,7 +53,7 @@ public class MesQcDefectRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得质检缺陷记录")
+    @Operation(summary = "查询质检缺陷记录", description = "传入编号，查询质检缺陷记录；返回质检缺陷记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:query')")
     public CommonResult<MesQcDefectRecordRespVO> getDefectRecord(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class MesQcDefectRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得质检缺陷记录分页")
+    @Operation(summary = "查询质检缺陷记录分页", description = "按检验类型、检验单 ID、检验行 ID等筛选条件和分页参数，查询质检缺陷记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:query')")
     public CommonResult<PageResult<MesQcDefectRecordRespVO>> getDefectRecordPage(@Valid MesQcDefectRecordPageReqVO pageReqVO) {
         PageResult<MesQcDefectRecordDO> pageResult = defectRecordService.getDefectRecordPage(pageReqVO);

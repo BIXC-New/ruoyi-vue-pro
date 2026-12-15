@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.GROUP_MEMBER_NOT_IN_GROUP;
 
-@Tag(name = "管理后台 - 群成员")
+@Tag(name = "管理后台 - 群成员", description = "查询群成员并维护指定成员的资料。")
 @RestController
 @RequestMapping("/im/group-member")
 @Validated
@@ -44,14 +44,14 @@ public class ImGroupMemberController {
     private AdminUserApi adminUserApi;
 
     @PutMapping("/update")
-    @Operation(summary = "更新群成员")
+    @Operation(summary = "更新群成员", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     public CommonResult<Boolean> updateGroupMember(@Valid @RequestBody ImGroupMemberUpdateReqVO updateReqVO) {
         groupMemberService.updateGroupMember(getLoginUserId(), updateReqVO);
         return success(true);
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得群成员")
+    @Operation(summary = "获得群成员", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameters({
             @Parameter(name = "id", description = "编号（与 groupId + userId 二选一）", example = "1024"),
             @Parameter(name = "groupId", description = "群编号（与 userId 配合查）", example = "1"),
@@ -89,7 +89,7 @@ public class ImGroupMemberController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得指定群的成员列表（按群全量拉取，作为前端本地成员 cache 的完整基线）")
+    @Operation(summary = "获得指定群的成员列表（按群全量拉取，作为前端本地成员 cache 的完整基线）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameter(name = "groupId", description = "群编号", required = true, example = "1024")
     public CommonResult<List<ImGroupMemberRespVO>> getGroupMemberList(@RequestParam("groupId") Long groupId) {
         // 1.1 查询群成员列表（包含 DISABLE 已退群的成员，不按时间过滤）

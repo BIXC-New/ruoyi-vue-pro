@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAnd
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 讨论回复")
+@Tag(name = "管理后台 - OA 讨论回复", description = "管理讨论回复及相关业务操作。")
 @RestController
 @RequestMapping("/oa/discussion-reply")
 @Validated
@@ -58,14 +58,14 @@ public class OaDiscussionReplyController {
     private OaDiscussionLikeService discussionLikeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建讨论回复")
+    @Operation(summary = "创建讨论回复", description = "根据提交的内容新建讨论回复，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createDiscussionReply(
             @Valid @RequestBody OaDiscussionReplyCreateReqVO createReqVO) {
         return success(discussionReplyService.createDiscussionReply(createReqVO, getLoginUserId()));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除讨论回复")
+    @Operation(summary = "删除讨论回复", description = "按请求指定的记录删除讨论回复，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "回复编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteDiscussionReply(@RequestParam("id") Long id) {
         discussionReplyService.deleteDiscussionReply(id, getLoginUserId());
@@ -73,7 +73,7 @@ public class OaDiscussionReplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得讨论回复分页")
+    @Operation(summary = "获得讨论回复分页", description = "按查询条件分页返回讨论回复及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:discussion:query')")
     public CommonResult<PageResult<OaDiscussionReplyRespVO>> getDiscussionReplyPage(
             @Valid OaDiscussionReplyPageReqVO pageReqVO) {

@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 文件配置")
+@Tag(name = "管理后台 - 文件配置", description = "管理端维护存储连接和默认存储配置，按现有权限调用。")
 @RestController
 @RequestMapping("/infra/file-config")
 @Validated
@@ -31,14 +31,14 @@ public class FileConfigController {
     private FileConfigService fileConfigService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文件配置")
+    @Operation(summary = "创建文件配置", description = "新增一个供文件读写使用的存储配置，返回配置编号。")
     @PreAuthorize("@ss.hasPermission('infra:file-config:create')")
     public CommonResult<Long> createFileConfig(@Valid @RequestBody FileConfigSaveReqVO createReqVO) {
         return success(fileConfigService.createFileConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新文件配置")
+    @Operation(summary = "更新文件配置", description = "更新指定存储配置的登记信息和连接参数，修改后影响使用该配置的文件操作。")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
     public CommonResult<Boolean> updateFileConfig(@Valid @RequestBody FileConfigSaveReqVO updateReqVO) {
         fileConfigService.updateFileConfig(updateReqVO);
@@ -46,15 +46,15 @@ public class FileConfigController {
     }
 
     @PutMapping("/update-master")
-    @Operation(summary = "更新文件配置为 Master")
+    @Operation(summary = "更新文件配置为 Master", description = "将指定存储配置设为默认上传配置，可能影响后续文件的存储位置。")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
-    public CommonResult<Boolean> updateFileConfigMaster(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> updateFileConfigMaster(@Parameter(description = "文件配置记录的编号。") @RequestParam("id") Long id) {
         fileConfigService.updateFileConfigMaster(id);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文件配置")
+    @Operation(summary = "删除文件配置", description = "删除指定文件存储配置，不同于删除某个已登记文件。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file-config:delete')")
     public CommonResult<Boolean> deleteFileConfig(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class FileConfigController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除文件配置")
+    @Operation(summary = "批量删除文件配置", description = "按编号列表批量删除文件存储配置，调用前请确认不再依赖所选配置。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file-config:delete')")
     public CommonResult<Boolean> deleteFileConfigList(@RequestParam("ids") List<Long> ids) {
@@ -72,7 +72,7 @@ public class FileConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文件配置")
+    @Operation(summary = "获得文件配置", description = "按编号读取一个文件存储配置，供有配置查询权限的管理员查看。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
     public CommonResult<FileConfigRespVO> getFileConfig(@RequestParam("id") Long id) {
@@ -81,7 +81,7 @@ public class FileConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得文件配置分页")
+    @Operation(summary = "获得文件配置分页", description = "按存储配置条件分页查询已登记配置，返回配置列表和总数。")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
     public CommonResult<PageResult<FileConfigRespVO>> getFileConfigPage(@Valid FileConfigPageReqVO pageVO) {
         PageResult<FileConfigDO> pageResult = fileConfigService.getFileConfigPage(pageVO);
@@ -89,9 +89,9 @@ public class FileConfigController {
     }
 
     @GetMapping("/test")
-    @Operation(summary = "测试文件配置是否正确")
+    @Operation(summary = "测试文件配置是否正确", description = "向指定存储上传一张测试图片并返回访问地址；会写入测试对象，不只是检查配置是否存在。")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
-    public CommonResult<String> testFileConfig(@RequestParam("id") Long id) throws Exception {
+    public CommonResult<String> testFileConfig(@Parameter(description = "文件配置记录的编号。") @RequestParam("id") Long id) throws Exception {
         String url = fileConfigService.testFileConfig(id);
         return success(url);
     }

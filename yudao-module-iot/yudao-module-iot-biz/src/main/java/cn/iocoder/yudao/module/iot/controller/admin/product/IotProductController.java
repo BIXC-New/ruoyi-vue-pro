@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - IoT 产品")
+@Tag(name = "管理后台 - IoT 产品", description = "提供产品相关接口，负责维护物联网产品和分类。")
 @RestController
 @RequestMapping("/iot/product")
 @Validated
@@ -47,14 +47,14 @@ public class IotProductController {
     private IotProductCategoryService categoryService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品")
+    @Operation(summary = "创建产品", description = "提交产品名称、产品 Key、产品分类编号，创建产品；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:product:create')")
     public CommonResult<Long> createProduct(@Valid @RequestBody IotProductSaveReqVO createReqVO) {
         return success(productService.createProduct(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品")
+    @Operation(summary = "更新产品", description = "提交产品编号、产品名称、产品 Key、产品分类编号，更新产品；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:product:update')")
     public CommonResult<Boolean> updateProduct(@Valid @RequestBody IotProductSaveReqVO updateReqVO) {
         productService.updateProduct(updateReqVO);
@@ -62,7 +62,7 @@ public class IotProductController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新产品状态")
+    @Operation(summary = "更新产品状态", description = "传入编号、状态，更新产品状态；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @Parameter(name = "status", description = "状态", required = true)
     @PreAuthorize("@ss.hasPermission('iot:product:update')")
@@ -73,7 +73,7 @@ public class IotProductController {
     }
 
     @PutMapping("/update-script")
-    @Operation(summary = "更新产品数据解析脚本", description = "部分更新：只修改本次提交的字段；保存即生效")
+    @Operation(summary = "更新产品数据解析脚本", description = "部分更新：只修改本次提交的字段；保存即生效；提交产品编号、数据解析脚本、是否启用数据解析脚本，返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:product:update')")
     public CommonResult<Boolean> updateProductScript(@Valid @RequestBody IotProductScriptUpdateReqVO updateReqVO) {
         productService.updateProductScript(updateReqVO);
@@ -81,7 +81,7 @@ public class IotProductController {
     }
 
     @PostMapping("/debug-script")
-    @Operation(summary = "调试产品数据解析脚本", description = "执行当前编辑内容；不保存、不发消息、不改属性")
+    @Operation(summary = "调试产品数据解析脚本", description = "执行当前编辑内容；不保存、不发消息、不改属性；提交产品编号、数据解析脚本、方向：decode 上行解码、上行原始字节的 HEX，返回处理结果。")
     @PreAuthorize("@ss.hasPermission('iot:product:update')")
     public CommonResult<IotProductScriptDebugRespVO> debugProductScript(
             @Valid @RequestBody IotProductScriptDebugReqVO debugReqVO) {
@@ -89,7 +89,7 @@ public class IotProductController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品")
+    @Operation(summary = "删除产品", description = "传入编号，删除产品；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:product:delete')")
     public CommonResult<Boolean> deleteProduct(@RequestParam("id") Long id) {
@@ -98,7 +98,7 @@ public class IotProductController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品")
+    @Operation(summary = "查询产品", description = "传入编号，查询产品；返回产品详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:product:query')")
     public CommonResult<IotProductRespVO> getProduct(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class IotProductController {
     }
 
     @GetMapping("/get-by-key")
-    @Operation(summary = "通过 ProductKey 获得产品")
+    @Operation(summary = "通过 ProductKey 获得产品", description = "传入参数 productKey，通过 ProductKey 获得产品；返回产品详情。")
     @Parameter(name = "productKey", description = "产品Key", required = true, example = "abc123")
     @PreAuthorize("@ss.hasPermission('iot:product:query')")
     public CommonResult<IotProductRespVO> getProductByKey(@RequestParam("productKey") String productKey) {
@@ -134,7 +134,7 @@ public class IotProductController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品分页")
+    @Operation(summary = "查询产品分页", description = "按产品名称、产品标识等筛选条件和分页参数，查询产品分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:product:query')")
     public CommonResult<PageResult<IotProductRespVO>> getProductPage(@Valid IotProductPageReqVO pageReqVO) {
         PageResult<IotProductDO> pageResult = productService.getProductPage(pageReqVO);
@@ -148,7 +148,7 @@ public class IotProductController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品 Excel")
+    @Operation(summary = "导出产品 Excel", description = "传入产品名称、产品标识，导出产品 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('iot:product:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductExcel(@Valid IotProductPageReqVO exportReqVO,
@@ -161,15 +161,15 @@ public class IotProductController {
     }
 
     @PostMapping("/sync-property-table")
-    @Operation(summary = "同步产品属性表结构到 TDengine")
+    @Operation(summary = "同步产品属性表结构到 TDengine", description = "提交编号，同步产品属性表结构到 TDengine；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:product:update')")
-    public CommonResult<Boolean> syncProductPropertyTable(@RequestParam("id") Long id) {
+    public CommonResult<Boolean> syncProductPropertyTable(@Parameter(description = "产品编号") @RequestParam("id") Long id) {
         productService.syncProductPropertyTable(id);
         return success(true);
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获取产品的精简信息列表", description = "主要用于前端的下拉选项")
+    @Operation(summary = "查询产品的精简信息列表", description = "主要用于前端的下拉选项；传入参数 deviceType，返回符合条件的列表。")
     @Parameter(name = "deviceType", description = "设备类型", example = "1")
     public CommonResult<List<IotProductRespVO>> getProductSimpleList(
             @RequestParam(value = "deviceType", required = false) Integer deviceType) {

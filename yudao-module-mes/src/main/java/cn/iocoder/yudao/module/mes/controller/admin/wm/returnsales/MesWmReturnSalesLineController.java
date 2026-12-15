@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 销售退货单行")
+@Tag(name = "管理后台 - MES 销售退货单行", description = "提供销售退货单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/return-sales-line")
 @Validated
@@ -44,14 +44,14 @@ public class MesWmReturnSalesLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售退货单行")
+    @Operation(summary = "创建销售退货单行", description = "提交行ID、退货单ID、物料ID、退货数量，创建销售退货单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:create')")
     public CommonResult<Long> createReturnSalesLine(@Valid @RequestBody MesWmReturnSalesLineSaveReqVO createReqVO) {
         return success(returnSalesLineService.createReturnSalesLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改销售退货单行")
+    @Operation(summary = "修改销售退货单行", description = "提交行ID、退货单ID、物料ID、退货数量，修改销售退货单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:update')")
     public CommonResult<Boolean> updateReturnSalesLine(@Valid @RequestBody MesWmReturnSalesLineSaveReqVO updateReqVO) {
         returnSalesLineService.updateReturnSalesLine(updateReqVO);
@@ -59,7 +59,7 @@ public class MesWmReturnSalesLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除销售退货单行")
+    @Operation(summary = "删除销售退货单行", description = "传入编号，删除销售退货单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:delete')")
     public CommonResult<Boolean> deleteReturnSalesLine(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesWmReturnSalesLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售退货单行")
+    @Operation(summary = "查询销售退货单行", description = "传入编号，查询销售退货单行；返回销售退货单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<MesWmReturnSalesLineRespVO> getReturnSalesLine(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmReturnSalesLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得销售退货单行分页")
+    @Operation(summary = "查询销售退货单行分页", description = "按退货单ID、物料ID等筛选条件和分页参数，查询销售退货单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<PageResult<MesWmReturnSalesLineRespVO>> getReturnSalesLinePage(
             @Valid MesWmReturnSalesLinePageReqVO pageReqVO) {
@@ -89,7 +89,7 @@ public class MesWmReturnSalesLineController {
     }
 
     @GetMapping("/list-by-return-sales")
-    @Operation(summary = "获得销售退货单行列表（按退货单编号）")
+    @Operation(summary = "查询销售退货单行列表（按退货单编号）", description = "传入参数 returnId，查询销售退货单行列表（按退货单编号）；返回符合条件的列表。")
     @Parameter(name = "returnId", description = "退货单编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<List<MesWmReturnSalesLineRespVO>> getReturnSalesLineListByReturnId(

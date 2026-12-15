@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 库存台账")
+@Tag(name = "管理后台 - MES 库存台账", description = "提供库存台账相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/material-stock")
 @Validated
@@ -66,7 +66,7 @@ public class MesWmMaterialStockController {
     private MesMdVendorService vendorService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得库存记录")
+    @Operation(summary = "查询库存记录", description = "传入编号，查询库存记录；返回库存台账。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-material-stock:query')")
     public CommonResult<MesWmMaterialStockRespVO> getMaterialStock(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmMaterialStockController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得库存台账分页")
+    @Operation(summary = "查询库存台账分页", description = "按虚拟仓过滤模式、物料分类编号、物料编号、批次号等筛选条件和分页参数，查询库存台账分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-material-stock:query')")
     public CommonResult<PageResult<MesWmMaterialStockRespVO>> getMaterialStockPage(
             @Valid MesWmMaterialStockPageReqVO pageReqVO) {
@@ -87,7 +87,7 @@ public class MesWmMaterialStockController {
     }
 
     @PutMapping("/update-frozen")
-    @Operation(summary = "更新库存冻结状态")
+    @Operation(summary = "更新库存冻结状态", description = "提交编号、是否冻结，更新库存冻结状态；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-material-stock:update')")
     public CommonResult<Boolean> updateMaterialStockFrozen(
             @Valid @RequestBody MesWmMaterialStockFreezeReqVO updateReqVO) {
@@ -96,7 +96,7 @@ public class MesWmMaterialStockController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出库存台账 Excel")
+    @Operation(summary = "导出库存台账 Excel", description = "传入虚拟仓过滤模式、物料分类编号、物料编号、批次号，导出库存台账 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-material-stock:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMaterialStockExcel(@Valid MesWmMaterialStockPageReqVO pageReqVO,

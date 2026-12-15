@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - CRM 客户公海配置")
+@Tag(name = "管理后台 - CRM 客户公海配置", description = "客户关系模块中负责客户公海配置相关请求，例如获取客户公海规则设置、更新客户公海规则设置。")
 @RestController
 @RequestMapping("/crm/customer-pool-config")
 @Validated
@@ -26,7 +26,7 @@ public class CrmCustomerPoolConfigController {
     private CrmCustomerPoolConfigService customerPoolConfigService;
 
     @GetMapping("/get")
-    @Operation(summary = "获取客户公海规则设置")
+    @Operation(summary = "获取客户公海规则设置", description = "获取客户公海规则设置，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('crm:customer-pool-config:query')")
     public CommonResult<CrmCustomerPoolConfigRespVO> getCustomerPoolConfig() {
         CrmCustomerPoolConfigDO poolConfig = customerPoolConfigService.getCustomerPoolConfig();
@@ -34,7 +34,7 @@ public class CrmCustomerPoolConfigController {
     }
 
     @PutMapping("/save")
-    @Operation(summary = "更新客户公海规则设置")
+    @Operation(summary = "更新客户公海规则设置", description = "使用请求提交的值更新客户公海规则设置。")
     @PreAuthorize("@ss.hasPermission('crm:customer-pool-config:update')")
     public CommonResult<Boolean> saveCustomerPoolConfig(@Valid @RequestBody CrmCustomerPoolConfigSaveReqVO updateReqVO) {
         customerPoolConfigService.saveCustomerPoolConfig(updateReqVO);

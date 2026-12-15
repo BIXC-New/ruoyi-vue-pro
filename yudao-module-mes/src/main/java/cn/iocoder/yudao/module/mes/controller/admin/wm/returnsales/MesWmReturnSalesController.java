@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 销售退货单")
+@Tag(name = "管理后台 - MES 销售退货单", description = "提供销售退货单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/return-sales")
 @Validated
@@ -46,14 +46,14 @@ public class MesWmReturnSalesController {
     private MesMdClientService clientService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售退货单")
+    @Operation(summary = "创建销售退货单", description = "提交退货单编号、退货单名称、销售订单编号，创建销售退货单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:create')")
     public CommonResult<Long> createReturnSales(@Valid @RequestBody MesWmReturnSalesSaveReqVO createReqVO) {
         return success(returnSalesService.createReturnSales(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改销售退货单")
+    @Operation(summary = "修改销售退货单", description = "提交编号、退货单编号、退货单名称、销售订单编号，修改销售退货单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:update')")
     public CommonResult<Boolean> updateReturnSales(@Valid @RequestBody MesWmReturnSalesSaveReqVO updateReqVO) {
         returnSalesService.updateReturnSales(updateReqVO);
@@ -61,7 +61,7 @@ public class MesWmReturnSalesController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除销售退货单")
+    @Operation(summary = "删除销售退货单", description = "传入编号，删除销售退货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:delete')")
     public CommonResult<Boolean> deleteReturnSales(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesWmReturnSalesController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售退货单")
+    @Operation(summary = "查询销售退货单", description = "传入编号，查询销售退货单；返回销售退货单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<MesWmReturnSalesRespVO> getReturnSales(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class MesWmReturnSalesController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得销售退货单分页")
+    @Operation(summary = "查询销售退货单分页", description = "按退货单编号、退货单名称、销售订单编号、客户 ID等筛选条件和分页参数，查询销售退货单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<PageResult<MesWmReturnSalesRespVO>> getReturnSalesPage(
             @Valid MesWmReturnSalesPageReqVO pageReqVO) {
@@ -91,7 +91,7 @@ public class MesWmReturnSalesController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出销售退货单 Excel")
+    @Operation(summary = "导出销售退货单 Excel", description = "传入退货单编号、退货单名称、销售订单编号、客户 ID，导出销售退货单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportReturnSalesExcel(@Valid MesWmReturnSalesPageReqVO pageReqVO,
@@ -103,7 +103,7 @@ public class MesWmReturnSalesController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交销售退货单")
+    @Operation(summary = "提交销售退货单", description = "传入编号，提交销售退货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:submit')")
     public CommonResult<Boolean> submitReturnSales(@RequestParam("id") Long id) {
@@ -112,7 +112,7 @@ public class MesWmReturnSalesController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "执行退货")
+    @Operation(summary = "执行退货", description = "传入编号，执行退货；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:finish')")
     public CommonResult<Boolean> finishReturnSales(@RequestParam("id") Long id) {
@@ -121,7 +121,7 @@ public class MesWmReturnSalesController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "执行上架")
+    @Operation(summary = "执行上架", description = "传入编号，执行上架；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:stock')")
     public CommonResult<Boolean> stockReturnSales(@RequestParam("id") Long id) {
@@ -130,7 +130,7 @@ public class MesWmReturnSalesController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消销售退货单")
+    @Operation(summary = "取消销售退货单", description = "传入编号，取消销售退货单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:cancel')")
     public CommonResult<Boolean> cancelReturnSales(@RequestParam("id") Long id) {
@@ -139,7 +139,7 @@ public class MesWmReturnSalesController {
     }
 
     @GetMapping("/check-quantity")
-    @Operation(summary = "校验销售退货单数量", description = "校验每行明细数量之和是否等于行退货数量")
+    @Operation(summary = "校验销售退货单数量", description = "校验每行明细数量之和是否等于行退货数量；传入编号，返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-sales:query')")
     public CommonResult<Boolean> checkReturnSalesQuantity(@RequestParam("id") Long id) {

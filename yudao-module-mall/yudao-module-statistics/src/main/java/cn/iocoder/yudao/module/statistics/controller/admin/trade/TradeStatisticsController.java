@@ -34,7 +34,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 交易统计")
+@Tag(name = "管理后台 - 交易统计", description = "供管理后台使用，涵盖交易统计相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/statistics/trade")
 @Validated
@@ -51,7 +51,7 @@ public class TradeStatisticsController {
     private BrokerageStatisticsService brokerageStatisticsService;
 
     @GetMapping("/summary")
-    @Operation(summary = "获得交易统计")
+    @Operation(summary = "获得交易统计", description = "按请求中的统计口径查询交易统计指标，供页面展示。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<DataComparisonRespVO<TradeSummaryRespVO>> getTradeSummaryComparison() {
         // 1.1 昨天的数据
@@ -68,7 +68,7 @@ public class TradeStatisticsController {
     }
 
     @GetMapping("/analyse")
-    @Operation(summary = "获得交易状况统计")
+    @Operation(summary = "获得交易状况统计", description = "按请求中的统计口径查询交易统计指标，供页面展示。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<DataComparisonRespVO<TradeTrendSummaryRespVO>> getTradeStatisticsAnalyse(TradeTrendReqVO reqVO) {
         return success(tradeStatisticsService.getTradeStatisticsAnalyse(ArrayUtil.get(reqVO.getTimes(), 0),
@@ -76,7 +76,7 @@ public class TradeStatisticsController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得交易状况明细")
+    @Operation(summary = "获得交易状况明细", description = "查询交易统计列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<List<TradeTrendSummaryRespVO>> getTradeStatisticsList(TradeTrendReqVO reqVO) {
         List<TradeStatisticsDO> list = tradeStatisticsService.getTradeStatisticsList(ArrayUtil.get(reqVO.getTimes(), 0),
@@ -85,7 +85,7 @@ public class TradeStatisticsController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出获得交易状况明细 Excel")
+    @Operation(summary = "导出获得交易状况明细 Excel", description = "按请求筛选条件导出交易统计数据，返回可下载的文件；不变更业务记录。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:export')")
     public void exportTradeStatisticsExcel(TradeTrendReqVO reqVO, HttpServletResponse response) throws IOException {
         List<TradeStatisticsDO> list = tradeStatisticsService.getTradeStatisticsList(ArrayUtil.get(reqVO.getTimes(), 0),
@@ -97,7 +97,7 @@ public class TradeStatisticsController {
     }
 
     @GetMapping("/order-count")
-    @Operation(summary = "获得交易订单数量")
+    @Operation(summary = "获得交易订单数量", description = "统计满足请求条件的交易订单数量，不推进订单状态。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<TradeOrderCountRespVO> getOrderCount() {
         // 订单统计
@@ -124,14 +124,14 @@ public class TradeStatisticsController {
     }
 
     @GetMapping("/order-comparison")
-    @Operation(summary = "获得交易订单数量")
+    @Operation(summary = "获得交易订单数量", description = "统计满足请求条件的交易订单数量，不推进订单状态。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<DataComparisonRespVO<TradeOrderSummaryRespVO>> getOrderComparison() {
         return success(tradeOrderStatisticsService.getOrderComparison());
     }
 
     @GetMapping("/order-count-trend")
-    @Operation(summary = "获得订单量趋势统计")
+    @Operation(summary = "获得订单量趋势统计", description = "按请求中的统计口径查询交易统计指标，供页面展示。")
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<List<DataComparisonRespVO<TradeOrderTrendRespVO>>> getOrderCountTrendComparison(@Valid TradeOrderTrendReqVO reqVO) {
         // TODO @疯狂：要注意 date 的排序；

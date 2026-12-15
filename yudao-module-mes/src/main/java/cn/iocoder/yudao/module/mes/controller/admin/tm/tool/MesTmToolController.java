@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 工具台账")
+@Tag(name = "管理后台 - MES 工具台账", description = "提供工具台账相关接口，负责维护工具资源与使用记录。")
 @RestController
 @RequestMapping("/mes/tm/tool")
 @Validated
@@ -47,14 +47,14 @@ public class MesTmToolController {
     private MesTmToolTypeService toolTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工具")
+    @Operation(summary = "创建工具", description = "提交工具编码、工具名称、品牌，创建工具；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:create')")
     public CommonResult<Long> createTool(@Valid @RequestBody MesTmToolSaveReqVO createReqVO) {
         return success(toolService.createTool(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工具")
+    @Operation(summary = "更新工具", description = "提交编号、工具编码、工具名称、品牌，更新工具；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:update')")
     public CommonResult<Boolean> updateTool(@Valid @RequestBody MesTmToolSaveReqVO updateReqVO) {
         toolService.updateTool(updateReqVO);
@@ -62,7 +62,7 @@ public class MesTmToolController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工具")
+    @Operation(summary = "删除工具", description = "传入编号，删除工具；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:delete')")
     public CommonResult<Boolean> deleteTool(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工具")
+    @Operation(summary = "查询工具", description = "传入编号，查询工具；返回工具台账。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<MesTmToolRespVO> getTool(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工具分页")
+    @Operation(summary = "查询工具分页", description = "按工具编码、工具名称、工具类型编号、品牌等筛选条件和分页参数，查询工具分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<PageResult<MesTmToolRespVO>> getToolPage(@Valid MesTmToolPageReqVO pageReqVO) {
         PageResult<MesTmToolDO> pageResult = toolService.getToolPage(pageReqVO);
@@ -96,7 +96,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出工具 Excel")
+    @Operation(summary = "导出工具 Excel", description = "传入工具编码、工具名称、工具类型编号、品牌，导出工具 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportToolExcel(@Valid MesTmToolPageReqVO pageReqVO,
@@ -109,7 +109,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得工具精简列表")
+    @Operation(summary = "查询工具精简列表", description = "查询工具精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<List<MesTmToolRespVO>> getToolSimpleList() {
         List<MesTmToolDO> list = toolService.getToolList();

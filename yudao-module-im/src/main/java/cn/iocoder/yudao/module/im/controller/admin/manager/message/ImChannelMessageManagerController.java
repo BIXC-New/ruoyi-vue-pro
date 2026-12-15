@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - IM 频道消息")
+@Tag(name = "管理后台 - IM 频道消息", description = "发布频道消息并管理消息记录。")
 @RestController
 @RequestMapping("/im/manager/channel-message")
 @Validated
@@ -44,14 +44,14 @@ public class ImChannelMessageManagerController {
     private ImChannelMaterialService channelMaterialService;
 
     @PostMapping("/send")
-    @Operation(summary = "立即推送频道消息")
+    @Operation(summary = "立即推送频道消息", description = "把指定内容发送给本次请求选定的接收对象，由服务端校验发送范围。")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-message:send')")
     public CommonResult<Long> sendMessage(@Valid @RequestBody ImChannelMessageSendReqVO reqVO) {
         return success(channelMessageService.sendMessage(reqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除频道消息")
+    @Operation(summary = "删除频道消息", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-message:delete')")
     public CommonResult<Boolean> deleteMessage(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class ImChannelMessageManagerController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得频道消息分页；回填频道名 / 素材标题")
+    @Operation(summary = "获得频道消息分页；回填频道名 / 素材标题", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-message:query')")
     public CommonResult<PageResult<ImChannelMessageRespVO>> getMessagePage(@Valid ImChannelMessagePageReqVO pageReqVO) {
         PageResult<ImChannelMessageDO> pageResult = channelMessageService.getMessagePage(pageReqVO);
@@ -68,7 +68,7 @@ public class ImChannelMessageManagerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得频道消息详情")
+    @Operation(summary = "获得频道消息详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "消息编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:channel-message:query')")
     public CommonResult<ImChannelMessageRespVO> getMessage(@RequestParam("id") Long id) {

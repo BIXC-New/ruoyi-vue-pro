@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - MES 装箱单")
+@Tag(name = "管理后台 - MES 装箱单", description = "提供装箱单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/package")
 @Validated
@@ -49,14 +49,14 @@ public class MesWmPackageController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建装箱单")
+    @Operation(summary = "创建装箱单", description = "提交装箱单编号、装箱日期、销售订单编号，创建装箱单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-package:create')")
     public CommonResult<Long> createPackage(@Valid @RequestBody MesWmPackageSaveReqVO createReqVO) {
         return success(packageService.createPackage(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改装箱单")
+    @Operation(summary = "修改装箱单", description = "提交编号、装箱单编号、装箱日期、销售订单编号，修改装箱单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-package:update')")
     public CommonResult<Boolean> updatePackage(@Valid @RequestBody MesWmPackageSaveReqVO updateReqVO) {
         packageService.updatePackage(updateReqVO);
@@ -64,7 +64,7 @@ public class MesWmPackageController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除装箱单")
+    @Operation(summary = "删除装箱单", description = "传入编号，删除装箱单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-package:delete')")
     public CommonResult<Boolean> deletePackage(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class MesWmPackageController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得装箱单")
+    @Operation(summary = "查询装箱单", description = "传入编号，查询装箱单；返回装箱单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-package:query')")
     public CommonResult<MesWmPackageRespVO> getPackage(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class MesWmPackageController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得装箱单分页")
+    @Operation(summary = "查询装箱单分页", description = "按装箱单编号、销售订单编号、客户 ID、父箱 ID等筛选条件和分页参数，查询装箱单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-package:query')")
     public CommonResult<PageResult<MesWmPackageRespVO>> getPackagePage(
             @Valid MesWmPackagePageReqVO pageReqVO) {
@@ -94,7 +94,7 @@ public class MesWmPackageController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成装箱单")
+    @Operation(summary = "完成装箱单", description = "传入编号，完成装箱单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-package:update')")
     public CommonResult<Boolean> finishPackage(@RequestParam("id") Long id) {
@@ -103,16 +103,16 @@ public class MesWmPackageController {
     }
 
     @PutMapping("/add-child-package")
-    @Operation(summary = "添加子箱")
+    @Operation(summary = "添加子箱", description = "传入参数 parentId、参数 childId，添加子箱；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-package:update')")
-    public CommonResult<Boolean> addChildPackage(@RequestParam("parentId") Long parentId,
-            @RequestParam("childId") Long childId) {
+    public CommonResult<Boolean> addChildPackage(@Parameter(description = "父包装编号") @RequestParam("parentId") Long parentId,
+            @Parameter(description = "子包装编号") @RequestParam("childId") Long childId) {
         packageService.addChildPackage(parentId, childId);
         return success(true);
     }
 
     @PutMapping("/remove-child-package")
-    @Operation(summary = "移除子箱")
+    @Operation(summary = "移除子箱", description = "传入参数 childId，移除子箱；返回操作结果。")
     @Parameter(name = "childId", description = "子箱编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-package:update')")
     public CommonResult<Boolean> removeChildPackage(@RequestParam("childId") Long childId) {

@@ -20,7 +20,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - IoT 设备 OPC UA 连接配置")
+@Tag(name = "管理后台 - IoT 设备 OPC UA 连接配置", description = "提供设备 OPC UA 连接配置相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device-opc-ua-config")
 @Validated
@@ -30,7 +30,7 @@ public class IotDeviceOpcUaConfigController {
     private IotDeviceOpcUaConfigService opcUaConfigService;
 
     @PostMapping("/save")
-    @Operation(summary = "保存设备 OPC UA 连接配置")
+    @Operation(summary = "保存设备 OPC UA 连接配置", description = "提交设备编号、端点地址、安全策略、安全模式，保存设备 OPC UA 连接配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device:update')")
     public CommonResult<Boolean> saveDeviceOpcUaConfig(@Valid @RequestBody IotDeviceOpcUaConfigSaveReqVO saveReqVO) {
         opcUaConfigService.saveDeviceOpcUaConfig(saveReqVO);
@@ -38,7 +38,7 @@ public class IotDeviceOpcUaConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备 OPC UA 连接配置")
+    @Operation(summary = "查询设备 OPC UA 连接配置", description = "传入编号、设备编号，查询设备 OPC UA 连接配置；返回设备 OPC UA 连接配置详情。")
     @Parameter(name = "id", description = "编号", example = "1024")
     @Parameter(name = "deviceId", description = "设备编号", example = "2048")
     @PreAuthorize("@ss.hasPermission('iot:device:query')")

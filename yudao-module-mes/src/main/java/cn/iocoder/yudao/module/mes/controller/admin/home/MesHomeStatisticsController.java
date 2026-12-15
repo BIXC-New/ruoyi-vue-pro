@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 首页统计")
+@Tag(name = "管理后台 - MES 首页统计", description = "提供首页统计相关接口，负责查询业务概览和汇总数据。")
 @RestController
 @RequestMapping("/mes/home-statistics")
 @Validated
@@ -32,21 +32,21 @@ public class MesHomeStatisticsController {
     private MesHomeStatisticsService homeStatisticsService;
 
     @GetMapping("/summary")
-    @Operation(summary = "获得首页汇总统计")
+    @Operation(summary = "查询首页汇总统计", description = "查询首页汇总统计；返回首页汇总统计。")
     @PreAuthorize("@ss.hasPermission('mes:home:query')")
     public CommonResult<MesHomeSummaryRespVO> getHomeSummary() {
         return success(homeStatisticsService.getHomeSummary());
     }
 
     @GetMapping("/work-order-status")
-    @Operation(summary = "获得工单状态分布")
+    @Operation(summary = "查询工单状态分布", description = "查询工单状态分布；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:home:query')")
     public CommonResult<List<MesHomeWorkOrderStatusRespVO>> getWorkOrderStatusDistribution() {
         return success(homeStatisticsService.getWorkOrderStatusDistribution());
     }
 
     @GetMapping("/production-trend")
-    @Operation(summary = "获得生产趋势")
+    @Operation(summary = "查询生产趋势", description = "传入参数 days，查询生产趋势；返回符合条件的列表。")
     @Parameter(name = "days", description = "天数", example = "7")
     @PreAuthorize("@ss.hasPermission('mes:home:query')")
     public CommonResult<List<MesHomeProductionTrendRespVO>> getProductionTrend(

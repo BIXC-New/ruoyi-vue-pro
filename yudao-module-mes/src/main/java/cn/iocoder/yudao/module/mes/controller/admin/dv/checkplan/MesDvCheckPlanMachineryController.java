@@ -26,7 +26,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 点检保养方案设备")
+@Tag(name = "管理后台 - MES 点检保养方案设备", description = "提供点检保养方案设备相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/check-plan-machinery")
 @Validated
@@ -38,14 +38,14 @@ public class MesDvCheckPlanMachineryController {
     private MesDvMachineryService machineryService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建方案设备关联")
+    @Operation(summary = "创建方案设备关联", description = "提交方案编号、设备编号、备注，创建方案设备关联；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Long> createCheckPlanMachinery(@Valid @RequestBody MesDvCheckPlanMachinerySaveReqVO createReqVO) {
         return success(checkPlanMachineryService.createCheckPlanMachinery(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除方案设备关联")
+    @Operation(summary = "删除方案设备关联", description = "传入编号，删除方案设备关联；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Boolean> deleteCheckPlanMachinery(@RequestParam("id") Long id) {
@@ -54,7 +54,7 @@ public class MesDvCheckPlanMachineryController {
     }
 
     @GetMapping("/list-by-plan")
-    @Operation(summary = "获得指定方案的设备列表")
+    @Operation(summary = "查询指定方案的设备列表", description = "传入参数 planId，查询指定方案的设备列表；返回符合条件的列表。")
     @Parameter(name = "planId", description = "方案编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:query')")
     public CommonResult<List<MesDvCheckPlanMachineryRespVO>> getCheckPlanMachineryListByPlan(

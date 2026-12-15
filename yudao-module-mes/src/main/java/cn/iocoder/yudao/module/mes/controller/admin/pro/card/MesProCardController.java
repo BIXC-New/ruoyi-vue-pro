@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 生产流转卡")
+@Tag(name = "管理后台 - MES 生产流转卡", description = "提供生产流转卡相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/card")
 @Validated
@@ -55,14 +55,14 @@ public class MesProCardController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产流转卡")
+    @Operation(summary = "创建生产流转卡", description = "提交流转卡编码、生产工单编号、产品物料编号，创建生产流转卡；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:create')")
     public CommonResult<Long> createCard(@Valid @RequestBody MesProCardSaveReqVO createReqVO) {
         return success(cardService.createCard(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产流转卡")
+    @Operation(summary = "更新生产流转卡", description = "提交编号、流转卡编码、生产工单编号、产品物料编号，更新生产流转卡；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:update')")
     public CommonResult<Boolean> updateCard(@Valid @RequestBody MesProCardSaveReqVO updateReqVO) {
         cardService.updateCard(updateReqVO);
@@ -70,7 +70,7 @@ public class MesProCardController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产流转卡")
+    @Operation(summary = "删除生产流转卡", description = "传入编号，删除生产流转卡；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-card:delete')")
     public CommonResult<Boolean> deleteCard(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesProCardController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交生产流转卡")
+    @Operation(summary = "确认草稿生产流转卡", description = "传入草稿流转卡编号，确认后状态变为已确认；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-card:update')")
     public CommonResult<Boolean> submitCard(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class MesProCardController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成生产流转卡")
+    @Operation(summary = "完成已确认生产流转卡", description = "传入已确认的流转卡编号，完成后状态变为已完成；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-card:finish')")
     public CommonResult<Boolean> finishCard(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class MesProCardController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消生产流转卡")
+    @Operation(summary = "取消生产流转卡", description = "传入编号，取消生产流转卡；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-card:update')")
     public CommonResult<Boolean> cancelCard(@RequestParam("id") Long id) {
@@ -106,7 +106,7 @@ public class MesProCardController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产流转卡")
+    @Operation(summary = "查询生产流转卡", description = "传入编号，查询生产流转卡；返回生产流转卡详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:query')")
     public CommonResult<MesProCardRespVO> getCard(@RequestParam("id") Long id) {
@@ -118,7 +118,7 @@ public class MesProCardController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产流转卡分页")
+    @Operation(summary = "查询生产流转卡分页", description = "按流转卡编码、生产工单编号、产品物料编号、批次号等筛选条件和分页参数，查询生产流转卡分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:query')")
     public CommonResult<PageResult<MesProCardRespVO>> getCardPage(@Valid MesProCardPageReqVO pageReqVO) {
         PageResult<MesProCardDO> pageResult = cardService.getCardPage(pageReqVO);
@@ -127,7 +127,7 @@ public class MesProCardController {
 
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出生产流转卡 Excel")
+    @Operation(summary = "导出生产流转卡 Excel", description = "传入流转卡编码、生产工单编号、产品物料编号、批次号，导出生产流转卡 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCardExcel(@Valid MesProCardPageReqVO pageReqVO,

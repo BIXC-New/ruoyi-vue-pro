@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - OAuth2.0 令牌")
+@Tag(name = "管理后台 - OAuth2.0 令牌", description = "提供OAuth2.0 令牌相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/oauth2-token")
 public class OAuth2TokenController {
@@ -40,7 +40,7 @@ public class OAuth2TokenController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除访问令牌")
+    @Operation(summary = "删除访问令牌", description = "按请求中的编号或清理条件删除OAuth2.0 令牌记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:delete')")
     public CommonResult<Boolean> deleteAccessToken(@RequestParam("accessToken") String accessToken) {
@@ -49,7 +49,7 @@ public class OAuth2TokenController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除访问令牌")
+    @Operation(summary = "批量删除访问令牌", description = "按请求中的编号或清理条件删除OAuth2.0 令牌记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "accessTokens", description = "访问令牌数组", required = true)
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:delete')")
     public CommonResult<Boolean> deleteAccessTokenList(@RequestParam("accessTokens") List<String> accessTokens) {

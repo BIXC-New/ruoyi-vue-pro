@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 产品")
+@Tag(name = "管理后台 - ERP 产品", description = "进销存模块中负责产品相关请求，例如获得产品分页、获得产品精简列表、导出产品 Excel。")
 @RestController
 @RequestMapping("/erp/product")
 @Validated
@@ -39,14 +39,14 @@ public class ErpProductController {
     private ErpProductService productService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品")
+    @Operation(summary = "创建产品", description = "使用请求体中的字段创建产品，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:product:create')")
     public CommonResult<Long> createProduct(@Valid @RequestBody ProductSaveReqVO createReqVO) {
         return success(productService.createProduct(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新产品")
+    @Operation(summary = "更新产品", description = "使用请求提交的值更新产品。")
     @PreAuthorize("@ss.hasPermission('erp:product:update')")
     public CommonResult<Boolean> updateProduct(@Valid @RequestBody ProductSaveReqVO updateReqVO) {
         productService.updateProduct(updateReqVO);
@@ -54,7 +54,7 @@ public class ErpProductController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除产品")
+    @Operation(summary = "删除产品", description = "按请求指定的编号删除产品。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:product:delete')")
     public CommonResult<Boolean> deleteProduct(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class ErpProductController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品")
+    @Operation(summary = "获得产品", description = "按产品编号读取产品，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:product:query')")
     public CommonResult<ErpProductRespVO> getProduct(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class ErpProductController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品分页")
+    @Operation(summary = "获得产品分页", description = "获得产品分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:product:query')")
     public CommonResult<PageResult<ErpProductRespVO>> getProductPage(@Valid ErpProductPageReqVO pageReqVO) {
         return success(productService.getProductVOPage(pageReqVO));
@@ -90,7 +90,7 @@ public class ErpProductController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出产品 Excel")
+    @Operation(summary = "导出产品 Excel", description = "按传入条件导出产品，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:product:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportProductExcel(@Valid ErpProductPageReqVO pageReqVO,

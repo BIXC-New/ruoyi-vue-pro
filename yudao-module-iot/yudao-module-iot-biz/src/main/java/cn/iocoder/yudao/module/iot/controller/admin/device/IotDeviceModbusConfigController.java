@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - IoT 设备 Modbus 连接配置")
+@Tag(name = "管理后台 - IoT 设备 Modbus 连接配置", description = "提供设备 Modbus 连接配置相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device-modbus-config")
 @Validated
@@ -27,7 +27,7 @@ public class IotDeviceModbusConfigController {
     private IotDeviceModbusConfigService modbusConfigService;
 
     @PostMapping("/save")
-    @Operation(summary = "保存设备 Modbus 连接配置")
+    @Operation(summary = "保存设备 Modbus 连接配置", description = "提交设备编号、Modbus 服务器 IP 地址、Modbus 端口、从站地址，保存设备 Modbus 连接配置；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device:update')")
     public CommonResult<Boolean> saveDeviceModbusConfig(@Valid @RequestBody IotDeviceModbusConfigSaveReqVO saveReqVO) {
         modbusConfigService.saveDeviceModbusConfig(saveReqVO);
@@ -35,7 +35,7 @@ public class IotDeviceModbusConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备 Modbus 连接配置")
+    @Operation(summary = "查询设备 Modbus 连接配置", description = "传入编号、设备编号，查询设备 Modbus 连接配置；返回设备 Modbus 连接配置详情。")
     @Parameter(name = "id", description = "编号", example = "1024")
     @Parameter(name = "deviceId", description = "设备编号", example = "2048")
     @PreAuthorize("@ss.hasPermission('iot:device:query')")

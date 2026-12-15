@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 费用报销")
+@Tag(name = "管理后台 - 费用报销", description = "管理费用报销及相关业务操作。")
 @RestController
 @RequestMapping("/oa/reimbursement")
 @Validated
@@ -43,14 +43,14 @@ public class OaReimbursementController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建费用报销草稿")
+    @Operation(summary = "创建费用报销草稿", description = "根据提交的内容新建费用报销，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:reimbursement:create')")
     public CommonResult<Long> createReimbursement(@Valid @RequestBody OaReimbursementSaveReqVO createReqVO) {
         return success(reimbursementService.createReimbursement(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新费用报销草稿")
+    @Operation(summary = "更新费用报销草稿", description = "根据提交的内容更新费用报销的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:reimbursement:create')")
     public CommonResult<Boolean> updateReimbursement(@Valid @RequestBody OaReimbursementSaveReqVO saveReqVO) {
         reimbursementService.updateReimbursement(saveReqVO, getLoginUserId());
@@ -58,7 +58,7 @@ public class OaReimbursementController {
     }
 
     @PostMapping("/submit")
-    @Operation(summary = "提交费用报销")
+    @Operation(summary = "提交费用报销", description = "提交费用报销供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @PreAuthorize("@ss.hasPermission('oa:reimbursement:create')")
     public CommonResult<Boolean> submitReimbursement(@Valid @RequestBody OaReimbursementSubmitReqVO submitReqVO) {
         reimbursementService.submitReimbursement(submitReqVO, getLoginUserId());
@@ -66,7 +66,7 @@ public class OaReimbursementController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人费用报销分页")
+    @Operation(summary = "获得本人费用报销分页", description = "按查询条件分页返回费用报销及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:reimbursement:query')")
     public CommonResult<PageResult<OaReimbursementRespVO>> getReimbursementPage(@Valid OaReimbursementPageReqVO pageReqVO) {
         PageResult<OaReimbursementDO> page = reimbursementService.getReimbursementPage(getLoginUserId(), pageReqVO);
@@ -74,7 +74,7 @@ public class OaReimbursementController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得费用报销详情")
+    @Operation(summary = "获得费用报销详情", description = "根据记录编号读取费用报销详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:reimbursement:query')")
     public CommonResult<OaReimbursementRespVO> getReimbursement(@RequestParam("id") Long id) {

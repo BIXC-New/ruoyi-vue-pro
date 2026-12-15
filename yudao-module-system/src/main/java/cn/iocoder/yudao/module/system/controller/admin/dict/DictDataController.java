@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 字典数据")
+@Tag(name = "管理后台 - 字典数据", description = "提供字典数据相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/dict-data")
 @Validated
@@ -39,7 +39,7 @@ public class DictDataController {
     private DictDataService dictDataService;
 
     @PostMapping("/create")
-    @Operation(summary = "新增字典数据")
+    @Operation(summary = "新增字典数据", description = "保存请求中的字典数据配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dict:create')")
     public CommonResult<Long> createDictData(@Valid @RequestBody DictDataSaveReqVO createReqVO) {
         Long dictDataId = dictDataService.createDictData(createReqVO);
@@ -47,7 +47,7 @@ public class DictDataController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改字典数据")
+    @Operation(summary = "修改字典数据", description = "按请求更新目标字典数据的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dict:update')")
     public CommonResult<Boolean> updateDictData(@Valid @RequestBody DictDataSaveReqVO updateReqVO) {
         dictDataService.updateDictData(updateReqVO);
@@ -55,7 +55,7 @@ public class DictDataController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除字典数据")
+    @Operation(summary = "删除字典数据", description = "按请求中的编号或清理条件删除字典数据记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictData(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class DictDataController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除字典数据")
+    @Operation(summary = "批量删除字典数据", description = "按请求中的编号或清理条件删除字典数据记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictDataList(@RequestParam("ids") List<Long> ids) {
@@ -73,7 +73,7 @@ public class DictDataController {
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
-    @Operation(summary = "获得全部字典数据列表", description = "一般用于管理后台缓存字典数据在本地")
+    @Operation(summary = "获得全部字典数据列表", description = "返回全部启用的字典项精简信息，供管理端初始化下拉选项及显示字典值。")
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList() {
         List<DictDataDO> list = dictDataService.getDictDataList(
@@ -82,7 +82,7 @@ public class DictDataController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得字典类型的分页")
+    @Operation(summary = "查询字典数据分页", description = "按字典类型、标签或状态等条件分页查询字典项，而不是查询字典类型记录。")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictDataRespVO>> getDictTypePage(@Valid DictDataPageReqVO pageReqVO) {
         PageResult<DictDataDO> pageResult = dictDataService.getDictDataPage(pageReqVO);
@@ -90,7 +90,7 @@ public class DictDataController {
     }
 
     @GetMapping(value = "/get")
-    @Operation(summary = "/查询字典数据详细")
+    @Operation(summary = "查询字典数据详情", description = "按字典数据编号读取该字典项的标签、值、所属字典类型和状态。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictDataRespVO> getDictData(@RequestParam("id") Long id) {
@@ -99,7 +99,7 @@ public class DictDataController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出字典数据")
+    @Operation(summary = "导出字典数据", description = "按请求的筛选条件导出字典数据，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:dict:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void export(HttpServletResponse response, @Valid DictDataPageReqVO exportReqVO) throws IOException {

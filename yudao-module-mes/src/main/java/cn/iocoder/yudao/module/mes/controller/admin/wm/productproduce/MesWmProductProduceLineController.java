@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 生产入库单行")
+@Tag(name = "管理后台 - MES 生产入库单行", description = "提供生产入库单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/product-produce-line")
 @Validated
@@ -44,7 +44,7 @@ public class MesWmProductProduceLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得生产入库单行分页")
+    @Operation(summary = "查询生产入库单行分页", description = "按报工单编号等筛选条件和分页参数，查询生产入库单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-produce:query')")
     public CommonResult<PageResult<MesWmProductProduceLineRespVO>> getProductProduceLinePage(
             @Valid MesWmProductProduceLinePageReqVO pageReqVO) {

@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - MES 车间")
+@Tag(name = "管理后台 - MES 车间", description = "提供车间相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-workshop")
 @Validated
@@ -48,14 +48,14 @@ public class MesMdWorkshopController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建车间")
+    @Operation(summary = "创建车间", description = "提交车间编码、车间名称、面积，创建车间；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:create')")
     public CommonResult<Long> createWorkshop(@Valid @RequestBody MesMdWorkshopSaveReqVO createReqVO) {
         return success(workshopService.createWorkshop(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新车间")
+    @Operation(summary = "更新车间", description = "提交车间编号、车间编码、车间名称、面积，更新车间；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:update')")
     public CommonResult<Boolean> updateWorkshop(@Valid @RequestBody MesMdWorkshopSaveReqVO updateReqVO) {
         workshopService.updateWorkshop(updateReqVO);
@@ -63,7 +63,7 @@ public class MesMdWorkshopController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除车间")
+    @Operation(summary = "删除车间", description = "传入编号，删除车间；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:delete')")
     public CommonResult<Boolean> deleteWorkshop(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesMdWorkshopController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得车间")
+    @Operation(summary = "查询车间", description = "传入编号，查询车间；返回车间详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:query')")
     public CommonResult<MesMdWorkshopRespVO> getWorkshop(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class MesMdWorkshopController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得车间分页")
+    @Operation(summary = "查询车间分页", description = "按车间编码、车间名称、状态等筛选条件和分页参数，查询车间分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:query')")
     public CommonResult<PageResult<MesMdWorkshopRespVO>> getWorkshopPage(@Valid MesMdWorkshopPageReqVO pageReqVO) {
         PageResult<MesMdWorkshopDO> pageResult = workshopService.getWorkshopPage(pageReqVO);
@@ -93,7 +93,7 @@ public class MesMdWorkshopController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得车间精简列表", description = "只包含被开启的车间，主要用于前端的下拉选项")
+    @Operation(summary = "查询车间精简列表", description = "只包含被开启的车间，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesMdWorkshopRespVO>> getWorkshopSimpleList() {
         List<MesMdWorkshopDO> list = workshopService.getWorkshopListByStatus(CommonStatusEnum.ENABLE.getStatus());
         if (CollUtil.isEmpty(list)) {
@@ -112,7 +112,7 @@ public class MesMdWorkshopController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出车间 Excel")
+    @Operation(summary = "导出车间 Excel", description = "传入车间编码、车间名称、状态，导出车间 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-workshop:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportWorkshopExcel(@Valid MesMdWorkshopPageReqVO pageReqVO,

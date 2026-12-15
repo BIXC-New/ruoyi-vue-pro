@@ -48,7 +48,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - WMS 出库单")
+@Tag(name = "管理后台 - WMS 出库单", description = "仓储管理模块中负责出库单相关请求，例如完成出库、获得出库单分页、导出出库单 Excel。")
 @RestController
 @RequestMapping("/wms/shipment-order")
 @Validated
@@ -71,14 +71,14 @@ public class WmsShipmentOrderController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建出库单")
+    @Operation(summary = "创建出库单", description = "使用请求体中的字段创建出库单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:create')")
     public CommonResult<Long> createShipmentOrder(@Valid @RequestBody WmsShipmentOrderSaveReqVO createReqVO) {
         return success(shipmentOrderService.createShipmentOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新出库单")
+    @Operation(summary = "更新出库单", description = "使用请求提交的值更新出库单。")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:update')")
     public CommonResult<Boolean> updateShipmentOrder(@Valid @RequestBody WmsShipmentOrderSaveReqVO updateReqVO) {
         shipmentOrderService.updateShipmentOrder(updateReqVO);
@@ -86,7 +86,7 @@ public class WmsShipmentOrderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除出库单")
+    @Operation(summary = "删除出库单", description = "按请求指定的编号删除出库单。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:delete')")
     public CommonResult<Boolean> deleteShipmentOrder(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class WmsShipmentOrderController {
     }
 
     @PutMapping("/complete")
-    @Operation(summary = "完成出库")
+    @Operation(summary = "完成出库", description = "按出库单编号确认草稿出库；必须已有明细，成功后按明细扣减库存。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:complete')")
     public CommonResult<Boolean> completeShipmentOrder(@RequestParam("id") Long id) {
@@ -104,7 +104,7 @@ public class WmsShipmentOrderController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "作废出库单")
+    @Operation(summary = "作废出库单", description = "按单据编号发起作废出库单；是否允许操作由当前单据状态决定。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:cancel')")
     public CommonResult<Boolean> cancelShipmentOrder(@RequestParam("id") Long id) {
@@ -113,7 +113,7 @@ public class WmsShipmentOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得出库单")
+    @Operation(summary = "获得出库单", description = "按出库单编号读取出库单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:query')")
     public CommonResult<WmsShipmentOrderRespVO> getShipmentOrder(@RequestParam("id") Long id) {
@@ -130,7 +130,7 @@ public class WmsShipmentOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得出库单分页")
+    @Operation(summary = "获得出库单分页", description = "获得出库单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:query')")
     public CommonResult<PageResult<WmsShipmentOrderRespVO>> getShipmentOrderPage(@Valid WmsShipmentOrderPageReqVO pageReqVO) {
         PageResult<WmsShipmentOrderDO> pageResult = shipmentOrderService.getShipmentOrderPage(pageReqVO);
@@ -138,7 +138,7 @@ public class WmsShipmentOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出出库单 Excel")
+    @Operation(summary = "导出出库单 Excel", description = "按传入条件导出出库单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:shipment-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportShipmentOrderExcel(@Valid WmsShipmentOrderPageReqVO pageReqVO,

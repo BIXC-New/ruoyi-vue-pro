@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 工艺路线工序")
+@Tag(name = "管理后台 - MES 工艺路线工序", description = "提供工艺路线工序相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/route-process")
 @Validated
@@ -42,14 +42,14 @@ public class MesProRouteProcessController {
     private MesProProcessService processService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工艺路线工序")
+    @Operation(summary = "创建工艺路线工序", description = "提交工艺路线编号、工序编号、序号，创建工艺路线工序；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Long> createRouteProcess(@Valid @RequestBody MesProRouteProcessSaveReqVO createReqVO) {
         return success(routeProcessService.createRouteProcess(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工艺路线工序")
+    @Operation(summary = "更新工艺路线工序", description = "提交编号、工艺路线编号、工序编号、序号，更新工艺路线工序；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Boolean> updateRouteProcess(@Valid @RequestBody MesProRouteProcessSaveReqVO updateReqVO) {
         routeProcessService.updateRouteProcess(updateReqVO);
@@ -57,7 +57,7 @@ public class MesProRouteProcessController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工艺路线工序")
+    @Operation(summary = "删除工艺路线工序", description = "传入编号，删除工艺路线工序；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Boolean> deleteRouteProcess(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class MesProRouteProcessController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工艺路线工序")
+    @Operation(summary = "查询工艺路线工序", description = "传入编号，查询工艺路线工序；返回工艺路线工序详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<MesProRouteProcessRespVO> getRouteProcess(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class MesProRouteProcessController {
 
     // TODO @芋艿：到底叫 list-by-item 还是 list-by-product？
     @GetMapping("/list-by-product")
-    @Operation(summary = "按产品获得工序列表", description = "根据产品查找关联的工艺路线，返回该路线的工序列表")
+    @Operation(summary = "按产品获得工序列表", description = "根据产品查找关联的工艺路线，返回该路线的工序列表；传入产品编号，返回符合条件的列表。")
     @Parameter(name = "productId", description = "产品编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<List<MesProRouteProcessRespVO>> getRouteProcessListByProduct(@RequestParam("productId") Long productId) {
@@ -85,7 +85,7 @@ public class MesProRouteProcessController {
     }
 
     @GetMapping("/list-by-route")
-    @Operation(summary = "按工艺路线获得工序列表")
+    @Operation(summary = "按工艺路线获得工序列表", description = "传入参数 routeId，按工艺路线获得工序列表；返回符合条件的列表。")
     @Parameter(name = "routeId", description = "工艺路线编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<List<MesProRouteProcessRespVO>> getRouteProcessListByRoute(@RequestParam("routeId") Long routeId) {
@@ -94,7 +94,7 @@ public class MesProRouteProcessController {
     }
 
     @GetMapping("/get-by-route-and-process")
-    @Operation(summary = "按工艺路线+工序获得工序配置")
+    @Operation(summary = "按工艺路线+工序获得工序配置", description = "传入参数 routeId、参数 processId，按工艺路线+工序获得工序配置；返回工艺路线工序详情。")
     @Parameter(name = "routeId", description = "工艺路线编号", required = true, example = "1")
     @Parameter(name = "processId", description = "工序编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")

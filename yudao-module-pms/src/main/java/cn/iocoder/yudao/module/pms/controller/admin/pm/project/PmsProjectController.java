@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 项目")
+@Tag(name = "管理后台 - PMS 项目", description = "项目与知识协作模块中负责项目相关请求，例如获得项目分页、将项目移入回收站、彻底删除回收站项目。")
 @RestController
 @RequestMapping("/pms/pm/project")
 @Validated
@@ -66,14 +66,14 @@ public class PmsProjectController {
     private PermissionApi permissionApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目")
+    @Operation(summary = "创建项目", description = "使用请求体中的字段创建项目，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:create')")
     public CommonResult<Long> createProject(@Valid @RequestBody PmsProjectSaveReqVO saveReqVO) {
         return success(projectService.createProject(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新项目")
+    @Operation(summary = "更新项目", description = "使用请求提交的值更新项目。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> updateProject(@Valid @RequestBody PmsProjectSaveReqVO saveReqVO) {
         projectService.updateProject(saveReqVO, getLoginUserId());
@@ -81,7 +81,7 @@ public class PmsProjectController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得项目详情")
+    @Operation(summary = "获得项目详情", description = "按项目编号读取项目详情，不修改数据。")
     @Parameter(name = "id", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<PmsProjectRespVO> getProject(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class PmsProjectController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得项目分页")
+    @Operation(summary = "获得项目分页", description = "获得项目分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<PageResult<PmsProjectRespVO>> getProjectPage(@Valid PmsProjectPageReqVO pageReqVO) {
         Long userId = getLoginUserId();
@@ -100,7 +100,7 @@ public class PmsProjectController {
     }
 
     @GetMapping("/favorite-list")
-    @Operation(summary = "获得星标项目列表")
+    @Operation(summary = "获得星标项目列表", description = "获得星标项目列表，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<List<PmsProjectRespVO>> getFavoriteProjectList() {
         Long userId = getLoginUserId();
@@ -108,7 +108,7 @@ public class PmsProjectController {
     }
 
     @GetMapping("/overview")
-    @Operation(summary = "获得项目概况")
+    @Operation(summary = "获得项目概况", description = "获得项目概况，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "projectId", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:query')")
     public CommonResult<PmsProjectOverviewRespVO> getProjectOverview(@RequestParam("projectId") Long projectId) {
@@ -116,7 +116,7 @@ public class PmsProjectController {
     }
 
     @PutMapping("/archive")
-    @Operation(summary = "归档项目")
+    @Operation(summary = "归档项目", description = "按请求参数指定的业务对象执行归档项目。")
     @Parameter(name = "id", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> archiveProject(@RequestParam("id") Long id) {
@@ -125,7 +125,7 @@ public class PmsProjectController {
     }
 
     @PutMapping("/recycle")
-    @Operation(summary = "将项目移入回收站")
+    @Operation(summary = "将项目移入回收站", description = "按请求参数指定的业务对象执行将项目移入回收站。")
     @Parameter(name = "id", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> recycleProject(@RequestParam("id") Long id) {
@@ -134,7 +134,7 @@ public class PmsProjectController {
     }
 
     @PutMapping("/restore")
-    @Operation(summary = "恢复项目")
+    @Operation(summary = "恢复项目", description = "按请求参数指定的业务对象执行恢复项目。")
     @Parameter(name = "id", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:update')")
     public CommonResult<Boolean> restoreProject(@RequestParam("id") Long id) {
@@ -143,7 +143,7 @@ public class PmsProjectController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "彻底删除回收站项目")
+    @Operation(summary = "彻底删除回收站项目", description = "按请求参数指定的业务对象执行彻底删除回收站项目。")
     @Parameter(name = "id", description = "项目编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project:delete')")
     public CommonResult<Boolean> deleteProject(@RequestParam("id") Long id) {

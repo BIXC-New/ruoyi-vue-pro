@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工端离职信息")
+@Tag(name = "管理后台 - HRM 员工端离职信息", description = "提供员工端离职信息相关接口，负责供员工查询或处理本人业务。")
 @RestController
 @RequestMapping("/hrm/portal/employee/quit-info")
 @Validated
@@ -30,7 +30,7 @@ public class HrmPortalEmployeeQuitInfoController {
     private HrmEmployeeService employeeService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得我的离职信息")
+    @Operation(summary = "查询我的离职信息", description = "查询我的离职信息；返回员工离职信息。")
     @PreAuthorize("@ss.hasPermission('hrm:portal:query')")
     public CommonResult<HrmEmployeeQuitInfoRespVO> getQuitInfo() {
         Long employeeId = employeeService.validateEmployeeBySelf(getLoginUserId()).getId();

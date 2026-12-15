@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 外协入库单")
+@Tag(name = "管理后台 - MES 外协入库单", description = "提供外协入库单相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/outsource-receipt")
 @Validated
@@ -50,14 +50,14 @@ public class MesWmOutsourceReceiptController {
     private MesProWorkOrderService workOrderService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建外协入库单")
+    @Operation(summary = "创建外协入库单", description = "提交入库单编码、入库单名称、外协工单编号，创建外协入库单；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:create')")
     public CommonResult<Long> createOutsourceReceipt(@Valid @RequestBody MesWmOutsourceReceiptSaveReqVO createReqVO) {
         return success(outsourceReceiptService.createOutsourceReceipt(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改外协入库单")
+    @Operation(summary = "修改外协入库单", description = "提交编号、入库单编码、入库单名称、外协工单编号，修改外协入库单；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:update')")
     public CommonResult<Boolean> updateOutsourceReceipt(@Valid @RequestBody MesWmOutsourceReceiptSaveReqVO updateReqVO) {
         outsourceReceiptService.updateOutsourceReceipt(updateReqVO);
@@ -65,7 +65,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除外协入库单")
+    @Operation(summary = "删除外协入库单", description = "传入编号，删除外协入库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:delete')")
     public CommonResult<Boolean> deleteOutsourceReceipt(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得外协入库单")
+    @Operation(summary = "查询外协入库单", description = "传入编号，查询外协入库单；返回外协入库单详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:query')")
     public CommonResult<MesWmOutsourceReceiptRespVO> getOutsourceReceipt(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得外协入库单分页")
+    @Operation(summary = "查询外协入库单分页", description = "按入库单编码、入库单名称、供应商编号、入库日期等筛选条件和分页参数，查询外协入库单分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:query')")
     public CommonResult<PageResult<MesWmOutsourceReceiptRespVO>> getOutsourceReceiptPage(
             @Valid MesWmOutsourceReceiptPageReqVO pageReqVO) {
@@ -95,7 +95,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出外协入库单 Excel")
+    @Operation(summary = "导出外协入库单 Excel", description = "传入入库单编码、入库单名称、供应商编号、入库日期，导出外协入库单 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportOutsourceReceiptExcel(@Valid MesWmOutsourceReceiptPageReqVO pageReqVO,
@@ -107,7 +107,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交外协入库单")
+    @Operation(summary = "提交外协入库单", description = "传入编号，提交外协入库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:update')")
     public CommonResult<Boolean> submitOutsourceReceipt(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @PutMapping("/stock")
-    @Operation(summary = "执行上架")
+    @Operation(summary = "执行上架", description = "传入编号，执行上架；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:update')")
     public CommonResult<Boolean> stockOutsourceReceipt(@RequestParam("id") Long id) {
@@ -125,7 +125,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @PutMapping("/finish")
-    @Operation(summary = "完成入库")
+    @Operation(summary = "完成入库", description = "传入编号，完成入库；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:finish')")
     public CommonResult<Boolean> finishOutsourceReceipt(@RequestParam("id") Long id) {
@@ -134,7 +134,7 @@ public class MesWmOutsourceReceiptController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消外协入库单")
+    @Operation(summary = "取消外协入库单", description = "传入编号，取消外协入库单；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-outsource-receipt:update')")
     public CommonResult<Boolean> cancelOutsourceReceipt(@RequestParam("id") Long id) {

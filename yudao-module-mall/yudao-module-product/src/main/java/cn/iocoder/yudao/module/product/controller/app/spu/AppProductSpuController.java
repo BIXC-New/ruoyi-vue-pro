@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_ENABLE;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_EXISTS;
 
-@Tag(name = "用户 APP - 商品 SPU")
+@Tag(name = "用户 APP - 商品 SPU", description = "供商城买家使用，涵盖商品 SPU相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/product/spu")
 @Validated
@@ -58,8 +58,8 @@ public class AppProductSpuController {
     private ProductBrowseHistoryService productBrowseHistoryService;
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得商品 SPU 列表")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "获得商品 SPU 列表", description = "查询商品 SPU列表；返回符合请求条件的记录，供相关页面展示或选择。")
+    @Parameter(name = "ids", description = "商品 SPU编号列表", required = true)
     @PermitAll
     public CommonResult<List<AppProductSpuRespVO>> getSpuList(@RequestParam("ids") Set<Long> ids) {
         List<ProductSpuDO> list = productSpuService.getSpuList(ids);
@@ -73,7 +73,7 @@ public class AppProductSpuController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商品 SPU 分页")
+    @Operation(summary = "获得商品 SPU 分页", description = "按请求条件分页查询商品 SPU，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppProductSpuRespVO>> getSpuPage(@Valid AppProductSpuPageReqVO pageVO) {
         PageResult<ProductSpuDO> pageResult = productSpuService.getSpuPage(pageVO);
@@ -85,8 +85,8 @@ public class AppProductSpuController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得商品 SPU 明细")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "获得商品 SPU 明细", description = "根据请求标识查询指定商品 SPU的明细。")
+    @Parameter(name = "id", description = "商品 SPU编号", required = true)
     @PermitAll
     public CommonResult<AppProductSpuDetailRespVO> getSpuDetail(@RequestParam("id") Long id) {
         // 获得商品 SPU

@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 客服消息")
+@Tag(name = "用户 APP - 客服消息", description = "供商城买家使用，涵盖客服消息相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/kefu-message")
 @Validated
@@ -40,14 +40,14 @@ public class AppKeFuMessageController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/send")
-    @Operation(summary = "发送客服消息")
+    @Operation(summary = "发送客服消息", description = "向指定客服会话发送消息，供该会话参与方查看。")
     public CommonResult<Long> sendKefuMessage(@Valid @RequestBody AppKeFuMessageSendReqVO sendReqVO) {
         sendReqVO.setSenderId(getLoginUserId()).setSenderType(UserTypeEnum.MEMBER.getValue()); // 设置用户编号和类型
         return success(kefuMessageService.sendKefuMessage(sendReqVO));
     }
 
     @PutMapping("/update-read-status")
-    @Operation(summary = "更新客服消息已读状态")
+    @Operation(summary = "更新客服消息已读状态", description = "对指定客服消息应用请求中的变更，服务端校验对象及当前状态。")
     @Parameter(name = "conversationId", description = "会话编号", required = true)
     public CommonResult<Boolean> updateKefuMessageReadStatus(@RequestParam("conversationId") Long conversationId) {
         kefuMessageService.updateKeFuMessageReadStatus(conversationId, getLoginUserId(), UserTypeEnum.MEMBER.getValue());
@@ -55,7 +55,7 @@ public class AppKeFuMessageController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得客服消息列表")
+    @Operation(summary = "获得客服消息列表", description = "查询客服消息列表；返回符合请求条件的记录，供相关页面展示或选择。")
     public CommonResult<List<KeFuMessageRespVO>> getKefuMessageList(@Valid AppKeFuMessagePageReqVO pageReqVO) {
         List<KeFuMessageDO> list = kefuMessageService.getKeFuMessageList(pageReqVO, getLoginUserId());
 

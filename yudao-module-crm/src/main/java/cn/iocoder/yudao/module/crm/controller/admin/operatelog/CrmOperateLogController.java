@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static cn.iocoder.yudao.module.crm.enums.LogRecordConstants.*;
 
-@Tag(name = "管理后台 - CRM 操作日志")
+@Tag(name = "管理后台 - CRM 操作日志", description = "客户关系模块中负责操作日志相关请求，例如获得操作日志。")
 @RestController
 @RequestMapping("/crm/operate-log")
 @Validated
@@ -53,7 +53,7 @@ public class CrmOperateLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得操作日志")
+    @Operation(summary = "获得操作日志", description = "获得操作日志，查询范围以显式传入的编号和筛选条件为准。")
     // 校验业务对象的数据权限：https://github.com/YunaiV/ruoyi-vue-pro/issues/1305
     @CrmPermission(bizTypeValue = "#pageReqVO.bizType", bizId = "#pageReqVO.bizId", level = CrmPermissionLevelEnum.READ)
     public CommonResult<PageResult<CrmOperateLogRespVO>> getCustomerOperateLog(@Valid CrmOperateLogPageReqVO pageReqVO) {

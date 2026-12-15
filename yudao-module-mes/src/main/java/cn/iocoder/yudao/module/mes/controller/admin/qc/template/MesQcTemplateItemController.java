@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 质检方案-产品关联")
+@Tag(name = "管理后台 - MES 质检方案-产品关联", description = "提供质检方案-产品关联相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/template/item")
 @Validated
@@ -43,14 +43,14 @@ public class MesQcTemplateItemController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建质检方案-产品关联")
+    @Operation(summary = "创建质检方案-产品关联", description = "提交质检方案ID、产品物料ID、最低检测数，创建质检方案-产品关联；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:create')")
     public CommonResult<Long> createTemplateItem(@Valid @RequestBody MesQcTemplateItemSaveReqVO createReqVO) {
         return success(templateItemService.createTemplateItem(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新质检方案-产品关联")
+    @Operation(summary = "更新质检方案-产品关联", description = "提交编号、质检方案ID、产品物料ID、最低检测数，更新质检方案-产品关联；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:update')")
     public CommonResult<Boolean> updateTemplateItem(@Valid @RequestBody MesQcTemplateItemSaveReqVO updateReqVO) {
         templateItemService.updateTemplateItem(updateReqVO);
@@ -58,7 +58,7 @@ public class MesQcTemplateItemController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除质检方案-产品关联")
+    @Operation(summary = "删除质检方案-产品关联", description = "传入编号，删除质检方案-产品关联；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-template:update')")
     public CommonResult<Boolean> deleteTemplateItem(@RequestParam("id") Long id) {
@@ -67,7 +67,7 @@ public class MesQcTemplateItemController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得质检方案-产品关联")
+    @Operation(summary = "查询质检方案-产品关联", description = "传入编号，查询质检方案-产品关联；返回质检方案-产品关联详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<MesQcTemplateItemRespVO> getTemplateItem(@RequestParam("id") Long id) {
@@ -76,7 +76,7 @@ public class MesQcTemplateItemController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得质检方案-产品关联分页")
+    @Operation(summary = "查询质检方案-产品关联分页", description = "按质检方案ID等筛选条件和分页参数，查询质检方案-产品关联分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<PageResult<MesQcTemplateItemRespVO>> getTemplateItemPage(
             @Valid MesQcTemplateItemPageReqVO pageReqVO) {

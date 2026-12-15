@@ -21,7 +21,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI 短剧生成任务")
+@Tag(name = "管理后台 - AI 短剧生成任务", description = "管理短剧生成任务及相关业务操作。")
 @RestController
 @RequestMapping("/ai/drama/task")
 public class AiDramaTaskController {

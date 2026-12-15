@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工工作经历")
+@Tag(name = "管理后台 - HRM 员工工作经历", description = "提供员工工作经历相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/work-experience")
 @Validated
@@ -36,7 +36,7 @@ public class HrmEmployeeWorkExperienceController {
     private HrmEmployeeWorkExperienceService workExperienceService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工工作经历列表")
+    @Operation(summary = "查询员工工作经历列表", description = "传入员工编号，查询员工工作经历列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeWorkExperienceRespVO>> getWorkExperienceList(
@@ -47,7 +47,7 @@ public class HrmEmployeeWorkExperienceController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工工作经历")
+    @Operation(summary = "创建员工工作经历", description = "提交员工编号、工作单位、职务，创建员工工作经历；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Long> createWorkExperience(
             @Valid @RequestBody HrmEmployeeWorkExperienceSaveReqVO reqVO) {
@@ -55,7 +55,7 @@ public class HrmEmployeeWorkExperienceController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工工作经历")
+    @Operation(summary = "更新员工工作经历", description = "提交工作经历编号、员工编号、工作单位、职务，更新员工工作经历；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateWorkExperience(
             @Valid @RequestBody HrmEmployeeWorkExperienceSaveReqVO reqVO) {
@@ -64,7 +64,7 @@ public class HrmEmployeeWorkExperienceController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工工作经历")
+    @Operation(summary = "删除员工工作经历", description = "传入编号，删除员工工作经历；返回操作结果。")
     @Parameter(name = "id", description = "工作经历编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteWorkExperience(@RequestParam("id") Long id) {

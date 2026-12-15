@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - CRM 客户")
+@Tag(name = "管理后台 - CRM 客户", description = "客户关系模块中负责客户相关请求，例如更新客户的成交状态、获得客户分页、获得待进入公海客户分页。")
 @RestController
 @RequestMapping("/crm/customer")
 @Validated
@@ -63,14 +63,14 @@ public class CrmCustomerController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建客户")
+    @Operation(summary = "创建客户", description = "使用请求体中的字段创建客户，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:customer:create')")
     public CommonResult<Long> createCustomer(@Valid @RequestBody CrmCustomerSaveReqVO createReqVO) {
         return success(customerService.createCustomer(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新客户")
+    @Operation(summary = "更新客户", description = "使用请求提交的值更新客户。")
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> updateCustomer(@Valid @RequestBody CrmCustomerSaveReqVO updateReqVO) {
         customerService.updateCustomer(updateReqVO);
@@ -78,7 +78,7 @@ public class CrmCustomerController {
     }
 
     @PutMapping("/update-deal-status")
-    @Operation(summary = "更新客户的成交状态")
+    @Operation(summary = "更新客户的成交状态", description = "按客户编号更新其成交状态，不创建合同或回款记录。")
     @Parameters({
             @Parameter(name = "id", description = "客户编号", required = true),
             @Parameter(name = "dealStatus", description = "成交状态", required = true)
@@ -90,7 +90,7 @@ public class CrmCustomerController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除客户")
+    @Operation(summary = "删除客户", description = "按请求指定的编号删除客户。")
     @Parameter(name = "id", description = "客户编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:customer:delete')")
     public CommonResult<Boolean> deleteCustomer(@RequestParam("id") Long id) {
@@ -99,7 +99,7 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得客户")
+    @Operation(summary = "获得客户", description = "按客户编号读取客户，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<CrmCustomerRespVO> getCustomer(@RequestParam("id") Long id) {
@@ -117,7 +117,7 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得客户分页")
+    @Operation(summary = "获得客户分页", description = "获得客户分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<PageResult<CrmCustomerRespVO>> getCustomerPage(@Valid CrmCustomerPageReqVO pageVO) {
         // 1. 查询客户分页
@@ -157,7 +157,7 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/put-pool-remind-page")
-    @Operation(summary = "获得待进入公海客户分页")
+    @Operation(summary = "获得待进入公海客户分页", description = "获得待进入公海客户分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<PageResult<CrmCustomerRespVO>> getPutPoolRemindCustomerPage(@Valid CrmCustomerPageReqVO pageVO) {
         // 1. 查询客户分页
@@ -167,21 +167,21 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/put-pool-remind-count")
-    @Operation(summary = "获得待进入公海客户数量")
+    @Operation(summary = "获得待进入公海客户数量", description = "获得待进入公海客户数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<Long> getPutPoolRemindCustomerCount() {
         return success(customerService.getPutPoolRemindCustomerCount(getLoginUserId()));
     }
 
     @GetMapping("/today-contact-count")
-    @Operation(summary = "获得今日需联系客户数量")
+    @Operation(summary = "获得今日需联系客户数量", description = "获得今日需联系客户数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<Long> getTodayContactCustomerCount() {
         return success(customerService.getTodayContactCustomerCount(getLoginUserId()));
     }
 
     @GetMapping("/follow-count")
-    @Operation(summary = "获得分配给我、待跟进的线索数量的客户数量")
+    @Operation(summary = "获得分配给我、待跟进的线索数量的客户数量", description = "获得分配给我、待跟进的线索数量的客户数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<Long> getFollowCustomerCount() {
         return success(customerService.getFollowCustomerCount(getLoginUserId()));
@@ -232,7 +232,7 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出客户 Excel")
+    @Operation(summary = "导出客户 Excel", description = "按传入条件导出客户，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:customer:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCustomerExcel(@Valid CrmCustomerPageReqVO pageVO,
@@ -245,7 +245,7 @@ public class CrmCustomerController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得导入客户模板")
+    @Operation(summary = "获得导入客户模板", description = "获得导入客户模板，用于只读展示。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<CrmCustomerImportExcelVO> list = Arrays.asList(
@@ -261,7 +261,7 @@ public class CrmCustomerController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入客户")
+    @Operation(summary = "导入客户", description = "导入客户。")
     @PreAuthorize("@ss.hasPermission('crm:customer:import')")
     public CommonResult<CrmCustomerImportRespVO> importExcel(@Valid CrmCustomerImportReqVO importReqVO)
             throws Exception {
@@ -270,7 +270,7 @@ public class CrmCustomerController {
     }
 
     @PutMapping("/transfer")
-    @Operation(summary = "转移客户")
+    @Operation(summary = "转移客户", description = "按请求体指定的业务对象执行转移客户。")
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> transferCustomer(@Valid @RequestBody CrmCustomerTransferReqVO reqVO) {
         customerService.transferCustomer(reqVO, getLoginUserId());
@@ -278,7 +278,7 @@ public class CrmCustomerController {
     }
 
     @PutMapping("/lock")
-    @Operation(summary = "锁定/解锁客户")
+    @Operation(summary = "锁定/解锁客户", description = "按请求体指定的业务对象执行锁定/解锁客户。")
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> lockCustomer(@Valid @RequestBody CrmCustomerLockReqVO lockReqVO) {
         customerService.lockCustomer(lockReqVO, getLoginUserId());
@@ -288,7 +288,7 @@ public class CrmCustomerController {
     // ==================== 公海相关操作 ====================
 
     @PutMapping("/put-pool")
-    @Operation(summary = "数据放入公海")
+    @Operation(summary = "数据放入公海", description = "按请求参数指定的业务对象执行数据放入公海。")
     @Parameter(name = "id", description = "客户编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> putCustomerPool(@RequestParam("id") Long id) {
@@ -297,7 +297,7 @@ public class CrmCustomerController {
     }
 
     @PutMapping("/receive")
-    @Operation(summary = "领取公海客户")
+    @Operation(summary = "领取公海客户", description = "按请求参数指定的业务对象执行领取公海客户。")
     @Parameter(name = "ids", description = "编号数组", required = true, example = "1,2,3")
     @PreAuthorize("@ss.hasPermission('crm:customer:receive')")
     public CommonResult<Boolean> receiveCustomer(@RequestParam(value = "ids") List<Long> ids) {
@@ -306,7 +306,7 @@ public class CrmCustomerController {
     }
 
     @PutMapping("/distribute")
-    @Operation(summary = "分配公海给对应负责人")
+    @Operation(summary = "分配公海给对应负责人", description = "按请求体指定的业务对象执行分配公海给对应负责人。")
     @PreAuthorize("@ss.hasPermission('crm:customer:distribute')")
     public CommonResult<Boolean> distributeCustomer(@Valid @RequestBody CrmCustomerDistributeReqVO distributeReqVO) {
         customerService.receiveCustomer(distributeReqVO.getIds(), distributeReqVO.getOwnerUserId(), Boolean.FALSE);

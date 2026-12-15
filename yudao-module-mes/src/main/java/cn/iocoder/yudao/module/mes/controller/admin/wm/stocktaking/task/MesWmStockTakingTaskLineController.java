@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 盘点任务行")
+@Tag(name = "管理后台 - MES 盘点任务行", description = "提供盘点任务行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/stocktaking-task-line")
 @Validated
@@ -56,7 +56,7 @@ public class MesWmStockTakingTaskLineController {
     private MesWmWarehouseAreaService areaService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得盘点任务行")
+    @Operation(summary = "查询盘点任务行", description = "传入编号，查询盘点任务行；返回盘点任务行详情。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:query')")
     public CommonResult<MesWmStockTakingTaskLineRespVO> getStockTakingTaskLine(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesWmStockTakingTaskLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得盘点任务行分页")
+    @Operation(summary = "查询盘点任务行分页", description = "按盘点任务编号等筛选条件和分页参数，查询盘点任务行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:query')")
     public CommonResult<PageResult<MesWmStockTakingTaskLineRespVO>> getStockTakingTaskLinePage(
             @Valid MesWmStockTakingTaskLinePageReqVO pageReqVO) {
@@ -77,14 +77,14 @@ public class MesWmStockTakingTaskLineController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建盘点任务行")
+    @Operation(summary = "创建盘点任务行", description = "提交盘点任务编号、库存记录编号、物料编号，创建盘点任务行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     public CommonResult<Long> createStockTakingTaskLine(@Valid @RequestBody MesWmStockTakingTaskLineSaveReqVO createReqVO) {
         return success(stockTakingTaskLineService.createStockTakingTaskLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新盘点任务行")
+    @Operation(summary = "更新盘点任务行", description = "提交编号、盘点任务编号、库存记录编号、物料编号，更新盘点任务行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     public CommonResult<Boolean> updateStockTakingTaskLine(@Valid @RequestBody MesWmStockTakingTaskLineSaveReqVO updateReqVO) {
         stockTakingTaskLineService.updateStockTakingTaskLine(updateReqVO);
@@ -92,7 +92,7 @@ public class MesWmStockTakingTaskLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除盘点任务行")
+    @Operation(summary = "删除盘点任务行", description = "传入编号，删除盘点任务行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:update')")
     public CommonResult<Boolean> deleteStockTakingTaskLine(@RequestParam("id") Long id) {
@@ -101,10 +101,10 @@ public class MesWmStockTakingTaskLineController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得盘点任务行精简列表", description = "根据任务编号查询，主要用于前端的下拉选项")
+    @Operation(summary = "查询盘点任务行精简列表", description = "根据任务编号查询，主要用于前端的下拉选项；传入任务编号，返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-task:query')")
     public CommonResult<List<MesWmStockTakingTaskLineRespVO>> getStockTakingTaskLineSimpleList(
-            @RequestParam("taskId") Long taskId) {
+            @Parameter(description = "盘点任务编号") @RequestParam("taskId") Long taskId) {
         List<MesWmStockTakingTaskLineDO> list = stockTakingTaskLineService.getStockTakingTaskLineListByTaskId(taskId);
         return success(buildStockTakingTaskLineRespVOList(list));
     }

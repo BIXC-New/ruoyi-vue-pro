@@ -34,7 +34,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 销售出库明细")
+@Tag(name = "管理后台 - MES 销售出库明细", description = "提供销售出库明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/product-sales-detail")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmProductSalesDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售出库明细")
+    @Operation(summary = "创建销售出库明细", description = "提交出库单行ID、出库单ID、物料ID，创建销售出库明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:create')")
     public CommonResult<Long> createProductSalesDetail(@Valid @RequestBody MesWmProductSalesDetailSaveReqVO createReqVO) {
         return success(productSalesDetailService.createProductSalesDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改销售出库明细")
+    @Operation(summary = "修改销售出库明细", description = "提交编号、出库单行ID、出库单ID、物料ID，修改销售出库明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:update')")
     public CommonResult<Boolean> updateProductSalesDetail(@Valid @RequestBody MesWmProductSalesDetailSaveReqVO updateReqVO) {
         productSalesDetailService.updateProductSalesDetail(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmProductSalesDetailController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除销售出库明细")
+    @Operation(summary = "删除销售出库明细", description = "传入编号，删除销售出库明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:delete')")
     public CommonResult<Boolean> deleteProductSalesDetail(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmProductSalesDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售出库明细")
+    @Operation(summary = "查询销售出库明细", description = "传入编号，查询销售出库明细；返回销售出库明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:query')")
     public CommonResult<MesWmProductSalesDetailRespVO> getProductSalesDetail(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmProductSalesDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得销售出库明细列表（按行编号）")
+    @Operation(summary = "查询销售出库明细列表（按行编号）", description = "传入参数 lineId，查询销售出库明细列表（按行编号）；返回符合条件的列表。")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:query')")
     public CommonResult<List<MesWmProductSalesDetailRespVO>> getProductSalesDetailListByLineId(

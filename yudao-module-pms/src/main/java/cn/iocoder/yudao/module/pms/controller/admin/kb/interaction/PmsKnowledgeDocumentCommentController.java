@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文档评论")
+@Tag(name = "管理后台 - PMS 知识库文档评论", description = "项目与知识协作模块中负责知识库文档评论相关请求，例如创建知识库文档评论、删除知识库文档评论。")
 @RestController
 @RequestMapping("/pms/kb/document-comment")
 @Validated
@@ -49,14 +49,14 @@ public class PmsKnowledgeDocumentCommentController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建知识库文档评论")
+    @Operation(summary = "创建知识库文档评论", description = "使用请求体中的字段创建知识库文档评论，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Long> createDocumentComment(@Valid @RequestBody PmsKnowledgeDocumentCommentSaveReqVO saveReqVO) {
         return success(commentService.createDocumentComment(saveReqVO, getLoginUserId()));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除知识库文档评论")
+    @Operation(summary = "删除知识库文档评论", description = "按请求指定的编号删除知识库文档评论。")
     @Parameter(name = "id", description = "评论编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<Boolean> deleteDocumentComment(@RequestParam("id") Long id) {
@@ -65,7 +65,7 @@ public class PmsKnowledgeDocumentCommentController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得知识库文档评论列表")
+    @Operation(summary = "获得知识库文档评论列表", description = "获得知识库文档评论列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "documentId", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<List<PmsKnowledgeDocumentCommentRespVO>> getDocumentCommentList(

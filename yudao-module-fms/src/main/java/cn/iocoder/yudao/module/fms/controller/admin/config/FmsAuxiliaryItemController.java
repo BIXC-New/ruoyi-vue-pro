@@ -51,7 +51,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 辅助核算项目")
+@Tag(name = "管理后台 - FMS 辅助核算项目", description = "财务管理模块中负责辅助核算项目相关请求，例如更新辅助核算项目状态、获得辅助核算项目分页、获得辅助核算项目精简列表。")
 @RestController
 @RequestMapping("/fms/config/auxiliary-item")
 @Validated
@@ -63,14 +63,14 @@ public class FmsAuxiliaryItemController {
     private FmsAuxiliaryTypeService auxiliaryTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建辅助核算项目")
+    @Operation(summary = "创建辅助核算项目", description = "使用请求体中的字段创建辅助核算项目，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:create')")
     public CommonResult<Long> createAuxiliaryItem(@Valid @RequestBody FmsAuxiliaryItemSaveReqVO createReqVO) {
         return success(auxiliaryItemService.createAuxiliaryItem(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新辅助核算项目")
+    @Operation(summary = "更新辅助核算项目", description = "使用请求提交的值更新辅助核算项目。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:update')")
     public CommonResult<Boolean> updateAuxiliaryItem(
             @Valid @RequestBody FmsAuxiliaryItemSaveReqVO updateReqVO) {
@@ -79,7 +79,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "删除辅助核算项目")
+    @Operation(summary = "删除辅助核算项目", description = "按请求指定的编号删除辅助核算项目。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "ids", description = "辅助核算项目编号数组", required = true, example = "[1024]")
@@ -93,7 +93,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新辅助核算项目状态")
+    @Operation(summary = "更新辅助核算项目状态", description = "使用请求提交的值更新辅助核算项目状态。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:update')")
     public CommonResult<Boolean> updateAuxiliaryItemStatus(
             @Valid @RequestBody FmsAuxiliaryItemStatusReqVO reqVO) {
@@ -103,7 +103,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得辅助核算项目")
+    @Operation(summary = "获得辅助核算项目", description = "按辅助核算项目编号读取辅助核算项目，不修改数据。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "辅助核算项目编号", required = true, example = "1024")
@@ -116,7 +116,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得辅助核算项目分页")
+    @Operation(summary = "获得辅助核算项目分页", description = "获得辅助核算项目分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasAnyPermissions('fms:config:auxiliary:query', 'fms:voucher:create', "
             + "'fms:voucher:update')")
     public CommonResult<PageResult<FmsAuxiliaryItemRespVO>> getAuxiliaryItemPage(
@@ -144,7 +144,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出辅助核算项目")
+    @Operation(summary = "导出辅助核算项目", description = "按传入条件导出辅助核算项目，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAuxiliaryItemExcel(
@@ -160,7 +160,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得辅助核算项目导入模板")
+    @Operation(summary = "获得辅助核算项目导入模板", description = "下载辅助核算项目批量导入所需的 Excel 模板；此接口不会导入记录。")
     @Parameter(name = "type", description = "辅助核算类别类型", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:import')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
@@ -177,7 +177,7 @@ public class FmsAuxiliaryItemController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入辅助核算项目")
+    @Operation(summary = "导入辅助核算项目", description = "上传并解析辅助核算项目 Excel 文件；导入结果由响应返回。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true),
             @Parameter(name = "auxiliaryTypeId", description = "辅助核算类别编号", required = true),

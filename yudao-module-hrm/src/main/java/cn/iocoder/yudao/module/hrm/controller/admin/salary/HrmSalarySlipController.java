@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 工资条")
+@Tag(name = "管理后台 - HRM 工资条", description = "提供工资条相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/slip")
 @Validated
@@ -56,7 +56,7 @@ public class HrmSalarySlipController {
     private DeptApi deptApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得工资条分页")
+    @Operation(summary = "查询工资条分页", description = "按工资条记录编号、员工编号、员工编号列表、搜索关键字等筛选条件和分页参数，查询工资条分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<PageResult<HrmSalarySlipRespVO>> getSalarySlipPage(
             @Validated HrmSalarySlipPageReqVO reqVO) {
@@ -82,7 +82,7 @@ public class HrmSalarySlipController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工资条")
+    @Operation(summary = "查询工资条", description = "传入编号，查询工资条；返回工资条详情。")
     @Parameter(name = "id", description = "工资条编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:query')")
     public CommonResult<HrmSalarySlipRespVO> getSalarySlip(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class HrmSalarySlipController {
     }
 
     @PutMapping("/remark")
-    @Operation(summary = "修改工资条备注")
+    @Operation(summary = "修改工资条备注", description = "提交工资条编号、备注，修改工资条备注；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:slip:update')")
     public CommonResult<Boolean> updateSalarySlipRemark(
             @Valid @RequestBody HrmSalarySlipRemarkReqVO reqVO) {

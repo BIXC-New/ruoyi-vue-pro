@@ -46,7 +46,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - WMS 移库单")
+@Tag(name = "管理后台 - WMS 移库单", description = "仓储管理模块中负责移库单相关请求，例如完成移库、获得移库单分页、导出移库单 Excel。")
 @RestController
 @RequestMapping("/wms/movement-order")
 @Validated
@@ -67,14 +67,14 @@ public class WmsMovementOrderController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建移库单")
+    @Operation(summary = "创建移库单", description = "使用请求体中的字段创建移库单，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:create')")
     public CommonResult<Long> createMovementOrder(@Valid @RequestBody WmsMovementOrderSaveReqVO createReqVO) {
         return success(movementOrderService.createMovementOrder(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新移库单")
+    @Operation(summary = "更新移库单", description = "使用请求提交的值更新移库单。")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:update')")
     public CommonResult<Boolean> updateMovementOrder(@Valid @RequestBody WmsMovementOrderSaveReqVO updateReqVO) {
         movementOrderService.updateMovementOrder(updateReqVO);
@@ -82,7 +82,7 @@ public class WmsMovementOrderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除移库单")
+    @Operation(summary = "删除移库单", description = "按请求指定的编号删除移库单。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:movement-order:delete')")
     public CommonResult<Boolean> deleteMovementOrder(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class WmsMovementOrderController {
     }
 
     @PutMapping("/complete")
-    @Operation(summary = "完成移库")
+    @Operation(summary = "完成移库", description = "按移库单编号确认草稿移库；必须已有明细，成功后按明细移动库存。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:movement-order:complete')")
     public CommonResult<Boolean> completeMovementOrder(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class WmsMovementOrderController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "作废移库单")
+    @Operation(summary = "作废移库单", description = "按单据编号发起作废移库单；是否允许操作由当前单据状态决定。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:movement-order:cancel')")
     public CommonResult<Boolean> cancelMovementOrder(@RequestParam("id") Long id) {
@@ -109,7 +109,7 @@ public class WmsMovementOrderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得移库单")
+    @Operation(summary = "获得移库单", description = "按移库单编号读取移库单，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:query')")
     public CommonResult<WmsMovementOrderRespVO> getMovementOrder(@RequestParam("id") Long id) {
@@ -126,7 +126,7 @@ public class WmsMovementOrderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得移库单分页")
+    @Operation(summary = "获得移库单分页", description = "获得移库单分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:query')")
     public CommonResult<PageResult<WmsMovementOrderRespVO>> getMovementOrderPage(
             @Valid WmsMovementOrderPageReqVO pageReqVO) {
@@ -135,7 +135,7 @@ public class WmsMovementOrderController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出移库单 Excel")
+    @Operation(summary = "导出移库单 Excel", description = "按传入条件导出移库单，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportMovementOrderExcel(@Valid WmsMovementOrderPageReqVO pageReqVO,

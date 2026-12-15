@@ -28,21 +28,24 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - Sentinel 示例")
+@Tag(name = "管理后台 - Sentinel 示例",
+        description = "演示后台请求被限流或熔断时的响应，不读取或修改业务数据。")
 @RestController
 @RequestMapping("/infra/sentinel-demo")
 public class DemoSentinelController {
 
     @GetMapping("/flow")
-    @Operation(summary = "限流示例", description = "资源 demo-sentinel-flow，每秒最多通过 2 个请求")
+    @Operation(summary = "验证请求限流的响应",
+            description = "用于确认已配置的限流规则。正常通过时返回示例结果，受限时返回请求过多的错误，不修改业务数据。")
     @SentinelResource(value = "demo-sentinel-flow", blockHandler = "flowBlockHandler")
     public CommonResult<String> flow() {
         return success("flow");
     }
 
     @GetMapping("/degrade")
-    @Operation(summary = "熔断示例", description = "资源 demo-sentinel-degrade，慢调用比例超过阈值时熔断 10 秒")
-    @Parameter(name = "slow", description = "是否模拟慢调用", example = "false")
+    @Operation(summary = "验证慢调用熔断的响应",
+            description = "按请求参数模拟正常或缓慢的调用。熔断期间返回服务暂不可用，不修改业务数据。")
+    @Parameter(name = "slow", description = "为 true 时模拟后台慢调用；不传或为 false 时直接返回示例结果。", example = "false")
     @SentinelResource(value = "demo-sentinel-degrade", blockHandler = "degradeBlockHandler",
             exceptionsToIgnore = ServiceException.class) // 业务异常不计入异常比例、异常数的熔断统计，由全局异常处理器照常返回错误码
     public CommonResult<String> degrade(@RequestParam(value = "slow", defaultValue = "false") Boolean slow) {

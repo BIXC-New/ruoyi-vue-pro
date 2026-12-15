@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 会员用户")
+@Tag(name = "管理后台 - 会员用户", description = "查看会员资料并管理会员等级、积分等信息。")
 @RestController
 @RequestMapping("/member/user")
 @Validated
@@ -55,7 +55,7 @@ public class MemberUserController {
     private MemberPointRecordService memberPointRecordService;
 
     @PutMapping("/update")
-    @Operation(summary = "更新会员用户")
+    @Operation(summary = "更新会员用户", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:user:update')")
     public CommonResult<Boolean> updateUser(@Valid @RequestBody MemberUserUpdateReqVO updateReqVO) {
         memberUserService.updateUser(updateReqVO);
@@ -63,7 +63,7 @@ public class MemberUserController {
     }
 
     @PutMapping("/update-level")
-    @Operation(summary = "更新会员用户等级")
+    @Operation(summary = "更新会员用户等级", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:user:update-level')")
     public CommonResult<Boolean> updateUserLevel(@Valid @RequestBody MemberUserUpdateLevelReqVO updateReqVO) {
         memberLevelService.updateUserLevel(updateReqVO);
@@ -71,7 +71,7 @@ public class MemberUserController {
     }
 
     @PutMapping("/update-point")
-    @Operation(summary = "更新会员用户积分")
+    @Operation(summary = "更新会员用户积分", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('member:user:update-point')")
     public CommonResult<Boolean> updateUserPoint(@Valid @RequestBody MemberUserUpdatePointReqVO updateReqVO) {
         memberPointRecordService.createPointRecord(updateReqVO.getId(), updateReqVO.getPoint(),
@@ -80,7 +80,7 @@ public class MemberUserController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得会员用户")
+    @Operation(summary = "获得会员用户", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('member:user:query')")
     public CommonResult<MemberUserRespVO> getUser(@RequestParam("id") Long id) {
@@ -99,7 +99,7 @@ public class MemberUserController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得会员用户分页")
+    @Operation(summary = "获得会员用户分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('member:user:query')")
     public CommonResult<PageResult<MemberUserRespVO>> getUserPage(@Valid MemberUserPageReqVO pageVO) {
         PageResult<MemberUserDO> pageResult = memberUserService.getUserPage(pageVO);
@@ -124,7 +124,7 @@ public class MemberUserController {
     }
 
     @GetMapping("/select-page")
-    @Operation(summary = "获得可选择的会员分页")
+    @Operation(summary = "获得可选择的会员分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('member:user:query')")
     public CommonResult<PageResult<MemberUserRespVO>> getUserSelectPage(@Valid MemberUserPageReqVO pageReqVO) {
         pageReqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
@@ -134,7 +134,7 @@ public class MemberUserController {
     }
 
     @GetMapping("/select-list")
-    @Operation(summary = "根据编号获得已选会员")
+    @Operation(summary = "根据编号获得已选会员", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "ids", description = "会员编号列表", required = true, example = "[1024, 2048]")
     @PreAuthorize("@ss.hasPermission('member:user:query')")
     public CommonResult<List<MemberUserRespVO>> getUserSelectList(

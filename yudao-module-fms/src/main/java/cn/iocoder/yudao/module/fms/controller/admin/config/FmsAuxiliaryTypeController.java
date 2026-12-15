@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 辅助核算类别")
+@Tag(name = "管理后台 - FMS 辅助核算类别", description = "财务管理模块中负责辅助核算类别相关请求，例如获得辅助核算类别精简列表。")
 @RestController
 @RequestMapping("/fms/config/auxiliary-type")
 @Validated
@@ -40,14 +40,14 @@ public class FmsAuxiliaryTypeController {
     private FmsAuxiliaryTypeService auxiliaryTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建辅助核算类别")
+    @Operation(summary = "创建辅助核算类别", description = "使用请求体中的字段创建辅助核算类别，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:create')")
     public CommonResult<Long> createAuxiliaryType(@Valid @RequestBody FmsAuxiliaryTypeSaveReqVO createReqVO) {
         return success(auxiliaryTypeService.createAuxiliaryType(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新辅助核算类别")
+    @Operation(summary = "更新辅助核算类别", description = "使用请求提交的值更新辅助核算类别。")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:update')")
     public CommonResult<Boolean> updateAuxiliaryType(@Valid @RequestBody FmsAuxiliaryTypeSaveReqVO updateReqVO) {
         auxiliaryTypeService.updateAuxiliaryType(updateReqVO, getLoginUserId());
@@ -55,7 +55,7 @@ public class FmsAuxiliaryTypeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除辅助核算类别")
+    @Operation(summary = "删除辅助核算类别", description = "按请求指定的编号删除辅助核算类别。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "辅助核算类别编号", required = true, example = "1024")
@@ -69,7 +69,7 @@ public class FmsAuxiliaryTypeController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得辅助核算类别列表")
+    @Operation(summary = "获得辅助核算类别列表", description = "获得辅助核算类别列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:auxiliary:query')")
     public CommonResult<List<FmsAuxiliaryTypeRespVO>> getAuxiliaryTypeList(

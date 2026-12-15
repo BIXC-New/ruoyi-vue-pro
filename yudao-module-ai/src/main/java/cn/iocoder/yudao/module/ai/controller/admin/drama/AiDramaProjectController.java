@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 短剧项目")
+@Tag(name = "管理后台 - AI 短剧项目", description = "管理短剧项目及相关业务操作。")
 @RestController
 @RequestMapping("/ai/drama/project")
 public class AiDramaProjectController {
@@ -56,20 +56,20 @@ public class AiDramaProjectController {
     // ================ 我的项目 ================
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目")
+    @Operation(summary = "创建项目", description = "根据提交的内容新建短剧项目，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createProject(@Valid @RequestBody AiDramaProjectSaveReqVO createReqVO) {
         return success(projectService.createProject(getLoginUserId(), createReqVO));
     }
 
     @PutMapping("/update-my")
-    @Operation(summary = "修改【我的】项目")
+    @Operation(summary = "修改【我的】项目", description = "根据提交的内容更新当前登录用户可操作范围内的短剧项目的信息，操作范围由服务端校验。")
     public CommonResult<Boolean> updateProjectMy(@Valid @RequestBody AiDramaProjectSaveReqVO updateReqVO) {
         projectService.updateProjectMy(getLoginUserId(), updateReqVO);
         return success(true);
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】项目")
+    @Operation(summary = "删除【我的】项目", description = "按请求指定的记录删除当前登录用户可操作范围内的短剧项目，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "项目编号", example = "1024")
     public CommonResult<Boolean> deleteProjectMy(@RequestParam("id") Long id) {
         projectService.deleteProjectMy(id, getLoginUserId());
@@ -77,7 +77,7 @@ public class AiDramaProjectController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】项目分页")
+    @Operation(summary = "获得【我的】项目分页", description = "按查询条件分页返回当前用户的短剧项目及总数，用于列表展示。")
     public CommonResult<PageResult<AiDramaProjectRespVO>> getProjectMyPage(@Valid AiDramaProjectMyPageReqVO pageReqVO) {
         PageResult<AiDramaProjectDO> pageResult = projectService.getProjectMyPage(getLoginUserId(), pageReqVO);
         return success(new PageResult<>(buildProjectList(pageResult.getList()), pageResult.getTotal()));

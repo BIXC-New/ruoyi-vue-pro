@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 点检保养方案")
+@Tag(name = "管理后台 - MES 点检保养方案", description = "提供点检保养方案相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/check-plan")
 @Validated
@@ -37,14 +37,14 @@ public class MesDvCheckPlanController {
     private MesDvCheckPlanService checkPlanService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建点检保养方案")
+    @Operation(summary = "创建点检保养方案", description = "提交方案编码、方案名称、方案类型，创建点检保养方案；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:create')")
     public CommonResult<Long> createCheckPlan(@Valid @RequestBody MesDvCheckPlanSaveReqVO createReqVO) {
         return success(checkPlanService.createCheckPlan(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新点检保养方案")
+    @Operation(summary = "更新点检保养方案", description = "提交编号、方案编码、方案名称、方案类型，更新点检保养方案；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Boolean> updateCheckPlan(@Valid @RequestBody MesDvCheckPlanSaveReqVO updateReqVO) {
         checkPlanService.updateCheckPlan(updateReqVO);
@@ -52,7 +52,7 @@ public class MesDvCheckPlanController {
     }
 
     @PutMapping("/enable")
-    @Operation(summary = "启用点检保养方案")
+    @Operation(summary = "启用点检保养方案", description = "传入编号，启用点检保养方案；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Boolean> enableCheckPlan(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesDvCheckPlanController {
     }
 
     @PutMapping("/disable")
-    @Operation(summary = "停用点检保养方案")
+    @Operation(summary = "停用点检保养方案", description = "传入编号，停用点检保养方案；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Boolean> disableCheckPlan(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesDvCheckPlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除点检保养方案")
+    @Operation(summary = "删除点检保养方案", description = "传入编号，删除点检保养方案；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:delete')")
     public CommonResult<Boolean> deleteCheckPlan(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesDvCheckPlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得点检保养方案")
+    @Operation(summary = "查询点检保养方案", description = "传入编号，查询点检保养方案；返回点检保养方案详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:query')")
     public CommonResult<MesDvCheckPlanRespVO> getCheckPlan(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class MesDvCheckPlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得点检保养方案分页")
+    @Operation(summary = "查询点检保养方案分页", description = "按方案编码、方案名称、方案类型、状态等筛选条件和分页参数，查询点检保养方案分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:query')")
     public CommonResult<PageResult<MesDvCheckPlanRespVO>> getCheckPlanPage(@Valid MesDvCheckPlanPageReqVO pageReqVO) {
         PageResult<MesDvCheckPlanDO> pageResult = checkPlanService.getCheckPlanPage(pageReqVO);
@@ -96,7 +96,7 @@ public class MesDvCheckPlanController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出点检保养方案 Excel")
+    @Operation(summary = "导出点检保养方案 Excel", description = "传入方案编码、方案名称、方案类型、状态，导出点检保养方案 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckPlanExcel(@Valid MesDvCheckPlanPageReqVO pageReqVO,

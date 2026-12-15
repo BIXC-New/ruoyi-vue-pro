@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI1 会话消息")
+@Tag(name = "管理后台 - AI1 会话消息", description = "发送、续接和停止流式消息，并按会话查看历史。")
 @RestController
 @RequestMapping("/ai1/session/message")
 @Validated
@@ -38,7 +38,7 @@ public class Ai1SessionMessageController {
     // ==================== 我的 ====================
 
     @GetMapping("/my-list")
-    @Operation(summary = "获得【我的】会话消息列表")
+    @Operation(summary = "获得【我的】会话消息列表", description = "按请求条件读取智能体会话消息列表。")
     @Parameter(name = "sessionId", description = "会话编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:session:my')")
     public CommonResult<List<Ai1SessionMessageRespVO>> getSessionMessageMyList(@RequestParam("sessionId") Long sessionId) {

@@ -31,7 +31,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI 请求日志")
+@Tag(name = "管理后台 - AI 请求日志", description = "管理AI请求日志及相关业务操作。")
 @RestController
 @RequestMapping("/ai/request-log")
 @Validated
@@ -44,7 +44,7 @@ public class AiRequestLogController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得请求日志")
+    @Operation(summary = "获得请求日志", description = "根据记录编号读取AI请求日志详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:request-log:query')")
     public CommonResult<AiRequestLogRespVO> getRequestLog(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class AiRequestLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得请求日志分页")
+    @Operation(summary = "获得请求日志分页", description = "按查询条件分页返回AI请求日志及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:request-log:query')")
     public CommonResult<PageResult<AiRequestLogRespVO>> getRequestLogPage(@Valid AiRequestLogPageReqVO pageReqVO) {
         PageResult<AiRequestLogDO> pageResult = requestLogService.getRequestLogPage(pageReqVO);

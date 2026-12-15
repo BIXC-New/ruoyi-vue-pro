@@ -32,7 +32,7 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 流转卡工序记录")
+@Tag(name = "管理后台 - MES 流转卡工序记录", description = "提供流转卡工序记录相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/card-process")
 @Validated
@@ -49,14 +49,14 @@ public class MesProCardProcessController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建流转卡工序记录")
+    @Operation(summary = "创建流转卡工序记录", description = "提交流转卡编号、序号、工序编号，创建流转卡工序记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:create')")
     public CommonResult<Long> createCardProcess(@Valid @RequestBody MesProCardProcessSaveReqVO createReqVO) {
         return success(cardProcessService.createCardProcess(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新流转卡工序记录")
+    @Operation(summary = "更新流转卡工序记录", description = "提交编号、流转卡编号、序号、工序编号，更新流转卡工序记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:update')")
     public CommonResult<Boolean> updateCardProcess(@Valid @RequestBody MesProCardProcessSaveReqVO updateReqVO) {
         cardProcessService.updateCardProcess(updateReqVO);
@@ -64,7 +64,7 @@ public class MesProCardProcessController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除流转卡工序记录")
+    @Operation(summary = "删除流转卡工序记录", description = "传入编号，删除流转卡工序记录；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-card:delete')")
     public CommonResult<Boolean> deleteCardProcess(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class MesProCardProcessController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得流转卡工序记录")
+    @Operation(summary = "查询流转卡工序记录", description = "传入编号，查询流转卡工序记录；返回流转卡工序记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:query')")
     public CommonResult<MesProCardProcessRespVO> getCardProcess(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class MesProCardProcessController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得流转卡工序记录分页")
+    @Operation(summary = "查询流转卡工序记录分页", description = "按流转卡编号、工序编号、工位编号、操作人编号等筛选条件和分页参数，查询流转卡工序记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-card:query')")
     public CommonResult<PageResult<MesProCardProcessRespVO>> getCardProcessPage(@Valid MesProCardProcessPageReqVO pageReqVO) {
         PageResult<MesProCardProcessDO> pageResult = cardProcessService.getCardProcessPage(pageReqVO);

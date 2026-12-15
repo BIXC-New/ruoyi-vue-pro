@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - API 错误日志")
+@Tag(name = "管理后台 - API 错误日志", description = "提供API 错误日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/infra/api-error-log")
 @Validated
@@ -38,7 +38,7 @@ public class ApiErrorLogController {
     private ApiErrorLogService apiErrorLogService;
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新 API 错误日志的状态")
+    @Operation(summary = "更新 API 错误日志的状态", description = "按请求更新目标API 错误日志的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true, example = "1024"),
             @Parameter(name = "processStatus", description = "处理状态", required = true, example = "1")
@@ -51,7 +51,7 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 API 错误日志")
+    @Operation(summary = "获得 API 错误日志", description = "根据请求条件读取API 错误日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
     public CommonResult<ApiErrorLogRespVO> getApiErrorLog(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 API 错误日志分页")
+    @Operation(summary = "获得 API 错误日志分页", description = "按请求条件分页查询API 错误日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
     public CommonResult<PageResult<ApiErrorLogRespVO>> getApiErrorLogPage(@Valid ApiErrorLogPageReqVO pageReqVO) {
         PageResult<ApiErrorLogDO> pageResult = apiErrorLogService.getApiErrorLogPage(pageReqVO);
@@ -68,7 +68,7 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出 API 错误日志 Excel")
+    @Operation(summary = "导出 API 错误日志 Excel", description = "按请求的筛选条件导出API 错误日志，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportApiErrorLogExcel(@Valid ApiErrorLogPageReqVO exportReqVO,

@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - AI 语音识别")
+@Tag(name = "管理后台 - AI 语音识别", description = "管理音频语音识别及相关业务操作。")
 @RestController
 @RequestMapping("/ai/asr")
 public class AiAsrController {
@@ -47,14 +47,14 @@ public class AiAsrController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】识别记录分页")
+    @Operation(summary = "获得【我的】识别记录分页", description = "按查询条件分页返回当前用户的音频语音识别及总数，用于列表展示。")
     public CommonResult<PageResult<AiAsrRespVO>> getAsrMyPage(@Valid PageParam pageReqVO) {
         PageResult<AiAsrDO> pageResult = asrService.getAsrMyPage(getLoginUserId(), pageReqVO);
         return success(BeanUtils.toBean(pageResult, AiAsrRespVO.class));
     }
 
     @GetMapping("/get-my")
-    @Operation(summary = "获得【我的】识别记录")
+    @Operation(summary = "获得【我的】识别记录", description = "根据记录编号读取音频语音识别详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<AiAsrRespVO> getAsrMy(@RequestParam("id") Long id) {
         AiAsrDO asr = asrService.getAsrMy(id, getLoginUserId());
@@ -62,7 +62,7 @@ public class AiAsrController {
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】识别记录")
+    @Operation(summary = "删除【我的】识别记录", description = "按请求指定的记录删除当前登录用户可操作范围内的音频语音识别，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<Boolean> deleteAsrMy(@RequestParam("id") Long id) {
         asrService.deleteAsrMy(id, getLoginUserId());
@@ -72,7 +72,7 @@ public class AiAsrController {
     // ================ 语音识别管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得识别记录分页")
+    @Operation(summary = "获得识别记录分页", description = "按查询条件分页返回音频语音识别及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:asr:query')")
     public CommonResult<PageResult<AiAsrRespVO>> getAsrPage(@Valid AiAsrPageReqVO pageReqVO) {
         PageResult<AiAsrDO> pageResult = asrService.getAsrPage(pageReqVO);
@@ -80,7 +80,7 @@ public class AiAsrController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得识别记录")
+    @Operation(summary = "获得识别记录", description = "根据记录编号读取音频语音识别详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:asr:query')")
     public CommonResult<AiAsrRespVO> getAsr(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class AiAsrController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除识别记录")
+    @Operation(summary = "删除识别记录", description = "按请求指定的记录删除音频语音识别，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:asr:delete')")
     public CommonResult<Boolean> deleteAsr(@RequestParam("id") Long id) {

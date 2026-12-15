@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - MES 计量单位")
+@Tag(name = "管理后台 - MES 计量单位", description = "提供计量单位相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/unit-measure")
 @Validated
@@ -39,14 +39,14 @@ public class MesMdUnitMeasureController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建计量单位")
+    @Operation(summary = "创建计量单位", description = "提交单位编码、单位名称、是否主单位，创建计量单位；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:create')")
     public CommonResult<Long> createUnitMeasure(@Valid @RequestBody MesMdUnitMeasureSaveReqVO createReqVO) {
         return success(unitMeasureService.createUnitMeasure(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新计量单位")
+    @Operation(summary = "更新计量单位", description = "提交单位编号、单位编码、单位名称、是否主单位，更新计量单位；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:update')")
     public CommonResult<Boolean> updateUnitMeasure(@Valid @RequestBody MesMdUnitMeasureSaveReqVO updateReqVO) {
         unitMeasureService.updateUnitMeasure(updateReqVO);
@@ -54,7 +54,7 @@ public class MesMdUnitMeasureController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除计量单位")
+    @Operation(summary = "删除计量单位", description = "传入编号，删除计量单位；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:delete')")
     public CommonResult<Boolean> deleteUnitMeasure(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class MesMdUnitMeasureController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得计量单位")
+    @Operation(summary = "查询计量单位", description = "传入编号，查询计量单位；返回计量单位详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:query')")
     public CommonResult<MesMdUnitMeasureRespVO> getUnitMeasure(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesMdUnitMeasureController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得计量单位分页")
+    @Operation(summary = "查询计量单位分页", description = "按单位编码、单位名称、状态等筛选条件和分页参数，查询计量单位分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:query')")
     public CommonResult<PageResult<MesMdUnitMeasureRespVO>> getUnitMeasurePage(@Valid MesMdUnitMeasurePageReqVO pageReqVO) {
         PageResult<MesMdUnitMeasureDO> pageResult = unitMeasureService.getUnitMeasurePage(pageReqVO);
@@ -80,7 +80,7 @@ public class MesMdUnitMeasureController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得计量单位精简列表", description = "只包含被开启的单位，主要用于前端的下拉选项")
+    @Operation(summary = "查询计量单位精简列表", description = "只包含被开启的单位，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesMdUnitMeasureRespVO>> getUnitMeasureSimpleList() {
         List<MesMdUnitMeasureDO> list = unitMeasureService.getUnitMeasureListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, unit -> new MesMdUnitMeasureRespVO()
@@ -90,7 +90,7 @@ public class MesMdUnitMeasureController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出计量单位 Excel")
+    @Operation(summary = "导出计量单位 Excel", description = "传入单位编码、单位名称、状态，导出计量单位 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-unit-measure:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportUnitMeasureExcel(@Valid MesMdUnitMeasurePageReqVO pageReqVO,

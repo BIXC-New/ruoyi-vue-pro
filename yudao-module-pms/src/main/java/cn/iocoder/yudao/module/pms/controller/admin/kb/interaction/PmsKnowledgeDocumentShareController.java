@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文档分享")
+@Tag(name = "管理后台 - PMS 知识库文档分享", description = "项目与知识协作模块中负责知识库文档分享相关请求，例如开启文档分享、更新文档内部分享成员、关闭文档分享。")
 @RestController
 @RequestMapping("/pms/kb/document-share")
 @Validated
@@ -45,7 +45,7 @@ public class PmsKnowledgeDocumentShareController {
     private FileApi fileApi;
 
     @PostMapping("/open")
-    @Operation(summary = "开启文档分享")
+    @Operation(summary = "开启文档分享", description = "按请求体指定的业务对象执行开启文档分享。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<PmsKnowledgeDocumentShareRespVO> openShare(
             @Valid @RequestBody PmsKnowledgeDocumentShareSaveReqVO reqVO) {
@@ -55,7 +55,7 @@ public class PmsKnowledgeDocumentShareController {
     }
 
     @PutMapping("/update-member-list")
-    @Operation(summary = "更新文档内部分享成员")
+    @Operation(summary = "更新文档内部分享成员", description = "使用请求提交的值更新文档内部分享成员。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateShareMemberList(
             @Valid @RequestBody PmsKnowledgeDocumentShareUpdateMemberListReqVO reqVO) {
@@ -64,7 +64,7 @@ public class PmsKnowledgeDocumentShareController {
     }
 
     @PutMapping("/close")
-    @Operation(summary = "关闭文档分享")
+    @Operation(summary = "关闭文档分享", description = "按请求参数指定的业务对象执行关闭文档分享。")
     @Parameter(name = "documentId", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> closeShare(@RequestParam("documentId") Long documentId) {
@@ -73,7 +73,7 @@ public class PmsKnowledgeDocumentShareController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文档分享配置")
+    @Operation(summary = "获得文档分享配置", description = "获得文档分享配置，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "documentId", description = "文档编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeDocumentShareRespVO> getDocumentShare(@RequestParam("documentId") Long documentId) {
@@ -82,7 +82,7 @@ public class PmsKnowledgeDocumentShareController {
     }
 
     @GetMapping("/get-by-token")
-    @Operation(summary = "通过分享令牌获得文档")
+    @Operation(summary = "通过分享令牌获得文档", description = "按请求参数指定的业务对象执行通过分享令牌获得文档。")
     @Parameter(name = "token", description = "分享令牌", required = true)
     @PermitAll
     @TenantIgnore

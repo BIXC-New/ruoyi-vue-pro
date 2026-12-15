@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 佣金记录")
+@Tag(name = "管理后台 - 佣金记录", description = "供管理后台使用，涵盖佣金记录相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/brokerage-record")
 @Validated
@@ -41,8 +41,8 @@ public class BrokerageRecordController {
     private MemberUserApi memberUserApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得佣金记录")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得佣金记录", description = "根据请求标识查询指定佣金记录的明细。")
+    @Parameter(name = "id", description = "佣金记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-record:query')")
     public CommonResult<BrokerageRecordRespVO> getBrokerageRecord(@RequestParam("id") Long id) {
         BrokerageRecordDO brokerageRecord = brokerageRecordService.getBrokerageRecord(id);
@@ -50,7 +50,7 @@ public class BrokerageRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得佣金记录分页")
+    @Operation(summary = "获得佣金记录分页", description = "按请求条件分页查询佣金记录，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-record:query')")
     public CommonResult<PageResult<BrokerageRecordRespVO>> getBrokerageRecordPage(@Valid BrokerageRecordPageReqVO pageVO) {
         PageResult<BrokerageRecordDO> pageResult = brokerageRecordService.getBrokerageRecordPage(pageVO);

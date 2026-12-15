@@ -34,7 +34,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 供应商退货明细")
+@Tag(name = "管理后台 - MES 供应商退货明细", description = "提供供应商退货明细相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/return-vendor-detail")
 @Validated
@@ -54,14 +54,14 @@ public class MesWmReturnVendorDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建供应商退货明细")
+    @Operation(summary = "创建供应商退货明细", description = "提交退货单编号、退货单行编号、库存记录编号，创建供应商退货明细；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-vendor:create')")
     public CommonResult<Long> createReturnVendorDetail(@Valid @RequestBody MesWmReturnVendorDetailSaveReqVO createReqVO) {
         return success(returnVendorDetailService.createReturnVendorDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改供应商退货明细")
+    @Operation(summary = "修改供应商退货明细", description = "提交编号、退货单编号、退货单行编号、库存记录编号，修改供应商退货明细；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-vendor:update')")
     public CommonResult<Boolean> updateReturnVendorDetail(@Valid @RequestBody MesWmReturnVendorDetailSaveReqVO updateReqVO) {
         returnVendorDetailService.updateReturnVendorDetail(updateReqVO);
@@ -69,7 +69,7 @@ public class MesWmReturnVendorDetailController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除供应商退货明细")
+    @Operation(summary = "删除供应商退货明细", description = "传入编号，删除供应商退货明细；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-return-vendor:delete')")
     public CommonResult<Boolean> deleteReturnVendorDetail(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class MesWmReturnVendorDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得供应商退货明细")
+    @Operation(summary = "查询供应商退货明细", description = "传入编号，查询供应商退货明细；返回供应商退货明细详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-vendor:query')")
     public CommonResult<MesWmReturnVendorDetailRespVO> getReturnVendorDetail(@RequestParam("id") Long id) {
@@ -90,7 +90,7 @@ public class MesWmReturnVendorDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得供应商退货明细列表（按行编号）")
+    @Operation(summary = "查询供应商退货明细列表（按行编号）", description = "传入参数 lineId，查询供应商退货明细列表（按行编号）；返回符合条件的列表。")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-return-vendor:query')")
     public CommonResult<List<MesWmReturnVendorDetailRespVO>> getReturnVendorDetailListByLineId(

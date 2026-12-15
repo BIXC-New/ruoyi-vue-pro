@@ -16,7 +16,7 @@ import jakarta.annotation.Resource;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 支付统计")
+@Tag(name = "管理后台 - 支付统计", description = "供管理后台使用，涵盖支付统计相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/statistics/pay")
 @Validated
@@ -27,7 +27,7 @@ public class PayStatisticsController {
     private PayWalletStatisticsService payWalletStatisticsService;
 
     @GetMapping("/summary")
-    @Operation(summary = "获取充值金额")
+    @Operation(summary = "获取充值金额", description = "读取统计时段的充值金额，不发起充值。")
     public CommonResult<PaySummaryRespVO> getWalletRechargePrice() {
         Integer rechargePrice = payWalletStatisticsService.getRechargePriceSummary();
         return success(PayStatisticsConvert.INSTANCE.convert(rechargePrice));

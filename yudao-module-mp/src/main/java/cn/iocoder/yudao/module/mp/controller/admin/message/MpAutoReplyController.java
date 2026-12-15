@@ -21,7 +21,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 公众号自动回复")
+@Tag(name = "管理后台 - 公众号自动回复", description = "维护公众号消息自动回复规则。")
 @RestController
 @RequestMapping("/mp/auto-reply")
 @Validated
@@ -31,7 +31,7 @@ public class MpAutoReplyController {
     private MpAutoReplyService mpAutoReplyService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得公众号自动回复分页")
+    @Operation(summary = "获得公众号自动回复分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('mp:auto-reply:query')")
     public CommonResult<PageResult<MpAutoReplyRespVO>> getAutoReplyPage(@Valid MpMessagePageReqVO pageVO) {
         PageResult<MpAutoReplyDO> pageResult = mpAutoReplyService.getAutoReplyPage(pageVO);
@@ -39,7 +39,7 @@ public class MpAutoReplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得公众号自动回复")
+    @Operation(summary = "获得公众号自动回复", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mp:auto-reply:query')")
     public CommonResult<MpAutoReplyRespVO> getAutoReply(@RequestParam("id") Long id) {
@@ -48,14 +48,14 @@ public class MpAutoReplyController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建公众号自动回复")
+    @Operation(summary = "创建公众号自动回复", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     @PreAuthorize("@ss.hasPermission('mp:auto-reply:create')")
     public CommonResult<Long> createAutoReply(@Valid @RequestBody MpAutoReplyCreateReqVO createReqVO) {
         return success(mpAutoReplyService.createAutoReply(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新公众号自动回复")
+    @Operation(summary = "更新公众号自动回复", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     @PreAuthorize("@ss.hasPermission('mp:auto-reply:update')")
     public CommonResult<Boolean> updateAutoReply(@Valid @RequestBody MpAutoReplyUpdateReqVO updateReqVO) {
         mpAutoReplyService.updateAutoReply(updateReqVO);
@@ -63,7 +63,7 @@ public class MpAutoReplyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除公众号自动回复")
+    @Operation(summary = "删除公众号自动回复", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mp:auto-reply:delete')")
     public CommonResult<Boolean> deleteAutoReply(@RequestParam("id") Long id) {

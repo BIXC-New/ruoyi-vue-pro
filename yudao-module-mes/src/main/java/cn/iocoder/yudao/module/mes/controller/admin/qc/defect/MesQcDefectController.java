@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 缺陷类型")
+@Tag(name = "管理后台 - MES 缺陷类型", description = "提供缺陷类型相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/defect")
 @Validated
@@ -37,14 +37,14 @@ public class MesQcDefectController {
     private MesQcDefectService defectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建缺陷类型")
+    @Operation(summary = "创建缺陷类型", description = "提交缺陷编码、缺陷描述、检测项类型，创建缺陷类型；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:create')")
     public CommonResult<Long> createDefect(@Valid @RequestBody MesQcDefectSaveReqVO createReqVO) {
         return success(defectService.createDefect(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新缺陷类型")
+    @Operation(summary = "更新缺陷类型", description = "提交编号、缺陷编码、缺陷描述、检测项类型，更新缺陷类型；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:update')")
     public CommonResult<Boolean> updateDefect(@Valid @RequestBody MesQcDefectSaveReqVO updateReqVO) {
         defectService.updateDefect(updateReqVO);
@@ -52,7 +52,7 @@ public class MesQcDefectController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除缺陷类型")
+    @Operation(summary = "删除缺陷类型", description = "传入编号，删除缺陷类型；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:delete')")
     public CommonResult<Boolean> deleteDefect(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesQcDefectController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得缺陷类型")
+    @Operation(summary = "查询缺陷类型", description = "传入编号，查询缺陷类型；返回缺陷类型详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:query')")
     public CommonResult<MesQcDefectRespVO> getDefect(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesQcDefectController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得缺陷类型分页")
+    @Operation(summary = "查询缺陷类型分页", description = "按缺陷编码、缺陷描述、检测项类型、缺陷等级等筛选条件和分页参数，查询缺陷类型分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:query')")
     public CommonResult<PageResult<MesQcDefectRespVO>> getDefectPage(@Valid MesQcDefectPageReqVO pageReqVO) {
         PageResult<MesQcDefectDO> pageResult = defectService.getDefectPage(pageReqVO);
@@ -78,14 +78,14 @@ public class MesQcDefectController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得缺陷类型精简列表", description = "主要用于前端的下拉选项")
+    @Operation(summary = "查询缺陷类型精简列表", description = "主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesQcDefectRespVO>> getDefectSimpleList() {
         List<MesQcDefectDO> list = defectService.getDefectList();
         return success(BeanUtils.toBean(list, MesQcDefectRespVO.class));
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出缺陷类型 Excel")
+    @Operation(summary = "导出缺陷类型 Excel", description = "传入缺陷编码、缺陷描述、检测项类型、缺陷等级，导出缺陷类型 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:qc-defect:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportDefectExcel(@Valid MesQcDefectPageReqVO pageReqVO,

@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 流程实例抄送")
+@Tag(name = "管理后台 - 流程实例抄送", description = "管理流程抄送记录及相关业务操作。")
 @RestController
 @RequestMapping("/bpm/process-instance/copy")
 @Validated
@@ -52,7 +52,7 @@ public class BpmProcessInstanceCopyController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得抄送流程分页列表")
+    @Operation(summary = "获得抄送流程分页列表", description = "按查询条件分页返回流程抄送记录及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('bpm:process-instance-cc:query')")
     public CommonResult<PageResult<BpmProcessInstanceCopyRespVO>> getProcessInstanceCopyPage(
             @Valid BpmProcessInstanceCopyPageReqVO pageReqVO) {

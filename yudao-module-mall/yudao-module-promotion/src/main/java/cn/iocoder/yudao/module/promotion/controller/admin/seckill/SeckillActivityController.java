@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 秒杀活动")
+@Tag(name = "管理后台 - 秒杀活动", description = "供管理后台使用，涵盖秒杀活动相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/seckill-activity")
 @Validated
@@ -39,14 +39,14 @@ public class SeckillActivityController {
     private ProductSpuApi productSpuApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建秒杀活动")
+    @Operation(summary = "创建秒杀活动", description = "使用提交的数据创建秒杀活动，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:create')")
     public CommonResult<Long> createSeckillActivity(@Valid @RequestBody SeckillActivityCreateReqVO createReqVO) {
         return success(seckillActivityService.createSeckillActivity(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新秒杀活动")
+    @Operation(summary = "更新秒杀活动", description = "对指定秒杀活动应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:update')")
     public CommonResult<Boolean> updateSeckillActivity(@Valid @RequestBody SeckillActivityUpdateReqVO updateReqVO) {
         seckillActivityService.updateSeckillActivity(updateReqVO);
@@ -54,8 +54,8 @@ public class SeckillActivityController {
     }
 
     @PutMapping("/close")
-    @Operation(summary = "关闭秒杀活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "关闭秒杀活动", description = "将指定秒杀活动关闭，后续是否可展示、参与或继续执行按其状态处理。")
+    @Parameter(name = "id", description = "秒杀活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:close')")
     public CommonResult<Boolean> closeSeckillActivity(@RequestParam("id") Long id) {
         seckillActivityService.closeSeckillActivity(id);
@@ -63,8 +63,8 @@ public class SeckillActivityController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除秒杀活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除秒杀活动", description = "删除指定秒杀活动；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "秒杀活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:delete')")
     public CommonResult<Boolean> deleteSeckillActivity(@RequestParam("id") Long id) {
         seckillActivityService.deleteSeckillActivity(id);
@@ -72,8 +72,8 @@ public class SeckillActivityController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得秒杀活动")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得秒杀活动", description = "根据请求标识查询指定秒杀活动的明细。")
+    @Parameter(name = "id", description = "秒杀活动编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:query')")
     public CommonResult<SeckillActivityDetailRespVO> getSeckillActivity(@RequestParam("id") Long id) {
         SeckillActivityDO activity = seckillActivityService.getSeckillActivity(id);
@@ -82,7 +82,7 @@ public class SeckillActivityController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得秒杀活动分页")
+    @Operation(summary = "获得秒杀活动分页", description = "按请求条件分页查询秒杀活动，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:query')")
     public CommonResult<PageResult<SeckillActivityRespVO>> getSeckillActivityPage(@Valid SeckillActivityPageReqVO pageVO) {
         // 查询活动列表
@@ -100,7 +100,7 @@ public class SeckillActivityController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得秒杀活动列表，基于活动编号数组")
+    @Operation(summary = "获得秒杀活动列表，基于活动编号数组", description = "查询秒杀活动列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "活动编号数组", required = true, example = "[1024, 1025]")
     public CommonResult<List<SeckillActivityRespVO>> getSeckillActivityListByIds(@RequestParam("ids") List<Long> ids) {
         // 1. 获得开启的活动列表

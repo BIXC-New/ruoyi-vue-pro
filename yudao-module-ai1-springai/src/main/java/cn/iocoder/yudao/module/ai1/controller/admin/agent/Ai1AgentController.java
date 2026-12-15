@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI1 Agent")
+@Tag(name = "管理后台 - AI1 智能体（Agent）", description = "管理智能体及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/agent")
 @Validated
@@ -46,14 +46,14 @@ public class Ai1AgentController {
     private Ai1ModelService modelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 Agent")
+    @Operation(summary = "创建 Agent", description = "根据提交的内容新建智能体，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:agent:create')")
     public CommonResult<Long> createAgent(@Valid @RequestBody Ai1AgentSaveReqVO createReqVO) {
         return success(agentService.createAgent(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新 Agent")
+    @Operation(summary = "更新 Agent", description = "根据提交的内容更新智能体的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:agent:update')")
     public CommonResult<Boolean> updateAgent(@Valid @RequestBody Ai1AgentSaveReqVO updateReqVO) {
         agentService.updateAgent(updateReqVO);
@@ -79,7 +79,7 @@ public class Ai1AgentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 Agent")
+    @Operation(summary = "获得 Agent", description = "根据记录编号读取智能体详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:agent:query')")
     public CommonResult<Ai1AgentRespVO> getAgent(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class Ai1AgentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 Agent 分页")
+    @Operation(summary = "获得 Agent 分页", description = "按查询条件分页返回智能体及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:agent:query')")
     public CommonResult<PageResult<Ai1AgentRespVO>> getAgentPage(@Valid Ai1AgentPageReqVO pageReqVO) {
         PageResult<Ai1AgentDO> pageResult = agentService.getAgentPage(pageReqVO);
@@ -111,7 +111,7 @@ public class Ai1AgentController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "修改 Agent 状态")
+    @Operation(summary = "修改 Agent 状态", description = "根据提交的内容更新智能体的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:agent:update')")
     public CommonResult<Boolean> updateAgentStatus(@Valid @RequestBody Ai1AgentUpdateStatusReqVO reqVO) {
         agentService.updateAgentStatus(reqVO.getId(), reqVO.getStatus());

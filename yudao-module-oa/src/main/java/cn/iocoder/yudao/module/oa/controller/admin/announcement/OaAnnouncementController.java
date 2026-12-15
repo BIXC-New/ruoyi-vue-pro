@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 公告")
+@Tag(name = "管理后台 - OA 公告", description = "管理办公公告及相关业务操作。")
 @RestController
 @RequestMapping("/oa/announcement")
 @Validated
@@ -61,14 +61,14 @@ public class OaAnnouncementController {
     // ==================== 我发布的 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建公告")
+    @Operation(summary = "创建公告", description = "根据提交的内容新建办公公告，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:announcement:create')")
     public CommonResult<Long> createAnnouncement(@Valid @RequestBody OaAnnouncementSaveReqVO createReqVO) {
         return success(announcementService.createAnnouncement(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新公告")
+    @Operation(summary = "更新公告", description = "根据提交的内容更新办公公告的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:announcement:update')")
     public CommonResult<Boolean> updateAnnouncement(@Valid @RequestBody OaAnnouncementSaveReqVO updateReqVO) {
         announcementService.updateAnnouncement(updateReqVO, getLoginUserId());
@@ -76,7 +76,7 @@ public class OaAnnouncementController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除发布的公告")
+    @Operation(summary = "删除发布的公告", description = "按请求指定的记录删除办公公告，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:announcement:delete')")
     public CommonResult<Boolean> deleteAnnouncement(@RequestParam("id") Long id) {
@@ -85,7 +85,7 @@ public class OaAnnouncementController {
     }
 
     @GetMapping("/published-page")
-    @Operation(summary = "获得我发布的公告分页")
+    @Operation(summary = "获得我发布的公告分页", description = "按查询条件分页返回办公公告及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:announcement:query')")
     public CommonResult<PageResult<OaAnnouncementRespVO>> getPublishedAnnouncementPage(
             @Valid OaAnnouncementPageReqVO pageReqVO) {
@@ -99,7 +99,7 @@ public class OaAnnouncementController {
     // ==================== 我收到的 ====================
 
     @DeleteMapping("/delete-received")
-    @Operation(summary = "删除接收的公告")
+    @Operation(summary = "删除接收的公告", description = "按请求指定的记录删除办公公告，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteReceivedAnnouncement(@RequestParam("id") Long id) {
         announcementService.deleteReceivedAnnouncement(id, getLoginUserId());
@@ -107,7 +107,7 @@ public class OaAnnouncementController {
     }
 
     @GetMapping("/received-page")
-    @Operation(summary = "获得接收的公告分页")
+    @Operation(summary = "获得接收的公告分页", description = "按查询条件分页返回办公公告及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:announcement:query')")
     public CommonResult<PageResult<OaAnnouncementRespVO>> getReceivedAnnouncementPage(
             @Valid OaAnnouncementPageReqVO pageReqVO) {
@@ -119,7 +119,7 @@ public class OaAnnouncementController {
     }
 
     @PutMapping("/update-read-status")
-    @Operation(summary = "标记公告为已读")
+    @Operation(summary = "标记公告为已读", description = "根据提交的内容更新办公公告的信息，操作范围由服务端校验。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     public CommonResult<Boolean> updateAnnouncementReadStatus(@RequestParam("id") Long id) {
         announcementService.updateAnnouncementReadStatus(id, getLoginUserId());
@@ -127,7 +127,7 @@ public class OaAnnouncementController {
     }
 
     @PostMapping("/forward")
-    @Operation(summary = "转发公告给下属")
+    @Operation(summary = "转发公告给下属", description = "用于转发公告给下属；返回该操作的处理结果或业务数据。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     public CommonResult<Integer> forwardAnnouncement(@RequestParam("id") Long id) {
         return success(announcementService.forwardAnnouncement(id, getLoginUserId()));
@@ -136,7 +136,7 @@ public class OaAnnouncementController {
     // ==================== 公共详情 ====================
 
     @GetMapping("/get")
-    @Operation(summary = "获得公告详情")
+    @Operation(summary = "获得公告详情", description = "根据记录编号读取办公公告详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "公告编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:announcement:query')")
     public CommonResult<OaAnnouncementRespVO> getAnnouncement(@RequestParam("id") Long id) {

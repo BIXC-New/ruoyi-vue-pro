@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 商品统计")
+@Tag(name = "管理后台 - 商品统计", description = "供管理后台使用，涵盖商品统计相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/statistics/product")
 @Validated
@@ -46,14 +46,14 @@ public class ProductStatisticsController {
     private ProductSpuApi productSpuApi;
 
     @GetMapping("/analyse")
-    @Operation(summary = "获得商品统计分析")
+    @Operation(summary = "获得商品统计分析", description = "按请求中的统计口径查询商品统计指标，供页面展示。")
     @PreAuthorize("@ss.hasPermission('statistics:product:query')")
     public CommonResult<DataComparisonRespVO<ProductStatisticsRespVO>> getProductStatisticsAnalyse(ProductStatisticsReqVO reqVO) {
         return success(productStatisticsService.getProductStatisticsAnalyse(reqVO));
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得商品统计明细（日期维度）")
+    @Operation(summary = "获得商品统计明细（日期维度）", description = "查询商品统计列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PreAuthorize("@ss.hasPermission('statistics:product:query')")
     public CommonResult<List<ProductStatisticsRespVO>> getProductStatisticsList(ProductStatisticsReqVO reqVO) {
         List<ProductStatisticsDO> list = productStatisticsService.getProductStatisticsList(reqVO);
@@ -61,7 +61,7 @@ public class ProductStatisticsController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出获得商品统计明细 Excel（日期维度）")
+    @Operation(summary = "导出获得商品统计明细 Excel（日期维度）", description = "按请求筛选条件导出商品统计数据，返回可下载的文件；不变更业务记录。")
     @PreAuthorize("@ss.hasPermission('statistics:product:export')")
     public void exportProductStatisticsExcel(ProductStatisticsReqVO reqVO, HttpServletResponse response) throws IOException {
         List<ProductStatisticsDO> list = productStatisticsService.getProductStatisticsList(reqVO);
@@ -71,7 +71,7 @@ public class ProductStatisticsController {
     }
 
     @GetMapping("/rank-page")
-    @Operation(summary = "获得商品统计排行榜分页（商品维度）")
+    @Operation(summary = "获得商品统计排行榜分页（商品维度）", description = "按请求条件分页查询商品统计，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('statistics:product:query')")
     public CommonResult<PageResult<ProductStatisticsRespVO>> getProductStatisticsRankPage(@Valid ProductStatisticsReqVO reqVO,
                                                                                           @Valid SortablePageParam pageParam) {

@@ -30,7 +30,7 @@ import java.time.LocalDateTime;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Tag(name = "管理后台 - HRM 考勤节假日")
+@Tag(name = "管理后台 - HRM 考勤节假日", description = "提供考勤节假日相关接口，负责管理打卡、考勤规则和考勤数据。")
 @RestController
 @RequestMapping("/hrm/attendance/holiday")
 @Validated
@@ -40,14 +40,14 @@ public class HrmAttendanceHolidayController {
     private HrmAttendanceHolidayService attendanceHolidayService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建考勤节假日")
+    @Operation(summary = "创建考勤节假日", description = "提交日期、节假日类型，创建考勤节假日；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:create')")
     public CommonResult<Long> createAttendanceHoliday(@Valid @RequestBody HrmAttendanceHolidaySaveReqVO createReqVO) {
         return success(attendanceHolidayService.createAttendanceHoliday(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改考勤节假日")
+    @Operation(summary = "修改考勤节假日", description = "提交节假日编号、日期、节假日类型，修改考勤节假日；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:update')")
     public CommonResult<Boolean> updateAttendanceHoliday(@Valid @RequestBody HrmAttendanceHolidaySaveReqVO updateReqVO) {
         attendanceHolidayService.updateAttendanceHoliday(updateReqVO);
@@ -55,7 +55,7 @@ public class HrmAttendanceHolidayController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除考勤节假日")
+    @Operation(summary = "删除考勤节假日", description = "传入编号，删除考勤节假日；返回操作结果。")
     @Parameter(name = "id", description = "考勤节假日编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:delete')")
     public CommonResult<Boolean> deleteAttendanceHoliday(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class HrmAttendanceHolidayController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得考勤节假日")
+    @Operation(summary = "查询考勤节假日", description = "传入编号，查询考勤节假日；返回考勤节假日详情。")
     @Parameter(name = "id", description = "考勤节假日编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:query')")
     public CommonResult<HrmAttendanceHolidayRespVO> getAttendanceHoliday(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class HrmAttendanceHolidayController {
     }
 
     @GetMapping("/check")
-    @Operation(summary = "检查日期是否为考勤节假日")
+    @Operation(summary = "检查日期是否为考勤节假日", description = "传入参数 day，检查日期是否为考勤节假日；返回考勤节假日详情。")
     @Parameter(name = "day", description = "日期", required = true)
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:query')")
     public CommonResult<HrmAttendanceHolidayRespVO> checkAttendanceHoliday(
@@ -84,7 +84,7 @@ public class HrmAttendanceHolidayController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得考勤节假日分页")
+    @Operation(summary = "查询考勤节假日分页", description = "按日期范围、节假日类型等筛选条件和分页参数，查询考勤节假日分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:holiday:query')")
     public CommonResult<PageResult<HrmAttendanceHolidayRespVO>> getAttendanceHolidayPage(
             @Validated HrmAttendanceHolidayPageReqVO pageReqVO) {

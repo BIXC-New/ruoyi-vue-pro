@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.mp.dal.dataobject.account.MpAccountDO;
 import cn.iocoder.yudao.module.mp.framework.mp.core.MpServiceFactory;
 import cn.iocoder.yudao.module.mp.framework.mp.core.context.MpContextHolder;
 import cn.iocoder.yudao.module.mp.service.account.MpAccountService;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import java.util.Objects;
 
-@Tag(name = "管理后台 - 公众号回调")
+@Tag(name = "管理后台 - 公众号回调", description = "接收微信公众号平台通知及接入校验。")
 @RestController
 @RequestMapping("/mp/open")
 @Validated
@@ -41,10 +42,10 @@ public class MpOpenController {
      *
      * <a href="https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Receiving_standard_messages.html">文档</a>
      */
-    @Operation(summary = "处理消息")
+    @Operation(summary = "处理消息", description = "接收微信公众号平台的事件和消息，供第三方平台联动，不供普通客户端调用。")
     @PostMapping(value = "/{appId}", produces = "application/xml; charset=UTF-8")
     @TenantIgnore
-    public String handleMessage(@PathVariable("appId") String appId,
+    public String handleMessage(@Parameter(description = "微信公众号的应用标识") @PathVariable("appId") String appId,
                                 @RequestBody String content,
                                 MpOpenHandleMessageReqVO reqVO) {
         log.info("[handleMessage][appId({}) 推送消息，参数({}) 内容({})]", appId, reqVO, content);
@@ -66,10 +67,10 @@ public class MpOpenController {
      *
      * 对应 <a href="https://developers.weixin.qq.com/doc/offiaccount/Basic_Information/Access_Overview.html">文档</a>
      */
-    @Operation(summary = "校验签名") // 参见
+    @Operation(summary = "校验签名", description = "用于微信公众号平台校验接入地址；仅用于平台接入验证。") // 参见
     @GetMapping(value = "/{appId}", produces = "text/plain;charset=utf-8")
     @TenantIgnore
-    public String checkSignature(@PathVariable("appId") String appId,
+    public String checkSignature(@Parameter(description = "微信公众号的应用标识") @PathVariable("appId") String appId,
                                  MpOpenCheckSignatureReqVO reqVO) {
         log.info("[checkSignature][appId({}) 接收到来自微信服务器的认证消息({})]", appId, reqVO);
         // 校验请求签名

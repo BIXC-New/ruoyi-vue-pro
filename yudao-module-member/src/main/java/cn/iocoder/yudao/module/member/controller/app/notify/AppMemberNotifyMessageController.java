@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.member.controller.app.notify;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Operation;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -24,6 +27,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser;
 
+@Tag(name = "用户端 - 会员站内信", description = "查询和管理本人收到的会员站内信。")
 @RestController
 @RequestMapping("/member/notify-message")
 @Validated
@@ -41,24 +45,28 @@ public class AppMemberNotifyMessageController {
     }
 
     @GetMapping("/my-page")
+    @Operation(summary = "查询本人站内信分页", description = "仅分页返回当前登录会员在所属租户内可见的站内信。")
     public CommonResult<PageResult<Message>> page(@Valid NotifyMessageMyPageReqVO request) {
         PageResult<NotifyMessageDO> page = messages.getMyMyNotifyMessagePage(request, memberId(), MEMBER);
         return success(new PageResult<>(page.getList().stream().map(Message::from).toList(), page.getTotal()));
     }
 
     @GetMapping("/get-unread-count")
+    @Operation(summary = "查询本人未读站内信数量", description = "统计当前登录会员在所属租户内尚未阅读的站内信。")
     @ApiAccessLog(enable = false)
     public CommonResult<Long> count() {
         return success(messages.getUnreadNotifyMessageCount(memberId(), MEMBER));
     }
 
     @PutMapping("/update-read")
-    public CommonResult<Boolean> markRead(@RequestParam("ids") @Size(min = 1, max = 100) List<@Positive Long> ids) {
+    @Operation(summary = "批量标记本人站内信已读", description = "按消息编号更新当前登录会员自己的站内信读状态；每次提交 1 至 100 个编号。")
+    public CommonResult<Boolean> markRead(@Parameter(description = "站内信编号列表") @RequestParam("ids") @Size(min = 1, max = 100) List<@Positive Long> ids) {
         messages.updateNotifyMessageRead(ids, memberId(), MEMBER);
         return success(true);
     }
 
     @PutMapping("/update-all-read")
+    @Operation(summary = "将本人站内信全部标记已读", description = "仅更新当前登录会员在所属租户内的未读站内信。")
     public CommonResult<Boolean> markAllRead() {
         messages.updateAllNotifyMessageRead(memberId(), MEMBER);
         return success(true);

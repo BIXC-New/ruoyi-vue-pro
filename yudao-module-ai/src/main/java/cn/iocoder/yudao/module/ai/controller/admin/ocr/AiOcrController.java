@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - OCR 文字识别")
+@Tag(name = "管理后台 - OCR 文字识别", description = "管理图文识别及相关业务操作。")
 @RestController
 @RequestMapping("/ai/ocr")
 public class AiOcrController {
@@ -64,14 +64,14 @@ public class AiOcrController {
     }
 
     @GetMapping("/my-page")
-    @Operation(summary = "获得【我的】识别记录分页")
+    @Operation(summary = "获得【我的】识别记录分页", description = "按查询条件分页返回当前用户的图文识别及总数，用于列表展示。")
     public CommonResult<PageResult<AiOcrRespVO>> getOcrMyPage(@Valid PageParam pageReqVO) {
         PageResult<AiOcrDO> pageResult = ocrService.getOcrMyPage(getLoginUserId(), pageReqVO);
         return success(BeanUtils.toBean(pageResult, AiOcrRespVO.class));
     }
 
     @GetMapping("/get-my")
-    @Operation(summary = "获得【我的】识别记录")
+    @Operation(summary = "获得【我的】识别记录", description = "根据记录编号读取图文识别详情，用于查看或回填表单。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<AiOcrRespVO> getOcrMy(@RequestParam("id") Long id) {
         AiOcrDO ocr = ocrService.getOcrMy(id, getLoginUserId());
@@ -79,7 +79,7 @@ public class AiOcrController {
     }
 
     @DeleteMapping("/delete-my")
-    @Operation(summary = "删除【我的】识别记录")
+    @Operation(summary = "删除【我的】识别记录", description = "按请求指定的记录删除当前登录用户可操作范围内的图文识别，处理结果以接口返回为准。")
     @Parameter(name = "id", required = true, description = "编号", example = "1024")
     public CommonResult<Boolean> deleteOcrMy(@RequestParam("id") Long id) {
         ocrService.deleteOcrMy(id, getLoginUserId());
@@ -89,7 +89,7 @@ public class AiOcrController {
     // ================ 图片识别管理 ================
 
     @GetMapping("/page")
-    @Operation(summary = "获得识别记录分页")
+    @Operation(summary = "获得识别记录分页", description = "按查询条件分页返回图文识别及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:ocr:query')")
     public CommonResult<PageResult<AiOcrRespVO>> getOcrPage(@Valid AiOcrPageReqVO pageReqVO) {
         PageResult<AiOcrDO> pageResult = ocrService.getOcrPage(pageReqVO);
@@ -97,7 +97,7 @@ public class AiOcrController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得识别记录")
+    @Operation(summary = "获得识别记录", description = "根据记录编号读取图文识别详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:ocr:query')")
     public CommonResult<AiOcrRespVO> getOcr(@RequestParam("id") Long id) {
@@ -109,7 +109,7 @@ public class AiOcrController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除识别记录")
+    @Operation(summary = "删除识别记录", description = "按请求指定的记录删除图文识别，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:ocr:delete')")
     public CommonResult<Boolean> deleteOcr(@RequestParam("id") Long id) {

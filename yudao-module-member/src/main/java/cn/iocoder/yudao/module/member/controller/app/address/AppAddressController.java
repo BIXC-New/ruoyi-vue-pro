@@ -20,7 +20,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 用户收件地址")
+@Tag(name = "用户 APP - 用户收件地址", description = "维护本人收件地址及默认地址。")
 @RestController
 @RequestMapping("/member/address")
 @Validated
@@ -30,20 +30,20 @@ public class AppAddressController {
     private AddressService addressService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建用户收件地址")
+    @Operation(summary = "创建用户收件地址", description = "按提交的字段创建记录，返回值与业务字段见响应模型。")
     public CommonResult<Long> createAddress(@Valid @RequestBody AppAddressCreateReqVO createReqVO) {
         return success(addressService.createAddress(getLoginUserId(), createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用户收件地址")
+    @Operation(summary = "更新用户收件地址", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     public CommonResult<Boolean> updateAddress(@Valid @RequestBody AppAddressUpdateReqVO updateReqVO) {
         addressService.updateAddress(getLoginUserId(), updateReqVO);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用户收件地址")
+    @Operation(summary = "删除用户收件地址", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<Boolean> deleteAddress(@RequestParam("id") Long id) {
         addressService.deleteAddress(getLoginUserId(), id);
@@ -51,7 +51,7 @@ public class AppAddressController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户收件地址")
+    @Operation(summary = "获得用户收件地址", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<AppAddressRespVO> getAddress(@RequestParam("id") Long id) {
         MemberAddressDO address = addressService.getAddress(getLoginUserId(), id);
@@ -59,14 +59,14 @@ public class AppAddressController {
     }
 
     @GetMapping("/get-default")
-    @Operation(summary = "获得默认的用户收件地址")
+    @Operation(summary = "获得默认的用户收件地址", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     public CommonResult<AppAddressRespVO> getDefaultUserAddress() {
         MemberAddressDO address = addressService.getDefaultUserAddress(getLoginUserId());
         return success(AddressConvert.INSTANCE.convert(address));
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得用户收件地址列表")
+    @Operation(summary = "获得用户收件地址列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     public CommonResult<List<AppAddressRespVO>> getAddressList() {
         List<MemberAddressDO> list = addressService.getAddressList(getLoginUserId());
         return success(AddressConvert.INSTANCE.convertList(list));

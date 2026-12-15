@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 笔记目录")
+@Tag(name = "管理后台 - OA 笔记目录", description = "管理笔记目录及相关业务操作。")
 @RestController
 @RequestMapping("/oa/note-category")
 @Validated
@@ -40,20 +40,20 @@ public class OaNoteCategoryController {
     // ==================== 目录维护 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建笔记目录")
+    @Operation(summary = "创建笔记目录", description = "根据提交的内容新建笔记目录，并返回新记录的编号或处理结果。")
     public CommonResult<Long> createNoteCategory(@Valid @RequestBody OaNoteCategorySaveReqVO createReqVO) {
         return success(noteCategoryService.createNoteCategory(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新笔记目录")
+    @Operation(summary = "更新笔记目录", description = "根据提交的内容更新笔记目录的信息，操作范围由服务端校验。")
     public CommonResult<Boolean> updateNoteCategory(@Valid @RequestBody OaNoteCategorySaveReqVO updateReqVO) {
         noteCategoryService.updateNoteCategory(updateReqVO, getLoginUserId());
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除笔记目录")
+    @Operation(summary = "删除笔记目录", description = "按请求指定的记录删除笔记目录，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "目录编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteNoteCategory(@RequestParam("id") Long id) {
         noteCategoryService.deleteNoteCategory(id, getLoginUserId());
@@ -63,7 +63,7 @@ public class OaNoteCategoryController {
     // ==================== 目录查询 ====================
 
     @GetMapping("/get")
-    @Operation(summary = "获得笔记目录")
+    @Operation(summary = "获得笔记目录", description = "根据记录编号读取笔记目录详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "目录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:note:query')")
     public CommonResult<OaNoteCategoryRespVO> getNoteCategory(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class OaNoteCategoryController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得笔记目录精简列表")
+    @Operation(summary = "获得笔记目录精简列表", description = "返回用于选择控件的笔记目录精简选项，不返回完整配置。")
     public CommonResult<List<OaNoteCategoryRespVO>> getSimpleNoteCategoryList() {
         List<OaNoteCategoryDO> categories = noteCategoryService.getNoteCategoryList(getLoginUserId());
         return success(convertList(categories, category -> new OaNoteCategoryRespVO()
@@ -80,7 +80,7 @@ public class OaNoteCategoryController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得笔记目录列表")
+    @Operation(summary = "获得笔记目录列表", description = "按请求条件读取笔记目录列表。")
     @PreAuthorize("@ss.hasPermission('oa:note:query')")
     public CommonResult<List<OaNoteCategoryRespVO>> getNoteCategoryList() {
         List<OaNoteCategoryDO> categories = noteCategoryService.getNoteCategoryList(getLoginUserId());

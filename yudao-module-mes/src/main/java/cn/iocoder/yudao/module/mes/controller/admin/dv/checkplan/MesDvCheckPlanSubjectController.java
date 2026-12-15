@@ -24,7 +24,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 点检保养方案项目")
+@Tag(name = "管理后台 - MES 点检保养方案项目", description = "提供点检保养方案项目相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/check-plan-subject")
 @Validated
@@ -36,14 +36,14 @@ public class MesDvCheckPlanSubjectController {
     private MesDvSubjectService subjectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建方案项目关联")
+    @Operation(summary = "创建方案项目关联", description = "提交方案编号、项目编号、备注，创建方案项目关联；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Long> createCheckPlanSubject(@Valid @RequestBody MesDvCheckPlanSubjectSaveReqVO createReqVO) {
         return success(checkPlanSubjectService.createCheckPlanSubject(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除方案项目关联")
+    @Operation(summary = "删除方案项目关联", description = "传入编号，删除方案项目关联；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:update')")
     public CommonResult<Boolean> deleteCheckPlanSubject(@RequestParam("id") Long id) {
@@ -52,7 +52,7 @@ public class MesDvCheckPlanSubjectController {
     }
 
     @GetMapping("/list-by-plan")
-    @Operation(summary = "获得指定方案的项目列表")
+    @Operation(summary = "查询指定方案的项目列表", description = "传入参数 planId，查询指定方案的项目列表；返回符合条件的列表。")
     @Parameter(name = "planId", description = "方案编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-plan:query')")
     public CommonResult<List<MesDvCheckPlanSubjectRespVO>> getCheckPlanSubjectListByPlan(

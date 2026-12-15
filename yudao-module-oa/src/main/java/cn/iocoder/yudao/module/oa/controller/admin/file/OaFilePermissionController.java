@@ -20,7 +20,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 云盘共享权限")
+@Tag(name = "管理后台 - 云盘共享权限", description = "查看、保存和删除指定文件节点的共享授权。")
 @RestController
 @RequestMapping("/oa/file-permission")
 @Validated
@@ -30,7 +30,7 @@ public class OaFilePermissionController {
     private OaFilePermissionService filePermissionService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得文件共享权限")
+    @Operation(summary = "获得文件共享权限", description = "按请求条件读取云盘共享权限列表。")
     @Parameter(name = "nodeId", description = "节点编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:file:share')")
     public CommonResult<List<OaFilePermissionRespVO>> getFilePermissionList(@RequestParam("nodeId") Long nodeId) {
@@ -39,14 +39,14 @@ public class OaFilePermissionController {
     }
 
     @PostMapping("/save")
-    @Operation(summary = "保存文件共享权限")
+    @Operation(summary = "保存文件共享权限", description = "用于保存文件共享权限；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('oa:file:share')")
     public CommonResult<Long> saveFilePermission(@Valid @RequestBody OaFilePermissionSaveReqVO reqVO) {
         return success(filePermissionService.saveFilePermission(reqVO, getLoginUserId()));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "取消文件共享权限")
+    @Operation(summary = "取消文件共享权限", description = "按请求指定的记录删除云盘共享权限，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "权限编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:file:share')")
     public CommonResult<Boolean> deleteFilePermission(@RequestParam("id") Long id) {

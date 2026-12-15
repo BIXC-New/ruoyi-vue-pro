@@ -45,7 +45,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工绩效考核")
+@Tag(name = "管理后台 - HRM 员工绩效考核", description = "提供员工绩效考核相关接口，负责管理绩效考核配置和执行结果。")
 @RestController
 @RequestMapping("/hrm/performance/assessment")
 @Validated
@@ -61,7 +61,7 @@ public class HrmPerformanceAssessmentController {
     private HrmEmployeeService employeeService;
 
     @PostMapping("/create-list")
-    @Operation(summary = "添加员工绩效考核")
+    @Operation(summary = "添加员工绩效考核", description = "提交绩效计划编号、员工编号列表，添加员工绩效考核；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> addPerformancePlanEmployees(
             @Valid @RequestBody HrmPerformanceAssessmentBatchReqVO reqVO) {
@@ -70,7 +70,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "移除员工绩效考核")
+    @Operation(summary = "移除员工绩效考核", description = "提交绩效计划编号、员工编号列表，移除员工绩效考核；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:update')")
     public CommonResult<Boolean> removePerformancePlanEmployees(
             @Valid @RequestBody HrmPerformanceAssessmentBatchReqVO reqVO) {
@@ -79,7 +79,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得员工绩效考核分页")
+    @Operation(summary = "查询员工绩效考核分页", description = "按绩效计划编号、员工编号、员工编号列表、员工姓名或工号等筛选条件和分页参数，查询员工绩效考核分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentPage(
             @Validated HrmPerformanceAssessmentPageReqVO reqVO) {
@@ -89,7 +89,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/unassigned-employee-id-list")
-    @Operation(summary = "获得未加入指定绩效计划的员工编号列表")
+    @Operation(summary = "查询未加入指定绩效计划的员工编号列表", description = "传入参数 planId，查询未加入指定绩效计划的员工编号列表；返回符合条件的列表。")
     @Parameter(name = "planId", description = "绩效计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<List<Long>> getPerformancePlanUnassignedEmployeeIdList(
@@ -106,7 +106,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得员工绩效考核")
+    @Operation(summary = "查询员工绩效考核", description = "传入编号，查询员工绩效考核；返回员工绩效考核详情。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<HrmPerformanceAssessmentRespVO> getPerformanceAssessment(@RequestParam("id") Long id) {
@@ -116,7 +116,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/process-record-list")
-    @Operation(summary = "获得绩效流程记录列表")
+    @Operation(summary = "查询绩效流程记录列表", description = "传入编号，查询绩效流程记录列表；返回符合条件的列表。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:plan:query')")
     public CommonResult<List<HrmPerformanceProcessRecordRespVO>> getPerformanceAssessmentProcessRecordList(
@@ -126,7 +126,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/archive-page")
-    @Operation(summary = "获得绩效归档分页")
+    @Operation(summary = "查询绩效归档分页", description = "按绩效计划编号、员工编号、员工编号列表等筛选条件和分页参数，查询绩效归档分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:query')")
     public CommonResult<PageResult<HrmPerformanceAssessmentRespVO>> getPerformanceAssessmentArchivePage(
             @Validated HrmPerformanceArchivePageReqVO reqVO) {
@@ -136,7 +136,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/archive-employee-page")
-    @Operation(summary = "获得员工绩效档案分页")
+    @Operation(summary = "查询员工绩效档案分页", description = "按员工姓名或工号等筛选条件和分页参数，查询员工绩效档案分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:query')")
     public CommonResult<PageResult<HrmPerformanceArchiveEmployeeRespVO>> getPerformanceArchiveEmployeePage(
             @Validated HrmPerformanceArchiveEmployeePageReqVO reqVO) {
@@ -146,7 +146,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/archive-get")
-    @Operation(summary = "获得绩效归档详情")
+    @Operation(summary = "查询绩效归档详情", description = "传入编号，查询绩效归档详情；返回处理结果。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:query')")
     public CommonResult<HrmPerformanceAssessmentRespVO> getPerformanceAssessmentArchive(@RequestParam("id") Long id) {
@@ -155,7 +155,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/archive-process-record-list")
-    @Operation(summary = "获得绩效归档流程记录列表")
+    @Operation(summary = "查询绩效归档流程记录列表", description = "传入编号，查询绩效归档流程记录列表；返回符合条件的列表。")
     @Parameter(name = "id", description = "员工绩效考核编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:query')")
     public CommonResult<List<HrmPerformanceProcessRecordRespVO>> getPerformanceAssessmentArchiveProcessRecordList(
@@ -165,7 +165,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @GetMapping("/archive-plan-simple-list")
-    @Operation(summary = "获得绩效归档计划精简列表")
+    @Operation(summary = "查询绩效归档计划精简列表", description = "查询绩效归档计划精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:query')")
     public CommonResult<List<HrmPerformancePlanRespVO>> getPerformanceArchivePlanSimpleList() {
         // 1. 查询存在归档考核的绩效计划
@@ -180,7 +180,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @DeleteMapping("/archive-delete")
-    @Operation(summary = "删除绩效归档记录")
+    @Operation(summary = "删除绩效归档记录", description = "传入编号列表，删除绩效归档记录；返回操作结果。")
     @Parameter(name = "ids", description = "绩效归档记录编号列表", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:delete')")
     public CommonResult<Boolean> deletePerformanceArchiveRecords(
@@ -190,7 +190,7 @@ public class HrmPerformanceAssessmentController {
     }
 
     @DeleteMapping("/archive-employee-delete")
-    @Operation(summary = "删除员工的全部绩效档案")
+    @Operation(summary = "删除员工的全部绩效档案", description = "传入参数 employeeIds，删除员工的全部绩效档案；返回操作结果。")
     @Parameter(name = "employeeIds", description = "员工编号列表", required = true, example = "1024,1025")
     @PreAuthorize("@ss.hasPermission('hrm:performance:archive:delete')")
     public CommonResult<Boolean> deletePerformanceArchiveEmployeeRecords(

@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - MES 安灯呼叫记录")
+@Tag(name = "管理后台 - MES 安灯呼叫记录", description = "提供安灯呼叫记录相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/andon-record")
 @Validated
@@ -61,14 +61,14 @@ public class MesProAndonRecordController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建安灯呼叫记录")
+    @Operation(summary = "创建安灯呼叫记录", description = "提交工作站编号、发起用户编号、生产工单编号，创建安灯呼叫记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:create')")
     public CommonResult<Long> createAndonRecord(@Valid @RequestBody MesProAndonRecordCreateReqVO createReqVO) {
         return success(andonRecordService.createAndonRecord(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除安灯呼叫记录")
+    @Operation(summary = "删除安灯呼叫记录", description = "传入编号，删除安灯呼叫记录；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:delete')")
     public CommonResult<Boolean> deleteAndonRecord(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class MesProAndonRecordController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新安灯呼叫记录")
+    @Operation(summary = "更新安灯呼叫记录", description = "提交编号、处置时间、处置人编号、备注，更新安灯呼叫记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:update')")
     public CommonResult<Boolean> updateAndonRecord(@Valid @RequestBody MesProAndonRecordUpdateReqVO updateReqVO) {
         andonRecordService.updateAndonRecord(updateReqVO);
@@ -85,7 +85,7 @@ public class MesProAndonRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得安灯呼叫记录")
+    @Operation(summary = "查询安灯呼叫记录", description = "传入编号，查询安灯呼叫记录；返回安灯呼叫记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:query')")
     public CommonResult<MesProAndonRecordRespVO> getAndonRecord(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class MesProAndonRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得安灯呼叫记录分页")
+    @Operation(summary = "查询安灯呼叫记录分页", description = "按工作站编号、发起用户编号、处置人编号、处置状态等筛选条件和分页参数，查询安灯呼叫记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:query')")
     public CommonResult<PageResult<MesProAndonRecordRespVO>> getAndonRecordPage(@Valid MesProAndonRecordPageReqVO pageReqVO) {
         PageResult<MesProAndonRecordDO> pageResult = andonRecordService.getAndonRecordPage(pageReqVO);
@@ -105,7 +105,7 @@ public class MesProAndonRecordController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出安灯呼叫记录 Excel")
+    @Operation(summary = "导出安灯呼叫记录 Excel", description = "传入工作站编号、发起用户编号、处置人编号、处置状态，导出安灯呼叫记录 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:pro-andon-record:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportAndonRecordExcel(@Valid MesProAndonRecordPageReqVO pageReqVO,

@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 还车申请")
+@Tag(name = "管理后台 - 还车申请", description = "管理还车申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/vehicle-return")
 @Validated
@@ -46,14 +46,14 @@ public class OaVehicleReturnController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建还车申请草稿")
+    @Operation(summary = "创建还车申请草稿", description = "根据提交的内容新建还车申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:create')")
     public CommonResult<Long> createVehicleReturn(@Valid @RequestBody OaVehicleReturnSaveReqVO reqVO) {
         return success(vehicleReturnService.createVehicleReturn(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新还车申请草稿")
+    @Operation(summary = "更新还车申请草稿", description = "根据提交的内容更新还车申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:update')")
     public CommonResult<Boolean> updateVehicleReturn(@Valid @RequestBody OaVehicleReturnSaveReqVO reqVO) {
         vehicleReturnService.updateVehicleReturn(reqVO, getLoginUserId());
@@ -61,7 +61,7 @@ public class OaVehicleReturnController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除还车申请草稿")
+    @Operation(summary = "删除还车申请草稿", description = "按请求指定的记录删除还车申请，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "还车申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:delete')")
     public CommonResult<Boolean> deleteVehicleReturn(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class OaVehicleReturnController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交还车申请")
+    @Operation(summary = "提交还车申请", description = "提交还车申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "还车申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:create')")
     public CommonResult<Boolean> submitVehicleReturn(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class OaVehicleReturnController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消还车申请")
+    @Operation(summary = "取消还车申请", description = "申请取消指定还车申请，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "还车申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:update')")
     public CommonResult<Boolean> cancelVehicleReturn(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class OaVehicleReturnController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得还车申请详情")
+    @Operation(summary = "获得还车申请详情", description = "根据记录编号读取还车申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "还车申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:query')")
     public CommonResult<OaVehicleReturnRespVO> getVehicleReturn(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class OaVehicleReturnController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人还车申请分页")
+    @Operation(summary = "获得本人还车申请分页", description = "按查询条件分页返回还车申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:vehicle-return:query')")
     public CommonResult<PageResult<OaVehicleReturnRespVO>> getVehicleReturnPage(
             @Valid OaVehicleReturnPageReqVO pageReqVO) {

@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - MES 编码规则")
+@Tag(name = "管理后台 - MES 编码规则", description = "提供编码规则相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/auto-code-rule")
 @Validated
@@ -39,14 +39,14 @@ public class MesMdAutoCodeRuleController {
     private MesMdAutoCodeRuleService ruleService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建编码规则")
+    @Operation(summary = "创建编码规则", description = "提交规则 ID、规则编码、规则名称、描述，创建编码规则；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:create')")
     public CommonResult<Long> createAutoCodeRule(@Valid @RequestBody MesMdAutoCodeRuleSaveReqVO createReqVO) {
         return success(ruleService.createAutoCodeRule(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新编码规则")
+    @Operation(summary = "更新编码规则", description = "提交规则 ID、规则编码、规则名称、描述，更新编码规则；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:update')")
     public CommonResult<Boolean> updateAutoCodeRule(@Valid @RequestBody MesMdAutoCodeRuleSaveReqVO updateReqVO) {
         ruleService.updateAutoCodeRule(updateReqVO);
@@ -54,7 +54,7 @@ public class MesMdAutoCodeRuleController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除编码规则")
+    @Operation(summary = "删除编码规则", description = "传入编号，删除编码规则；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:delete')")
     public CommonResult<Boolean> deleteAutoCodeRule(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class MesMdAutoCodeRuleController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得编码规则")
+    @Operation(summary = "查询编码规则", description = "传入编号，查询编码规则；返回编码规则详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:query')")
     public CommonResult<MesMdAutoCodeRuleRespVO> getAutoCodeRule(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class MesMdAutoCodeRuleController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得编码规则分页")
+    @Operation(summary = "查询编码规则分页", description = "按规则编码、规则名称、状态、创建时间等筛选条件和分页参数，查询编码规则分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:query')")
     public CommonResult<PageResult<MesMdAutoCodeRuleRespVO>> getAutoCodeRulePage(@Valid MesMdAutoCodeRulePageReqVO pageReqVO) {
         PageResult<MesMdAutoCodeRuleDO> pageResult = ruleService.getAutoCodeRulePage(pageReqVO);
@@ -80,7 +80,7 @@ public class MesMdAutoCodeRuleController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得编码规则精简列表", description = "只包含被开启的编码规则，主要用于前端的下拉选项")
+    @Operation(summary = "查询编码规则精简列表", description = "只包含被开启的编码规则，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesMdAutoCodeRuleRespVO>> getAutoCodeRuleSimpleList() {
         List<MesMdAutoCodeRuleDO> list = ruleService.getAutoCodeRuleListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, rule -> new MesMdAutoCodeRuleRespVO()
@@ -88,7 +88,7 @@ public class MesMdAutoCodeRuleController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出编码规则 Excel")
+    @Operation(summary = "导出编码规则 Excel", description = "传入规则编码、规则名称、状态、创建时间，导出编码规则 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:auto-code-rule:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportAutoCodeRuleExcel(@Valid MesMdAutoCodeRulePageReqVO pageReqVO,

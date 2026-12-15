@@ -30,7 +30,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - AI 知识库段落")
+@Tag(name = "管理后台 - AI 知识库段落", description = "管理知识库段落及相关业务操作。")
 @RestController
 @RequestMapping("/ai/knowledge/segment")
 @Validated
@@ -42,7 +42,7 @@ public class AiKnowledgeSegmentController {
     private AiKnowledgeDocumentService documentService;
 
     @GetMapping("/get")
-    @Operation(summary = "获取段落详情")
+    @Operation(summary = "获取段落详情", description = "根据记录编号读取知识库段落详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "段落编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
     public CommonResult<AiKnowledgeSegmentRespVO> getKnowledgeSegment(@RequestParam("id") Long id) {
@@ -51,7 +51,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获取段落分页")
+    @Operation(summary = "获取段落分页", description = "按查询条件分页返回知识库段落及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
     public CommonResult<PageResult<AiKnowledgeSegmentRespVO>> getKnowledgeSegmentPage(
             @Valid AiKnowledgeSegmentPageReqVO pageReqVO) {
@@ -60,14 +60,14 @@ public class AiKnowledgeSegmentController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建段落")
+    @Operation(summary = "创建段落", description = "根据提交的内容新建知识库段落，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:create')")
     public CommonResult<Long> createKnowledgeSegment(@Valid @RequestBody AiKnowledgeSegmentSaveReqVO createReqVO) {
         return success(segmentService.createKnowledgeSegment(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新段落内容")
+    @Operation(summary = "更新段落内容", description = "根据提交的内容更新知识库段落的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:update')")
     public CommonResult<Boolean> updateKnowledgeSegment(@Valid @RequestBody AiKnowledgeSegmentSaveReqVO reqVO) {
         segmentService.updateKnowledgeSegment(reqVO);
@@ -75,7 +75,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "启禁用段落内容")
+    @Operation(summary = "启禁用段落内容", description = "根据提交的内容更新知识库段落的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:update')")
     public CommonResult<Boolean> updateKnowledgeSegmentStatus(
             @Valid @RequestBody AiKnowledgeSegmentUpdateStatusReqVO reqVO) {
@@ -84,7 +84,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除段落")
+    @Operation(summary = "删除段落", description = "按请求指定的记录删除知识库段落，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "段落编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:delete')")
     public CommonResult<Boolean> deleteKnowledgeSegment(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @GetMapping("/split")
-    @Operation(summary = "切片内容")
+    @Operation(summary = "切片内容", description = "用于切片内容；返回该操作的处理结果或业务数据。")
     @Parameters({
             @Parameter(name = "url", description = "文档 URL", required = true),
             @Parameter(name = "segmentMaxTokens", description = "分段的最大 Token 数", required = true)
@@ -107,7 +107,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @GetMapping("/get-process-list")
-    @Operation(summary = "获取文档处理列表")
+    @Operation(summary = "获取文档处理列表", description = "按请求指定的范围查询知识库段落，返回文档处理列表。")
     @Parameter(name = "documentIds", description = "文档编号列表", required = true, example = "1,2,3")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
     public CommonResult<List<AiKnowledgeSegmentProcessRespVO>> getKnowledgeSegmentProcessList(
@@ -117,7 +117,7 @@ public class AiKnowledgeSegmentController {
     }
 
     @GetMapping("/search")
-    @Operation(summary = "搜索段落内容")
+    @Operation(summary = "搜索段落内容", description = "用于搜索段落内容；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('ai:knowledge:query')")
     public CommonResult<List<AiKnowledgeSegmentSearchRespVO>> searchKnowledgeSegment(
             @Valid AiKnowledgeSegmentSearchReqVO reqVO) {

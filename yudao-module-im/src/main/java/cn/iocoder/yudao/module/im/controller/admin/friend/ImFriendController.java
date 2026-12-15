@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.singleton;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - IM 好友")
+@Tag(name = "管理后台 - IM 好友", description = "查询与维护本人的好友关系、备注和屏蔽状态。")
 @RestController
 @RequestMapping("/im/friend")
 @Validated
@@ -46,14 +46,14 @@ public class ImFriendController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得当前登录用户的好友列表")
+    @Operation(summary = "获得当前登录用户的好友列表", description = "按当前登录身份获取关联记录，不接受替换登录用户的参数。")
     public CommonResult<List<ImFriendRespVO>> getMyFriendList() {
         List<ImFriendDO> friends = friendService.getFriendList(getLoginUserId());
         return success(buildFriendRespVOList(friends));
     }
 
     @GetMapping("/pull")
-    @Operation(summary = "增量拉取当前用户的好友关系（重连 / 离线补偿）")
+    @Operation(summary = "增量拉取当前用户的好友关系（重连 / 离线补偿）", description = "供客户端初始化或断线重连时同步数据；游标用法见请求参数。")
     @Parameters({
             @Parameter(name = "lastUpdateTime", description = "上次拉取到的最新更新时间（毫秒时间戳）；首次拉取不传"),
             @Parameter(name = "lastId", description = "上次拉取到的最后一条记录 id；首次拉取不传"),
@@ -68,7 +68,7 @@ public class ImFriendController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得好友详情")
+    @Operation(summary = "获得好友详情", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "friendUserId", description = "好友的用户编号", required = true, example = "2048")
     public CommonResult<ImFriendRespVO> getFriend(@RequestParam("friendUserId") Long friendUserId) {
         ImFriendDO friend = friendService.getFriend(getLoginUserId(), friendUserId);
@@ -76,7 +76,7 @@ public class ImFriendController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除好友（单向软删除）")
+    @Operation(summary = "删除好友（单向软删除）", description = "处理指定编号的移除请求；服务端检查当前状态及操作范围。")
     @Parameters({
             @Parameter(name = "friendUserId", description = "好友的用户编号", required = true, example = "2048"),
             @Parameter(name = "clear", description = "是否级联清理本端相关数据（如私聊会话）")
@@ -89,14 +89,14 @@ public class ImFriendController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新好友单边属性（备注 / 免打扰 / 联系人置顶）")
+    @Operation(summary = "更新好友单边属性（备注 / 免打扰 / 联系人置顶）", description = "按请求内容更新对应业务信息，由服务端检查数据有效性。")
     public CommonResult<Boolean> updateFriend(@Valid @RequestBody ImFriendUpdateReqVO reqVO) {
         friendService.updateFriend(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/block")
-    @Operation(summary = "拉黑好友（必须先是好友；单边屏蔽对方私聊消息）")
+    @Operation(summary = "拉黑好友（必须先是好友；单边屏蔽对方私聊消息）", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "friendUserId", description = "好友的用户编号", required = true, example = "2048")
     public CommonResult<Boolean> blockFriend(
             @RequestParam("friendUserId") @NotNull(message = "好友用户编号不能为空") Long friendUserId) {
@@ -105,7 +105,7 @@ public class ImFriendController {
     }
 
     @PutMapping("/unblock")
-    @Operation(summary = "移出黑名单")
+    @Operation(summary = "移出黑名单", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @Parameter(name = "friendUserId", description = "好友的用户编号", required = true, example = "2048")
     public CommonResult<Boolean> unblockFriend(
             @RequestParam("friendUserId") @NotNull(message = "好友用户编号不能为空") Long friendUserId) {

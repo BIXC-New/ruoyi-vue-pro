@@ -50,7 +50,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.findFirst;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.isBetween;
 
-@Tag(name = "用户 App - 秒杀活动")
+@Tag(name = "用户 App - 秒杀活动", description = "供商城买家使用，涵盖秒杀活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/seckill-activity")
 @Validated
@@ -105,7 +105,7 @@ public class AppSeckillActivityController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得秒杀活动分页")
+    @Operation(summary = "获得秒杀活动分页", description = "按请求条件分页查询秒杀活动，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppSeckillActivityRespVO>> getSeckillActivityPage(AppSeckillActivityPageReqVO pageReqVO) {
         // 1. 查询满足当前阶段的活动
@@ -122,7 +122,7 @@ public class AppSeckillActivityController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得秒杀活动明细")
+    @Operation(summary = "获得秒杀活动明细", description = "根据请求标识查询指定秒杀活动的明细。")
     @Parameter(name = "id", description = "活动编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppSeckillActivityDetailRespVO> getSeckillActivity(@RequestParam("id") Long id) {
@@ -163,7 +163,7 @@ public class AppSeckillActivityController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得秒杀活动列表，基于活动编号数组")
+    @Operation(summary = "获得秒杀活动列表，基于活动编号数组", description = "查询秒杀活动列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "活动编号数组", required = true, example = "[1024, 1025]")
     @PermitAll
     public CommonResult<List<AppSeckillActivityRespVO>> getCombinationActivityListByIds(@RequestParam("ids") List<Long> ids) {

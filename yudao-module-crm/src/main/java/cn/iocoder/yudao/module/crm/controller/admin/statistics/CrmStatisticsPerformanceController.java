@@ -20,7 +20,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 
-@Tag(name = "管理后台 - CRM 员工业绩统计")
+@Tag(name = "管理后台 - CRM 员工业绩统计", description = "客户关系模块中负责员工业绩统计相关请求，例如合同数量统计、合同金额统计、回款金额统计。")
 @RestController
 @RequestMapping("/crm/statistics-performance")
 @Validated
@@ -37,21 +37,21 @@ public class CrmStatisticsPerformanceController {
     }
 
     @GetMapping("/get-contract-price-performance")
-    @Operation(summary = "合同金额统计")
+    @Operation(summary = "合同金额统计", description = "合同金额统计。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-performance:query')")
     public CommonResult<List<CrmStatisticsPerformanceRespVO>> getContractPriceStaffPerformance(@Valid CrmStatisticsPerformanceReqVO performanceReqVO) {
         return success(performanceService.getContractPricePerformance(performanceReqVO));
     }
 
     @GetMapping("/get-receivable-price-performance")
-    @Operation(summary = "回款金额统计")
+    @Operation(summary = "回款金额统计", description = "回款金额统计。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-performance:query')")
     public CommonResult<List<CrmStatisticsPerformanceRespVO>> getReceivablePriceStaffPerformance(@Valid CrmStatisticsPerformanceReqVO performanceReqVO) {
         return success(performanceService.getReceivablePricePerformance(performanceReqVO));
     }
 
     @GetMapping("/get-contract-summary")
-    @Operation(summary = "合同汇总表")
+    @Operation(summary = "合同汇总表", description = "合同汇总表。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-performance:query')")
     public CommonResult<List<CrmStatisticsPerformanceSummaryRespVO>> getContractSummary(@Valid CrmStatisticsPerformanceReqVO performanceReqVO) {
         return success(performanceService.getContractSummary(performanceReqVO));

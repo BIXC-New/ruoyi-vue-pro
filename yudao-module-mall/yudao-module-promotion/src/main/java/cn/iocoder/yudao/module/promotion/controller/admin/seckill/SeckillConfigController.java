@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 秒杀时段")
+@Tag(name = "管理后台 - 秒杀时段", description = "供管理后台使用，涵盖秒杀时段相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/seckill-config")
 @Validated
@@ -30,14 +30,14 @@ public class SeckillConfigController {
     private SeckillConfigService seckillConfigService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建秒杀时段")
+    @Operation(summary = "创建秒杀时段", description = "使用提交的数据创建秒杀时段，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:create')")
     public CommonResult<Long> createSeckillConfig(@Valid @RequestBody SeckillConfigCreateReqVO createReqVO) {
         return success(seckillConfigService.createSeckillConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新秒杀时段")
+    @Operation(summary = "更新秒杀时段", description = "对指定秒杀时段应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
     public CommonResult<Boolean> updateSeckillConfig(@Valid @RequestBody SeckillConfigUpdateReqVO updateReqVO) {
         seckillConfigService.updateSeckillConfig(updateReqVO);
@@ -45,7 +45,7 @@ public class SeckillConfigController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "修改时段配置状态")
+    @Operation(summary = "修改时段配置状态", description = "对指定秒杀时段应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
     public CommonResult<Boolean> updateSeckillConfigStatus(@Valid @RequestBody SeckillConfigUpdateStatusReqVo reqVO) {
         seckillConfigService.updateSeckillConfigStatus(reqVO.getId(), reqVO.getStatus());
@@ -53,8 +53,8 @@ public class SeckillConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除秒杀时段")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除秒杀时段", description = "删除指定秒杀时段；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "秒杀时段编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:delete')")
     public CommonResult<Boolean> deleteSeckillConfig(@RequestParam("id") Long id) {
         seckillConfigService.deleteSeckillConfig(id);
@@ -62,8 +62,8 @@ public class SeckillConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得秒杀时段")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得秒杀时段", description = "根据请求标识查询指定秒杀时段的明细。")
+    @Parameter(name = "id", description = "秒杀时段编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
     public CommonResult<SeckillConfigRespVO> getSeckillConfig(@RequestParam("id") Long id) {
         SeckillConfigDO seckillConfig = seckillConfigService.getSeckillConfig(id);
@@ -71,7 +71,7 @@ public class SeckillConfigController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得所有秒杀时段列表")
+    @Operation(summary = "获得所有秒杀时段列表", description = "查询秒杀时段列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
     public CommonResult<List<SeckillConfigRespVO>> getSeckillConfigList() {
         List<SeckillConfigDO> list = seckillConfigService.getSeckillConfigList();
@@ -87,7 +87,7 @@ public class SeckillConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得秒杀时间段分页")
+    @Operation(summary = "获得秒杀时间段分页", description = "按请求条件分页查询秒杀时段，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
     public CommonResult<PageResult<SeckillConfigRespVO>> getSeckillActivityPage(@Valid SeckillConfigPageReqVO pageVO) {
         PageResult<SeckillConfigDO> pageResult = seckillConfigService.getSeckillConfigPage(pageVO);

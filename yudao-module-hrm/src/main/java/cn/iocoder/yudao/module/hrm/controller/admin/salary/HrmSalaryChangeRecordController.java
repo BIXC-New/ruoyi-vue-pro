@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - HRM 定薪/调薪记录")
+@Tag(name = "管理后台 - HRM 定薪/调薪记录", description = "提供定薪/调薪记录相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/change-record")
 @Validated
@@ -34,7 +34,7 @@ public class HrmSalaryChangeRecordController {
     private HrmSalaryChangeRecordService salaryChangeRecordService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得定薪/调薪记录")
+    @Operation(summary = "查询定薪/调薪记录", description = "传入编号，查询定薪/调薪记录；返回定薪/调薪记录详情。")
     @Parameter(name = "id", description = "记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:employee-info:query')")
     public CommonResult<HrmSalaryChangeRecordRespVO> getSalaryChangeRecord(@RequestParam("id") Long id) {
@@ -43,7 +43,7 @@ public class HrmSalaryChangeRecordController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得定薪/调薪记录列表")
+    @Operation(summary = "查询定薪/调薪记录列表", description = "传入员工编号，查询定薪/调薪记录列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:employee-info:query')")
     public CommonResult<List<HrmSalaryChangeRecordRespVO>> getSalaryChangeRecordList(
@@ -53,7 +53,7 @@ public class HrmSalaryChangeRecordController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消定薪/调薪记录")
+    @Operation(summary = "取消定薪/调薪记录", description = "传入编号，取消定薪/调薪记录；返回操作结果。")
     @Parameter(name = "id", description = "记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:employee-info:update')")
     public CommonResult<Boolean> cancelSalaryChangeRecord(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class HrmSalaryChangeRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除定薪/调薪记录")
+    @Operation(summary = "删除定薪/调薪记录", description = "传入编号，删除定薪/调薪记录；返回操作结果。")
     @Parameter(name = "id", description = "记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-record:delete')")
     public CommonResult<Boolean> deleteSalaryChangeRecord(@RequestParam("id") Long id) {

@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 账套用户")
+@Tag(name = "管理后台 - FMS 账套用户", description = "财务管理模块中负责账套用户相关请求，例如更新默认账套状态。")
 @RestController
 @RequestMapping("/fms/config/account-user")
 @Validated
@@ -47,7 +47,7 @@ public class FmsAccountUserController {
     private DeptApi deptApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得账套用户列表")
+    @Operation(summary = "获得账套用户列表", description = "获得账套用户列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:authorize')")
     public CommonResult<List<FmsAccountUserRespVO>> getAccountUserList(
@@ -58,7 +58,7 @@ public class FmsAccountUserController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新账套用户列表")
+    @Operation(summary = "更新账套用户列表", description = "使用请求提交的值更新账套用户列表。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:authorize')")
     public CommonResult<Boolean> updateAccountUserList(
             @Valid @RequestBody FmsAccountUserUpdateReqVO updateReqVO) {
@@ -67,9 +67,9 @@ public class FmsAccountUserController {
     }
 
     @PutMapping("/update-default-status")
-    @Operation(summary = "更新默认账套状态")
+    @Operation(summary = "更新默认账套状态", description = "使用请求提交的值更新默认账套状态。")
     @PreAuthorize("@ss.hasPermission('fms:config:account-set:query')")
-    public CommonResult<Boolean> updateAccountSetDefaultStatus(@RequestParam("accountSetId") Long accountSetId) {
+    public CommonResult<Boolean> updateAccountSetDefaultStatus(@Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") Long accountSetId) {
         accountUserService.updateAccountSetDefaultStatus(accountSetId, getLoginUserId());
         return success(true);
     }

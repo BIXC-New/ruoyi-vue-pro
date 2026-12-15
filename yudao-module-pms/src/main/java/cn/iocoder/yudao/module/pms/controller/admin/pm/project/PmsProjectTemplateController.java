@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - PMS 项目模板")
+@Tag(name = "管理后台 - PMS 项目模板", description = "项目与知识协作模块中负责项目模板相关请求，例如获得项目模板分页。")
 @RestController
 @RequestMapping("/pms/pm/project-template")
 @Validated
@@ -37,14 +37,14 @@ public class PmsProjectTemplateController {
     private PmsProjectTemplateService projectTemplateService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目模板")
+    @Operation(summary = "创建项目模板", description = "使用请求体中的字段创建项目模板，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-template:create')")
     public CommonResult<Long> createProjectTemplate(@Valid @RequestBody PmsProjectTemplateSaveReqVO createReqVO) {
         return success(projectTemplateService.createProjectTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新项目模板")
+    @Operation(summary = "更新项目模板", description = "使用请求提交的值更新项目模板。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-template:update')")
     public CommonResult<Boolean> updateProjectTemplate(@Valid @RequestBody PmsProjectTemplateSaveReqVO updateReqVO) {
         projectTemplateService.updateProjectTemplate(updateReqVO);
@@ -52,7 +52,7 @@ public class PmsProjectTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除项目模板")
+    @Operation(summary = "删除项目模板", description = "按请求指定的编号删除项目模板。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-template:delete')")
     public CommonResult<Boolean> deleteProjectTemplate(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class PmsProjectTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得项目模板")
+    @Operation(summary = "获得项目模板", description = "按项目模板编号读取项目模板，不修改数据。")
     @Parameter(name = "id", description = "模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-template:query')")
     public CommonResult<PmsProjectTemplateRespVO> getProjectTemplate(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class PmsProjectTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得项目模板分页")
+    @Operation(summary = "获得项目模板分页", description = "获得项目模板分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:pm:project-template:query')")
     public CommonResult<PageResult<PmsProjectTemplateRespVO>> getProjectTemplatePage(
             @Valid PmsProjectTemplatePageReqVO pageReqVO) {

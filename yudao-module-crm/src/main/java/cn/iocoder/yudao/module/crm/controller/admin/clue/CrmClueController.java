@@ -45,7 +45,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static java.util.Collections.singletonList;
 
-@Tag(name = "管理后台 - 线索")
+@Tag(name = "管理后台 - 线索", description = "客户关系模块中负责线索相关请求，例如获得线索分页、导出线索 Excel。")
 @RestController
 @RequestMapping("/crm/clue")
 @Validated
@@ -62,14 +62,14 @@ public class CrmClueController {
     private DeptApi deptApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建线索")
+    @Operation(summary = "创建线索", description = "使用请求体中的字段创建线索，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('crm:clue:create')")
     public CommonResult<Long> createClue(@Valid @RequestBody CrmClueSaveReqVO createReqVO) {
         return success(clueService.createClue(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新线索")
+    @Operation(summary = "更新线索", description = "使用请求提交的值更新线索。")
     @PreAuthorize("@ss.hasPermission('crm:clue:update')")
     public CommonResult<Boolean> updateClue(@Valid @RequestBody CrmClueSaveReqVO updateReqVO) {
         clueService.updateClue(updateReqVO);
@@ -77,7 +77,7 @@ public class CrmClueController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除线索")
+    @Operation(summary = "删除线索", description = "按请求指定的编号删除线索。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:clue:delete')")
     public CommonResult<Boolean> deleteClue(@RequestParam("id") Long id) {
@@ -86,7 +86,7 @@ public class CrmClueController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得线索")
+    @Operation(summary = "获得线索", description = "按线索编号读取线索，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('crm:clue:query')")
     public CommonResult<CrmClueRespVO> getClue(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class CrmClueController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得线索分页")
+    @Operation(summary = "获得线索分页", description = "获得线索分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('crm:clue:query')")
     public CommonResult<PageResult<CrmClueRespVO>> getCluePage(@Valid CrmCluePageReqVO pageVO) {
         PageResult<CrmClueDO> pageResult = clueService.getCluePage(pageVO, getLoginUserId());
@@ -110,7 +110,7 @@ public class CrmClueController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出线索 Excel")
+    @Operation(summary = "导出线索 Excel", description = "按传入条件导出线索，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('crm:clue:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportClueExcel(@Valid CrmCluePageReqVO pageReqVO, HttpServletResponse response) throws IOException {
@@ -147,7 +147,7 @@ public class CrmClueController {
     }
 
     @PutMapping("/transfer")
-    @Operation(summary = "线索转移")
+    @Operation(summary = "线索转移", description = "按请求体指定的业务对象执行线索转移。")
     @PreAuthorize("@ss.hasPermission('crm:clue:update')")
     public CommonResult<Boolean> transferClue(@Valid @RequestBody CrmClueTransferReqVO reqVO) {
         clueService.transferClue(reqVO, getLoginUserId());
@@ -155,7 +155,7 @@ public class CrmClueController {
     }
 
     @PutMapping("/transform")
-    @Operation(summary = "线索转化为客户")
+    @Operation(summary = "线索转化为客户", description = "按请求参数指定的业务对象执行线索转化为客户。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:clue:update')")
     public CommonResult<Boolean> transformClue(@RequestParam("id") Long id) {
@@ -164,7 +164,7 @@ public class CrmClueController {
     }
 
     @GetMapping("/follow-count")
-    @Operation(summary = "获得分配给我的、待跟进的线索数量")
+    @Operation(summary = "获得分配给我的、待跟进的线索数量", description = "获得分配给我的、待跟进的线索数量，响应为统计结果，不返回原始业务明细。")
     @PreAuthorize("@ss.hasPermission('crm:clue:query')")
     public CommonResult<Long> getFollowClueCount() {
         return success(clueService.getFollowClueCount(getLoginUserId()));

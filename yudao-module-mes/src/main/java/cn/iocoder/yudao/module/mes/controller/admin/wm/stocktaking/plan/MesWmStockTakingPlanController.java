@@ -27,7 +27,7 @@ import java.io.IOException;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 盘点方案")
+@Tag(name = "管理后台 - MES 盘点方案", description = "提供盘点方案相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/stocktaking-plan")
 @Validated
@@ -37,14 +37,14 @@ public class MesWmStockTakingPlanController {
     private MesWmStockTakingPlanService stockTakingPlanService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建盘点方案")
+    @Operation(summary = "创建盘点方案", description = "提交方案编码、方案名称、盘点类型，创建盘点方案；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:create')")
     public CommonResult<Long> createStockTakingPlan(@Valid @RequestBody MesWmStockTakingPlanSaveReqVO createReqVO) {
         return success(stockTakingPlanService.createStockTakingPlan(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改盘点方案")
+    @Operation(summary = "修改盘点方案", description = "提交编号、方案编码、方案名称、盘点类型，修改盘点方案；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:update')")
     public CommonResult<Boolean> updateStockTakingPlan(@Valid @RequestBody MesWmStockTakingPlanSaveReqVO updateReqVO) {
         stockTakingPlanService.updateStockTakingPlan(updateReqVO);
@@ -52,7 +52,7 @@ public class MesWmStockTakingPlanController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新盘点方案状态")
+    @Operation(summary = "更新盘点方案状态", description = "传入编号、状态，更新盘点方案状态；返回操作结果。")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
@@ -65,7 +65,7 @@ public class MesWmStockTakingPlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除盘点方案")
+    @Operation(summary = "删除盘点方案", description = "传入编号，删除盘点方案；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:delete')")
     public CommonResult<Boolean> deleteStockTakingPlan(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MesWmStockTakingPlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得盘点方案")
+    @Operation(summary = "查询盘点方案", description = "传入编号，查询盘点方案；返回盘点方案详情。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:query')")
     public CommonResult<MesWmStockTakingPlanRespVO> getStockTakingPlan(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class MesWmStockTakingPlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得盘点方案分页")
+    @Operation(summary = "查询盘点方案分页", description = "按方案编码、方案名称、盘点类型、状态等筛选条件和分页参数，查询盘点方案分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:query')")
     public CommonResult<PageResult<MesWmStockTakingPlanRespVO>> getStockTakingPlanPage(@Valid MesWmStockTakingPlanPageReqVO pageReqVO) {
         PageResult<MesWmStockTakingPlanDO> pageResult = stockTakingPlanService.getStockTakingPlanPage(pageReqVO);
@@ -91,7 +91,7 @@ public class MesWmStockTakingPlanController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出盘点方案 Excel")
+    @Operation(summary = "导出盘点方案 Excel", description = "传入方案编码、方案名称、盘点类型、状态，导出盘点方案 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:wm-stock-taking-plan:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStockTakingPlanExcel(@Valid MesWmStockTakingPlanPageReqVO pageReqVO,

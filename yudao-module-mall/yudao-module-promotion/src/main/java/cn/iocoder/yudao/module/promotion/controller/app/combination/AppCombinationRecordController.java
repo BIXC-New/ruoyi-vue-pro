@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 APP - 拼团活动")
+@Tag(name = "用户 APP - 拼团活动", description = "供商城买家使用，涵盖拼团活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/combination-record")
 @Validated
@@ -72,7 +72,7 @@ public class AppCombinationRecordController {
     }
 
     @GetMapping("/get-head-list")
-    @Operation(summary = "获得最近 n 条拼团记录（团长发起的）")
+    @Operation(summary = "获得最近 n 条拼团记录（团长发起的）", description = "获得最近 n 条拼团记录（团长发起的）。按请求参数和拼团活动的当前业务规则处理。")
     @Parameters({
             @Parameter(name = "activityId", description = "拼团活动编号"),
             @Parameter(name = "status", description = "拼团状态"), // 对应 CombinationRecordStatusEnum 枚举
@@ -90,7 +90,7 @@ public class AppCombinationRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得我的拼团记录分页")
+    @Operation(summary = "获得我的拼团记录分页", description = "按请求条件分页查询拼团活动，返回记录列表和总数。")
     public CommonResult<PageResult<AppCombinationRecordRespVO>> getCombinationRecordPage(
             @Valid AppCombinationRecordPageReqVO pageReqVO) {
         PageResult<CombinationRecordDO> pageResult = combinationRecordService.getCombinationRecordPage(
@@ -101,7 +101,7 @@ public class AppCombinationRecordController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得拼团记录明细")
+    @Operation(summary = "获得拼团记录明细", description = "根据请求标识查询指定拼团活动的明细。")
     @Parameter(name = "id", description = "拼团记录编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppCombinationRecordDetailRespVO> getCombinationRecordDetail(@RequestParam("id") Long id) {

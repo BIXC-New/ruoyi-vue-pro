@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 点检保养项目")
+@Tag(name = "管理后台 - MES 点检保养项目", description = "提供点检保养项目相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/subject")
 @Validated
@@ -37,14 +37,14 @@ public class MesDvSubjectController {
     private MesDvSubjectService subjectService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建点检保养项目")
+    @Operation(summary = "创建点检保养项目", description = "提交项目编码、项目名称、项目类型，创建点检保养项目；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:create')")
     public CommonResult<Long> createSubject(@Valid @RequestBody MesDvSubjectSaveReqVO createReqVO) {
         return success(subjectService.createSubject(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新点检保养项目")
+    @Operation(summary = "更新点检保养项目", description = "提交编号、项目编码、项目名称、项目类型，更新点检保养项目；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:update')")
     public CommonResult<Boolean> updateSubject(@Valid @RequestBody MesDvSubjectSaveReqVO updateReqVO) {
         subjectService.updateSubject(updateReqVO);
@@ -52,7 +52,7 @@ public class MesDvSubjectController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除点检保养项目")
+    @Operation(summary = "删除点检保养项目", description = "传入编号，删除点检保养项目；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:delete')")
     public CommonResult<Boolean> deleteSubject(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesDvSubjectController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得点检保养项目")
+    @Operation(summary = "查询点检保养项目", description = "传入编号，查询点检保养项目；返回点检保养项目详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:query')")
     public CommonResult<MesDvSubjectRespVO> getSubject(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesDvSubjectController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得点检保养项目分页")
+    @Operation(summary = "查询点检保养项目分页", description = "按项目编码、项目名称、项目类型、状态等筛选条件和分页参数，查询点检保养项目分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:query')")
     public CommonResult<PageResult<MesDvSubjectRespVO>> getSubjectPage(@Valid MesDvSubjectPageReqVO pageReqVO) {
         PageResult<MesDvSubjectDO> pageResult = subjectService.getSubjectPage(pageReqVO);
@@ -78,7 +78,7 @@ public class MesDvSubjectController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得点检保养项目精简列表", description = "主要用于前端的下拉选项")
+    @Operation(summary = "查询点检保养项目精简列表", description = "主要用于前端的下拉选项；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:query')")
     public CommonResult<List<MesDvSubjectRespVO>> getSubjectSimpleList() {
         List<MesDvSubjectDO> list = subjectService.getSubjectList();
@@ -86,7 +86,7 @@ public class MesDvSubjectController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出点检保养项目 Excel")
+    @Operation(summary = "导出点检保养项目 Excel", description = "传入项目编码、项目名称、项目类型、状态，导出点检保养项目 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-subject:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSubjectExcel(@Valid MesDvSubjectPageReqVO pageReqVO,

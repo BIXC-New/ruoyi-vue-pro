@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - WMS 首页统计")
+@Tag(name = "管理后台 - WMS 首页统计", description = "仓储管理模块中负责首页统计相关请求，例如获得首页单据汇总统计、获得首页库存汇总统计。")
 @RestController
 @RequestMapping("/wms/home-statistics")
 @Validated
@@ -32,7 +32,7 @@ public class WmsHomeStatisticsController {
     private WmsHomeStatisticsService homeStatisticsService;
 
     @GetMapping("/order-summary")
-    @Operation(summary = "获得首页单据汇总统计")
+    @Operation(summary = "获得首页单据汇总统计", description = "获得首页单据汇总统计，响应为统计结果，不返回原始业务明细。")
     @Parameter(name = "warehouseId", description = "仓库编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:home:query')")
     public CommonResult<List<WmsHomeOrderSummaryRespVO>> getOrderSummary(
@@ -41,23 +41,23 @@ public class WmsHomeStatisticsController {
     }
 
     @GetMapping("/order-trend")
-    @Operation(summary = "获得首页单据趋势")
+    @Operation(summary = "获得首页单据趋势", description = "获得首页单据趋势，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "days", description = "天数", example = "7")
     @PreAuthorize("@ss.hasPermission('wms:home:query')")
     public CommonResult<List<WmsHomeOrderTrendRespVO>> getOrderTrend(
             @RequestParam(value = "days", defaultValue = "7") @Min(1) @Max(90) Integer days,
-            @RequestParam(value = "warehouseId", required = false) Long warehouseId) {
+            @Parameter(description = "仓库编号", required = false) @RequestParam(value = "warehouseId", required = false) Long warehouseId) {
         return success(homeStatisticsService.getOrderTrend(days, warehouseId));
     }
 
     @GetMapping("/inventory-summary")
-    @Operation(summary = "获得首页库存汇总统计")
+    @Operation(summary = "获得首页库存汇总统计", description = "获得首页库存汇总统计，响应为统计结果，不返回原始业务明细。")
     @Parameter(name = "warehouseId", description = "仓库编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:home:query')")
     public CommonResult<WmsHomeInventorySummaryRespVO> getInventorySummary(
             @RequestParam(value = "warehouseId", required = false) Long warehouseId,
-            @RequestParam(value = "goodsLimit", defaultValue = "5") @Min(1) @Max(20) Integer goodsLimit,
-            @RequestParam(value = "warehouseLimit", defaultValue = "8") @Min(1) @Max(20) Integer warehouseLimit) {
+            @Parameter(description = "商品统计返回条数上限", required = false) @RequestParam(value = "goodsLimit", defaultValue = "5") @Min(1) @Max(20) Integer goodsLimit,
+            @Parameter(description = "仓库统计返回条数上限", required = false) @RequestParam(value = "warehouseLimit", defaultValue = "8") @Min(1) @Max(20) Integer warehouseLimit) {
         return success(homeStatisticsService.getInventorySummary(warehouseId, goodsLimit, warehouseLimit));
     }
 

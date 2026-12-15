@@ -47,7 +47,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 工作计划")
+@Tag(name = "管理后台 - OA 工作计划", description = "管理工作计划及相关业务操作。")
 @RestController
 @RequestMapping("/oa/plan")
 @Validated
@@ -64,14 +64,14 @@ public class OaPlanController {
     // ==================== 我的计划 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建工作计划")
+    @Operation(summary = "创建工作计划", description = "根据提交的内容新建工作计划，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:plan:create')")
     public CommonResult<Long> createPlan(@Valid @RequestBody OaPlanSaveReqVO createReqVO) {
         return success(planService.createPlan(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新工作计划")
+    @Operation(summary = "更新工作计划", description = "根据提交的内容更新工作计划的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:plan:update')")
     public CommonResult<Boolean> updatePlan(@Valid @RequestBody OaPlanSaveReqVO updateReqVO) {
         planService.updatePlan(updateReqVO, getLoginUserId());
@@ -79,7 +79,7 @@ public class OaPlanController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除工作计划")
+    @Operation(summary = "删除工作计划", description = "按请求指定的记录删除工作计划，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:plan:delete')")
     public CommonResult<Boolean> deletePlan(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class OaPlanController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工作计划详情")
+    @Operation(summary = "获得工作计划详情", description = "根据记录编号读取工作计划详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "计划编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:plan:query')")
     public CommonResult<OaPlanRespVO> getPlan(@RequestParam("id") Long id) {
@@ -97,7 +97,7 @@ public class OaPlanController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工作计划分页")
+    @Operation(summary = "获得工作计划分页", description = "按查询条件分页返回工作计划及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:plan:query')")
     public CommonResult<PageResult<OaPlanRespVO>> getPlanPage(@Valid OaPlanPageReqVO pageReqVO) {
         PageResult<OaPlanDO> pageResult = planService.getPlanPage(pageReqVO, getLoginUserId());
@@ -107,7 +107,7 @@ public class OaPlanController {
     // ==================== 计划报表 ====================
 
     @GetMapping("/report-page")
-    @Operation(summary = "获得工作计划报表分页")
+    @Operation(summary = "获得工作计划报表分页", description = "按查询条件分页返回工作计划及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:plan:query')")
     public CommonResult<PageResult<OaPlanReportRespVO>> getPlanReportPage(
             @Valid OaPlanReportPageReqVO pageReqVO) {
@@ -129,7 +129,7 @@ public class OaPlanController {
     }
 
     @PutMapping("/add-comment")
-    @Operation(summary = "点评工作计划")
+    @Operation(summary = "点评工作计划", description = "用于点评工作计划；返回该操作的处理结果或业务数据。")
     @PreAuthorize("@ss.hasPermission('oa:plan:comment')")
     public CommonResult<Boolean> addPlanComment(@Valid @RequestBody OaPlanCommentReqVO updateReqVO) {
         planService.addPlanComment(updateReqVO.getId(), updateReqVO.getComment(), getLoginUserId());

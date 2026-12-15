@@ -36,7 +36,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 杂项出库单行")
+@Tag(name = "管理后台 - MES 杂项出库单行", description = "提供杂项出库单行相关接口，负责处理仓库单据、库存流转与盘点。")
 @RestController
 @RequestMapping("/mes/wm/misc-issue-line")
 @Validated
@@ -56,14 +56,14 @@ public class MesWmMiscIssueLineController {
     private MesWmWarehouseAreaService warehouseAreaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建杂项出库单行")
+    @Operation(summary = "创建杂项出库单行", description = "提交出库单编号、来源单据行ID、库存记录ID，创建杂项出库单行；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:create')")
     public CommonResult<Long> createMiscIssueLine(@Valid @RequestBody MesWmMiscIssueLineSaveReqVO createReqVO) {
         return success(miscIssueLineService.createMiscIssueLine(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改杂项出库单行")
+    @Operation(summary = "修改杂项出库单行", description = "提交编号、出库单编号、来源单据行ID、库存记录ID，修改杂项出库单行；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:update')")
     public CommonResult<Boolean> updateMiscIssueLine(@Valid @RequestBody MesWmMiscIssueLineSaveReqVO updateReqVO) {
         miscIssueLineService.updateMiscIssueLine(updateReqVO);
@@ -71,7 +71,7 @@ public class MesWmMiscIssueLineController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除杂项出库单行")
+    @Operation(summary = "删除杂项出库单行", description = "传入编号，删除杂项出库单行；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:delete')")
     public CommonResult<Boolean> deleteMiscIssueLine(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesWmMiscIssueLineController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得杂项出库单行")
+    @Operation(summary = "查询杂项出库单行", description = "传入编号，查询杂项出库单行；返回杂项出库单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:query')")
     public CommonResult<MesWmMiscIssueLineRespVO> getMiscIssueLine(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class MesWmMiscIssueLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得杂项出库单行分页")
+    @Operation(summary = "查询杂项出库单行分页", description = "按出库单编号等筛选条件和分页参数，查询杂项出库单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:wm-misc-issue:query')")
     public CommonResult<PageResult<MesWmMiscIssueLineRespVO>> getMiscIssueLinePage(
             @Valid MesWmMiscIssueLinePageReqVO pageReqVO) {

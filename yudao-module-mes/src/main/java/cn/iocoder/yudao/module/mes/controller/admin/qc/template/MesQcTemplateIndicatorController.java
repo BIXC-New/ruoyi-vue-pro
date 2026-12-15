@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 质检方案-检测指标项")
+@Tag(name = "管理后台 - MES 质检方案-检测指标项", description = "提供质检方案-检测指标项相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/template/indicator")
 @Validated
@@ -44,14 +44,14 @@ public class MesQcTemplateIndicatorController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建质检方案-检测指标项")
+    @Operation(summary = "创建质检方案-检测指标项", description = "提交质检方案ID、质检指标ID、检测方法，创建质检方案-检测指标项；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:create')")
     public CommonResult<Long> createTemplateIndicator(@Valid @RequestBody MesQcTemplateIndicatorSaveReqVO createReqVO) {
         return success(templateIndicatorService.createTemplateIndicator(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新质检方案-检测指标项")
+    @Operation(summary = "更新质检方案-检测指标项", description = "提交编号、质检方案ID、质检指标ID、检测方法，更新质检方案-检测指标项；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:update')")
     public CommonResult<Boolean> updateTemplateIndicator(@Valid @RequestBody MesQcTemplateIndicatorSaveReqVO updateReqVO) {
         templateIndicatorService.updateTemplateIndicator(updateReqVO);
@@ -59,7 +59,7 @@ public class MesQcTemplateIndicatorController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除质检方案-检测指标项")
+    @Operation(summary = "删除质检方案-检测指标项", description = "传入编号，删除质检方案-检测指标项；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-template:update')")
     public CommonResult<Boolean> deleteTemplateIndicator(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesQcTemplateIndicatorController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得质检方案-检测指标项")
+    @Operation(summary = "查询质检方案-检测指标项", description = "传入编号，查询质检方案-检测指标项；返回质检方案-检测指标项详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<MesQcTemplateIndicatorRespVO> getTemplateIndicator(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class MesQcTemplateIndicatorController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得质检方案-检测指标项分页")
+    @Operation(summary = "查询质检方案-检测指标项分页", description = "按质检方案ID等筛选条件和分页参数，查询质检方案-检测指标项分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<PageResult<MesQcTemplateIndicatorRespVO>> getTemplateIndicatorPage(
             @Valid MesQcTemplateIndicatorPageReqVO pageReqVO) {

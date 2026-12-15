@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - IoT 设备分组")
+@Tag(name = "管理后台 - IoT 设备分组", description = "提供设备分组相关接口，负责管理设备档案、连接状态或消息。")
 @RestController
 @RequestMapping("/iot/device-group")
 @Validated
@@ -36,14 +36,14 @@ public class IotDeviceGroupController {
     private IotDeviceService deviceService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备分组")
+    @Operation(summary = "创建设备分组", description = "提交分组 ID、分组名字、分组状态、分组描述，创建设备分组；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('iot:device-group:create')")
     public CommonResult<Long> createDeviceGroup(@Valid @RequestBody IotDeviceGroupSaveReqVO createReqVO) {
         return success(deviceGroupService.createDeviceGroup(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备分组")
+    @Operation(summary = "更新设备分组", description = "提交分组 ID、分组名字、分组状态、分组描述，更新设备分组；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:device-group:update')")
     public CommonResult<Boolean> updateDeviceGroup(@Valid @RequestBody IotDeviceGroupSaveReqVO updateReqVO) {
         deviceGroupService.updateDeviceGroup(updateReqVO);
@@ -51,7 +51,7 @@ public class IotDeviceGroupController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备分组")
+    @Operation(summary = "删除设备分组", description = "传入编号，删除设备分组；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('iot:device-group:delete')")
     public CommonResult<Boolean> deleteDeviceGroup(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class IotDeviceGroupController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备分组")
+    @Operation(summary = "查询设备分组", description = "传入编号，查询设备分组；返回设备分组详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:device-group:query')")
     public CommonResult<IotDeviceGroupRespVO> getDeviceGroup(@RequestParam("id") Long id) {
@@ -69,7 +69,7 @@ public class IotDeviceGroupController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备分组分页")
+    @Operation(summary = "查询设备分组分页", description = "按分组名字、创建时间等筛选条件和分页参数，查询设备分组分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:device-group:query')")
     public CommonResult<PageResult<IotDeviceGroupRespVO>> getDeviceGroupPage(@Valid IotDeviceGroupPageReqVO pageReqVO) {
         PageResult<IotDeviceGroupDO> pageResult = deviceGroupService.getDeviceGroupPage(pageReqVO);
@@ -78,7 +78,7 @@ public class IotDeviceGroupController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获取设备分组的精简信息列表", description = "只包含被开启的分组，主要用于前端的下拉选项")
+    @Operation(summary = "查询设备分组的精简信息列表", description = "只包含被开启的分组，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<IotDeviceGroupRespVO>> getSimpleDeviceGroupList() {
         List<IotDeviceGroupDO> list = deviceGroupService.getDeviceGroupListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, group -> // 只返回 id、name 字段

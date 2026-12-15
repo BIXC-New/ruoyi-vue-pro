@@ -28,7 +28,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 砍价活动")
+@Tag(name = "管理后台 - 砍价活动", description = "供管理后台使用，涵盖砍价活动相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/promotion/bargain-activity")
 @Validated
@@ -45,14 +45,14 @@ public class BargainActivityController {
     private ProductSpuApi spuApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建砍价活动")
+    @Operation(summary = "创建砍价活动", description = "使用提交的数据创建砍价活动，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:create')")
     public CommonResult<Long> createBargainActivity(@Valid @RequestBody BargainActivityCreateReqVO createReqVO) {
         return success(bargainActivityService.createBargainActivity(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新砍价活动")
+    @Operation(summary = "更新砍价活动", description = "对指定砍价活动应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:update')")
     public CommonResult<Boolean> updateBargainActivity(@Valid @RequestBody BargainActivityUpdateReqVO updateReqVO) {
         bargainActivityService.updateBargainActivity(updateReqVO);
@@ -60,8 +60,8 @@ public class BargainActivityController {
     }
 
     @PutMapping("/close")
-    @Operation(summary = "关闭砍价活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "关闭砍价活动", description = "将指定砍价活动关闭，后续是否可展示、参与或继续执行按其状态处理。")
+    @Parameter(name = "id", description = "砍价活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:close')")
     public CommonResult<Boolean> closeSeckillActivity(@RequestParam("id") Long id) {
         bargainActivityService.closeBargainActivityById(id);
@@ -69,8 +69,8 @@ public class BargainActivityController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除砍价活动")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除砍价活动", description = "删除指定砍价活动；是否可操作由服务端校验。")
+    @Parameter(name = "id", description = "砍价活动编号", required = true)
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:delete')")
     public CommonResult<Boolean> deleteBargainActivity(@RequestParam("id") Long id) {
         bargainActivityService.deleteBargainActivity(id);
@@ -78,15 +78,15 @@ public class BargainActivityController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得砍价活动")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得砍价活动", description = "根据请求标识查询指定砍价活动的明细。")
+    @Parameter(name = "id", description = "砍价活动编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:query')")
     public CommonResult<BargainActivityRespVO> getBargainActivity(@RequestParam("id") Long id) {
         return success(BargainActivityConvert.INSTANCE.convert(bargainActivityService.getBargainActivity(id)));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得砍价活动分页")
+    @Operation(summary = "获得砍价活动分页", description = "按请求条件分页查询砍价活动，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('promotion:bargain-activity:query')")
     public CommonResult<PageResult<BargainActivityPageItemRespVO>> getBargainActivityPage(
             @Valid BargainActivityPageReqVO pageVO) {

@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 示例提现订单") // 目的：演示转账功能
+@Tag(name = "管理后台 - 示例提现订单", description = "提供演示环境示例提现和转账流程，不用于实际业务。") // 目的：演示转账功能
 @RestController
 @Conditional(PayDemoAccess.class)
 @RequestMapping("/pay/demo-withdraw")
@@ -35,14 +35,14 @@ public class PayDemoWithdrawController {
     private PayDemoWithdrawService demoWithdrawService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建示例提现单")
+    @Operation(summary = "创建示例提现单", description = "仅适用于演示环境，不用于实际订单或资金处理。")
     public CommonResult<Long> createDemoWithdraw(@Valid @RequestBody PayDemoWithdrawCreateReqVO createReqVO) {
         Long id = demoWithdrawService.createDemoWithdraw(createReqVO);
         return success(id);
     }
 
     @PostMapping("/transfer")
-    @Operation(summary = "提现单转账")
+    @Operation(summary = "提现单转账", description = "仅适用于演示环境，不用于实际订单或资金处理。")
     @Parameter(name = "id", required = true, description = "提现单编号", example = "1024")
     public CommonResult<Long> transferDemoWithdraw(@RequestParam("id") Long id) {
         Long payTransferId = demoWithdrawService.transferDemoWithdraw(id, getLoginUserId());
@@ -50,14 +50,14 @@ public class PayDemoWithdrawController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得示例提现单分页")
+    @Operation(summary = "获得示例提现单分页", description = "仅适用于演示环境，不用于实际订单或资金处理。")
     public CommonResult<PageResult<PayDemoWithdrawRespVO>> getDemoWithdrawPage(@Valid PageParam pageVO) {
         PageResult<PayDemoWithdrawDO> pageResult = demoWithdrawService.getDemoWithdrawPage(pageVO);
         return success(BeanUtils.toBean(pageResult, PayDemoWithdrawRespVO.class));
     }
 
     @PostMapping("/update-transferred")
-    @Operation(summary = "更新示例提现单的转账状态") // 由 pay-module 转账服务，进行回调
+    @Operation(summary = "更新示例提现单的转账状态", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。") // 由 pay-module 转账服务，进行回调
     @PermitAll // 无需登录，安全由 PayDemoTransferService 内部校验实现
     public CommonResult<Boolean> updateDemoWithdrawTransferred(@RequestBody PayTransferNotifyReqDTO notifyReqDTO) {
         demoWithdrawService.updateDemoWithdrawTransferred(Long.valueOf(notifyReqDTO.getMerchantTransferId()),

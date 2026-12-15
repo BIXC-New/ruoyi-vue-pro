@@ -26,7 +26,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AI1 供应商")
+@Tag(name = "管理后台 - AI1 供应商", description = "管理模型供应商及相关业务操作。")
 @RestController
 @RequestMapping("/ai1/provider")
 @Validated
@@ -36,14 +36,14 @@ public class Ai1ProviderController {
     private Ai1ProviderService providerService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建供应商")
+    @Operation(summary = "创建供应商", description = "根据提交的内容新建模型供应商，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai1:provider:create')")
     public CommonResult<Long> createProvider(@Valid @RequestBody Ai1ProviderSaveReqVO createReqVO) {
         return success(providerService.createProvider(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新供应商")
+    @Operation(summary = "更新供应商", description = "根据提交的内容更新模型供应商的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai1:provider:update')")
     public CommonResult<Boolean> updateProvider(@Valid @RequestBody Ai1ProviderSaveReqVO updateReqVO) {
         providerService.updateProvider(updateReqVO);
@@ -51,7 +51,7 @@ public class Ai1ProviderController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除供应商")
+    @Operation(summary = "删除供应商", description = "按请求指定的记录删除模型供应商，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:provider:delete')")
     public CommonResult<Boolean> deleteProvider(@RequestParam("id") Long id) {
@@ -60,7 +60,7 @@ public class Ai1ProviderController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除供应商")
+    @Operation(summary = "批量删除供应商", description = "按请求指定的记录删除模型供应商，处理结果以接口返回为准。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('ai1:provider:delete')")
     public CommonResult<Boolean> deleteProviderList(@RequestParam("ids") List<Long> ids) {
@@ -69,7 +69,7 @@ public class Ai1ProviderController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得供应商")
+    @Operation(summary = "获得供应商", description = "根据记录编号读取模型供应商详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai1:provider:query')")
     public CommonResult<Ai1ProviderRespVO> getProvider(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class Ai1ProviderController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得供应商分页")
+    @Operation(summary = "获得供应商分页", description = "按查询条件分页返回模型供应商及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai1:provider:query')")
     public CommonResult<PageResult<Ai1ProviderRespVO>> getProviderPage(@Valid Ai1ProviderPageReqVO pageReqVO) {
         PageResult<Ai1ProviderDO> pageResult = providerService.getProviderPage(pageReqVO);

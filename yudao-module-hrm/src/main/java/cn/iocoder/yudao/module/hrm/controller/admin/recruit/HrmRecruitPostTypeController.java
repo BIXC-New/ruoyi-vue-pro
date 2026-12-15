@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 招聘职位类型")
+@Tag(name = "管理后台 - HRM 招聘职位类型", description = "提供招聘职位类型相关接口，负责管理招聘岗位、渠道和候选人进度。")
 @RestController
 @RequestMapping("/hrm/recruit/post-type")
 @Validated
@@ -30,7 +30,7 @@ public class HrmRecruitPostTypeController {
     private HrmRecruitPostTypeService recruitPostTypeService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得招聘职位类型列表")
+    @Operation(summary = "查询招聘职位类型列表", description = "传入状态，查询招聘职位类型列表；返回符合条件的列表。")
     @Parameter(name = "status", description = "状态", example = "0")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:post:query')")
     public CommonResult<List<HrmRecruitPostTypeRespVO>> getRecruitPostTypeList(@RequestParam(value = "status", required = false) Integer status) {

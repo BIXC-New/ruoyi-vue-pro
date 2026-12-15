@@ -27,7 +27,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - IM 群成员管理")
+@Tag(name = "管理后台 - IM 群成员管理", description = "查询群成员及其历史成员状态。")
 @RestController
 @RequestMapping("/im/manager/group/member")
 @Validated
@@ -39,7 +39,7 @@ public class ImGroupMemberManagerController {
     private AdminUserApi adminUserApi;
 
     @GetMapping("/list")
-    @Operation(summary = "获得群成员列表（含已退群成员，由前端按需过滤）")
+    @Operation(summary = "获得群成员列表（含已退群成员，由前端按需过滤）", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     @Parameter(name = "groupId", description = "群编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('im:manager:group:query')")
     public CommonResult<List<ImGroupMemberManagerRespVO>> getGroupMemberList(@RequestParam("groupId") Long groupId) {

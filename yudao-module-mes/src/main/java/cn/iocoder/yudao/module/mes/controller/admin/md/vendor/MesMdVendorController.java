@@ -32,7 +32,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 供应商")
+@Tag(name = "管理后台 - MES 供应商", description = "提供供应商相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-vendor")
 @Validated
@@ -42,14 +42,14 @@ public class MesMdVendorController {
     private MesMdVendorService vendorService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建供应商")
+    @Operation(summary = "创建供应商", description = "提交供应商编码、供应商名称、供应商简称，创建供应商；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:create')")
     public CommonResult<Long> createVendor(@Valid @RequestBody MesMdVendorSaveReqVO createReqVO) {
         return success(vendorService.createVendor(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新供应商")
+    @Operation(summary = "更新供应商", description = "提交供应商编号、供应商编码、供应商名称、供应商简称，更新供应商；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:update')")
     public CommonResult<Boolean> updateVendor(@Valid @RequestBody MesMdVendorSaveReqVO updateReqVO) {
         vendorService.updateVendor(updateReqVO);
@@ -57,7 +57,7 @@ public class MesMdVendorController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除供应商")
+    @Operation(summary = "删除供应商", description = "传入编号，删除供应商；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:delete')")
     public CommonResult<Boolean> deleteVendor(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class MesMdVendorController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得供应商")
+    @Operation(summary = "查询供应商", description = "传入编号，查询供应商；返回供应商详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:query')")
     public CommonResult<MesMdVendorRespVO> getVendor(@RequestParam("id") Long id) {
@@ -75,7 +75,7 @@ public class MesMdVendorController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得供应商分页")
+    @Operation(summary = "查询供应商分页", description = "按供应商编码、供应商名称、供应商简称、供应商英文名称等筛选条件和分页参数，查询供应商分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:query')")
     public CommonResult<PageResult<MesMdVendorRespVO>> getVendorPage(@Valid MesMdVendorPageReqVO pageReqVO) {
         PageResult<MesMdVendorDO> pageResult = vendorService.getVendorPage(pageReqVO);
@@ -83,7 +83,7 @@ public class MesMdVendorController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出供应商 Excel")
+    @Operation(summary = "导出供应商 Excel", description = "传入供应商编码、供应商名称、供应商简称、供应商英文名称，导出供应商 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-vendor:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportVendorExcel(@Valid MesMdVendorPageReqVO pageReqVO,
@@ -96,7 +96,7 @@ public class MesMdVendorController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得供应商导入模板")
+    @Operation(summary = "查询供应商导入模板", description = "查询供应商导入模板；响应为下载文件。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<MesMdVendorImportExcelVO> list = Collections.singletonList(
@@ -108,7 +108,7 @@ public class MesMdVendorController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入供应商")
+    @Operation(summary = "导入供应商", description = "提交文件、参数 updateSupport，导入供应商；返回处理结果。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")

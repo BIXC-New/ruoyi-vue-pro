@@ -21,7 +21,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 邮件日志")
+@Tag(name = "管理后台 - 邮件日志", description = "提供邮件日志相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/mail-log")
 public class MailLogController {
@@ -30,7 +30,7 @@ public class MailLogController {
     private MailLogService mailLogService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得邮箱日志分页")
+    @Operation(summary = "获得邮箱日志分页", description = "按请求条件分页查询邮件日志，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<PageResult<MailLogRespVO>> getMailLogPage(@Valid MailLogPageReqVO pageVO) {
         PageResult<MailLogDO> pageResult = mailLogService.getMailLogPage(pageVO);
@@ -38,7 +38,7 @@ public class MailLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得邮箱日志")
+    @Operation(summary = "获得邮箱日志", description = "根据请求条件读取邮件日志；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<MailLogRespVO> getMailTemplate(@RequestParam("id") Long id) {

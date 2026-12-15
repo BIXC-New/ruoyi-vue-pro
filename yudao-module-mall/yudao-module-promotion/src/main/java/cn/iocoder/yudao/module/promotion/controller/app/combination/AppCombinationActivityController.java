@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "用户 APP - 拼团活动")
+@Tag(name = "用户 APP - 拼团活动", description = "供商城买家使用，涵盖拼团活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/combination-activity")
 @Validated
@@ -44,7 +44,7 @@ public class AppCombinationActivityController {
     private ProductSpuApi spuApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得拼团活动分页")
+    @Operation(summary = "获得拼团活动分页", description = "按请求条件分页查询拼团活动，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppCombinationActivityRespVO>> getCombinationActivityPage(PageParam pageParam) {
         PageResult<CombinationActivityDO> pageResult = activityService.getCombinationActivityPage(pageParam);
@@ -59,7 +59,7 @@ public class AppCombinationActivityController {
     }
 
     @GetMapping("/list-by-ids")
-    @Operation(summary = "获得拼团活动列表，基于活动编号数组")
+    @Operation(summary = "获得拼团活动列表，基于活动编号数组", description = "查询拼团活动列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "ids", description = "活动编号数组", required = true, example = "[1024, 1025]")
     @PermitAll
     public CommonResult<List<AppCombinationActivityRespVO>> getCombinationActivityListByIds(@RequestParam("ids") List<Long> ids) {
@@ -77,7 +77,7 @@ public class AppCombinationActivityController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得拼团活动明细")
+    @Operation(summary = "获得拼团活动明细", description = "根据请求标识查询指定拼团活动的明细。")
     @Parameter(name = "id", description = "活动编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppCombinationActivityDetailRespVO> getCombinationActivityDetail(@RequestParam("id") Long id) {

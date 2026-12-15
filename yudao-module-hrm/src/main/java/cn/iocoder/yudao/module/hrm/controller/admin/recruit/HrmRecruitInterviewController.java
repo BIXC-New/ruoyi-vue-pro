@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getFirst;
 
-@Tag(name = "管理后台 - HRM 招聘面试")
+@Tag(name = "管理后台 - HRM 招聘面试", description = "提供招聘面试相关接口，负责管理招聘岗位、渠道和候选人进度。")
 @RestController
 @RequestMapping("/hrm/recruit/interview")
 @Validated
@@ -51,14 +51,14 @@ public class HrmRecruitInterviewController {
     private HrmEmployeeService employeeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建招聘面试")
+    @Operation(summary = "创建招聘面试", description = "提交候选人编号、面试方式、面试轮次，创建招聘面试；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:create')")
     public CommonResult<Long> createRecruitInterview(@Valid @RequestBody HrmRecruitInterviewSaveReqVO createReqVO) {
         return success(recruitInterviewService.createRecruitInterview(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新招聘面试")
+    @Operation(summary = "更新招聘面试", description = "提交面试编号、候选人编号、面试方式、面试轮次，更新招聘面试；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:update')")
     public CommonResult<Boolean> updateRecruitInterview(@Valid @RequestBody HrmRecruitInterviewSaveReqVO updateReqVO) {
         recruitInterviewService.updateRecruitInterview(updateReqVO);
@@ -66,7 +66,7 @@ public class HrmRecruitInterviewController {
     }
 
     @PutMapping("/update-result")
-    @Operation(summary = "更新招聘面试结果")
+    @Operation(summary = "更新招聘面试结果", description = "提交面试编号、面试结果、评价、取消原因，更新招聘面试结果；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:update')")
     public CommonResult<Boolean> updateRecruitInterviewResult(@Valid @RequestBody HrmRecruitInterviewResultReqVO reqVO) {
         recruitInterviewService.updateRecruitInterviewResult(reqVO);
@@ -74,7 +74,7 @@ public class HrmRecruitInterviewController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除招聘面试")
+    @Operation(summary = "删除招聘面试", description = "传入编号，删除招聘面试；返回操作结果。")
     @Parameter(name = "id", description = "面试编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:delete')")
     public CommonResult<Boolean> deleteRecruitInterview(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class HrmRecruitInterviewController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得招聘面试")
+    @Operation(summary = "查询招聘面试", description = "传入编号，查询招聘面试；返回招聘面试详情。")
     @Parameter(name = "id", description = "面试编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:query')")
     public CommonResult<HrmRecruitInterviewRespVO> getRecruitInterview(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class HrmRecruitInterviewController {
     }
 
     @GetMapping("/list-by-candidate")
-    @Operation(summary = "获得候选人的招聘面试列表")
+    @Operation(summary = "查询候选人的招聘面试列表", description = "传入参数 candidateId，查询候选人的招聘面试列表；返回符合条件的列表。")
     @Parameter(name = "candidateId", description = "候选人编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:query')")
     public CommonResult<List<HrmRecruitInterviewRespVO>> getRecruitInterviewListByCandidate(

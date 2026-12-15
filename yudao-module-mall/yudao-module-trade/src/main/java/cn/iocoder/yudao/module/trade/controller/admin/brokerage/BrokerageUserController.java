@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static java.util.Arrays.asList;
 
-@Tag(name = "管理后台 - 分销用户")
+@Tag(name = "管理后台 - 分销用户", description = "供管理后台使用，涵盖分销用户相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/brokerage-user")
 @Validated
@@ -49,14 +49,14 @@ public class BrokerageUserController {
     private MemberUserApi memberUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建分销用户")
+    @Operation(summary = "创建分销用户", description = "使用提交的数据创建分销用户，由服务端校验必填项和业务条件。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:create')")
     public CommonResult<Long> createBrokerageUser(@Valid @RequestBody BrokerageUserCreateReqVO createReqVO) {
         return success(brokerageUserService.createBrokerageUser(createReqVO));
     }
 
     @PutMapping("/update-bind-user")
-    @Operation(summary = "修改推广员")
+    @Operation(summary = "修改推广员", description = "对指定分销用户应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:update-bind-user')")
     public CommonResult<Boolean> updateBindUser(@Valid @RequestBody BrokerageUserUpdateBrokerageUserReqVO updateReqVO) {
         brokerageUserService.updateBrokerageUserId(updateReqVO.getId(), updateReqVO.getBindUserId());
@@ -64,7 +64,7 @@ public class BrokerageUserController {
     }
 
     @PutMapping("/clear-bind-user")
-    @Operation(summary = "清除推广员")
+    @Operation(summary = "清除推广员", description = "清除推广员。按请求参数和分销用户的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:clear-bind-user')")
     public CommonResult<Boolean> clearBindUser(@Valid @RequestBody BrokerageUserClearBrokerageUserReqVO updateReqVO) {
         brokerageUserService.updateBrokerageUserId(updateReqVO.getId(), null);
@@ -72,7 +72,7 @@ public class BrokerageUserController {
     }
 
     @PutMapping("/update-brokerage-enable")
-    @Operation(summary = "修改推广资格")
+    @Operation(summary = "修改推广资格", description = "对指定分销用户应用请求中的变更，服务端校验对象及当前状态。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:update-brokerage-enable')")
     public CommonResult<Boolean> updateBrokerageEnabled(@Valid @RequestBody BrokerageUserUpdateBrokerageEnabledReqVO updateReqVO) {
         brokerageUserService.updateBrokerageUserEnabled(updateReqVO.getId(), updateReqVO.getEnabled());
@@ -80,8 +80,8 @@ public class BrokerageUserController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得分销用户")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得分销用户", description = "根据请求标识查询指定分销用户的明细。")
+    @Parameter(name = "id", description = "分销用户编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:query')")
     public CommonResult<BrokerageUserRespVO> getBrokerageUser(@RequestParam("id") Long id) {
         BrokerageUserDO brokerageUser = brokerageUserService.getBrokerageUser(id);
@@ -91,7 +91,7 @@ public class BrokerageUserController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得分销用户分页")
+    @Operation(summary = "获得分销用户分页", description = "按请求条件分页查询分销用户，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-user:query')")
     public CommonResult<PageResult<BrokerageUserRespVO>> getBrokerageUserPage(@Valid BrokerageUserPageReqVO pageVO) {
         // 分页查询

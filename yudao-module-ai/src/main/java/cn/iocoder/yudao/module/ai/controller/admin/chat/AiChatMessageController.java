@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 聊天消息")
+@Tag(name = "管理后台 - 聊天消息", description = "提供同步回复、流式回复与会话消息管理。")
 @RestController
 @RequestMapping("/ai/chat/message")
 @Slf4j
@@ -68,7 +68,7 @@ public class AiChatMessageController {
         return chatMessageService.sendChatMessageStream(sendReqVO, getLoginUserId());
     }
 
-    @Operation(summary = "获得指定对话的消息列表")
+    @Operation(summary = "获得指定对话的消息列表", description = "用于获得指定对话的消息列表；返回该操作的处理结果或业务数据。")
     @GetMapping("/list-by-conversation-id")
     @Parameter(name = "conversationId", required = true, description = "对话编号", example = "1024")
     public CommonResult<List<AiChatMessageRespVO>> getChatMessageListByConversationId(
@@ -111,7 +111,7 @@ public class AiChatMessageController {
         return success(messageVOList);
     }
 
-    @Operation(summary = "删除消息")
+    @Operation(summary = "删除消息", description = "按请求指定的记录删除对话消息，处理结果以接口返回为准。")
     @DeleteMapping("/delete")
     @Parameter(name = "id", required = true, description = "消息编号", example = "1024")
     public CommonResult<Boolean> deleteChatMessage(@RequestParam("id") Long id) {
@@ -119,7 +119,7 @@ public class AiChatMessageController {
         return success(true);
     }
 
-    @Operation(summary = "删除指定对话的消息")
+    @Operation(summary = "删除指定对话的消息", description = "按请求指定的记录删除对话消息，处理结果以接口返回为准。")
     @DeleteMapping("/delete-by-conversation-id")
     @Parameter(name = "conversationId", required = true, description = "对话编号", example = "1024")
     public CommonResult<Boolean> deleteChatMessageByConversationId(@RequestParam("conversationId") Long conversationId) {
@@ -159,7 +159,7 @@ public class AiChatMessageController {
         return success(respVO);
     }
 
-    @Operation(summary = "管理员删除消息")
+    @Operation(summary = "管理员删除消息", description = "按请求指定的记录删除对话消息，处理结果以接口返回为准。")
     @DeleteMapping("/delete-by-admin")
     @Parameter(name = "id", required = true, description = "消息编号", example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:chat-message:delete')")

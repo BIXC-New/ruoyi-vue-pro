@@ -1,5 +1,9 @@
 package cn.iocoder.yudao.framework.sse.core.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import cn.iocoder.yudao.framework.sse.core.session.SseCloseReasonEnum;
 import cn.iocoder.yudao.framework.sse.core.session.SseConnection;
 import cn.iocoder.yudao.framework.sse.core.session.SseEmitterSessionManager;
@@ -37,6 +41,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  *
  * @author 芋道源码
  */
+@Tag(name = "服务器推送会话", description = "提供当前会话对应的服务端推送能力。")
 @RestController
 @RequestMapping("${yudao.sse.path:/infra/sse}")
 @RequiredArgsConstructor
@@ -59,9 +64,10 @@ public class SseController {
      * @param clientId 客户端编号，由前端为每个标签页生成；同一客户端重连时替换旧连接
      * @param lastEventId 浏览器重连时携带的最后事件编号，v1 只记录日志，不补发
      */
+    @Operation(summary = "建立服务端推送连接", description = "为当前已登录账号建立服务端推送连接。同一客户端编号重连会替换旧连接，暂不补发历史事件。")
     @GetMapping("/connect")
-    public ResponseEntity<SseEmitter> connect(@RequestParam(value = "clientId", required = false) String clientId,
-                                              @RequestHeader(value = HEADER_LAST_EVENT_ID, required = false) String lastEventId,
+    public ResponseEntity<SseEmitter> connect(@Parameter(description = "客户端编号，按当前授权或连接业务确定。") @RequestParam(value = "clientId", required = false) String clientId,
+                                              @Parameter(description = "重连时提供的最后事件编号；当前版本不补发历史事件。") @RequestHeader(value = HEADER_LAST_EVENT_ID, required = false) String lastEventId,
                                               HttpServletRequest request) {
         // 1. 校验登录用户
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
@@ -121,8 +127,9 @@ public class SseController {
      *
      * @param connectionId 连接编号
      */
+    @Operation(summary = "关闭当前推送连接", description = "关闭当前账号的指定推送连接；不能关闭其他用户的连接，当前服务节点没有该连接时返回未关闭。")
     @PostMapping("/close")
-    public CommonResult<Boolean> close(@RequestParam("connectionId") String connectionId) {
+    public CommonResult<Boolean> close(@Parameter(description = "当前登录账号建立的推送连接编号。") @RequestParam("connectionId") String connectionId) {
         // 1. 校验登录用户
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {

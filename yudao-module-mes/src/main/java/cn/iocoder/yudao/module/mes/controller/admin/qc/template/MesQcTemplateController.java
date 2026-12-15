@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 质检方案")
+@Tag(name = "管理后台 - MES 质检方案", description = "提供质检方案相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/template")
 @Validated
@@ -37,14 +37,14 @@ public class MesQcTemplateController {
     private MesQcTemplateService templateService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建质检方案")
+    @Operation(summary = "创建质检方案", description = "提交方案编号、方案名称、检测种类，创建质检方案；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:create')")
     public CommonResult<Long> createTemplate(@Valid @RequestBody MesQcTemplateSaveReqVO createReqVO) {
         return success(templateService.createTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新质检方案")
+    @Operation(summary = "更新质检方案", description = "提交编号、方案编号、方案名称、检测种类，更新质检方案；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:update')")
     public CommonResult<Boolean> updateTemplate(@Valid @RequestBody MesQcTemplateSaveReqVO updateReqVO) {
         templateService.updateTemplate(updateReqVO);
@@ -52,7 +52,7 @@ public class MesQcTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除质检方案")
+    @Operation(summary = "删除质检方案", description = "传入编号，删除质检方案；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-template:delete')")
     public CommonResult<Boolean> deleteTemplate(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class MesQcTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得质检方案")
+    @Operation(summary = "查询质检方案", description = "传入编号，查询质检方案；返回质检方案详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<MesQcTemplateRespVO> getTemplate(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class MesQcTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得质检方案分页")
+    @Operation(summary = "查询质检方案分页", description = "按方案编号、方案名称、检测种类、状态等筛选条件和分页参数，查询质检方案分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:query')")
     public CommonResult<PageResult<MesQcTemplateRespVO>> getTemplatePage(@Valid MesQcTemplatePageReqVO pageReqVO) {
         PageResult<MesQcTemplateDO> pageResult = templateService.getTemplatePage(pageReqVO);
@@ -78,7 +78,7 @@ public class MesQcTemplateController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出质检方案 Excel")
+    @Operation(summary = "导出质检方案 Excel", description = "传入方案编号、方案名称、检测种类、状态，导出质检方案 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:qc-template:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTemplateExcel(@Valid MesQcTemplatePageReqVO pageReqVO,

@@ -45,7 +45,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 认证")
+@Tag(name = "管理后台 - 认证", description = "管理端账号登录、续期、注销与自助找回；包含短信、第三方和扫码登录。")
 @RestController
 @RequestMapping("/system/auth")
 @Validated
@@ -76,14 +76,14 @@ public class AuthController {
     @PasswordBody(PasswordOperation.ADMIN_LOGIN)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
-    @Operation(summary = "使用账号密码登录")
+    @Operation(summary = "使用账号密码登录", description = "校验一次性人机验证码与管理员账号密码，成功后签发管理端登录凭证；未开通的管理员不能通过此接口注册。")
     public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
     }
 
     @PostMapping("/logout")
     @PermitAll
-    @Operation(summary = "登出系统")
+    @Operation(summary = "登出系统", description = "注销请求中携带的管理端登录凭证。浏览器会话按当前启用的凭证模式清理。")
     public CommonResult<Boolean> logout(HttpServletRequest request, HttpServletResponse response) {
         browserAuthPolicy.logout(request, response);
         String token = SecurityFrameworkUtils.obtainAuthorization(request,
@@ -97,14 +97,14 @@ public class AuthController {
     @PostMapping(value = "/refresh-token", consumes = "application/json")
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
-    @Operation(summary = "刷新令牌")
+    @Operation(summary = "刷新令牌", description = "以 JSON 请求体提交有效的管理端刷新凭证续期；已启用浏览器会话时按该模式刷新，不重新校验密码。")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
     public CommonResult<AuthLoginRespVO> refreshToken(@RequestBody RefreshTokenRequest input, HttpServletRequest request) {
         return success(authService.refreshToken(browserAuthPolicy.refreshInput(request, input.refreshToken())));
     }
 
     @GetMapping("/get-permission-info")
-    @Operation(summary = "获取登录用户的权限信息")
+    @Operation(summary = "获取登录用户的权限信息", description = "返回当前管理员在本次会话中的用户资料、角色和可用菜单，供管理端渲染权限界面。")
     @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致无法查询用户。类似：https://t.zsxq.com/LHnrp
     public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
         // 1.1 获得用户信息
@@ -144,7 +144,7 @@ public class AuthController {
 
     @PostMapping("/sms-login")
     @PermitAll
-    @Operation(summary = "使用短信验证码登录")
+    @Operation(summary = "使用短信验证码登录", description = "验证开户管理员绑定手机号的短信验证码，校验通过后签发登录凭证，不会自动创建管理员。")
     // 可按需开启限流：https://github.com/YunaiV/ruoyi-vue-pro/issues/851
     // @RateLimiter(time = 60, count = 6, keyResolver = ExpressionRateLimiterKeyResolver.class, keyArg = "#reqVO.mobile")
     public CommonResult<AuthLoginRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
@@ -153,7 +153,7 @@ public class AuthController {
 
     @PostMapping("/send-sms-code")
     @PermitAll
-    @Operation(summary = "发送手机验证码")
+    @Operation(summary = "发送手机验证码", description = "按请求场景向现有管理员绑定的手机号请求发送验证码；发送受现有短信通道及风控约束。")
     public CommonResult<Boolean> sendLoginSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
         authService.sendSmsCode(reqVO);
         return success(true);
@@ -163,7 +163,7 @@ public class AuthController {
     @PasswordBody(PasswordOperation.ADMIN_RESET)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
-    @Operation(summary = "重置密码")
+    @Operation(summary = "重置密码", description = "凭已绑定手机号和有效验证码重设管理端密码，用于无法使用原密码登录时。")
     public CommonResult<Boolean> resetPassword(@RequestBody @Valid AuthResetPasswordReqVO reqVO) {
         authService.resetPassword(reqVO);
         return success(true);
@@ -173,7 +173,7 @@ public class AuthController {
 
     @GetMapping("/social-auth-redirect")
     @PermitAll
-    @Operation(summary = "社交授权的跳转")
+    @Operation(summary = "社交授权的跳转", description = "为指定第三方登录平台构建授权跳转地址，本接口不直接签发管理端登录凭证。")
     @Parameters({
             @Parameter(name = "type", description = "社交类型", required = true),
             @Parameter(name = "redirectUri", description = "回调路径")
@@ -196,13 +196,13 @@ public class AuthController {
     @PostMapping("/create-qrcode")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "生成扫码登录二维码")
+    @Operation(summary = "生成扫码登录二维码", description = "创建用于一次管理端扫码登录的临时二维码会话；创建二维码不会直接完成登录。")
     public CommonResult<AuthQrcodeCreateRespVO> createAuthQrcode() {
         return success(authQrcodeService.createAuthQrcode());
     }
 
     @PostMapping("/confirm-qrcode")
-    @Operation(summary = "手机确认扫码登录")
+    @Operation(summary = "手机确认扫码登录", description = "由已登录账号确认对应的扫码会话，本接口不返回电脑端登录凭证。")
     public CommonResult<Boolean> confirmAuthQrcode(@RequestBody @Valid AuthQrcodeConfirmReqVO reqVO) {
         authQrcodeService.confirmAuthQrcode(reqVO.getQrcodeId(), getLoginUserId());
         return success(true);
@@ -211,7 +211,7 @@ public class AuthController {
     @PostMapping("/qrcode-login")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "电脑轮询领取扫码登录结果")
+    @Operation(summary = "电脑轮询领取扫码登录结果", description = "由发起扫码的电脑轮询临时会话状态；只有完成有效确认后才返回登录结果。")
     public CommonResult<AuthQrcodePollRespVO> qrcodeLogin(@RequestBody @Valid AuthQrcodePollReqVO reqVO) {
         return success(authService.qrcodeLogin(reqVO));
     }

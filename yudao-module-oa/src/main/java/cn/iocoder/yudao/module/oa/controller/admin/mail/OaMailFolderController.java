@@ -16,7 +16,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 企业邮箱文件夹")
+@Tag(name = "管理后台 - 企业邮箱文件夹", description = "管理企业邮箱文件夹及相关业务操作。")
 @RestController
 @RequestMapping("/oa/mail-folder")
 @Validated
@@ -26,7 +26,7 @@ public class OaMailFolderController {
     private OaMailMessageService mailMessageService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得邮箱文件夹列表")
+    @Operation(summary = "获得邮箱文件夹列表", description = "按请求条件读取企业邮箱文件夹列表。")
     @Parameter(name = "accountId", description = "邮箱账号编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:mail-account:query')")
     public CommonResult<List<OaMailFolderRespVO>> getMailFolderList(

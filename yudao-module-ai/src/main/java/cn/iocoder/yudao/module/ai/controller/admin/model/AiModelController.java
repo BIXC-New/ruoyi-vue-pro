@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AI 模型")
+@Tag(name = "管理后台 - AI 模型", description = "管理AI模型及相关业务操作。")
 @RestController
 @RequestMapping("/ai/model")
 @Validated
@@ -33,14 +33,14 @@ public class AiModelController {
     private AiModelService modelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建模型")
+    @Operation(summary = "创建模型", description = "根据提交的内容新建AI模型，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('ai:model:create')")
     public CommonResult<Long> createModel(@Valid @RequestBody AiModelSaveReqVO createReqVO) {
         return success(modelService.createModel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新模型")
+    @Operation(summary = "更新模型", description = "根据提交的内容更新AI模型的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('ai:model:update')")
     public CommonResult<Boolean> updateModel(@Valid @RequestBody AiModelSaveReqVO updateReqVO) {
         modelService.updateModel(updateReqVO);
@@ -48,7 +48,7 @@ public class AiModelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除模型")
+    @Operation(summary = "删除模型", description = "按请求指定的记录删除AI模型，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('ai:model:delete')")
     public CommonResult<Boolean> deleteModel(@RequestParam("id") Long id) {
@@ -57,7 +57,7 @@ public class AiModelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得模型")
+    @Operation(summary = "获得模型", description = "根据记录编号读取AI模型详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('ai:model:query')")
     public CommonResult<AiModelRespVO> getModel(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class AiModelController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得模型分页")
+    @Operation(summary = "获得模型分页", description = "按查询条件分页返回AI模型及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('ai:model:query')")
     public CommonResult<PageResult<AiModelRespVO>> getModelPage(@Valid AiModelPageReqVO pageReqVO) {
         PageResult<AiModelDO> pageResult = modelService.getModelPage(pageReqVO);
@@ -74,7 +74,7 @@ public class AiModelController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得模型列表")
+    @Operation(summary = "获得模型列表", description = "返回用于选择控件的AI模型精简选项，不返回完整配置。")
     @Parameter(name = "type", description = "类型，为空时返回全部类型", example = "1")
     @Parameter(name = "platform", description = "平台", example = "midjourney")
     public CommonResult<List<AiModelRespVO>> getModelSimpleList(

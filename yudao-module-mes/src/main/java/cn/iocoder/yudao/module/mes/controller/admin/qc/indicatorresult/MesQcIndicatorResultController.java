@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 检验结果")
+@Tag(name = "管理后台 - MES 检验结果", description = "提供检验结果相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/indicator-result")
 @Validated
@@ -56,14 +56,14 @@ public class MesQcIndicatorResultController {
     private MesQcIndicatorService indicatorService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建检验结果")
+    @Operation(summary = "创建检验结果", description = "提交样品编号、关联质检单ID、质检类型，创建检验结果；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:create')")
     public CommonResult<Long> createIndicatorResult(@Valid @RequestBody MesQcIndicatorResultSaveReqVO createReqVO) {
         return success(resultService.createIndicatorResult(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新检验结果")
+    @Operation(summary = "更新检验结果", description = "提交编号、样品编号、关联质检单ID、质检类型，更新检验结果；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:update')")
     public CommonResult<Boolean> updateIndicatorResult(@Valid @RequestBody MesQcIndicatorResultSaveReqVO updateReqVO) {
         resultService.updateIndicatorResult(updateReqVO);
@@ -71,7 +71,7 @@ public class MesQcIndicatorResultController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除检验结果")
+    @Operation(summary = "删除检验结果", description = "传入编号，删除检验结果；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:delete')")
     public CommonResult<Boolean> deleteIndicatorResult(@RequestParam("id") Long id) {
@@ -80,7 +80,7 @@ public class MesQcIndicatorResultController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得检验结果明细（含检测项模板）")
+    @Operation(summary = "查询检验结果明细（含检测项模板）", description = "传入编号、参数 qcId、参数 qcType，查询检验结果明细（含检测项模板）；返回检验结果明细（含检测项模板）。")
     @Parameters({
             @Parameter(name = "id", description = "检验结果编号（编辑时传入；新增时不传）", example = "1024"),
             @Parameter(name = "qcId", description = "质检单ID", required = true, example = "1"),
@@ -108,7 +108,7 @@ public class MesQcIndicatorResultController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得检验结果分页")
+    @Operation(summary = "查询检验结果分页", description = "按关联质检单ID、质检类型、样品编号、产品物料ID等筛选条件和分页参数，查询检验结果分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-iqc:query')")
     public CommonResult<PageResult<MesQcIndicatorResultRespVO>> getIndicatorResultPage(@Valid MesQcIndicatorResultPageReqVO pageReqVO) {
         PageResult<MesQcIndicatorResultDO> pageResult = resultService.getIndicatorResultPage(pageReqVO);

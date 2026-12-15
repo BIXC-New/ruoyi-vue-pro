@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 项目迭代")
+@Tag(name = "管理后台 - PMS 项目迭代", description = "项目与知识协作模块中负责项目迭代相关请求，例如完成项目迭代、获得项目迭代分页、获得迭代概览统计。")
 @RestController
 @RequestMapping("/pms/pm/iteration")
 @Validated
@@ -51,14 +51,14 @@ public class PmsIterationController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建项目迭代")
+    @Operation(summary = "创建项目迭代", description = "使用请求体中的字段创建项目迭代，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:create')")
     public CommonResult<Long> createIteration(@Valid @RequestBody PmsIterationSaveReqVO saveReqVO) {
         return success(iterationService.createIteration(saveReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新项目迭代")
+    @Operation(summary = "更新项目迭代", description = "使用请求提交的值更新项目迭代。")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:update')")
     public CommonResult<Boolean> updateIteration(@Valid @RequestBody PmsIterationSaveReqVO saveReqVO) {
         iterationService.updateIteration(saveReqVO, getLoginUserId());
@@ -66,7 +66,7 @@ public class PmsIterationController {
     }
 
     @PutMapping("/start")
-    @Operation(summary = "开始项目迭代")
+    @Operation(summary = "开始项目迭代", description = "按请求体指定的业务对象执行开始项目迭代。")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:update')")
     public CommonResult<Boolean> startIteration(@Valid @RequestBody PmsIterationStartReqVO startReqVO) {
         iterationService.startIteration(startReqVO, getLoginUserId());
@@ -74,7 +74,7 @@ public class PmsIterationController {
     }
 
     @PutMapping("/complete")
-    @Operation(summary = "完成项目迭代")
+    @Operation(summary = "完成项目迭代", description = "按请求参数指定的业务对象执行完成项目迭代。")
     @Parameter(name = "id", description = "迭代编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:update')")
     public CommonResult<Boolean> completeIteration(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class PmsIterationController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除项目迭代")
+    @Operation(summary = "删除项目迭代", description = "按请求指定的编号删除项目迭代。")
     @Parameter(name = "id", description = "迭代编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:delete')")
     public CommonResult<Boolean> deleteIteration(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class PmsIterationController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得项目迭代详情")
+    @Operation(summary = "获得项目迭代详情", description = "按项目迭代编号读取项目迭代详情，不修改数据。")
     @Parameter(name = "id", description = "迭代编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:query')")
     public CommonResult<PmsIterationRespVO> getIteration(@RequestParam("id") Long id) {
@@ -102,7 +102,7 @@ public class PmsIterationController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得项目迭代分页")
+    @Operation(summary = "获得项目迭代分页", description = "获得项目迭代分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:query')")
     public CommonResult<PageResult<PmsIterationRespVO>> getIterationPage(
             @Valid PmsIterationPageReqVO pageReqVO) {
@@ -115,7 +115,7 @@ public class PmsIterationController {
     }
 
     @GetMapping("/overview")
-    @Operation(summary = "获得迭代概览统计")
+    @Operation(summary = "获得迭代概览统计", description = "按项目迭代编号读取迭代概览统计，不修改数据。")
     @Parameter(name = "id", description = "迭代编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:pm:iteration:query')")
     public CommonResult<PmsIterationOverviewRespVO> getIterationOverview(@RequestParam("id") Long id) {

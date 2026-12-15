@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 APP - 钱包充值套餐")
+@Tag(name = "用户 APP - 钱包充值套餐", description = "查看可用的钱包充值套餐。")
 @RestController
 @RequestMapping("/pay/wallet-recharge-package")
 @Validated
@@ -31,7 +31,7 @@ public class AppPayWalletRechargePackageController {
     private PayWalletRechargePackageService walletRechargePackageService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得钱包充值套餐列表")
+    @Operation(summary = "获得钱包充值套餐列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     public CommonResult<List<AppPayWalletPackageRespVO>> getWalletRechargePackageList() {
         List<PayWalletRechargePackageDO> list = walletRechargePackageService.getWalletRechargePackageList(
                 CommonStatusEnum.ENABLE.getStatus());

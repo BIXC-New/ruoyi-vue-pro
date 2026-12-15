@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 币别")
+@Tag(name = "管理后台 - FMS 币别", description = "财务管理模块中负责币别相关请求，例如获得币别精简列表。")
 @RestController
 @RequestMapping("/fms/config/currency")
 @Validated
@@ -40,14 +40,14 @@ public class FmsCurrencyController {
     private FmsCurrencyService currencyService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建币别")
+    @Operation(summary = "创建币别", description = "使用请求体中的字段创建币别，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:currency:create')")
     public CommonResult<Long> createCurrency(@Valid @RequestBody FmsCurrencySaveReqVO createReqVO) {
         return success(currencyService.createCurrency(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新币别")
+    @Operation(summary = "更新币别", description = "使用请求提交的值更新币别。")
     @PreAuthorize("@ss.hasPermission('fms:config:currency:update')")
     public CommonResult<Boolean> updateCurrency(@Valid @RequestBody FmsCurrencySaveReqVO updateReqVO) {
         currencyService.updateCurrency(updateReqVO, getLoginUserId());
@@ -55,7 +55,7 @@ public class FmsCurrencyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除币别")
+    @Operation(summary = "删除币别", description = "按请求指定的编号删除币别。")
     @Parameters({
             @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024"),
             @Parameter(name = "id", description = "币别编号", required = true, example = "1024")
@@ -69,7 +69,7 @@ public class FmsCurrencyController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得币别列表")
+    @Operation(summary = "获得币别列表", description = "获得币别列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:currency:query')")
     public CommonResult<List<FmsCurrencyRespVO>> getCurrencyList(

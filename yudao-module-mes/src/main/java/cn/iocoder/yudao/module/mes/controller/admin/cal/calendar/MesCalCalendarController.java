@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 
-@Tag(name = "管理后台 - MES 排班日历")
+@Tag(name = "管理后台 - MES 排班日历", description = "提供排班日历相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/calendar")
 @Validated
@@ -57,7 +57,7 @@ public class MesCalCalendarController {
     private MesCalHolidayService holidayService;
 
     @GetMapping("/list")
-    @Operation(summary = "查询排班日历")
+    @Operation(summary = "查询排班日历", description = "传入开始日期、结束日期、查询类型：TYPE-按分类、班组类型，查询排班日历；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team-shift:query')")
     public CommonResult<List<MesCalCalendarRespVO>> getCalendarList(@Valid MesCalCalendarListReqVO reqVO) {
         // 1.1 根据查询类型获取班组排班记录

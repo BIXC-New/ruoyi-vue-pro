@@ -39,7 +39,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "用户 App - 砍价活动")
+@Tag(name = "用户 App - 砍价活动", description = "供商城买家使用，涵盖砍价活动相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/bargain-activity")
 @Validated
@@ -90,7 +90,7 @@ public class AppBargainActivityController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得砍价活动分页")
+    @Operation(summary = "获得砍价活动分页", description = "按请求条件分页查询砍价活动，返回记录列表和总数。")
     @PermitAll
     public CommonResult<PageResult<AppBargainActivityRespVO>> getBargainActivityPage(PageParam pageReqVO) {
         PageResult<BargainActivityDO> result = bargainActivityService.getBargainActivityPage(pageReqVO);
@@ -103,7 +103,7 @@ public class AppBargainActivityController {
     }
 
     @GetMapping("/get-detail")
-    @Operation(summary = "获得砍价活动详情")
+    @Operation(summary = "获得砍价活动详情", description = "根据请求标识查询指定砍价活动的明细。")
     @Parameter(name = "id", description = "活动编号", example = "1")
     @PermitAll
     public CommonResult<AppBargainActivityDetailRespVO> getBargainActivityDetail(@RequestParam("id") Long id) {

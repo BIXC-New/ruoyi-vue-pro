@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工证书")
+@Tag(name = "管理后台 - HRM 员工证书", description = "提供员工证书相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/certificate")
 @Validated
@@ -36,7 +36,7 @@ public class HrmEmployeeCertificateController {
     private HrmEmployeeCertificateService certificateService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工证书列表")
+    @Operation(summary = "查询员工证书列表", description = "传入员工编号，查询员工证书列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeCertificateRespVO>> getCertificateList(
@@ -46,7 +46,7 @@ public class HrmEmployeeCertificateController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工证书")
+    @Operation(summary = "创建员工证书", description = "提交员工编号、证书名称、证书级别，创建员工证书；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Long> createCertificate(
             @Valid @RequestBody HrmEmployeeCertificateSaveReqVO reqVO) {
@@ -54,7 +54,7 @@ public class HrmEmployeeCertificateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工证书")
+    @Operation(summary = "更新员工证书", description = "提交证书编号、员工编号、证书名称、证书级别，更新员工证书；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateCertificate(
             @Valid @RequestBody HrmEmployeeCertificateSaveReqVO reqVO) {
@@ -63,7 +63,7 @@ public class HrmEmployeeCertificateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工证书")
+    @Operation(summary = "删除员工证书", description = "传入编号，删除员工证书；返回操作结果。")
     @Parameter(name = "id", description = "证书编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteCertificate(@RequestParam("id") Long id) {

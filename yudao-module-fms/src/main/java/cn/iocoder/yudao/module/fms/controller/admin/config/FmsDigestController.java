@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  *
  * @author 芋道源码
  */
-@Tag(name = "管理后台 - FMS 常用摘要")
+@Tag(name = "管理后台 - FMS 常用摘要", description = "财务管理模块中负责常用摘要相关请求，例如获得常用摘要精简列表。")
 @RestController
 @RequestMapping("/fms/config/digest")
 @Validated
@@ -44,14 +44,14 @@ public class FmsDigestController {
     private FmsDigestService digestService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建常用摘要")
+    @Operation(summary = "创建常用摘要", description = "使用请求体中的字段创建常用摘要，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('fms:config:digest:create')")
     public CommonResult<Long> createDigest(@Valid @RequestBody FmsDigestSaveReqVO createReqVO) {
         return success(digestService.createDigest(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改常用摘要")
+    @Operation(summary = "修改常用摘要", description = "使用请求提交的值修改常用摘要。")
     @PreAuthorize("@ss.hasPermission('fms:config:digest:update')")
     public CommonResult<Boolean> updateDigest(@Valid @RequestBody FmsDigestSaveReqVO updateReqVO) {
         digestService.updateDigest(updateReqVO, getLoginUserId());
@@ -59,17 +59,17 @@ public class FmsDigestController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除常用摘要")
+    @Operation(summary = "删除常用摘要", description = "按请求指定的编号删除常用摘要。")
     @Parameter(name = "id", description = "常用摘要编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:digest:delete')")
-    public CommonResult<Boolean> deleteDigest(@RequestParam("accountSetId") @NotNull Long accountSetId,
+    public CommonResult<Boolean> deleteDigest(@Parameter(description = "账套编号", required = true) @RequestParam("accountSetId") @NotNull Long accountSetId,
                                               @RequestParam("id") @NotNull Long id) {
         digestService.deleteDigest(accountSetId, id, getLoginUserId());
         return success(true);
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得常用摘要管理列表")
+    @Operation(summary = "获得常用摘要管理列表", description = "获得常用摘要管理列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('fms:config:digest:query')")
     public CommonResult<List<FmsDigestRespVO>> getDigestList(
@@ -79,7 +79,7 @@ public class FmsDigestController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得常用摘要精简列表")
+    @Operation(summary = "获得常用摘要精简列表", description = "获得常用摘要精简列表，供选择器读取展示字段，不返回完整详情。")
     @Parameter(name = "accountSetId", description = "账套编号", required = true, example = "1024")
     public CommonResult<List<FmsDigestRespVO>> getDigestSimpleList(
             @RequestParam("accountSetId") @NotNull Long accountSetId) {

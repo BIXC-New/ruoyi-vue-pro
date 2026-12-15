@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static java.util.Arrays.asList;
 
-@Tag(name = "用户 APP - 分销用户")
+@Tag(name = "用户 APP - 分销用户", description = "供商城买家使用，涵盖分销用户相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/trade/brokerage-user")
 @Validated
@@ -54,7 +54,7 @@ public class AppBrokerageUserController {
     private MemberUserApi memberUserApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得个人分销信息")
+    @Operation(summary = "获得个人分销信息", description = "根据请求标识查询指定分销用户的明细。")
     public CommonResult<AppBrokerageUserRespVO> getBrokerageUser() {
         Optional<BrokerageUserDO> user = Optional.ofNullable(brokerageUserService.getOrCreateBrokerageUser(getLoginUserId()));
         // 返回数据
@@ -66,13 +66,13 @@ public class AppBrokerageUserController {
     }
 
     @PutMapping("/bind")
-    @Operation(summary = "绑定推广员")
+    @Operation(summary = "绑定推广员", description = "绑定推广员。按请求参数和分销用户的当前业务规则处理。")
     public CommonResult<Boolean> bindBrokerageUser(@Valid @RequestBody AppBrokerageUserBindReqVO reqVO) {
         return success(brokerageUserService.bindBrokerageUser(getLoginUserId(), reqVO.getBindUserId()));
     }
 
     @GetMapping("/get-summary")
-    @Operation(summary = "获得个人分销统计")
+    @Operation(summary = "获得个人分销统计", description = "按请求中的统计口径查询分销用户指标，供页面展示。")
     public CommonResult<AppBrokerageUserMySummaryRespVO> getBrokerageUserSummary() {
         // 查询当前登录用户信息
         Long userId = getLoginUserId();
@@ -97,7 +97,7 @@ public class AppBrokerageUserController {
     }
 
     @GetMapping("/rank-page-by-user-count")
-    @Operation(summary = "获得分销用户排行分页（基于用户量）")
+    @Operation(summary = "获得分销用户排行分页（基于用户量）", description = "按请求条件分页查询分销用户，返回记录列表和总数。")
     public CommonResult<PageResult<AppBrokerageUserRankByUserCountRespVO>> getBrokerageUserRankPageByUserCount(AppBrokerageUserRankPageReqVO pageReqVO) {
         // 分页查询
         PageResult<AppBrokerageUserRankByUserCountRespVO> pageResult = brokerageUserService.getBrokerageUserRankPageByUserCount(pageReqVO);
@@ -107,7 +107,7 @@ public class AppBrokerageUserController {
     }
 
     @GetMapping("/rank-page-by-price")
-    @Operation(summary = "获得分销用户排行分页（基于佣金）")
+    @Operation(summary = "获得分销用户排行分页（基于佣金）", description = "按请求条件分页查询分销用户，返回记录列表和总数。")
     public CommonResult<PageResult<AppBrokerageUserRankByPriceRespVO>> getBrokerageUserChildSummaryPageByPrice(AppBrokerageUserRankPageReqVO pageReqVO) {
         // 分页查询
         PageResult<AppBrokerageUserRankByPriceRespVO> pageResult = brokerageRecordService.getBrokerageUserChildSummaryPageByPrice(pageReqVO);
@@ -117,7 +117,7 @@ public class AppBrokerageUserController {
     }
 
     @GetMapping("/child-summary-page")
-    @Operation(summary = "获得下级分销统计分页")
+    @Operation(summary = "获得下级分销统计分页", description = "按请求条件分页查询分销用户，返回记录列表和总数。")
     public CommonResult<PageResult<AppBrokerageUserChildSummaryRespVO>> getBrokerageUserChildSummaryPage(
             AppBrokerageUserChildSummaryPageReqVO pageReqVO) {
         PageResult<AppBrokerageUserChildSummaryRespVO> pageResult = brokerageUserService.getBrokerageUserChildSummaryPage(pageReqVO, getLoginUserId());
@@ -125,7 +125,7 @@ public class AppBrokerageUserController {
     }
 
     @GetMapping("/get-rank-by-price")
-    @Operation(summary = "获得分销用户排行（基于佣金）")
+    @Operation(summary = "获得分销用户排行（基于佣金）", description = "获得分销用户排行（基于佣金）。按请求参数和分销用户的当前业务规则处理。")
     @Parameter(name = "times", description = "时间段", required = true)
     public CommonResult<Integer> getRankByPrice(
             @RequestParam("times") @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND) LocalDateTime[] times) {

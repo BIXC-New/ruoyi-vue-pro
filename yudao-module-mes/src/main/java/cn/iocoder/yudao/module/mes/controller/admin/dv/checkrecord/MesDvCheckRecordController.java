@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 设备点检记录")
+@Tag(name = "管理后台 - MES 设备点检记录", description = "提供设备点检记录相关接口，负责维护设备台账及点检、保养和维修记录。")
 @RestController
 @RequestMapping("/mes/dv/check-record")
 @Validated
@@ -55,14 +55,14 @@ public class MesDvCheckRecordController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建设备点检记录")
+    @Operation(summary = "创建设备点检记录", description = "提交点检计划编号、设备编号、点检时间，创建设备点检记录；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:create')")
     public CommonResult<Long> createCheckRecord(@Valid @RequestBody MesDvCheckRecordSaveReqVO createReqVO) {
         return success(checkRecordService.createCheckRecord(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新设备点检记录")
+    @Operation(summary = "更新设备点检记录", description = "提交编号、点检计划编号、设备编号、点检时间，更新设备点检记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:update')")
     public CommonResult<Boolean> updateCheckRecord(@Valid @RequestBody MesDvCheckRecordSaveReqVO updateReqVO) {
         checkRecordService.updateCheckRecord(updateReqVO);
@@ -70,7 +70,7 @@ public class MesDvCheckRecordController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交设备点检记录（草稿→已完成）")
+    @Operation(summary = "提交设备点检记录（草稿→已完成）", description = "传入编号，提交设备点检记录（草稿→已完成）；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:update')")
     public CommonResult<Boolean> submitCheckRecord(@RequestParam("id") Long id) {
@@ -79,7 +79,7 @@ public class MesDvCheckRecordController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除设备点检记录")
+    @Operation(summary = "删除设备点检记录", description = "传入编号，删除设备点检记录；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:delete')")
     public CommonResult<Boolean> deleteCheckRecord(@RequestParam("id") Long id) {
@@ -88,7 +88,7 @@ public class MesDvCheckRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得设备点检记录")
+    @Operation(summary = "查询设备点检记录", description = "传入编号，查询设备点检记录；返回设备点检记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:query')")
     public CommonResult<MesDvCheckRecordRespVO> getCheckRecord(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class MesDvCheckRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得设备点检记录分页")
+    @Operation(summary = "查询设备点检记录分页", description = "按点检计划编号、设备编号、点检人编号、状态等筛选条件和分页参数，查询设备点检记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:query')")
     public CommonResult<PageResult<MesDvCheckRecordRespVO>> getCheckRecordPage(@Valid MesDvCheckRecordPageReqVO pageReqVO) {
         PageResult<MesDvCheckRecordDO> pageResult = checkRecordService.getCheckRecordPage(pageReqVO);
@@ -108,7 +108,7 @@ public class MesDvCheckRecordController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出设备点检记录 Excel")
+    @Operation(summary = "导出设备点检记录 Excel", description = "传入点检计划编号、设备编号、点检人编号、状态，导出设备点检记录 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:dv-check-record:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCheckRecordExcel(@Valid MesDvCheckRecordPageReqVO pageReqVO,

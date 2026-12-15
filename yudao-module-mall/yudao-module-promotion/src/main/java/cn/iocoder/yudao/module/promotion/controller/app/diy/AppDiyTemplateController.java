@@ -26,7 +26,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.findFirst;
 
-@Tag(name = "用户 APP - 装修模板")
+@Tag(name = "用户 APP - 装修模板", description = "供商城买家使用，涵盖装修模板相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/diy-template")
 @Validated
@@ -39,7 +39,7 @@ public class AppDiyTemplateController {
 
     // TODO @疯狂：要不要把 used 和 get 接口合并哈；不传递 id，直接拿默认；
     @GetMapping("/used")
-    @Operation(summary = "使用中的装修模板")
+    @Operation(summary = "使用中的装修模板", description = "读取当前启用的商城装修模板，供商城首页、个人页等位置渲染。")
     @PermitAll
     public CommonResult<AppDiyTemplatePropertyRespVO> getUsedDiyTemplate() {
         DiyTemplateDO diyTemplate = diyTemplateService.getUsedDiyTemplate();
@@ -47,8 +47,8 @@ public class AppDiyTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得装修模板")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得装修模板", description = "根据请求标识查询指定装修模板的明细。")
+    @Parameter(name = "id", description = "装修模板编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppDiyTemplatePropertyRespVO> getDiyTemplate(@RequestParam("id") Long id) {
         DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);

@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 调薪模板")
+@Tag(name = "管理后台 - HRM 调薪模板", description = "提供调薪模板相关接口，负责处理薪资配置、核算和工资条。")
 @RestController
 @RequestMapping("/hrm/salary/change-template")
 @Validated
@@ -36,7 +36,7 @@ public class HrmSalaryChangeTemplateController {
     private HrmSalaryChangeTemplateService salaryChangeTemplateService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建调薪模板")
+    @Operation(summary = "创建调薪模板", description = "提交模板名称、是否默认模板、调薪项配置，创建调薪模板；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-template:create')")
     public CommonResult<Long> createSalaryChangeTemplate(
             @Valid @RequestBody HrmSalaryChangeTemplateSaveReqVO createReqVO) {
@@ -44,7 +44,7 @@ public class HrmSalaryChangeTemplateController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新调薪模板")
+    @Operation(summary = "更新调薪模板", description = "提交调薪模板编号、模板名称、是否默认模板、调薪项配置，更新调薪模板；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-template:update')")
     public CommonResult<Boolean> updateSalaryChangeTemplate(
             @Valid @RequestBody HrmSalaryChangeTemplateSaveReqVO updateReqVO) {
@@ -53,7 +53,7 @@ public class HrmSalaryChangeTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除调薪模板")
+    @Operation(summary = "删除调薪模板", description = "传入编号，删除调薪模板；返回操作结果。")
     @Parameter(name = "id", description = "调薪模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-template:delete')")
     public CommonResult<Boolean> deleteSalaryChangeTemplate(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class HrmSalaryChangeTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得调薪模板")
+    @Operation(summary = "查询调薪模板", description = "传入编号，查询调薪模板；返回调薪模板详情。")
     @Parameter(name = "id", description = "调薪模板编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-template:query')")
     public CommonResult<HrmSalaryChangeTemplateRespVO> getSalaryChangeTemplate(@RequestParam("id") Long id) {
@@ -71,7 +71,7 @@ public class HrmSalaryChangeTemplateController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得调薪模板列表")
+    @Operation(summary = "查询调薪模板列表", description = "查询调薪模板列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:salary:change-template:query') "
             + "or @ss.hasPermission('hrm:salary:employee-info:query')")
     public CommonResult<List<HrmSalaryChangeTemplateRespVO>> getSalaryChangeTemplateList() {

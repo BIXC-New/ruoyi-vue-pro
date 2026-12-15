@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - FMS 资产负债表")
+@Tag(name = "管理后台 - FMS 资产负债表", description = "财务管理模块中负责资产负债表相关请求，例如导出资产负债表。")
 @RestController
 @RequestMapping("/fms/report/balance-sheet")
 @Validated
@@ -38,14 +38,14 @@ public class FmsBalanceSheetController {
     private FmsBalanceSheetService balanceSheetService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得资产负债表")
+    @Operation(summary = "获得资产负债表", description = "获得资产负债表，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('fms:report:balance-sheet:query')")
     public CommonResult<List<FmsBalanceSheetRowRespVO>> getBalanceSheet(@Valid FmsReportListReqVO listReqVO) {
         return success(balanceSheetService.getBalanceSheet(listReqVO, getLoginUserId()));
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出资产负债表")
+    @Operation(summary = "导出资产负债表", description = "按传入条件导出资产负债表，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('fms:report:balance-sheet:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportBalanceSheet(@Valid FmsReportListReqVO listReqVO,
@@ -55,7 +55,7 @@ public class FmsBalanceSheetController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新资产负债表公式")
+    @Operation(summary = "更新资产负债表公式", description = "使用请求提交的值更新资产负债表公式。")
     @PreAuthorize("@ss.hasPermission('fms:report:balance-sheet:update')")
     public CommonResult<Boolean> updateBalanceSheetFormula(@Valid @RequestBody FmsReportFormulaUpdateReqVO updateReqVO) {
         balanceSheetService.updateBalanceSheetFormula(updateReqVO, getLoginUserId());
@@ -63,7 +63,7 @@ public class FmsBalanceSheetController {
     }
 
     @GetMapping("/check")
-    @Operation(summary = "检查资产负债表")
+    @Operation(summary = "检查资产负债表", description = "检查资产负债表。")
     @PreAuthorize("@ss.hasPermission('fms:report:balance-sheet:query')")
     public CommonResult<FmsBalanceSheetCheckRespVO> checkBalanceSheet(@Valid FmsReportListReqVO listReqVO) {
         return success(balanceSheetService.checkBalanceSheet(listReqVO, getLoginUserId()));

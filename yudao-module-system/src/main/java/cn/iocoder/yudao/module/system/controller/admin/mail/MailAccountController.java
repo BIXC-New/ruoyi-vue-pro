@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 邮箱账号")
+@Tag(name = "管理后台 - 邮箱账号", description = "提供邮箱账号相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/system/mail-account")
 public class MailAccountController {
@@ -31,14 +31,14 @@ public class MailAccountController {
     private MailAccountService mailAccountService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建邮箱账号")
+    @Operation(summary = "创建邮箱账号", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-account:create')")
     public CommonResult<Long> createMailAccount(@Valid @RequestBody MailAccountSaveReqVO createReqVO) {
         return success(mailAccountService.createMailAccount(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改邮箱账号")
+    @Operation(summary = "修改邮箱账号", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-account:update')")
     public CommonResult<Boolean> updateMailAccount(@Valid @RequestBody MailAccountSaveReqVO updateReqVO) {
         mailAccountService.updateMailAccount(updateReqVO);
@@ -46,7 +46,7 @@ public class MailAccountController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除邮箱账号")
+    @Operation(summary = "删除邮箱账号", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-account:delete')")
     public CommonResult<Boolean> deleteMailAccount(@RequestParam Long id) {
@@ -55,7 +55,7 @@ public class MailAccountController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除邮箱账号")
+    @Operation(summary = "批量删除邮箱账号", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-account:delete')")
     public CommonResult<Boolean> deleteMailAccountList(@RequestParam("ids") List<Long> ids) {
@@ -64,7 +64,7 @@ public class MailAccountController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得邮箱账号")
+    @Operation(summary = "获得邮箱账号", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<MailAccountRespVO> getMailAccount(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class MailAccountController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得邮箱账号分页")
+    @Operation(summary = "获得邮箱账号分页", description = "返回邮箱账号的汇总指标，供页面检查相关状态，不修改源记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<PageResult<MailAccountRespVO>> getMailAccountPage(@Valid MailAccountPageReqVO pageReqVO) {
         PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(pageReqVO);
@@ -81,7 +81,7 @@ public class MailAccountController {
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
-    @Operation(summary = "获得邮箱账号精简列表")
+    @Operation(summary = "获得邮箱账号精简列表", description = "返回邮箱账号的精简信息，供页面选项或列表展示，不返回完整管理详情。")
     public CommonResult<List<MailAccountSimpleRespVO>> getSimpleMailAccountList() {
         List<MailAccountDO> list = mailAccountService.getMailAccountList();
         return success(BeanUtils.toBean(list, MailAccountSimpleRespVO.class));

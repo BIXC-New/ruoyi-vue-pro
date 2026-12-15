@@ -41,7 +41,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识库文档标签")
+@Tag(name = "管理后台 - PMS 知识库文档标签", description = "项目与知识协作模块中负责知识库文档标签相关请求，例如获得指定标签的文档分页。")
 @RestController
 @RequestMapping("/pms/kb/document-label")
 @Validated
@@ -56,7 +56,7 @@ public class PmsKnowledgeDocumentLabelController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文档标签")
+    @Operation(summary = "创建文档标签", description = "使用请求体中的字段创建文档标签，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Long> createDocumentLabel(
             @Valid @RequestBody PmsKnowledgeDocumentLabelSaveReqVO saveReqVO) {
@@ -64,7 +64,7 @@ public class PmsKnowledgeDocumentLabelController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改文档标签")
+    @Operation(summary = "修改文档标签", description = "使用请求提交的值修改文档标签。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateDocumentLabel(
             @Valid @RequestBody PmsKnowledgeDocumentLabelSaveReqVO saveReqVO) {
@@ -73,7 +73,7 @@ public class PmsKnowledgeDocumentLabelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文档标签")
+    @Operation(summary = "删除文档标签", description = "按请求指定的编号删除文档标签。")
     @Parameter(name = "id", description = "文档标签编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:delete')")
     public CommonResult<Boolean> deleteDocumentLabel(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class PmsKnowledgeDocumentLabelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文档标签详情")
+    @Operation(summary = "获得文档标签详情", description = "按知识库文档标签编号读取文档标签详情，不修改数据。")
     @Parameter(name = "id", description = "文档标签编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeDocumentLabelRespVO> getDocumentLabel(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class PmsKnowledgeDocumentLabelController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得文档标签列表")
+    @Operation(summary = "获得文档标签列表", description = "获得文档标签列表，用于只读展示。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<List<PmsKnowledgeDocumentLabelRespVO>> getDocumentLabelList() {
         return success(BeanUtils.toBean(documentLabelService.getDocumentLabelList(),
@@ -99,7 +99,7 @@ public class PmsKnowledgeDocumentLabelController {
     }
 
     @GetMapping("/document-page")
-    @Operation(summary = "获得指定标签的文档分页")
+    @Operation(summary = "获得指定标签的文档分页", description = "获得指定标签的文档分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PageResult<PmsKnowledgeDocumentRespVO>> getDocumentPageByLabel(
             @Valid PmsKnowledgeDocumentLabelPageReqVO pageReqVO) {

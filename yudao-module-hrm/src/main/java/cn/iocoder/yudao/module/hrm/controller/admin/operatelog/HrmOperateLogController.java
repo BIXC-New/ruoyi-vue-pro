@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_PERFORMAN
 import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_RECRUIT_CANDIDATE_TYPE;
 import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_RECRUIT_POST_TYPE;
 
-@Tag(name = "管理后台 - HRM 操作日志")
+@Tag(name = "管理后台 - HRM 操作日志", description = "提供操作日志相关接口，负责查询和审计人事业务操作记录。")
 @RestController
 @RequestMapping("/hrm/operate-log")
 @Validated
@@ -51,7 +51,7 @@ public class HrmOperateLogController {
     private OperateLogApi operateLogApi;
 
     @GetMapping("/page")
-    @Operation(summary = "获得操作日志")
+    @Operation(summary = "查询操作日志", description = "按业务类型、业务编号等筛选条件和分页参数，查询操作日志；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasAnyPermissions('hrm:recruit:post:query', 'hrm:recruit:candidate:query', "
             + "'hrm:employee:query', 'hrm:performance:plan:query')")
     public CommonResult<PageResult<HrmOperateLogRespVO>> getOperateLogPage(

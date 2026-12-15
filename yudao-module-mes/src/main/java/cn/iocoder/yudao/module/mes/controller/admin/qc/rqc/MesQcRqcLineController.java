@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 
-@Tag(name = "管理后台 - MES 退货检验单行")
+@Tag(name = "管理后台 - MES 退货检验单行", description = "提供退货检验单行相关接口，负责管理检验流程、质量数据和检验结果。")
 @RestController
 @RequestMapping("/mes/qc/rqc/line")
 @Validated
@@ -46,7 +46,7 @@ public class MesQcRqcLineController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得退货检验单行")
+    @Operation(summary = "查询退货检验单行", description = "传入编号，查询退货检验单行；返回退货检验单行详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:query')")
     public CommonResult<MesQcRqcLineRespVO> getRqcLine(@RequestParam("id") Long id) {
@@ -55,7 +55,7 @@ public class MesQcRqcLineController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得退货检验单行分页")
+    @Operation(summary = "查询退货检验单行分页", description = "按退货检验单 ID等筛选条件和分页参数，查询退货检验单行分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:qc-rqc:query')")
     public CommonResult<PageResult<MesQcRqcLineRespVO>> getRqcLinePage(@Valid MesQcRqcLinePageReqVO pageReqVO) {
         PageResult<MesQcRqcLineDO> pageResult = rqcLineService.getRqcLinePage(pageReqVO);

@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 用印申请")
+@Tag(name = "管理后台 - 用印申请", description = "管理用印申请及相关业务操作。")
 @RestController
 @RequestMapping("/oa/seal-apply")
 @Validated
@@ -49,7 +49,7 @@ public class OaSealApplyController {
     private DeptApi deptApi;
 
     @GetMapping("/seal-page")
-    @Operation(summary = "获得可申请的印章分页")
+    @Operation(summary = "获得可申请的印章分页", description = "按查询条件分页返回用印申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasAnyPermissions('oa:seal-apply:create', 'oa:seal-apply:query')")
     public CommonResult<PageResult<OaSealRespVO>> getSealPage(@Valid OaSealPageReqVO pageReqVO) {
         PageResult<OaSealDO> pageResult = sealService.getSealPage(pageReqVO);
@@ -58,14 +58,14 @@ public class OaSealApplyController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建用印申请草稿")
+    @Operation(summary = "创建用印申请草稿", description = "根据提交的内容新建用印申请，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:create')")
     public CommonResult<Long> createSealApply(@Valid @RequestBody OaSealApplySaveReqVO reqVO) {
         return success(sealApplyService.createSealApply(reqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用印申请草稿")
+    @Operation(summary = "更新用印申请草稿", description = "根据提交的内容更新用印申请的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:update')")
     public CommonResult<Boolean> updateSealApply(@Valid @RequestBody OaSealApplySaveReqVO reqVO) {
         sealApplyService.updateSealApply(reqVO, getLoginUserId());
@@ -73,7 +73,7 @@ public class OaSealApplyController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除用印申请草稿")
+    @Operation(summary = "删除用印申请草稿", description = "按请求指定的记录删除用印申请，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:delete')")
     public CommonResult<Boolean> deleteSealApply(@RequestParam("id") Long id) {
@@ -82,7 +82,7 @@ public class OaSealApplyController {
     }
 
     @PutMapping("/submit")
-    @Operation(summary = "提交用印申请")
+    @Operation(summary = "提交用印申请", description = "提交用印申请供后续办理，服务端根据记录当前状态校验是否允许提交。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:create')")
     public CommonResult<Boolean> submitSealApply(@RequestParam("id") Long id) {
@@ -91,7 +91,7 @@ public class OaSealApplyController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "撤销用印申请")
+    @Operation(summary = "撤销用印申请", description = "申请取消指定用印申请，服务端根据记录当前状态校验是否允许取消。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:update')")
     public CommonResult<Boolean> cancelSealApply(@RequestParam("id") Long id) {
@@ -100,7 +100,7 @@ public class OaSealApplyController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得用印申请")
+    @Operation(summary = "获得用印申请", description = "根据记录编号读取用印申请详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "申请编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:query')")
     public CommonResult<OaSealApplyRespVO> getSealApply(@RequestParam("id") Long id) {
@@ -109,7 +109,7 @@ public class OaSealApplyController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得本人的用印申请分页")
+    @Operation(summary = "获得本人的用印申请分页", description = "按查询条件分页返回用印申请及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:seal-apply:query')")
     public CommonResult<PageResult<OaSealApplyRespVO>> getSealApplyPage(
             @Valid OaSealApplyPageReqVO pageReqVO) {

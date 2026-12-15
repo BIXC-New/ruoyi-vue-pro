@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 
-@Tag(name = "管理后台 - 佣金提现")
+@Tag(name = "管理后台 - 佣金提现", description = "供管理后台使用，涵盖佣金提现相关接口。各操作按接口权限和业务条件执行。")
 @RestController
 @RequestMapping("/trade/brokerage-withdraw")
 @Validated
@@ -43,8 +43,9 @@ public class BrokerageWithdrawController {
     private MemberUserApi memberUserApi;
 
     @PutMapping("/approve")
-    @Operation(summary = "通过申请")
+    @Operation(summary = "通过申请", description = "通过申请。按请求参数和佣金提现的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-withdraw:audit')")
+    @Parameter(name = "id", description = "佣金提现编号", required = true)
     public CommonResult<Boolean> approveBrokerageWithdraw(@RequestParam("id") Long id) {
         brokerageWithdrawService.auditBrokerageWithdraw(id,
                 BrokerageWithdrawStatusEnum.AUDIT_SUCCESS, "", getClientIP());
@@ -52,7 +53,7 @@ public class BrokerageWithdrawController {
     }
 
     @PutMapping("/reject")
-    @Operation(summary = "驳回申请")
+    @Operation(summary = "驳回申请", description = "驳回申请。按请求参数和佣金提现的当前业务规则处理。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-withdraw:audit')")
     public CommonResult<Boolean> rejectBrokerageWithdraw(@Valid @RequestBody BrokerageWithdrawRejectReqVO reqVO) {
         brokerageWithdrawService.auditBrokerageWithdraw(reqVO.getId(),
@@ -61,8 +62,8 @@ public class BrokerageWithdrawController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得佣金提现")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获得佣金提现", description = "根据请求标识查询指定佣金提现的明细。")
+    @Parameter(name = "id", description = "佣金提现编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-withdraw:query')")
     public CommonResult<BrokerageWithdrawRespVO> getBrokerageWithdraw(@RequestParam("id") Long id) {
         BrokerageWithdrawDO brokerageWithdraw = brokerageWithdrawService.getBrokerageWithdraw(id);
@@ -70,7 +71,7 @@ public class BrokerageWithdrawController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得佣金提现分页")
+    @Operation(summary = "获得佣金提现分页", description = "按请求条件分页查询佣金提现，返回记录列表和总数。")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-withdraw:query')")
     public CommonResult<PageResult<BrokerageWithdrawRespVO>> getBrokerageWithdrawPage(@Valid BrokerageWithdrawPageReqVO pageVO) {
         // 分页查询
@@ -83,7 +84,7 @@ public class BrokerageWithdrawController {
     }
 
     @PostMapping("/update-transferred")
-    @Operation(summary = "更新佣金提现的转账结果") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新佣金提现的转账结果", description = "对指定佣金提现应用请求中的变更，服务端校验对象及当前状态。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录，安全由 BrokerageWithdrawService 内部校验实现
     public CommonResult<Boolean> updateBrokerageWithdrawTransferred(@RequestBody PayTransferNotifyReqDTO notifyReqDTO) {
         log.info("[updateAfterRefund][notifyReqDTO({})]", notifyReqDTO);

@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 学生")
+@Tag(name = "管理后台 - 学生", description = "提供学生相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
 @RequestMapping("/infra/demo03-student-erp")
 @Validated
@@ -39,14 +39,14 @@ public class Demo03StudentErpController {
     private Demo03StudentErpService demo03StudentErpService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建学生")
+    @Operation(summary = "创建学生", description = "保存请求中的学生配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:create')")
     public CommonResult<Long> createDemo03Student(@Valid @RequestBody Demo03StudentErpSaveReqVO createReqVO) {
         return success(demo03StudentErpService.createDemo03Student(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新学生")
+    @Operation(summary = "更新学生", description = "按请求更新目标学生的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:update')")
     public CommonResult<Boolean> updateDemo03Student(@Valid @RequestBody Demo03StudentErpSaveReqVO updateReqVO) {
         demo03StudentErpService.updateDemo03Student(updateReqVO);
@@ -54,7 +54,7 @@ public class Demo03StudentErpController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除学生")
+    @Operation(summary = "删除学生", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03Student(@RequestParam("id") Long id) {
@@ -64,7 +64,7 @@ public class Demo03StudentErpController {
 
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生")
+    @Operation(summary = "批量删除学生", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03StudentList(@RequestParam("ids") List<Long> ids) {
         demo03StudentErpService.deleteDemo03StudentList(ids);
@@ -72,7 +72,7 @@ public class Demo03StudentErpController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得学生")
+    @Operation(summary = "获得学生", description = "根据请求条件读取学生；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<Demo03StudentErpRespVO> getDemo03Student(@RequestParam("id") Long id) {
@@ -81,7 +81,7 @@ public class Demo03StudentErpController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得学生分页")
+    @Operation(summary = "获得学生分页", description = "按请求条件分页查询学生，返回当前页记录和总数。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<PageResult<Demo03StudentErpRespVO>> getDemo03StudentPage(@Valid Demo03StudentErpPageReqVO pageReqVO) {
         PageResult<Demo03StudentDO> pageResult = demo03StudentErpService.getDemo03StudentPage(pageReqVO);
@@ -89,7 +89,7 @@ public class Demo03StudentErpController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出学生 Excel")
+    @Operation(summary = "导出学生 Excel", description = "按请求的筛选条件导出学生，供日常核对或留存，不修改原记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportDemo03StudentExcel(@Valid Demo03StudentErpPageReqVO pageReqVO,
@@ -104,7 +104,7 @@ public class Demo03StudentErpController {
     // ==================== 子表（学生课程） ====================
 
     @GetMapping("/demo03-course/page")
-    @Operation(summary = "获得学生课程分页")
+    @Operation(summary = "获得学生课程分页", description = "按请求条件分页查询学生，返回当前页记录和总数。需要该操作对应的后台授权。")
     @Parameter(name = "studentId", description = "学生编号")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<PageResult<Demo03CourseDO>> getDemo03CoursePage(PageParam pageReqVO,
@@ -113,14 +113,14 @@ public class Demo03StudentErpController {
     }
 
     @PostMapping("/demo03-course/create")
-    @Operation(summary = "创建学生课程")
+    @Operation(summary = "创建学生课程", description = "保存请求中的学生配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:create')")
     public CommonResult<Long> createDemo03Course(@Valid @RequestBody Demo03CourseDO demo03Course) {
         return success(demo03StudentErpService.createDemo03Course(demo03Course));
     }
 
     @PutMapping("/demo03-course/update")
-    @Operation(summary = "更新学生课程")
+    @Operation(summary = "更新学生课程", description = "按请求更新目标学生的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:update')")
     public CommonResult<Boolean> updateDemo03Course(@Valid @RequestBody Demo03CourseDO demo03Course) {
         demo03StudentErpService.updateDemo03Course(demo03Course);
@@ -129,7 +129,7 @@ public class Demo03StudentErpController {
 
     @DeleteMapping("/demo03-course/delete")
     @Parameter(name = "id", description = "编号", required = true)
-    @Operation(summary = "删除学生课程")
+    @Operation(summary = "删除学生课程", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03Course(@RequestParam("id") Long id) {
         demo03StudentErpService.deleteDemo03Course(id);
@@ -138,7 +138,7 @@ public class Demo03StudentErpController {
 
     @DeleteMapping("/demo03-course/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生课程")
+    @Operation(summary = "批量删除学生课程", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03CourseList(@RequestParam("ids") List<Long> ids) {
         demo03StudentErpService.deleteDemo03CourseList(ids);
@@ -146,7 +146,7 @@ public class Demo03StudentErpController {
     }
 
     @GetMapping("/demo03-course/get")
-    @Operation(summary = "获得学生课程")
+    @Operation(summary = "获得学生课程", description = "根据请求条件读取学生；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<Demo03CourseDO> getDemo03Course(@RequestParam("id") Long id) {
@@ -156,7 +156,7 @@ public class Demo03StudentErpController {
     // ==================== 子表（学生班级） ====================
 
     @GetMapping("/demo03-grade/page")
-    @Operation(summary = "获得学生班级分页")
+    @Operation(summary = "获得学生班级分页", description = "按请求条件分页查询学生，返回当前页记录和总数。需要该操作对应的后台授权。")
     @Parameter(name = "studentId", description = "学生编号")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<PageResult<Demo03GradeDO>> getDemo03GradePage(PageParam pageReqVO,
@@ -165,14 +165,14 @@ public class Demo03StudentErpController {
     }
 
     @PostMapping("/demo03-grade/create")
-    @Operation(summary = "创建学生班级")
+    @Operation(summary = "创建学生班级", description = "保存请求中的学生配置或业务记录，创建成功后可通过相应查询查看。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:create')")
     public CommonResult<Long> createDemo03Grade(@Valid @RequestBody Demo03GradeDO demo03Grade) {
         return success(demo03StudentErpService.createDemo03Grade(demo03Grade));
     }
 
     @PutMapping("/demo03-grade/update")
-    @Operation(summary = "更新学生班级")
+    @Operation(summary = "更新学生班级", description = "按请求更新目标学生的指定字段；不用于新增记录。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:update')")
     public CommonResult<Boolean> updateDemo03Grade(@Valid @RequestBody Demo03GradeDO demo03Grade) {
         demo03StudentErpService.updateDemo03Grade(demo03Grade);
@@ -181,7 +181,7 @@ public class Demo03StudentErpController {
 
     @DeleteMapping("/demo03-grade/delete")
     @Parameter(name = "id", description = "编号", required = true)
-    @Operation(summary = "删除学生班级")
+    @Operation(summary = "删除学生班级", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03Grade(@RequestParam("id") Long id) {
         demo03StudentErpService.deleteDemo03Grade(id);
@@ -190,7 +190,7 @@ public class Demo03StudentErpController {
 
     @DeleteMapping("/demo03-grade/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生班级")
+    @Operation(summary = "批量删除学生班级", description = "按请求中的编号或清理条件删除学生记录，请先确认所选范围。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:delete')")
     public CommonResult<Boolean> deleteDemo03GradeList(@RequestParam("ids") List<Long> ids) {
         demo03StudentErpService.deleteDemo03GradeList(ids);
@@ -198,7 +198,7 @@ public class Demo03StudentErpController {
     }
 
     @GetMapping("/demo03-grade/get")
-    @Operation(summary = "获得学生班级")
+    @Operation(summary = "获得学生班级", description = "根据请求条件读取学生；未命中时按现有查询规则返回。需要该操作对应的后台授权。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:demo03-student:query')")
     public CommonResult<Demo03GradeDO> getDemo03Grade(@RequestParam("id") Long id) {

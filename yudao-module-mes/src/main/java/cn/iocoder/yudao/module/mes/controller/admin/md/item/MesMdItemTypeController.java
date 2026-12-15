@@ -22,7 +22,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - MES 物料产品分类")
+@Tag(name = "管理后台 - MES 物料产品分类", description = "提供物料产品分类相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md/item-type")
 @Validated
@@ -32,14 +32,14 @@ public class MesMdItemTypeController {
     private MesMdItemTypeService itemTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建物料产品分类")
+    @Operation(summary = "创建物料产品分类", description = "提交父分类编号、分类编码、分类名称，创建物料产品分类；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-item-type:create')")
     public CommonResult<Long> createItemType(@Valid @RequestBody MesMdItemTypeSaveReqVO createReqVO) {
         return success(itemTypeService.createItemType(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新物料产品分类")
+    @Operation(summary = "更新物料产品分类", description = "提交分类编号、父分类编号、分类编码、分类名称，更新物料产品分类；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-item-type:update')")
     public CommonResult<Boolean> updateItemType(@Valid @RequestBody MesMdItemTypeSaveReqVO updateReqVO) {
         itemTypeService.updateItemType(updateReqVO);
@@ -47,7 +47,7 @@ public class MesMdItemTypeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除物料产品分类")
+    @Operation(summary = "删除物料产品分类", description = "传入编号，删除物料产品分类；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-item-type:delete')")
     public CommonResult<Boolean> deleteItemType(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class MesMdItemTypeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得物料产品分类")
+    @Operation(summary = "查询物料产品分类", description = "传入编号，查询物料产品分类；返回物料产品分类详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-item-type:query')")
     public CommonResult<MesMdItemTypeRespVO> getItemType(@RequestParam("id") Long id) {
@@ -65,7 +65,7 @@ public class MesMdItemTypeController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得物料产品分类列表")
+    @Operation(summary = "查询物料产品分类列表", description = "传入分类名称、状态，查询物料产品分类列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:md-item-type:query')")
     public CommonResult<List<MesMdItemTypeRespVO>> getItemTypeList(@Valid MesMdItemTypeListReqVO listReqVO) {
         List<MesMdItemTypeDO> list = itemTypeService.getItemTypeList(listReqVO);
@@ -73,7 +73,7 @@ public class MesMdItemTypeController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得物料产品分类精简列表", description = "只包含被开启的分类，主要用于前端的下拉选项")
+    @Operation(summary = "查询物料产品分类精简列表", description = "只包含被开启的分类，主要用于前端的下拉选项；返回符合条件的列表。")
     public CommonResult<List<MesMdItemTypeRespVO>> getItemTypeSimpleList() {
         List<MesMdItemTypeDO> list = itemTypeService.getItemTypeList(
                 new MesMdItemTypeListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));

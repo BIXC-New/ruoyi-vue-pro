@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工合同")
+@Tag(name = "管理后台 - HRM 员工合同", description = "提供员工合同相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/contract")
 @Validated
@@ -36,7 +36,7 @@ public class HrmEmployeeContractController {
     private HrmEmployeeContractService contractService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工合同列表")
+    @Operation(summary = "查询员工合同列表", description = "传入员工编号，查询员工合同列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeContractRespVO>> getContractList(
@@ -46,14 +46,14 @@ public class HrmEmployeeContractController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工合同")
+    @Operation(summary = "创建员工合同", description = "提交员工编号、合同类型，创建员工合同；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Long> createContract(@Valid @RequestBody HrmEmployeeContractSaveReqVO reqVO) {
         return success(contractService.createContract(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工合同")
+    @Operation(summary = "更新员工合同", description = "提交合同编号、员工编号、合同类型，更新员工合同；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateContract(@Valid @RequestBody HrmEmployeeContractSaveReqVO reqVO) {
         contractService.updateContract(reqVO);
@@ -61,7 +61,7 @@ public class HrmEmployeeContractController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工合同")
+    @Operation(summary = "删除员工合同", description = "传入编号，删除员工合同；返回操作结果。")
     @Parameter(name = "id", description = "合同编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteContract(@RequestParam("id") Long id) {

@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 
-@Tag(name = "管理后台 - MES 客户")
+@Tag(name = "管理后台 - MES 客户", description = "提供客户相关接口，负责维护生产业务使用的基础资料。")
 @RestController
 @RequestMapping("/mes/md-client")
 @Validated
@@ -44,14 +44,14 @@ public class MesMdClientController {
     private MesMdClientService clientService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建客户")
+    @Operation(summary = "创建客户", description = "提交客户编码、客户名称、客户简称，创建客户；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:md-client:create')")
     public CommonResult<Long> createClient(@Valid @RequestBody MesMdClientSaveReqVO createReqVO) {
         return success(clientService.createClient(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新客户")
+    @Operation(summary = "更新客户", description = "提交客户编号、客户编码、客户名称、客户简称，更新客户；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:md-client:update')")
     public CommonResult<Boolean> updateClient(@Valid @RequestBody MesMdClientSaveReqVO updateReqVO) {
         clientService.updateClient(updateReqVO);
@@ -59,7 +59,7 @@ public class MesMdClientController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除客户")
+    @Operation(summary = "删除客户", description = "传入编号，删除客户；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:md-client:delete')")
     public CommonResult<Boolean> deleteClient(@RequestParam("id") Long id) {
@@ -68,7 +68,7 @@ public class MesMdClientController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得客户")
+    @Operation(summary = "查询客户", description = "传入编号，查询客户；返回客户详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-client:query')")
     public CommonResult<MesMdClientRespVO> getClient(@RequestParam("id") Long id) {
@@ -77,7 +77,7 @@ public class MesMdClientController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得客户分页")
+    @Operation(summary = "查询客户分页", description = "按客户编码、客户名称、客户简称、客户英文名称等筛选条件和分页参数，查询客户分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:md-client:query')")
     public CommonResult<PageResult<MesMdClientRespVO>> getClientPage(@Valid MesMdClientPageReqVO pageReqVO) {
         PageResult<MesMdClientDO> pageResult = clientService.getClientPage(pageReqVO);
@@ -85,7 +85,7 @@ public class MesMdClientController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出客户 Excel")
+    @Operation(summary = "导出客户 Excel", description = "传入客户编码、客户名称、客户简称、客户英文名称，导出客户 Excel；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('mes:md-client:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportClientExcel(@Valid MesMdClientPageReqVO pageReqVO,
@@ -98,7 +98,7 @@ public class MesMdClientController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得客户导入模板")
+    @Operation(summary = "查询客户导入模板", description = "查询客户导入模板；响应为下载文件。")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<MesMdClientImportExcelVO> list = Collections.singletonList(
@@ -110,7 +110,7 @@ public class MesMdClientController {
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入客户")
+    @Operation(summary = "导入客户", description = "提交文件、参数 updateSupport，导入客户；返回处理结果。")
     @Parameters({
             @Parameter(name = "file", description = "Excel 文件", required = true),
             @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")

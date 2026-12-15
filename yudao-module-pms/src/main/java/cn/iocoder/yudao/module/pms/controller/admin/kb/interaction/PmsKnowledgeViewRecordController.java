@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识最近浏览")
+@Tag(name = "管理后台 - PMS 知识最近浏览", description = "项目与知识协作模块中负责知识最近浏览相关请求，例如获得最近浏览列表。")
 @RestController
 @RequestMapping("/pms/kb/view-record")
 @Validated
@@ -27,7 +27,7 @@ public class PmsKnowledgeViewRecordController {
     private PmsKnowledgeViewRecordService viewRecordService;
 
     @GetMapping("/recent-list")
-    @Operation(summary = "获得最近浏览列表")
+    @Operation(summary = "获得最近浏览列表", description = "获得最近浏览列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "libraryId", description = "知识库编号；不传时查询全部可读知识库", example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeRecentListRespVO> getRecentViewRecordList(

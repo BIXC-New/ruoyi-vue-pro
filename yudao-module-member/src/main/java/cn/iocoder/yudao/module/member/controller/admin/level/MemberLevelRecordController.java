@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 会员等级记录")
+@Tag(name = "管理后台 - 会员等级记录", description = "查询会员等级变更记录。")
 @RestController
 @RequestMapping("/member/level-record")
 @Validated
@@ -32,7 +32,7 @@ public class MemberLevelRecordController {
     private MemberLevelRecordService levelLogService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得会员等级记录")
+    @Operation(summary = "获得会员等级记录", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('member:level-record:query')")
     public CommonResult<MemberLevelRecordRespVO> getLevelRecord(@RequestParam("id") Long id) {
@@ -41,7 +41,7 @@ public class MemberLevelRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得会员等级记录分页")
+    @Operation(summary = "获得会员等级记录分页", description = "按筛选条件分页返回记录及总数，需相应的查询权限。")
     @PreAuthorize("@ss.hasPermission('member:level-record:query')")
     public CommonResult<PageResult<MemberLevelRecordRespVO>> getLevelRecordPage(
             @Valid MemberLevelRecordPageReqVO pageVO) {

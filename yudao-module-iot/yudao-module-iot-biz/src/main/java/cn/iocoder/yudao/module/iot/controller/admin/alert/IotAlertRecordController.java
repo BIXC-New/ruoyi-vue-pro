@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static java.util.Collections.singleton;
 
-@Tag(name = "管理后台 - IoT 告警记录")
+@Tag(name = "管理后台 - IoT 告警记录", description = "管理后台的告警记录接口，用于查询、维护设备接入和物联网运行相关数据。")
 @RestController
 @RequestMapping("/iot/alert-record")
 @Validated
@@ -30,7 +30,7 @@ public class IotAlertRecordController {
     private IotAlertRecordService alertRecordService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得告警记录")
+    @Operation(summary = "查询告警记录", description = "传入编号，查询告警记录；返回告警记录详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('iot:alert-record:query')")
     public CommonResult<IotAlertRecordRespVO> getAlertRecord(@RequestParam("id") Long id) {
@@ -39,7 +39,7 @@ public class IotAlertRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得告警记录分页")
+    @Operation(summary = "查询告警记录分页", description = "按告警配置编号、告警级别、产品编号、设备编号等筛选条件和分页参数，查询告警记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:alert-record:query')")
     public CommonResult<PageResult<IotAlertRecordRespVO>> getAlertRecordPage(@Valid IotAlertRecordPageReqVO pageReqVO) {
         PageResult<IotAlertRecordDO> pageResult = alertRecordService.getAlertRecordPage(pageReqVO);
@@ -47,7 +47,7 @@ public class IotAlertRecordController {
     }
 
     @PutMapping("/process")
-    @Operation(summary = "处理告警记录")
+    @Operation(summary = "处理告警记录", description = "提交记录编号、处理结果，处理告警记录；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('iot:alert-record:process')")
     public CommonResult<Boolean> processAlertRecord(@Valid @RequestBody IotAlertRecordProcessReqVO processReqVO) {
         alertRecordService.processAlertRecordList(singleton(processReqVO.getId()), processReqVO.getProcessRemark());

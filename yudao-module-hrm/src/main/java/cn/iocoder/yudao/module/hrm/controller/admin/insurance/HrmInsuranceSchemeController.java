@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getSumValue;
 
-@Tag(name = "管理后台 - HRM 社保方案")
+@Tag(name = "管理后台 - HRM 社保方案", description = "提供社保方案相关接口，负责管理员工参保配置和月度社保数据。")
 @RestController
 @RequestMapping("/hrm/insurance/scheme")
 @Validated
@@ -54,14 +54,14 @@ public class HrmInsuranceSchemeController {
     private HrmInsuranceMonthEmployeeRecordService insuranceMonthEmployeeRecordService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建社保方案")
+    @Operation(summary = "创建社保方案", description = "提交方案名称、参保地区编号、户籍类型，创建社保方案；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:create')")
     public CommonResult<Long> createScheme(@Valid @RequestBody HrmInsuranceSchemeSaveReqVO reqVO) {
         return success(insuranceSchemeService.createScheme(reqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新社保方案")
+    @Operation(summary = "更新社保方案", description = "提交社保方案编号、方案名称、参保地区编号、户籍类型，更新社保方案；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:update')")
     public CommonResult<Boolean> updateScheme(@Valid @RequestBody HrmInsuranceSchemeSaveReqVO reqVO) {
         insuranceSchemeService.updateScheme(reqVO);
@@ -69,7 +69,7 @@ public class HrmInsuranceSchemeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除社保方案")
+    @Operation(summary = "删除社保方案", description = "传入编号，删除社保方案；返回操作结果。")
     @Parameter(name = "id", description = "方案编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:delete')")
     public CommonResult<Boolean> deleteScheme(@RequestParam("id") Long id) {
@@ -78,7 +78,7 @@ public class HrmInsuranceSchemeController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得社保方案")
+    @Operation(summary = "查询社保方案", description = "传入编号，查询社保方案；返回社保方案详情。")
     @Parameter(name = "id", description = "社保方案编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
     public CommonResult<HrmInsuranceSchemeRespVO> getScheme(@RequestParam("id") Long id) {
@@ -87,7 +87,7 @@ public class HrmInsuranceSchemeController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得社保方案列表")
+    @Operation(summary = "查询社保方案列表", description = "查询社保方案列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
     public CommonResult<List<HrmInsuranceSchemeRespVO>> getSchemeList() {
         List<HrmInsuranceSchemeDO> schemes = insuranceSchemeService.getSchemeList();
@@ -95,7 +95,7 @@ public class HrmInsuranceSchemeController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得社保方案精简列表")
+    @Operation(summary = "查询社保方案精简列表", description = "查询社保方案精简列表；返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
     public CommonResult<List<HrmInsuranceSchemeRespVO>> getSchemeSimpleList() {
         List<HrmInsuranceSchemeDO> list = insuranceSchemeService.getSchemeList();

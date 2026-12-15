@@ -17,7 +17,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - CRM 客户统计")
+@Tag(name = "管理后台 - CRM 客户统计", description = "客户关系模块中负责客户统计相关请求，例如获取客户总量分析(按日期)、获取客户总量分析(按用户)。")
 @RestController
 @RequestMapping("/crm/statistics-customer")
 @Validated
@@ -27,35 +27,35 @@ public class CrmStatisticsCustomerController {
     private CrmStatisticsCustomerService customerService;
 
     @GetMapping("/get-customer-summary-by-date")
-    @Operation(summary = "获取客户总量分析(按日期)")
+    @Operation(summary = "获取客户总量分析(按日期)", description = "获取客户总量分析(按日期)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerSummaryByDateRespVO>> getCustomerSummaryByDate(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerSummaryByDate(reqVO));
     }
 
     @GetMapping("/get-customer-summary-by-user")
-    @Operation(summary = "获取客户总量分析(按用户)")
+    @Operation(summary = "获取客户总量分析(按用户)", description = "获取客户总量分析(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerSummaryByUserRespVO>> getCustomerSummaryByUser(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerSummaryByUser(reqVO));
     }
 
     @GetMapping("/get-follow-up-summary-by-date")
-    @Operation(summary = "获取客户跟进次数分析(按日期)")
+    @Operation(summary = "获取客户跟进次数分析(按日期)", description = "获取客户跟进次数分析(按日期)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsFollowUpSummaryByDateRespVO>> getFollowupSummaryByDate(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getFollowUpSummaryByDate(reqVO));
     }
 
     @GetMapping("/get-follow-up-summary-by-user")
-    @Operation(summary = "获取客户跟进次数分析(按用户)")
+    @Operation(summary = "获取客户跟进次数分析(按用户)", description = "获取客户跟进次数分析(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsFollowUpSummaryByUserRespVO>> getFollowUpSummaryByUser(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getFollowUpSummaryByUser(reqVO));
     }
 
     @GetMapping("/get-follow-up-summary-by-type")
-    @Operation(summary = "获取客户跟进次数分析(按类型)")
+    @Operation(summary = "获取客户跟进次数分析(按类型)", description = "获取客户跟进次数分析(按类型)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsFollowUpSummaryByTypeRespVO>> getFollowUpSummaryByType(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getFollowUpSummaryByType(reqVO));
@@ -69,42 +69,42 @@ public class CrmStatisticsCustomerController {
     }
 
     @GetMapping("/get-pool-summary-by-date")
-    @Operation(summary = "获取公海客户分析(按日期)")
+    @Operation(summary = "获取公海客户分析(按日期)", description = "获取公海客户分析(按日期)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsPoolSummaryByDateRespVO>> getPoolSummaryByDate(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getPoolSummaryByDate(reqVO));
     }
 
     @GetMapping("/get-pool-summary-by-user")
-    @Operation(summary = "获取公海客户分析(按用户)")
+    @Operation(summary = "获取公海客户分析(按用户)", description = "获取公海客户分析(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsPoolSummaryByUserRespVO>> getPoolSummaryByUser(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getPoolSummaryByUser(reqVO));
     }
 
     @GetMapping("/get-customer-deal-cycle-by-date")
-    @Operation(summary = "获取客户成交周期(按日期)")
+    @Operation(summary = "获取客户成交周期(按日期)", description = "获取客户成交周期(按日期)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerDealCycleByDateRespVO>> getCustomerDealCycleByDate(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerDealCycleByDate(reqVO));
     }
 
     @GetMapping("/get-customer-deal-cycle-by-user")
-    @Operation(summary = "获取客户成交周期(按用户)")
+    @Operation(summary = "获取客户成交周期(按用户)", description = "获取客户成交周期(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerDealCycleByUserRespVO>> getCustomerDealCycleByUser(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerDealCycleByUser(reqVO));
     }
 
     @GetMapping("/get-customer-deal-cycle-by-area")
-    @Operation(summary = "获取客户成交周期(按用户)")
+    @Operation(summary = "获取客户成交周期(按用户)", description = "获取客户成交周期(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerDealCycleByAreaRespVO>> getCustomerDealCycleByArea(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerDealCycleByArea(reqVO));
     }
 
     @GetMapping("/get-customer-deal-cycle-by-product")
-    @Operation(summary = "获取客户成交周期(按用户)")
+    @Operation(summary = "获取客户成交周期(按用户)", description = "获取客户成交周期(按用户)，查询范围以显式传入的编号和筛选条件为准。")
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<CrmStatisticsCustomerDealCycleByProductRespVO>> getCustomerDealCycleByProduct(@Valid CrmStatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerDealCycleByProduct(reqVO));

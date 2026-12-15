@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 砍价助力")
+@Tag(name = "用户 App - 砍价助力", description = "供商城买家使用，涵盖砍价助力相关接口。涉及个人记录的操作按当前账户范围处理。")
 @RestController
 @RequestMapping("/promotion/bargain-help")
 @Validated
@@ -44,7 +44,7 @@ public class AppBargainHelpController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得砍价助力列表")
+    @Operation(summary = "获得砍价助力列表", description = "查询砍价助力列表；返回符合请求条件的记录，供相关页面展示或选择。")
     @Parameter(name = "recordId", description = "砍价记录编号", required = true, example = "111")
     public CommonResult<List<AppBargainHelpRespVO>> getBargainHelpList(@RequestParam("recordId") Long recordId) {
         List<BargainHelpDO> helps = bargainHelpService.getBargainHelpListByRecordId(recordId);

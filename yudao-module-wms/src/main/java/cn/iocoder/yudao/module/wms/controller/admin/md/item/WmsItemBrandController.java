@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - WMS 商品品牌")
+@Tag(name = "管理后台 - WMS 商品品牌", description = "仓储管理模块中负责商品品牌相关请求，例如获得商品品牌分页、获得商品品牌精简列表、导出商品品牌 Excel。")
 @RestController
 @RequestMapping("/wms/item-brand")
 @Validated
@@ -37,14 +37,14 @@ public class WmsItemBrandController {
     private WmsItemBrandService brandService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建商品品牌")
+    @Operation(summary = "创建商品品牌", description = "使用请求体中的字段创建商品品牌，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('wms:item-brand:create')")
     public CommonResult<Long> createItemBrand(@Valid @RequestBody WmsItemBrandSaveReqVO createReqVO) {
         return success(brandService.createItemBrand(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新商品品牌")
+    @Operation(summary = "更新商品品牌", description = "使用请求提交的值更新商品品牌。")
     @PreAuthorize("@ss.hasPermission('wms:item-brand:update')")
     public CommonResult<Boolean> updateItemBrand(@Valid @RequestBody WmsItemBrandSaveReqVO updateReqVO) {
         brandService.updateItemBrand(updateReqVO);
@@ -52,7 +52,7 @@ public class WmsItemBrandController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除商品品牌")
+    @Operation(summary = "删除商品品牌", description = "按请求指定的编号删除商品品牌。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('wms:item-brand:delete')")
     public CommonResult<Boolean> deleteItemBrand(@RequestParam("id") Long id) {
@@ -61,7 +61,7 @@ public class WmsItemBrandController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得商品品牌")
+    @Operation(summary = "获得商品品牌", description = "按商品品牌编号读取商品品牌，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:item-brand:query')")
     public CommonResult<WmsItemBrandRespVO> getItemBrand(@RequestParam("id") Long id) {
@@ -70,7 +70,7 @@ public class WmsItemBrandController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得商品品牌分页")
+    @Operation(summary = "获得商品品牌分页", description = "获得商品品牌分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('wms:item-brand:query')")
     public CommonResult<PageResult<WmsItemBrandRespVO>> getItemBrandPage(@Valid WmsItemBrandPageReqVO pageReqVO) {
         PageResult<WmsItemBrandDO> pageResult = brandService.getItemBrandPage(pageReqVO);
@@ -86,7 +86,7 @@ public class WmsItemBrandController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出商品品牌 Excel")
+    @Operation(summary = "导出商品品牌 Excel", description = "按传入条件导出商品品牌，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('wms:item-brand:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportItemBrandExcel(@Valid WmsItemBrandPageReqVO pageReqVO,

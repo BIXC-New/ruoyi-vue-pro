@@ -52,7 +52,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - OA 任务")
+@Tag(name = "管理后台 - OA 任务", description = "管理办公任务及相关业务操作。")
 @RestController
 @RequestMapping("/oa/task")
 @Validated
@@ -69,14 +69,14 @@ public class OaTaskController {
     // ==================== 我发布的 ====================
 
     @PostMapping("/create")
-    @Operation(summary = "创建任务")
+    @Operation(summary = "创建任务", description = "根据提交的内容新建办公任务，并返回新记录的编号或处理结果。")
     @PreAuthorize("@ss.hasPermission('oa:task:create')")
     public CommonResult<Long> createTask(@Valid @RequestBody OaTaskSaveReqVO createReqVO) {
         return success(taskService.createTask(createReqVO, getLoginUserId()));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新任务")
+    @Operation(summary = "更新任务", description = "根据提交的内容更新办公任务的信息，操作范围由服务端校验。")
     @PreAuthorize("@ss.hasPermission('oa:task:update')")
     public CommonResult<Boolean> updateTask(@Valid @RequestBody OaTaskSaveReqVO updateReqVO) {
         taskService.updateTask(updateReqVO, getLoginUserId());
@@ -84,7 +84,7 @@ public class OaTaskController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除发布的任务")
+    @Operation(summary = "删除发布的任务", description = "按请求指定的记录删除办公任务，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "任务编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:task:delete')")
     public CommonResult<Boolean> deleteTask(@RequestParam("id") Long id) {
@@ -93,7 +93,7 @@ public class OaTaskController {
     }
 
     @GetMapping("/published-page")
-    @Operation(summary = "获得我发布的任务分页")
+    @Operation(summary = "获得我发布的任务分页", description = "按查询条件分页返回办公任务及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:task:query')")
     public CommonResult<PageResult<OaTaskRespVO>> getPublishedTaskPage(@Valid OaTaskPageReqVO pageReqVO) {
         Long userId = getLoginUserId();
@@ -105,7 +105,7 @@ public class OaTaskController {
     // ==================== 我的任务 ====================
 
     @DeleteMapping("/delete-received")
-    @Operation(summary = "删除接收的任务")
+    @Operation(summary = "删除接收的任务", description = "按请求指定的记录删除办公任务，处理结果以接口返回为准。")
     @Parameter(name = "id", description = "任务编号", required = true, example = "1024")
     public CommonResult<Boolean> deleteReceivedTask(@RequestParam("id") Long id) {
         taskService.deleteReceivedTask(id, getLoginUserId());
@@ -113,7 +113,7 @@ public class OaTaskController {
     }
 
     @GetMapping("/received-page")
-    @Operation(summary = "获得我的任务分页")
+    @Operation(summary = "获得我的任务分页", description = "按查询条件分页返回办公任务及总数，用于列表展示。")
     @PreAuthorize("@ss.hasPermission('oa:task:query')")
     public CommonResult<PageResult<OaTaskRespVO>> getReceivedTaskPage(@Valid OaTaskPageReqVO pageReqVO) {
         Long userId = getLoginUserId();
@@ -125,7 +125,7 @@ public class OaTaskController {
     // ==================== 公共操作 ====================
 
     @PostMapping("/feedback")
-    @Operation(summary = "创建任务反馈")
+    @Operation(summary = "创建任务反馈", description = "用于创建任务反馈；返回该操作的处理结果或业务数据。")
     public CommonResult<Boolean> feedbackTask(
             @Valid @RequestBody OaTaskFeedbackReqVO createReqVO) {
         taskService.feedbackTask(createReqVO, getLoginUserId());
@@ -133,7 +133,7 @@ public class OaTaskController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得任务详情")
+    @Operation(summary = "获得任务详情", description = "根据记录编号读取办公任务详情，用于查看或回填表单。")
     @Parameter(name = "id", description = "任务编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('oa:task:query')")
     public CommonResult<OaTaskRespVO> getTask(@RequestParam("id") Long id) {
@@ -146,13 +146,13 @@ public class OaTaskController {
     // ==================== 任务统计 ====================
 
     @GetMapping("/get-status-count")
-    @Operation(summary = "获得我的任务状态统计")
+    @Operation(summary = "获得我的任务状态统计", description = "按请求指定的范围查询办公任务，返回我的任务状态统计。")
     public CommonResult<Map<Integer, Long>> getTaskStatusCount() {
         return success(taskService.getTaskStatusCountMap(getLoginUserId()));
     }
 
     @GetMapping("/get-completed-ranking")
-    @Operation(summary = "获得任务完成排行")
+    @Operation(summary = "获得任务完成排行", description = "按请求指定的范围查询办公任务，返回任务完成排行。")
     public CommonResult<List<OaTaskRankingRespVO>> getCompletedTaskRanking() {
         // 1. 查询完成任务数量和用户信息
         Map<Long, Long> countMap = taskService.getCompletedTaskCountMapByUserId();

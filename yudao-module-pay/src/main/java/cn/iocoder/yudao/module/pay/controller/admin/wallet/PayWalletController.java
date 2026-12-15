@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.WALLET_NOT_FOUND;
 
-@Tag(name = "管理后台 - 用户钱包")
+@Tag(name = "管理后台 - 用户钱包", description = "查看会员钱包并执行授权的余额调整。")
 @RestController
 @RequestMapping("/pay/wallet")
 @Validated
@@ -36,14 +36,14 @@ public class PayWalletController {
 
     @GetMapping("/get")
     @PreAuthorize("@ss.hasPermission('pay:wallet:query')")
-    @Operation(summary = "获得用户钱包明细")
+    @Operation(summary = "获得用户钱包明细", description = "按请求中的用户编号和类型查找对应钱包，需钱包查询权限。")
     public CommonResult<PayWalletRespVO> getWallet(PayWalletUserReqVO reqVO) {
         PayWalletDO wallet = payWalletService.getOrCreateWallet(reqVO.getUserId(), MEMBER.getValue());
         return success(PayWalletConvert.INSTANCE.convert02(wallet));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得会员钱包分页")
+    @Operation(summary = "获得会员钱包分页", description = "按条件分页查询会员钱包，需钱包查询权限。")
     @PreAuthorize("@ss.hasPermission('pay:wallet:query')")
     public CommonResult<PageResult<PayWalletRespVO>> getWalletPage(@Valid PayWalletPageReqVO pageVO) {
         PageResult<PayWalletDO> pageResult = payWalletService.getWalletPage(pageVO);
@@ -51,7 +51,7 @@ public class PayWalletController {
     }
 
     @PutMapping("/update-balance")
-    @Operation(summary = "更新会员用户余额")
+    @Operation(summary = "更新会员用户余额", description = "需余额修改权限；按设置的金额变动调整会员钱包并记录流水，不是支付凭证。")
     @PreAuthorize("@ss.hasPermission('pay:wallet:update-balance')")
     public CommonResult<Boolean> updateWalletBalance(@Valid @RequestBody PayWalletUpdateBalanceReqVO updateReqVO) {
         // 获得用户钱包

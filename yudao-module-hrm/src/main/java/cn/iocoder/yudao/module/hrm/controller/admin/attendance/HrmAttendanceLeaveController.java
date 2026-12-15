@@ -37,7 +37,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - HRM 请假")
+@Tag(name = "管理后台 - HRM 请假", description = "提供请假相关接口，负责管理打卡、考勤规则和考勤数据。")
 @RestController
 @RequestMapping("/hrm/attendance/leave")
 @Validated
@@ -52,7 +52,7 @@ public class HrmAttendanceLeaveController {
     private DeptApi deptApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得请假")
+    @Operation(summary = "查询请假", description = "传入编号，查询请假；返回请假详情。")
     @Parameter(name = "id", description = "请假记录编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasAnyPermissions('hrm:attendance:leave:query', "
             + "'bpm:process-instance:query', 'bpm:task:query')")
@@ -62,7 +62,7 @@ public class HrmAttendanceLeaveController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得请假分页")
+    @Operation(summary = "查询请假分页", description = "按员工编号、部门编号数组、员工姓名或工号、请假类型数组等筛选条件和分页参数，查询请假分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:leave:query')")
     public CommonResult<PageResult<HrmAttendanceLeaveRespVO>> getAttendanceLeavePage(
             @Validated HrmAttendanceLeavePageReqVO pageReqVO) {
@@ -71,7 +71,7 @@ public class HrmAttendanceLeaveController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出请假")
+    @Operation(summary = "导出请假", description = "传入员工编号、部门编号数组、员工姓名或工号、请假类型数组，导出请假；响应为下载文件。")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:leave:export')")
     @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
     public void exportAttendanceLeave(@Validated HrmAttendanceLeavePageReqVO exportReqVO,

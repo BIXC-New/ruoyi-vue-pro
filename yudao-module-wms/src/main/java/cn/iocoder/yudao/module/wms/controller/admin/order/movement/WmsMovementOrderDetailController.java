@@ -33,7 +33,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
-@Tag(name = "管理后台 - WMS 移库单明细")
+@Tag(name = "管理后台 - WMS 移库单明细", description = "仓储管理模块中负责移库单明细相关请求，例如获得移库单明细列表。")
 @RestController
 @RequestMapping("/wms/movement-order-detail")
 @Validated
@@ -49,7 +49,7 @@ public class WmsMovementOrderDetailController {
     private WmsWarehouseService warehouseService;
 
     @GetMapping("/list-by-order-id")
-    @Operation(summary = "获得移库单明细列表")
+    @Operation(summary = "获得移库单明细列表", description = "获得移库单明细列表，查询范围以显式传入的编号和筛选条件为准。")
     @Parameter(name = "orderId", description = "移库单编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('wms:movement-order:query')")
     public CommonResult<List<WmsMovementOrderDetailRespVO>> getMovementOrderDetailListByOrderId(

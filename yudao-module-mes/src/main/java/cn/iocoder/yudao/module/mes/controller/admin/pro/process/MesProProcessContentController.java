@@ -19,7 +19,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - MES 生产工序内容")
+@Tag(name = "管理后台 - MES 生产工序内容", description = "提供生产工序内容相关接口，负责管理生产工序、工单与现场执行记录。")
 @RestController
 @RequestMapping("/mes/pro/process-content")
 @Validated
@@ -29,14 +29,14 @@ public class MesProProcessContentController {
     private MesProProcessContentService processContentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建生产工序内容")
+    @Operation(summary = "创建生产工序内容", description = "提交工序编号、顺序编号、步骤说明，创建生产工序内容；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:update')")
     public CommonResult<Long> createProcessContent(@Valid @RequestBody MesProProcessContentSaveReqVO createReqVO) {
         return success(processContentService.createProcessContent(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新生产工序内容")
+    @Operation(summary = "更新生产工序内容", description = "提交编号、工序编号、顺序编号、步骤说明，更新生产工序内容；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:update')")
     public CommonResult<Boolean> updateProcessContent(@Valid @RequestBody MesProProcessContentSaveReqVO updateReqVO) {
         processContentService.updateProcessContent(updateReqVO);
@@ -44,7 +44,7 @@ public class MesProProcessContentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除生产工序内容")
+    @Operation(summary = "删除生产工序内容", description = "传入编号，删除生产工序内容；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:pro-process:update')")
     public CommonResult<Boolean> deleteProcessContent(@RequestParam("id") Long id) {
@@ -53,7 +53,7 @@ public class MesProProcessContentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得生产工序内容")
+    @Operation(summary = "查询生产工序内容", description = "传入编号，查询生产工序内容；返回生产工序内容详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:query')")
     public CommonResult<MesProProcessContentRespVO> getProcessContent(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class MesProProcessContentController {
     }
 
     @GetMapping("/list-by-process")
-    @Operation(summary = "获得生产工序内容列表（按工序编号）")
+    @Operation(summary = "查询生产工序内容列表（按工序编号）", description = "传入参数 processId，查询生产工序内容列表（按工序编号）；返回符合条件的列表。")
     @Parameter(name = "processId", description = "工序编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-process:query')")
     public CommonResult<List<MesProProcessContentRespVO>> getProcessContentListByProcessId(@RequestParam("processId") Long processId) {

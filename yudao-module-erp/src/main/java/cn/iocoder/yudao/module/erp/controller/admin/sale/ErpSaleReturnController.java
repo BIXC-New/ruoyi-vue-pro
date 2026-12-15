@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 销售退货")
+@Tag(name = "管理后台 - ERP 销售退货", description = "进销存模块中负责销售退货相关请求，例如更新销售退货的状态、获得销售退货分页、导出销售退货 Excel。")
 @RestController
 @RequestMapping("/erp/sale-return")
 @Validated
@@ -61,14 +61,14 @@ public class ErpSaleReturnController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售退货")
+    @Operation(summary = "创建销售退货", description = "使用请求体中的字段创建销售退货，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:create')")
     public CommonResult<Long> createSaleReturn(@Valid @RequestBody ErpSaleReturnSaveReqVO createReqVO) {
         return success(saleReturnService.createSaleReturn(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新销售退货")
+    @Operation(summary = "更新销售退货", description = "使用请求提交的值更新销售退货。")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:update')")
     public CommonResult<Boolean> updateSaleReturn(@Valid @RequestBody ErpSaleReturnSaveReqVO updateReqVO) {
         saleReturnService.updateSaleReturn(updateReqVO);
@@ -76,16 +76,16 @@ public class ErpSaleReturnController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新销售退货的状态")
+    @Operation(summary = "更新销售退货的状态", description = "使用请求提交的值更新销售退货的状态。")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:update-status')")
-    public CommonResult<Boolean> updateSaleReturnStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updateSaleReturnStatus(@Parameter(description = "销售退货编号", required = true) @RequestParam("id") Long id,
+                                                      @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         saleReturnService.updateSaleReturnStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除销售退货")
+    @Operation(summary = "删除销售退货", description = "按请求指定的编号删除销售退货。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:sale-return:delete')")
     public CommonResult<Boolean> deleteSaleReturn(@RequestParam("ids") List<Long> ids) {
@@ -94,7 +94,7 @@ public class ErpSaleReturnController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售退货")
+    @Operation(summary = "获得销售退货", description = "按销售退货编号读取销售退货，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:query')")
     public CommonResult<ErpSaleReturnRespVO> getSaleReturn(@RequestParam("id") Long id) {
@@ -115,7 +115,7 @@ public class ErpSaleReturnController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得销售退货分页")
+    @Operation(summary = "获得销售退货分页", description = "获得销售退货分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:query')")
     public CommonResult<PageResult<ErpSaleReturnRespVO>> getSaleReturnPage(@Valid ErpSaleReturnPageReqVO pageReqVO) {
         PageResult<ErpSaleReturnDO> pageResult = saleReturnService.getSaleReturnPage(pageReqVO);
@@ -123,7 +123,7 @@ public class ErpSaleReturnController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出销售退货 Excel")
+    @Operation(summary = "导出销售退货 Excel", description = "按传入条件导出销售退货，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:sale-return:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSaleReturnExcel(@Valid ErpSaleReturnPageReqVO pageReqVO,

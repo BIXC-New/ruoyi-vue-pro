@@ -42,7 +42,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - ERP 采购退货")
+@Tag(name = "管理后台 - ERP 采购退货", description = "进销存模块中负责采购退货相关请求，例如更新采购退货的状态、获得采购退货分页、导出采购退货 Excel。")
 @RestController
 @RequestMapping("/erp/purchase-return")
 @Validated
@@ -61,14 +61,14 @@ public class ErpPurchaseReturnController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建采购退货")
+    @Operation(summary = "创建采购退货", description = "使用请求体中的字段创建采购退货，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:create')")
     public CommonResult<Long> createPurchaseReturn(@Valid @RequestBody ErpPurchaseReturnSaveReqVO createReqVO) {
         return success(purchaseReturnService.createPurchaseReturn(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新采购退货")
+    @Operation(summary = "更新采购退货", description = "使用请求提交的值更新采购退货。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:update')")
     public CommonResult<Boolean> updatePurchaseReturn(@Valid @RequestBody ErpPurchaseReturnSaveReqVO updateReqVO) {
         purchaseReturnService.updatePurchaseReturn(updateReqVO);
@@ -76,16 +76,16 @@ public class ErpPurchaseReturnController {
     }
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新采购退货的状态")
+    @Operation(summary = "更新采购退货的状态", description = "使用请求提交的值更新采购退货的状态。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:update-status')")
-    public CommonResult<Boolean> updatePurchaseReturnStatus(@RequestParam("id") Long id,
-                                                      @RequestParam("status") Integer status) {
+    public CommonResult<Boolean> updatePurchaseReturnStatus(@Parameter(description = "采购退货编号", required = true) @RequestParam("id") Long id,
+                                                      @Parameter(description = "目标状态", required = true) @RequestParam("status") Integer status) {
         purchaseReturnService.updatePurchaseReturnStatus(id, status);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除采购退货")
+    @Operation(summary = "删除采购退货", description = "按请求指定的编号删除采购退货。")
     @Parameter(name = "ids", description = "编号数组", required = true)
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:delete')")
     public CommonResult<Boolean> deletePurchaseReturn(@RequestParam("ids") List<Long> ids) {
@@ -94,7 +94,7 @@ public class ErpPurchaseReturnController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得采购退货")
+    @Operation(summary = "获得采购退货", description = "按采购退货编号读取采购退货，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:query')")
     public CommonResult<ErpPurchaseReturnRespVO> getPurchaseReturn(@RequestParam("id") Long id) {
@@ -115,7 +115,7 @@ public class ErpPurchaseReturnController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得采购退货分页")
+    @Operation(summary = "获得采购退货分页", description = "获得采购退货分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:query')")
     public CommonResult<PageResult<ErpPurchaseReturnRespVO>> getPurchaseReturnPage(@Valid ErpPurchaseReturnPageReqVO pageReqVO) {
         PageResult<ErpPurchaseReturnDO> pageResult = purchaseReturnService.getPurchaseReturnPage(pageReqVO);
@@ -123,7 +123,7 @@ public class ErpPurchaseReturnController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出采购退货 Excel")
+    @Operation(summary = "导出采购退货 Excel", description = "按传入条件导出采购退货，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:purchase-return:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportPurchaseReturnExcel(@Valid ErpPurchaseReturnPageReqVO pageReqVO,

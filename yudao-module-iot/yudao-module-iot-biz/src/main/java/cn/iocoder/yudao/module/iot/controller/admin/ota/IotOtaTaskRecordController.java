@@ -32,7 +32,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - IoT OTA 升级任务记录")
+@Tag(name = "管理后台 - IoT OTA 升级任务记录", description = "提供OTA 升级任务记录相关接口，负责管理固件、升级任务和设备升级进度。")
 @RestController
 @RequestMapping("/iot/ota/task/record")
 @Validated
@@ -46,7 +46,7 @@ public class IotOtaTaskRecordController {
     private IotOtaFirmwareService otaFirmwareService;
 
     @GetMapping("/get-status-statistics")
-    @Operation(summary = "获得 OTA 升级记录状态统计")
+    @Operation(summary = "查询 OTA 升级记录状态统计", description = "传入参数 firmwareId、任务编号，查询 OTA 升级记录状态统计；返回OTA 升级记录状态统计。")
     @Parameters({
         @Parameter(name = "firmwareId", description = "固件编号", example = "1024"),
         @Parameter(name = "taskId", description = "升级任务编号", example = "2048")
@@ -59,7 +59,7 @@ public class IotOtaTaskRecordController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 OTA 升级记录分页")
+    @Operation(summary = "查询 OTA 升级记录分页", description = "按升级任务编号、升级记录状态等筛选条件和分页参数，查询 OTA 升级记录分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('iot:ota-task-record:query')")
     public CommonResult<PageResult<IotOtaTaskRecordRespVO>> getOtaTaskRecordPage(
             @Valid IotOtaTaskRecordPageReqVO pageReqVO) {
@@ -83,7 +83,7 @@ public class IotOtaTaskRecordController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 OTA 升级记录")
+    @Operation(summary = "查询 OTA 升级记录", description = "传入编号，查询 OTA 升级记录；返回OTA 升级任务记录。")
     @PreAuthorize("@ss.hasPermission('iot:ota-task-record:query')")
     @Parameter(name = "id", description = "升级记录编号", required = true, example = "1024")
     public CommonResult<IotOtaTaskRecordRespVO> getOtaTaskRecord(@RequestParam("id") Long id) {
@@ -92,7 +92,7 @@ public class IotOtaTaskRecordController {
     }
 
     @PutMapping("/cancel")
-    @Operation(summary = "取消 OTA 升级记录")
+    @Operation(summary = "取消单条设备升级记录", description = "传入设备升级记录编号，取消对应设备的升级记录；返回操作结果，不影响同任务下的其他记录。")
     @PreAuthorize("@ss.hasPermission('iot:ota-task-record:cancel')")
     @Parameter(name = "id", description = "升级记录编号", required = true, example = "1024")
     public CommonResult<Boolean> cancelOtaTaskRecord(@RequestParam("id") Long id) {

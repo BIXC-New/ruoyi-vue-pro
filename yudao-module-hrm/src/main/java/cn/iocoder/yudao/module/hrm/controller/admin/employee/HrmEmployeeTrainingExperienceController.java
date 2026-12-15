@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - HRM 员工培训经历")
+@Tag(name = "管理后台 - HRM 员工培训经历", description = "提供员工培训经历相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/training-experience")
 @Validated
@@ -36,7 +36,7 @@ public class HrmEmployeeTrainingExperienceController {
     private HrmEmployeeTrainingExperienceService trainingExperienceService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得员工培训经历列表")
+    @Operation(summary = "查询员工培训经历列表", description = "传入员工编号，查询员工培训经历列表；返回符合条件的列表。")
     @Parameter(name = "employeeId", description = "员工编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<List<HrmEmployeeTrainingExperienceRespVO>> getTrainingExperienceList(
@@ -47,7 +47,7 @@ public class HrmEmployeeTrainingExperienceController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工培训经历")
+    @Operation(summary = "创建员工培训经历", description = "提交员工编号、培训课程、培训机构名称，创建员工培训经历；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Long> createTrainingExperience(
             @Valid @RequestBody HrmEmployeeTrainingExperienceSaveReqVO reqVO) {
@@ -55,7 +55,7 @@ public class HrmEmployeeTrainingExperienceController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新员工培训经历")
+    @Operation(summary = "更新员工培训经历", description = "提交培训经历编号、员工编号、培训课程、培训机构名称，更新员工培训经历；返回操作结果。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateTrainingExperience(
             @Valid @RequestBody HrmEmployeeTrainingExperienceSaveReqVO reqVO) {
@@ -64,7 +64,7 @@ public class HrmEmployeeTrainingExperienceController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工培训经历")
+    @Operation(summary = "删除员工培训经历", description = "传入编号，删除员工培训经历；返回操作结果。")
     @Parameter(name = "id", description = "培训经历编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
     public CommonResult<Boolean> deleteTrainingExperience(@RequestParam("id") Long id) {

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - HRM 员工个人备忘")
+@Tag(name = "管理后台 - HRM 员工个人备忘", description = "提供员工个人备忘相关接口，负责维护员工及其档案资料。")
 @RestController
 @RequestMapping("/hrm/employee/personal-note")
 @Validated
@@ -33,7 +33,7 @@ public class HrmEmployeePersonalNoteController {
     private HrmEmployeeService employeeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建员工个人备忘")
+    @Operation(summary = "创建员工个人备忘", description = "提交备忘内容、提醒时间，创建员工个人备忘；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('hrm:employee:personal-note:create')")
     public CommonResult<Long> createPersonalNote(
             @Valid @RequestBody HrmEmployeePersonalNoteCreateReqVO reqVO) {
@@ -42,7 +42,7 @@ public class HrmEmployeePersonalNoteController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除员工个人备忘")
+    @Operation(summary = "删除员工个人备忘", description = "传入编号，删除员工个人备忘；返回操作结果。")
     @Parameter(name = "id", description = "员工个人备忘编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:employee:personal-note:delete')")
     public CommonResult<Boolean> deletePersonalNote(@RequestParam("id") Long id) {

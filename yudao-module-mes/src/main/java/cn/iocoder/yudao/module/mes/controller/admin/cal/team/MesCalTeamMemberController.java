@@ -29,7 +29,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - MES 班组成员")
+@Tag(name = "管理后台 - MES 班组成员", description = "提供班组成员相关接口，负责维护排班日历和生产班组计划。")
 @RestController
 @RequestMapping("/mes/cal/team-member")
 @Validated
@@ -42,14 +42,14 @@ public class MesCalTeamMemberController {
     private AdminUserApi adminUserApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建班组成员")
+    @Operation(summary = "创建班组成员", description = "提交班组编号、用户编号、备注，创建班组成员；返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:create')")
     public CommonResult<Long> createTeamMember(@Valid @RequestBody MesCalTeamMemberSaveReqVO createReqVO) {
         return success(teamMemberService.createTeamMember(createReqVO));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除班组成员")
+    @Operation(summary = "删除班组成员", description = "传入编号，删除班组成员；返回操作结果。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('mes:cal-team:delete')")
     public CommonResult<Boolean> deleteTeamMember(@RequestParam("id") Long id) {
@@ -58,7 +58,7 @@ public class MesCalTeamMemberController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得班组成员")
+    @Operation(summary = "查询班组成员", description = "传入编号，查询班组成员；返回班组成员详情。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<MesCalTeamMemberRespVO> getTeamMember(@RequestParam("id") Long id) {
@@ -67,7 +67,7 @@ public class MesCalTeamMemberController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得班组成员分页")
+    @Operation(summary = "查询班组成员分页", description = "按班组编号等筛选条件和分页参数，查询班组成员分页；返回当前页记录和总条数。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<PageResult<MesCalTeamMemberRespVO>> getTeamMemberPage(@Valid MesCalTeamMemberPageReqVO pageReqVO) {
         PageResult<MesCalTeamMemberDO> pageResult = teamMemberService.getTeamMemberPage(pageReqVO);
@@ -75,11 +75,11 @@ public class MesCalTeamMemberController {
     }
 
     @GetMapping("/list-by-team")
-    @Operation(summary = "获得班组成员列表", description = "支持单个 teamId 或多个 teamIds")
+    @Operation(summary = "查询班组成员列表", description = "支持单个 teamId 或多个 teamIds；传入参数 teamId、参数 teamIds，返回符合条件的列表。")
     @PreAuthorize("@ss.hasPermission('mes:cal-team:query')")
     public CommonResult<List<MesCalTeamMemberRespVO>> getTeamMemberListByTeam(
-            @RequestParam(value = "teamId", required = false) Long teamId,
-            @RequestParam(value = "teamIds", required = false) Collection<Long> teamIds) {
+            @Parameter(description = "班组编号") @RequestParam(value = "teamId", required = false) Long teamId,
+            @Parameter(description = "班组编号列表") @RequestParam(value = "teamIds", required = false) Collection<Long> teamIds) {
         List<MesCalTeamMemberDO> list;
         if (CollUtil.isNotEmpty(teamIds)) {
             list = teamMemberService.getTeamMemberListByTeamIds(teamIds);

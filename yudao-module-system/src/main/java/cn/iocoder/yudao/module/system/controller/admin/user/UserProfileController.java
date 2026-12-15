@@ -34,7 +34,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 用户个人中心")
+@Tag(name = "管理后台 - 用户个人中心", description = "使用当前管理员会话维护个人资料、密码与主题偏好。")
 @RestController
 @RequestMapping("/system/user/profile")
 @Validated
@@ -56,14 +56,14 @@ public class UserProfileController {
     private UserThemeService themeService;
 
     @GetMapping("/theme")
-    @Operation(summary = "读取我的管理端主题")
+    @Operation(summary = "读取我的管理端主题", description = "读取当前管理员个人保存的界面主题，不读取其他管理员的配置。")
     @DataPermission(enable = false)
     public CommonResult<UserThemeVO> getTheme() {
         return success(themeService.get());
     }
 
     @PutMapping("/theme")
-    @Operation(summary = "保存我的管理端主题")
+    @Operation(summary = "保存我的管理端主题", description = "更新当前管理员个人的主题偏好，不影响同租户其他管理员。")
     @DataPermission(enable = false)
     public CommonResult<Boolean> saveTheme(@Valid @RequestBody UserThemeVO request) {
         themeService.save(request);
@@ -71,7 +71,7 @@ public class UserProfileController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得登录用户信息")
+    @Operation(summary = "获得登录用户信息", description = "返回当前登录管理员的个人资料及关联组织信息，不以调用者传入账号决定读取范围。")
     @DataPermission(enable = false) // 关闭数据权限，避免只查看自己时，查询不到部门。
     public CommonResult<UserProfileRespVO> getUserProfile() {
         // 获得用户基本信息
@@ -86,7 +86,7 @@ public class UserProfileController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改用户个人信息")
+    @Operation(summary = "修改用户个人信息", description = "更新当前登录管理员可编辑的个人资料；密码由专用入口修改。")
     public CommonResult<Boolean> updateUserProfile(@Valid @RequestBody UserProfileUpdateReqVO reqVO) {
         userService.updateUserProfile(getLoginUserId(), reqVO);
         return success(true);
@@ -95,7 +95,7 @@ public class UserProfileController {
     @PutMapping("/update-password")
     @PasswordBody(PasswordOperation.ADMIN_CHANGE)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "修改用户个人密码")
+    @Operation(summary = "修改用户个人密码", description = "根据当前管理员会话修改个人密码；需要提供原密码，不用于代其他账号重置。")
     public CommonResult<Boolean> updateUserProfilePassword(@Valid @RequestBody UserProfileUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(getLoginUserId(), reqVO);
         return success(true);

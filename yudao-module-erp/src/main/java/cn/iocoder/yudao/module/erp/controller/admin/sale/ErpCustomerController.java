@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - ERP 客户")
+@Tag(name = "管理后台 - ERP 客户", description = "进销存模块中负责客户相关请求，例如获得客户分页、获得客户精简列表、导出客户 Excel。")
 @RestController
 @RequestMapping("/erp/customer")
 @Validated
@@ -39,14 +39,14 @@ public class ErpCustomerController {
     private ErpCustomerService customerService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建客户")
+    @Operation(summary = "创建客户", description = "使用请求体中的字段创建客户，返回新记录编号。")
     @PreAuthorize("@ss.hasPermission('erp:customer:create')")
     public CommonResult<Long> createCustomer(@Valid @RequestBody ErpCustomerSaveReqVO createReqVO) {
         return success(customerService.createCustomer(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新客户")
+    @Operation(summary = "更新客户", description = "使用请求提交的值更新客户。")
     @PreAuthorize("@ss.hasPermission('erp:customer:update')")
     public CommonResult<Boolean> updateCustomer(@Valid @RequestBody ErpCustomerSaveReqVO updateReqVO) {
         customerService.updateCustomer(updateReqVO);
@@ -54,7 +54,7 @@ public class ErpCustomerController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除客户")
+    @Operation(summary = "删除客户", description = "按请求指定的编号删除客户。")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('erp:customer:delete')")
     public CommonResult<Boolean> deleteCustomer(@RequestParam("id") Long id) {
@@ -63,7 +63,7 @@ public class ErpCustomerController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得客户")
+    @Operation(summary = "获得客户", description = "按客户编号读取客户，不修改数据。")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:customer:query')")
     public CommonResult<ErpCustomerRespVO> getCustomer(@RequestParam("id") Long id) {
@@ -72,7 +72,7 @@ public class ErpCustomerController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得客户分页")
+    @Operation(summary = "获得客户分页", description = "获得客户分页。按请求筛选条件分页，响应包含列表与总数。")
     @PreAuthorize("@ss.hasPermission('erp:customer:query')")
     public CommonResult<PageResult<ErpCustomerRespVO>> getCustomerPage(@Valid ErpCustomerPageReqVO pageReqVO) {
         PageResult<ErpCustomerDO> pageResult = customerService.getCustomerPage(pageReqVO);
@@ -87,7 +87,7 @@ public class ErpCustomerController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出客户 Excel")
+    @Operation(summary = "导出客户 Excel", description = "按传入条件导出客户，返回下载文件，不返回普通分页响应。")
     @PreAuthorize("@ss.hasPermission('erp:customer:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCustomerExcel(@Valid ErpCustomerPageReqVO pageReqVO,

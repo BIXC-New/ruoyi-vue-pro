@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - PMS 知识内容协作权限")
+@Tag(name = "管理后台 - PMS 知识内容协作权限", description = "项目与知识协作模块中负责知识内容协作权限相关请求，例如获得知识内容协作权限、更新知识内容协作权限。")
 @RestController
 @RequestMapping("/pms/kb/content-permission")
 @Validated
@@ -49,7 +49,7 @@ public class PmsKnowledgeContentPermissionController {
     private DeptApi deptApi;
 
     @GetMapping("/get")
-    @Operation(summary = "获得知识内容协作权限")
+    @Operation(summary = "获得知识内容协作权限", description = "按知识内容协作权限编号读取知识内容协作权限，不修改数据。")
     @Parameter(name = "id", description = "协作权限编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:query')")
     public CommonResult<PmsKnowledgeContentPermissionRespVO> getContentPermission(@RequestParam("id") Long id) {
@@ -62,7 +62,7 @@ public class PmsKnowledgeContentPermissionController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新知识内容协作权限")
+    @Operation(summary = "更新知识内容协作权限", description = "使用请求提交的值更新知识内容协作权限。")
     @PreAuthorize("@ss.hasPermission('pms:kb:library:update')")
     public CommonResult<Boolean> updateContentPermission(@Valid @RequestBody PmsKnowledgeContentPermissionUpdateReqVO updateReqVO) {
         permissionService.updateContentPermission(updateReqVO, getLoginUserId());
