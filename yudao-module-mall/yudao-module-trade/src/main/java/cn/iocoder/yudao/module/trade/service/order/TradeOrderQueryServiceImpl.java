@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
@@ -16,11 +15,11 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
-import cn.iocoder.yudao.module.trade.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderRefundStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.ExpressClient;
+import cn.iocoder.yudao.module.trade.service.delivery.ExpressTrackCache;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.ExpressClientFactory;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressTrackQueryReqDTO;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressTrackRespDTO;
@@ -30,7 +29,6 @@ import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryAutoStatusEnum;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryAutoConfigService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import jakarta.annotation.Resource;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -50,6 +48,8 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
 
     @Resource
     private ExpressClientFactory expressClientFactory;
+    @Resource
+    private ExpressTrackCache expressTrackCache;
     @Resource
     private DeliveryAutoConfigService deliveryAutoConfigService;
     @Resource
@@ -217,7 +217,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
         boolean automatic = shipment != null && DeliveryAutoStatusEnum.SHIPPED.name().equals(shipment.getStatus())
                 && order.getLogisticsId().equals(shipment.getExpressId())
                 && order.getLogisticsNo().equals(shipment.getLogisticsNo());
-        return getSelf().getExpressTrackList(automatic ? shipment.getExpressCode() : express.getCode(),
+        return getExpressTrackList(automatic ? shipment.getExpressCode() : express.getCode(),
                 order.getLogisticsNo(), order.getReceiverMobile(), automatic ? shipment.getProvider() : null);
     }
 
@@ -231,17 +231,14 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      * @param receiverMobile 收、寄件人的电话号码
      * @return 物流轨迹
      */
-    @Cacheable(cacheNames = RedisKeyConstants.EXPRESS_TRACK,
-            key = "'' + T(cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder).getTenantId()"
-                    + " + ':' + #provider + ':' + #code + '-' + #logisticsNo + '-' + #receiverMobile",
-            unless = "#result == null")
     public List<ExpressTrackRespDTO> getExpressTrackList(String code, String logisticsNo, String receiverMobile, String provider) {
-        ExpressClient client = deliveryAutoConfigService.getTrackClient(provider);
-        if (client == null) {
-            client = expressClientFactory.getDefaultExpressClient();
-        }
-        return client.getExpressTrackList(new ExpressTrackQueryReqDTO()
-                .setExpressCode(code).setLogisticsNo(logisticsNo).setPhone(receiverMobile));
+        ExpressClient configured = deliveryAutoConfigService.getTrackClient(provider);
+        ExpressClient client = configured != null ? configured : expressClientFactory.getDefaultExpressClient();
+        String source = (configured == null ? "default:" : "configured:" + provider + ":")
+                + client.getClass().getSimpleName();
+        return expressTrackCache.get(source, code, logisticsNo, receiverMobile,
+                () -> client.getTrackSnapshot(new ExpressTrackQueryReqDTO()
+                        .setExpressCode(code).setLogisticsNo(logisticsNo).setPhone(receiverMobile)));
     }
 
     // =================== Order Item ===================
@@ -267,15 +264,6 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
             return Collections.emptyList();
         }
         return tradeOrderItemMapper.selectListByOrderId(orderIds);
-    }
-
-    /**
-     * 获得自身的代理对象，解决 AOP 生效问题
-     *
-     * @return 自己
-     */
-    private TradeOrderQueryServiceImpl getSelf() {
-        return SpringUtil.getBean(getClass());
     }
 
 }

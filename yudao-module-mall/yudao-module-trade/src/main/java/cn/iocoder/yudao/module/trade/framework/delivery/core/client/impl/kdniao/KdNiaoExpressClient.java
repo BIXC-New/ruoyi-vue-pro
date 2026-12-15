@@ -14,7 +14,6 @@ import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.ExpressT
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.kdniao.KdNiaoExpressQueryReqDTO;
 import cn.iocoder.yudao.module.trade.framework.delivery.core.client.dto.kdniao.KdNiaoExpressQueryRespDTO;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -33,7 +32,6 @@ import static cn.iocoder.yudao.module.trade.framework.delivery.core.client.conve
  *
  * @author jason
  */
-@Slf4j
 @AllArgsConstructor
 public class KdNiaoExpressClient implements ExpressClient {
 
@@ -54,6 +52,11 @@ public class KdNiaoExpressClient implements ExpressClient {
      */
     @Override
     public List<ExpressTrackRespDTO> getExpressTrackList(ExpressTrackQueryReqDTO reqDTO) {
+        return getTrackSnapshot(reqDTO).tracks();
+    }
+
+    @Override
+    public TrackSnapshot getTrackSnapshot(ExpressTrackQueryReqDTO reqDTO) {
         // 发起请求
         KdNiaoExpressQueryReqDTO requestDTO = INSTANCE.convert(reqDTO)
                 .setExpressCode(reqDTO.getExpressCode().toUpperCase());
@@ -66,13 +69,13 @@ public class KdNiaoExpressClient implements ExpressClient {
                 requestDTO, KdNiaoExpressQueryRespDTO.class);
 
         // 处理结果
-        if (respDTO == null || !respDTO.getSuccess()) {
+        if (respDTO == null || !Boolean.TRUE.equals(respDTO.getSuccess())) {
             throw exception(EXPRESS_API_QUERY_FAILED, respDTO == null ? "" : respDTO.getReason());
         }
         if (CollUtil.isEmpty(respDTO.getTracks())) {
-            return Collections.emptyList();
+            return new TrackSnapshot(Collections.emptyList(), false);
         }
-        return INSTANCE.convertList(respDTO.getTracks());
+        return new TrackSnapshot(INSTANCE.convertList(respDTO.getTracks()), "3".equals(respDTO.getState()));
     }
 
     /**
@@ -98,12 +101,10 @@ public class KdNiaoExpressClient implements ExpressClient {
         requestBody.add("EBusinessID", config.getBusinessId());
         requestBody.add("DataSign", dataSign);
         requestBody.add("RequestType", requestType);
-        log.debug("[httpRequest][RequestType({}) 的请求参数({})]", requestType, requestBody);
 
         // 发送请求
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(requestBody, headers);
         ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
-        log.debug("[httpRequest][RequestType({}) 的响应结果({})", requestType, responseEntity);
         // 处理响应
         if (!responseEntity.getStatusCode().is2xxSuccessful()) {
             throw exception(EXPRESS_API_QUERY_ERROR);

@@ -48,6 +48,11 @@ public class Kd100ExpressClient implements ExpressClient {
      */
     @Override
     public List<ExpressTrackRespDTO> getExpressTrackList(ExpressTrackQueryReqDTO reqDTO) {
+        return getTrackSnapshot(reqDTO).tracks();
+    }
+
+    @Override
+    public TrackSnapshot getTrackSnapshot(ExpressTrackQueryReqDTO reqDTO) {
         // 发起请求
         Kd100ExpressQueryReqDTO requestDTO = INSTANCE.convert2(reqDTO)
                 .setExpressCode(reqDTO.getExpressCode().toLowerCase());
@@ -55,13 +60,13 @@ public class Kd100ExpressClient implements ExpressClient {
                 Kd100ExpressQueryRespDTO.class);
 
         // 处理结果
-        if (Objects.equals("false", respDTO.getResult())) {
-            throw exception(EXPRESS_API_QUERY_FAILED, respDTO.getMessage());
+        if (respDTO == null || Objects.equals("false", respDTO.getResult())) {
+            throw exception(EXPRESS_API_QUERY_FAILED, respDTO == null ? "" : respDTO.getMessage());
         }
         if (CollUtil.isEmpty(respDTO.getTracks())) {
-            return Collections.emptyList();
+            return new TrackSnapshot(Collections.emptyList(), false);
         }
-        return INSTANCE.convertList2(respDTO.getTracks());
+        return new TrackSnapshot(INSTANCE.convertList2(respDTO.getTracks()), "3".equals(respDTO.getState()));
     }
 
     /**

@@ -21,7 +21,7 @@ import jakarta.annotation.Resource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
+import cn.iocoder.yudao.module.trade.framework.delivery.config.ExpressClientConfig;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -43,8 +43,7 @@ public class DeliveryAutoConfigService {
     private DeliveryExpressMapper expressMapper;
     @Resource
     private AdminUserApi adminUserApi;
-    @Resource
-    private RestTemplate restTemplate;
+    private final org.springframework.web.client.RestTemplate trackHttp = ExpressClientConfig.trackingRestTemplate();
 
     @Resource
     private List<DeliveryShipmentClient> shipmentClients;
@@ -168,7 +167,7 @@ public class DeliveryAutoConfigService {
         TradeExpressProperties.Kd100Config credentials = new TradeExpressProperties.Kd100Config();
         credentials.setKey(config.getApiKey());
         credentials.setCustomer(config.getCustomer());
-        return new Kd100ExpressClient(restTemplate, credentials);
+        return new Kd100ExpressClient(trackHttp, credentials);
     }
 
     private void validateCredentialLength(String... credentials) {

@@ -15,12 +15,7 @@ public interface RedisKeyConstants {
      */
     String TRADE_NO = "trade_no:";
 
-    /**
-     * 物流轨迹缓存
-     *
-     * KEY 格式：express_track:{tenantId}:{automatic}:{code-logisticsNo-receiverMobile}
-     * VALUE 数据格式 String, 物流信息集合
-     */
-    String EXPRESS_TRACK = "express_track";
+    /** 物流轨迹 v2：SHA-256 业务摘要键；同一键的 :admission 保留查询冷却。 */
+    String EXPRESS_TRACK = "express_track:v2:";
 
 }
