@@ -5,12 +5,17 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
+import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
+import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundRespDTO;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
+import cn.iocoder.yudao.module.trade.enums.order.TradeOrderCancelTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderStatusEnum;
+import cn.iocoder.yudao.module.trade.enums.order.TradeOrderTypeEnum;
 import cn.iocoder.yudao.module.trade.framework.order.core.utils.TradeOrderLogUtils;
 import cn.iocoder.yudao.module.trade.service.order.handler.TradeOrderHandler;
 import org.junit.jupiter.api.AfterEach;
@@ -73,6 +78,8 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
     private TradeOrderHandler tradeOrderHandler;
     @Mock
     private PayOrderApi payOrderApi;
+    @Mock
+    private PayRefundApi payRefundApi;
 
     private MockedStatic<TradeOrderLogUtils> tradeOrderLogUtilsMockedStatic;
 
@@ -159,6 +166,44 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
         verifyNoMoreInteractions(tradeOrderMapper);
         verifyNoInteractions(tradeOrderItemMapper, tradeOrderHandler);
         tradeOrderLogUtilsMockedStatic.verifyNoInteractions();
+    }
+
+    @Test
+    public void testCombinationCancellationReplayDoesNotRepeatHandlers() {
+        Integer reason = TradeOrderCancelTypeEnum.COMBINATION_CLOSE.getType();
+        TradeOrderDO order = new TradeOrderDO().setId(ORDER_ID).setUserId(ORDER_USER_ID)
+                .setType(TradeOrderTypeEnum.COMBINATION.getType()).setPayStatus(true)
+                .setStatus(TradeOrderStatusEnum.CANCELED.getStatus()).setCancelType(reason);
+        when(tradeOrderMapper.selectByIdForUpdate(ORDER_ID)).thenReturn(order);
+        tradeOrderUpdateService.cancelPaidOrder(ORDER_USER_ID, ORDER_ID, reason);
+        verify(tradeOrderMapper).selectByIdForUpdate(ORDER_ID);
+        verifyNoMoreInteractions(tradeOrderMapper);
+        verifyNoInteractions(payRefundApi, tradeOrderHandler, tradeOrderItemMapper);
+        tradeOrderLogUtilsMockedStatic.verifyNoInteractions();
+    }
+
+    @Test
+    public void testCombinationExpirationDoesNotCancelShippedOrder() {
+        TradeOrderDO order = new TradeOrderDO().setId(ORDER_ID).setUserId(ORDER_USER_ID)
+                .setType(TradeOrderTypeEnum.COMBINATION.getType()).setPayStatus(true)
+                .setStatus(TradeOrderStatusEnum.DELIVERED.getStatus());
+        when(tradeOrderMapper.selectByIdForUpdate(ORDER_ID)).thenReturn(order);
+        assertServiceException(() -> tradeOrderUpdateService.cancelPaidOrder(ORDER_USER_ID, ORDER_ID,
+                TradeOrderCancelTypeEnum.COMBINATION_CLOSE.getType()), ORDER_CANCEL_PAID_FAIL, "待发货");
+        verifyNoInteractions(payRefundApi, tradeOrderHandler, tradeOrderItemMapper);
+    }
+
+    @Test
+    public void testWholeOrderRefundReceiptMatchesPaymentRecord() {
+        PayRefundRespDTO receipt = new PayRefundRespDTO().setId(300L).setMerchantOrderId(String.valueOf(ORDER_ID))
+                .setMerchantRefundId("order-" + ORDER_ID).setStatus(PayRefundStatusEnum.SUCCESS.getStatus());
+        when(payRefundApi.getRefund(300L)).thenReturn(receipt);
+        tradeOrderUpdateService.updatePaidOrderRefunded(ORDER_ID, 300L);
+        tradeOrderUpdateService.updatePaidOrderRefunded(ORDER_ID, 300L);
+        receipt.setMerchantRefundId("order-" + (ORDER_ID + 1));
+        assertServiceException(() -> tradeOrderUpdateService.updatePaidOrderRefunded(ORDER_ID, 300L),
+                AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
+        verifyNoInteractions(tradeOrderHandler, tradeOrderItemMapper, tradeOrderMapper);
     }
 
     @Test

@@ -21,6 +21,11 @@ import static cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum.
 @Mapper
 public interface AfterSaleMapper extends BaseMapperX<AfterSaleDO> {
 
+    default AfterSaleDO selectByIdForUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<AfterSaleDO>()
+                .eq(AfterSaleDO::getId, id).last("FOR UPDATE"));
+    }
+
     default PageResult<AfterSaleDO> selectPage(AfterSalePageReqVO reqVO) {
         LambdaQueryWrapperX<AfterSaleDO> query = new LambdaQueryWrapperX<AfterSaleDO>()
                 .eqIfPresent(AfterSaleDO::getUserId, reqVO.getUserId())

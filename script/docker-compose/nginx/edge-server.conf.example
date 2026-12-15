@@ -1,0 +1,15 @@
+# Include in a public storefront/management server with TLS.
+# This starts in observation mode; set both dry-run directives to off once
+# legitimate peak traffic, shared IPs, and provider retries have been reviewed.
+limit_req_dry_run on;
+limit_conn_dry_run on;
+limit_req_status 429;
+limit_conn_status 429;
+limit_req zone=mxcloud_api burst=40 nodelay;
+limit_req zone=mxcloud_auth burst=12 nodelay;
+limit_conn mxcloud_api_conn 32;
+
+client_header_timeout 15s;
+client_body_timeout 30s;
+client_max_body_size 32m;
+access_log /var/log/nginx/mxcloud-edge-access.log mxcloud_edge;

@@ -1,0 +1,22 @@
+# Include once in the public Nginx http context (not inside server).
+# $binary_remote_addr is the directly connected peer unless a trusted ingress
+# is configured via the real_ip module. Never trust client forwarding headers.
+map $uri $mxcloud_api_ip {
+    default "";
+    ~^/(?:app-api|admin-api)/ $binary_remote_addr;
+}
+map $uri $mxcloud_auth_ip {
+    default "";
+    ~^/admin-api/system/auth/ $binary_remote_addr;
+    ~^/app-api/member/auth/ $binary_remote_addr;
+    ~^/app-api/member/user/(?:update-password|reset-password)/?$ $binary_remote_addr;
+}
+limit_req_zone $mxcloud_api_ip zone=mxcloud_api:10m rate=25r/s;
+limit_req_zone $mxcloud_auth_ip zone=mxcloud_auth:10m rate=3r/s;
+limit_conn_zone $mxcloud_api_ip zone=mxcloud_api_conn:8m;
+
+# Use a path without query arguments; don't log bodies, tokens or Referer.
+log_format mxcloud_edge escape=json
+    '{"time":"$time_iso8601","method":"$request_method","path":"$uri","status":$status,'
+    '"duration":$request_time,"request_limit":"$limit_req_status",'
+    '"connection_limit":"$limit_conn_status"}';

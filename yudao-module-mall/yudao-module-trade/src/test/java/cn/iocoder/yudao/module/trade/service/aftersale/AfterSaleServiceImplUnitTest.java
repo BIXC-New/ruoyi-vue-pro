@@ -6,7 +6,9 @@ import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
 import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundRespDTO;
 import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
 import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
+import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleMapper;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleOperateTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.aftersale.AfterSaleStatusEnum;
 import cn.iocoder.yudao.module.trade.framework.aftersale.core.utils.AfterSaleLogUtils;
@@ -62,6 +64,8 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
     @Mock
     private AfterSaleMapper tradeAfterSaleMapper;
     @Mock
+    private TradeOrderItemMapper tradeOrderItemMapper;
+    @Mock
     private PayRefundApi payRefundApi;
     @Mock
     private TradeOrderUpdateService tradeOrderUpdateService;
@@ -98,6 +102,8 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         mockAfterSale(AfterSaleStatusEnum.WAIT_REFUND, PAY_REFUND_ID);
         // mock 方法
         when(payRefundApi.getRefund(PAY_REFUND_ID)).thenReturn(buildPayRefund());
+        when(tradeOrderItemMapper.selectById(ORDER_ITEM_ID)).thenReturn(new TradeOrderItemDO()
+                .setId(ORDER_ITEM_ID).setOrderId(ORDER_ID).setAfterSaleId(AFTER_SALE_ID).setPayPrice(REFUND_PRICE));
         when(tradeAfterSaleMapper.updateByIdAndStatus(eq(AFTER_SALE_ID), eq(AfterSaleStatusEnum.WAIT_REFUND.getStatus()),
                 argThat(update -> Objects.equals(update.getStatus(), AfterSaleStatusEnum.COMPLETE.getStatus())
                         && update.getRefundTime() != null))).thenReturn(1);
@@ -121,7 +127,7 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         // 调用
         afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, PAY_REFUND_ID);
         // 断言：售后单状态不变，只记录退款失败日志
-        verify(tradeAfterSaleMapper).selectById(AFTER_SALE_ID);
+        verify(tradeAfterSaleMapper).selectByIdForUpdate(AFTER_SALE_ID);
         verifyNoMoreInteractions(tradeAfterSaleMapper);
         verifyNoInteractions(tradeOrderUpdateService);
         afterSaleLogUtilsMockedStatic.verify(() -> AfterSaleLogUtils.setAfterSaleOperateType(
@@ -135,9 +141,24 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         // mock 数据：已完成的售后单，绑定的退款单与回调一致
         mockAfterSale(AfterSaleStatusEnum.COMPLETE, PAY_REFUND_ID);
 
-        // 调用，并断言异常：重复回调仍是原有的状态错误
-        assertServiceException(() -> afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, PAY_REFUND_ID),
-                AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
+        // 回执丢失后重投同笔通知，确认成功，不再执行退款入账、库存回补或记录成功日志。
+        afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, PAY_REFUND_ID);
+        assertNoSideEffect();
+    }
+
+    @Test
+    public void testUpdateAfterSaleRefunded_completedOtherBinding() {
+        mockAfterSale(AfterSaleStatusEnum.COMPLETE, PAY_REFUND_ID);
+        assertServiceException(() -> afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, OTHER_PAY_REFUND_ID),
+                AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
+        assertNoSideEffect();
+    }
+
+    @Test
+    public void testUpdateAfterSaleRefunded_orderMismatch() {
+        mockAfterSale(AfterSaleStatusEnum.WAIT_REFUND, PAY_REFUND_ID);
+        assertServiceException(() -> afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID + 1, PAY_REFUND_ID),
+                AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
         assertNoSideEffect();
     }
 
@@ -153,7 +174,7 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         // 调用，并断言异常：绑定一致时，原有的退款单校验仍然执行
         assertServiceException(() -> afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, PAY_REFUND_ID),
                 errorCode);
-        verify(tradeAfterSaleMapper).selectById(AFTER_SALE_ID);
+        verify(tradeAfterSaleMapper).selectByIdForUpdate(AFTER_SALE_ID);
         verifyNoMoreInteractions(tradeAfterSaleMapper);
         verifyNoInteractions(tradeOrderUpdateService);
         afterSaleLogUtilsMockedStatic.verifyNoInteractions();
@@ -167,6 +188,10 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
                         .setStatus(PayRefundStatusEnum.WAITING.getStatus()), AFTER_SALE_REFUND_FAIL_REFUND_NOT_SUCCESS_OR_FAILURE),
                 Arguments.of("退款金额不一致", (UnaryOperator<PayRefundRespDTO>) payRefund -> payRefund
                         .setRefundPrice(REFUND_PRICE - 1), AFTER_SALE_REFUND_FAIL_REFUND_PRICE_NOT_MATCH),
+                Arguments.of("支付侧订单不一致", (UnaryOperator<PayRefundRespDTO>) payRefund -> payRefund
+                        .setMerchantOrderId(String.valueOf(ORDER_ID + 1)), AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR),
+                Arguments.of("退款记录不一致", (UnaryOperator<PayRefundRespDTO>) payRefund -> payRefund
+                        .setId(OTHER_PAY_REFUND_ID), AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR),
                 Arguments.of("商户退款编号不一致", (UnaryOperator<PayRefundRespDTO>) payRefund -> payRefund
                         .setMerchantRefundId(String.valueOf(AFTER_SALE_ID + 1)), AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR));
     }
@@ -175,21 +200,22 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         AfterSaleDO afterSale = new AfterSaleDO().setId(AFTER_SALE_ID).setStatus(status.getStatus())
                 .setOrderId(ORDER_ID).setOrderItemId(ORDER_ITEM_ID)
                 .setPayRefundId(payRefundId).setRefundPrice(REFUND_PRICE);
-        when(tradeAfterSaleMapper.selectById(AFTER_SALE_ID)).thenReturn(afterSale);
+        when(tradeAfterSaleMapper.selectByIdForUpdate(AFTER_SALE_ID)).thenReturn(afterSale);
     }
 
     private static PayRefundRespDTO buildPayRefund() {
         return new PayRefundRespDTO().setId(PAY_REFUND_ID).setStatus(PayRefundStatusEnum.SUCCESS.getStatus())
-                .setRefundPrice(REFUND_PRICE).setMerchantRefundId(String.valueOf(AFTER_SALE_ID));
+                .setRefundPrice(REFUND_PRICE).setMerchantOrderId(String.valueOf(ORDER_ID))
+                .setMerchantRefundId(String.valueOf(AFTER_SALE_ID));
     }
 
     /**
      * 断言：只查询了售后单，没有查询退款单、更新售后单、更新订单项或记录日志
      */
     private void assertNoSideEffect() {
-        verify(tradeAfterSaleMapper).selectById(AFTER_SALE_ID);
+        verify(tradeAfterSaleMapper).selectByIdForUpdate(AFTER_SALE_ID);
         verifyNoMoreInteractions(tradeAfterSaleMapper);
-        verifyNoInteractions(payRefundApi, tradeOrderUpdateService);
+        verifyNoInteractions(payRefundApi, tradeOrderItemMapper, tradeOrderUpdateService);
         afterSaleLogUtilsMockedStatic.verifyNoInteractions();
     }
 

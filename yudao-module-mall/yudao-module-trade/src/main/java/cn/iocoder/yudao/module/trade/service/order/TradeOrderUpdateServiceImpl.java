@@ -1212,14 +1212,19 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         if (ObjUtil.notEqual(TradeOrderCancelTypeEnum.COMBINATION_CLOSE.getType(), cancelType)) {
             return;
         }
-        // 1.2 检验订单存在
-        TradeOrderDO order = tradeOrderMapper.selectOrderByIdAndUserId(orderId, userId);
-        if (order == null) {
+        // 与发货和并发过期任务串行。相同原因已取消时不再回补库存、发起退款。
+        TradeOrderDO order = tradeOrderMapper.selectByIdForUpdate(orderId);
+        if (order == null || userId == null || !userId.equals(order.getUserId())) {
             throw exception(ORDER_NOT_FOUND);
         }
-        // 1.3 校验订单是否支付
-        if (!order.getPayStatus()) {
-            throw exception(ORDER_CANCEL_PAID_FAIL, "已支付");
+        if (!TradeOrderTypeEnum.isCombination(order.getType()) || !Boolean.TRUE.equals(order.getPayStatus())) {
+            throw exception(ORDER_CANCEL_PAID_FAIL, "已支付的拼团订单");
+        }
+        if (TradeOrderStatusEnum.isCanceled(order.getStatus()) && cancelType.equals(order.getCancelType())) {
+            return;
+        }
+        if (!TradeOrderStatusEnum.isUndelivered(order.getStatus())) {
+            throw exception(ORDER_CANCEL_PAID_FAIL, "待发货");
         }
         // 1.4 校验订单是否未退款
         if (ObjUtil.notEqual(TradeOrderRefundStatusEnum.NONE.getStatus(), order.getRefundStatus())) {
@@ -1245,6 +1250,11 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         PayRefundRespDTO payRefund = payRefundApi.getRefund(payRefundId);
         if (payRefund == null) {
             throw exception(ORDER_UPDATE_PAID_ORDER_REFUNDED_FAIL_REFUND_NOT_FOUND);
+        }
+        if (id == null || payRefundId == null || !payRefundId.equals(payRefund.getId())
+                || !id.toString().equals(payRefund.getMerchantOrderId())
+                || !("order-" + id).equals(payRefund.getMerchantRefundId())) {
+            throw exception(AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
         }
         // 特殊：因为在 cancelPaidOrder 已经进行订单的取消，所以这里必须退款成功！！！
         if (!PayRefundStatusEnum.isSuccess(payRefund.getStatus())) {

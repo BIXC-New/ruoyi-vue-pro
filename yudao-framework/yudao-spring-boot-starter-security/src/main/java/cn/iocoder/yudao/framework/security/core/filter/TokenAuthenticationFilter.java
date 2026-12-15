@@ -17,6 +17,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -36,6 +37,8 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     private final GlobalExceptionHandler globalExceptionHandler;
 
     private final OAuth2TokenCommonApi oauth2TokenApi;
+
+    private final Environment environment;
 
     @Override
     @SuppressWarnings("NullableProblems")
@@ -103,7 +106,9 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
      * @return 模拟的 LoginUser
      */
     private LoginUser mockLoginUser(HttpServletRequest request, String token, Integer userType) {
-        if (!securityProperties.getMockEnable()) {
+        boolean explicitLocalOptIn = Boolean.TRUE.equals(
+                environment.getProperty("YUDAO_LOCAL_MOCK_LOGIN_OPT_IN", Boolean.class, false));
+        if (!allowsMockLogin(securityProperties, environment.getActiveProfiles(), explicitLocalOptIn)) {
             return null;
         }
         // 必须以 mockSecret 开头
@@ -114,6 +119,16 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         Long userId = Long.valueOf(token.substring(securityProperties.getMockSecret().length()));
         return new LoginUser().setId(userId).setUserType(userType)
                 .setTenantId(WebFrameworkUtils.getTenantId(request));
+    }
+
+    static boolean allowsMockLogin(SecurityProperties properties, String[] profiles, boolean explicitLocalOptIn) {
+        // 兼容已有的本地配置；即使历史 YAML 开启 mock，也必须明确二次启用。
+        if (!explicitLocalOptIn || !Boolean.TRUE.equals(properties.getMockEnable())
+                || profiles.length != 1 || !"local".equals(profiles[0])) {
+            return false;
+        }
+        String secret = properties.getMockSecret();
+        return secret != null && secret.matches("[A-Za-z0-9_-]{32,128}");
     }
 
 }

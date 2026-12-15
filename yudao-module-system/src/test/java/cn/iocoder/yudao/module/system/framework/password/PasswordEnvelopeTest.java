@@ -252,6 +252,24 @@ class PasswordEnvelopeTest {
     }
 
     @Test
+    void adminRefreshUsesJsonBodyOnly() throws Exception {
+        var auth = mock(AdminAuthService.class);
+        var controller = new AuthController();
+        ReflectionTestUtils.setField(controller, "authService", auth);
+        var mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        String path = "/system/auth/refresh-token";
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).param("refreshToken", "fixture"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(auth);
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON)
+                        .content(JSON.writeValueAsString(Map.of("refreshToken", "fixture"))))
+                .andExpect(status().isOk());
+        verify(auth).refreshToken("fixture");
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void diagnosticsNeverContainUserInputOrExceptionDetails() throws Exception {
         String marker = "SYNTHETIC_SECRET_NOT_FOR_LOGS";

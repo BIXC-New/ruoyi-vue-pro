@@ -32,6 +32,7 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -88,12 +89,13 @@ public class AuthController {
         return success(true);
     }
 
-    @PostMapping("/refresh-token")
+    @PostMapping(value = "/refresh-token", consumes = "application/json")
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @Operation(summary = "刷新令牌")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
-    public CommonResult<AuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
-        return success(authService.refreshToken(refreshToken));
+    public CommonResult<AuthLoginRespVO> refreshToken(@Valid @RequestBody RefreshTokenRequest input) {
+        return success(authService.refreshToken(input.refreshToken()));
     }
 
     @GetMapping("/get-permission-info")
@@ -208,5 +210,7 @@ public class AuthController {
     public CommonResult<AuthQrcodePollRespVO> qrcodeLogin(@RequestBody @Valid AuthQrcodePollReqVO reqVO) {
         return success(authService.qrcodeLogin(reqVO));
     }
+
+    public record RefreshTokenRequest(@NotBlank String refreshToken) {}
 
 }

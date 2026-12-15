@@ -398,19 +398,20 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     @Transactional(rollbackFor = Exception.class)
     @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.SYSTEM_REFUND_SUCCESS)
     public void updateAfterSaleRefunded(Long id, Long orderId, Long payRefundId) {
-        // 1. 校验售后单的状态，并状态待退款
-        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(id);
+        // 同一售后单的通知串行处理。仅已绑定、已入账的同一笔通知可以直接确认。
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectByIdForUpdate(id);
         if (afterSale == null) {
             throw exception(AFTER_SALE_NOT_FOUND);
         }
-        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
-            throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
-        }
-        // 1.2 校验退款单编号，与售后单绑定的退款单编号一致。避免其它支付应用、或重新退款前的退款单被用于更新状态
-        if (ObjectUtil.notEqual(afterSale.getPayRefundId(), payRefundId)) {
-            log.error("[updateAfterSaleRefunded][afterSale({}) 绑定的退款单({}) 与回调的退款单({}) 不匹配，请进行处理！]",
-                    id, afterSale.getPayRefundId(), payRefundId);
+        if (orderId == null || !orderId.equals(afterSale.getOrderId())
+                || payRefundId == null || !payRefundId.equals(afterSale.getPayRefundId())) {
             throw exception(AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
+        }
+        if (AfterSaleStatusEnum.COMPLETE.getStatus().equals(afterSale.getStatus())) {
+            return;
+        }
+        if (!AfterSaleStatusEnum.WAIT_REFUND.getStatus().equals(afterSale.getStatus())) {
+            throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
         }
 
         // 2. 校验退款单
@@ -463,10 +464,10 @@ public class AfterSaleServiceImpl implements AfterSaleService {
                     afterSale.getId(), payRefundId, toJsonString(afterSale), toJsonString(payRefund));
             throw exception(AFTER_SALE_REFUND_FAIL_REFUND_PRICE_NOT_MATCH);
         }
-        // 2.3 校验退款订单匹配（二次）
-        if (ObjectUtil.notEqual(payRefund.getMerchantRefundId(), afterSale.getId().toString())) {
-            log.error("[validatePayRefund][afterSale({}) 退款单不匹配({})，请进行处理！payRefund 数据是：{}]",
-                    afterSale.getId(), payRefundId, toJsonString(payRefund));
+        // 2.3 校验支付侧当前记录与售后单、交易订单三者的绑定。
+        if (!payRefundId.equals(payRefund.getId())
+                || !afterSale.getOrderId().toString().equals(payRefund.getMerchantOrderId())
+                || !afterSale.getId().toString().equals(payRefund.getMerchantRefundId())) {
             throw exception(AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
         }
         return payRefund;

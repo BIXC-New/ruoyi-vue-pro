@@ -25,6 +25,7 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -75,12 +76,13 @@ public class AppAuthController {
         return success(true);
     }
 
-    @PostMapping("/refresh-token")
+    @PostMapping(value = "/refresh-token", consumes = "application/json")
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "刷新令牌")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
     @PermitAll
-    public CommonResult<AppAuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
-        return success(authService.refreshToken(refreshToken));
+    public CommonResult<AppAuthLoginRespVO> refreshToken(@Valid @RequestBody RefreshTokenRequest input) {
+        return success(authService.refreshToken(input.refreshToken()));
     }
 
     // ========== 短信登录相关 ==========
@@ -145,5 +147,7 @@ public class AppAuthController {
                 UserTypeEnum.MEMBER.getValue(), url);
         return success(AuthConvert.INSTANCE.convert(signature));
     }
+
+    public record RefreshTokenRequest(@NotBlank String refreshToken) {}
 
 }

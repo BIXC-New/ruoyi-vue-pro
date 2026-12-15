@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.product.api.sku.ProductSkuApi;
 import cn.iocoder.yudao.module.product.api.sku.dto.ProductSkuRespDTO;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
+import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
 import cn.iocoder.yudao.module.promotion.api.discount.DiscountActivityApi;
 import cn.iocoder.yudao.module.promotion.api.discount.dto.DiscountProductRespDTO;
 import cn.iocoder.yudao.module.promotion.api.reward.RewardActivityApi;
@@ -103,8 +104,15 @@ public class TradePriceServiceImpl implements TradePriceService {
 
     @Override
     public List<AppTradeProductSettlementRespVO> calculateProductPrice(Long userId, List<Long> spuIds) {
+        // 公开报价只允许在售商品，先过滤再查询 SKU、优惠与会员价。
+        var visibleSpuIds = convertSet(productSpuApi.getSpuList(spuIds),
+                ProductSpuRespDTO::getId, spu -> ProductSpuStatusEnum.isEnable(spu.getStatus()));
+        List<Long> eligibleSpuIds = spuIds.stream().filter(visibleSpuIds::contains).distinct().toList();
+        if (eligibleSpuIds.isEmpty()) {
+            return List.of();
+        }
         // 1.1 获得 SPU 与 SKU 的映射
-        List<ProductSkuRespDTO> allSkuList = productSkuApi.getSkuListBySpuId(spuIds);
+        List<ProductSkuRespDTO> allSkuList = productSkuApi.getSkuListBySpuId(eligibleSpuIds);
         Map<Long, List<ProductSkuRespDTO>> spuIdAndSkuListMap = convertMultiMap(allSkuList, ProductSkuRespDTO::getSpuId);
         // 1.2 获得会员等级
         MemberLevelRespDTO level = discountActivityPriceCalculator.getMemberLevel(userId);
@@ -113,10 +121,10 @@ public class TradePriceServiceImpl implements TradePriceService {
                 discountActivityApi.getMatchDiscountProductListBySkuIds(convertSet(allSkuList, ProductSkuRespDTO::getId)),
                 DiscountProductRespDTO::getSkuId);
         // 1.4 获得满减送活动
-       List<RewardActivityMatchRespDTO> rewardActivityMap = rewardActivityApi.getMatchRewardActivityListBySpuIds(spuIds);
+       List<RewardActivityMatchRespDTO> rewardActivityMap = rewardActivityApi.getMatchRewardActivityListBySpuIds(eligibleSpuIds);
 
         // 2. 价格计算
-        return convertList(spuIds, spuId -> {
+        return convertList(eligibleSpuIds, spuId -> {
             AppTradeProductSettlementRespVO spuVO = new AppTradeProductSettlementRespVO().setSpuId(spuId);
             // 2.1 优惠价格
             List<ProductSkuRespDTO> skuList = spuIdAndSkuListMap.get(spuId);

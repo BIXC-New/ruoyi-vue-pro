@@ -67,7 +67,9 @@ public class AppProductSpuController {
             return success(Collections.emptyList());
         }
 
-        return success(convertList(list, this::toAppSpu));
+        // 按 ID 批量读取也遵循商城详情、搜索的上架可见性。
+        return success(convertList(list.stream()
+                .filter(spu -> ProductSpuStatusEnum.isEnable(spu.getStatus())).toList(), this::toAppSpu));
     }
 
     @GetMapping("/page")
