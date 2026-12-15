@@ -143,7 +143,7 @@ class PasswordEnvelopeTest {
         byte[] raw = seal(challenge, Map.of("username", "fixture"));
         byte[] wrongAccount = seal(challenge, Map.of("username", "different"));
         assertThrows(ServiceException.class, () -> envelope.open(ADMIN_LOGIN, wrongAccount));
-        assertThrows(ServiceException.class, () -> envelope.open(ADMIN_REGISTER, raw));
+        assertThrows(ServiceException.class, () -> envelope.open(ADMIN_RESET, raw));
         TenantContextHolder.setTenantId(8L);
         assertThrows(ServiceException.class, () -> envelope.open(ADMIN_LOGIN, raw));
         TenantContextHolder.setTenantId(7L);
@@ -207,8 +207,27 @@ class PasswordEnvelopeTest {
                 .flatMap(c -> java.util.Arrays.stream(c.getDeclaredMethods()))
                 .filter(m -> m.isAnnotationPresent(PasswordBody.class))
                 .map(m -> m.getAnnotation(PasswordBody.class).value()).toList();
-        assertEquals(4, mounted.size());
-        assertTrue(mounted.containsAll(List.of(ADMIN_LOGIN, ADMIN_REGISTER, ADMIN_RESET, ADMIN_CHANGE)));
+        assertEquals(3, mounted.size());
+        assertTrue(mounted.containsAll(List.of(ADMIN_LOGIN, ADMIN_RESET, ADMIN_CHANGE)));
+    }
+
+    @Test
+    void adminRegistrationHasNoMappingOrChallengeButMemberRegistrationRemains() throws Exception {
+        var auth = mock(AdminAuthService.class);
+        var controller = new AuthController();
+        ReflectionTestUtils.setField(controller, "authService", auth);
+        var mvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new PasswordEnvelopeAdvice(envelope)).build();
+        String path = "/system/auth/register";
+        for (var payload : List.of(Map.of("username", "fixture", "password", "synthetic"),
+                Map.of("sealedPassword", "synthetic"))) {
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsBytes(payload)))
+                    .andExpect(status().isNotFound());
+        }
+        verifyNoInteractions(auth);
+        assertThrows(ServiceException.class, () -> envelope.issue(true,
+                new PasswordEnvelope.Request(path, "fixture"), "local"));
+        assertEquals(MEMBER_REGISTER, PasswordOperation.resolve(false, "/member/auth/register"));
     }
 
     @Test

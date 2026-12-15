@@ -123,14 +123,15 @@ public class AuthController {
         return success(AuthConvert.INSTANCE.convert(user, roles, menuList));
     }
 
-    @PostMapping("/register")
-    @PasswordBody(PasswordOperation.ADMIN_REGISTER)
-    @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @PermitAll
-    @Operation(summary = "注册用户")
-    public CommonResult<AuthLoginRespVO> register(@RequestBody @Valid AuthRegisterReqVO registerReqVO) {
-        return success(authService.register(registerReqVO));
-    }
+    // 管理端不开放自助注册；新增用户须通过具有 system:user:create 权限的管理接口。
+    // @PostMapping("/register")
+    // @PasswordBody(PasswordOperation.ADMIN_REGISTER)
+    // @ApiAccessLog(requestEnable = false, responseEnable = false)
+    // @PermitAll
+    // @Operation(summary = "注册用户")
+    // public CommonResult<AuthLoginRespVO> register(@RequestBody @Valid AuthRegisterReqVO registerReqVO) {
+    //     return success(authService.register(registerReqVO));
+    // }
 
     // ========== 短信登录相关 ==========
 

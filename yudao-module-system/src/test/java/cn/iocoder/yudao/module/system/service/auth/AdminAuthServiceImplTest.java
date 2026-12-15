@@ -194,6 +194,27 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
+    void unknownMobileCannotRequestSmsOrCreateAdminOnLogin() {
+        String mobile = "13000000000";
+        assertServiceException(() -> authService.sendSmsCode(
+                new AuthSmsSendReqVO(mobile, SmsSceneEnum.ADMIN_MEMBER_LOGIN.getScene())), AUTH_MOBILE_NOT_EXISTS);
+        verifyNoInteractions(smsCodeApi);
+        assertServiceException(() -> authService.smsLogin(new AuthSmsLoginReqVO(mobile, "123456")), USER_NOT_EXISTS);
+        verify(userService, times(2)).getUserByMobile(mobile);
+        verifyNoMoreInteractions(userService);
+        verifyNoInteractions(oauth2TokenService, socialUserService);
+    }
+
+    @Test
+    void unboundThirdPartyIdentityCannotCreateAdmin() {
+        AuthSocialLoginReqVO req = randomPojo(AuthSocialLoginReqVO.class);
+        when(socialUserService.getSocialUserByCode(UserTypeEnum.ADMIN.getValue(), req.getType(), req.getCode(),
+                req.getState(), null)).thenReturn(new SocialUserRespDTO("fixture", "fixture", "fixture", null));
+        assertServiceException(() -> authService.socialLogin(req), AUTH_THIRD_LOGIN_NOT_BIND);
+        verifyNoInteractions(userService, oauth2TokenService);
+    }
+
+    @Test
     public void testSendSmsCode() {
         // 准备参数
         String mobile = randomString();

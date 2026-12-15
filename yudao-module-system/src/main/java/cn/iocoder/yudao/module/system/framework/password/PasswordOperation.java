@@ -5,7 +5,6 @@ import java.util.Arrays;
 /** 固定用途，不从客户端传入的 terminal、算法或 URL 动态决定安全策略。 */
 public enum PasswordOperation {
     ADMIN_LOGIN(true, "POST", "/system/auth/login", "username"),
-    ADMIN_REGISTER(true, "POST", "/system/auth/register", "username"),
     ADMIN_RESET(true, "POST", "/system/auth/reset-password", "mobile"),
     ADMIN_CHANGE(true, "PUT", "/system/user/profile/update-password", null),
     MEMBER_LOGIN(false, "POST", "/member/auth/login", "mobile"),
