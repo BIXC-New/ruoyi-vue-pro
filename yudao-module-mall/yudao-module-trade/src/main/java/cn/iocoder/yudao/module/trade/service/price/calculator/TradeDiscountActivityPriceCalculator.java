@@ -103,6 +103,9 @@ public class TradeDiscountActivityPriceCalculator implements TradePriceCalculato
      * @return 用户等级
      */
     public MemberLevelRespDTO getMemberLevel(Long userId) {
+        if (userId == null) {
+            return null; // 游客只计算公开活动价格，不查询会员等级
+        }
         MemberUserRespDTO user = memberUserApi.getUser(userId);
         if (user == null || user.getLevelId() == null || user.getLevelId() <= 0) {
             return null;
