@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -30,6 +32,28 @@ public class NotifySendServiceImpl implements NotifySendService {
 
     @Resource
     private NotifyMessageService notifyMessageService;
+    @Resource
+    private NotifyRecipientRoleService notifyRecipientRoleService;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int sendToConfiguredRoles(Long templateId, Map<String, Object> templateParams) {
+        NotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(templateId);
+        if (template == null) {
+            throw exception(NOTIFY_TEMPLATE_NOT_EXISTS);
+        }
+        List<Long> recipientIds = notifyRecipientRoleService.getAdminRecipientIds(templateId);
+        if (!CommonStatusEnum.ENABLE.getStatus().equals(template.getStatus()) || recipientIds.isEmpty()) {
+            throw exception(NOTIFY_TEMPLATE_RECIPIENT_EMPTY);
+        }
+        Map<String, Object> params = templateParams == null ? Map.of() : templateParams;
+        validateTemplateParams(template, params);
+        String content = notifyTemplateService.formatNotifyTemplateContent(template.getContent(), params);
+        for (Long recipientId : recipientIds) {
+            notifyMessageService.createNotifyMessage(recipientId, UserTypeEnum.ADMIN.getValue(), template, content, params);
+        }
+        return recipientIds.size();
+    }
 
     @Override
     public Long sendSingleNotifyToAdmin(Long userId, String templateCode, Map<String, Object> templateParams) {
@@ -49,7 +73,11 @@ public class NotifySendServiceImpl implements NotifySendService {
             log.info("[sendSingleNotify][模版({})已经关闭，无法给用户({}/{})发送]", templateCode, userId, userType);
             return null;
         }
+        if (UserTypeEnum.ADMIN.getValue().equals(userType)) {
+            notifyRecipientRoleService.checkAdminAllowed(template.getId(), userId);
+        }
         // 校验参数
+        templateParams = templateParams == null ? Map.of() : templateParams;
         validateTemplateParams(template, templateParams);
 
         // 发送站内信

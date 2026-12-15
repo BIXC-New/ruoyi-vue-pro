@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.service.aftersale;
 
+import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
@@ -53,6 +54,9 @@ public class AfterSaleServiceTest extends BaseDbUnitTest {
     private AfterSaleMapper tradeAfterSaleMapper;
     @Resource
     private AfterSaleLogMapper tradeAfterSaleLogMapper;
+
+    @MockitoBean
+    private TradeMessageService tradeMessageService;
 
     @MockitoBean
     private TradeOrderUpdateService tradeOrderUpdateService;

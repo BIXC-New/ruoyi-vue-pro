@@ -170,3 +170,15 @@ docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWO
 单一 `local` profile 和显式配置 `yudao.pay.demo.enabled=true` 同时开启。禁止使用真实商户
 凭据；任何非 local 或 mixed profile 即使误配开关也不会注册。关闭时后台动态菜单隐藏此示例，
 不会删除数据库示例菜单、支付应用或历史记录。
+
+### 商城关键流程通知
+- 存量实例先备份并执行 `sql/mysql/upgrade-system-notify-template-recipients.sql` 和
+  `sql/mysql/upgrade-trade-lifecycle-outbox.sql`，然后更新服务。新卷由初始化顺序执行。
+- 在站内信模板配置商家接收角色；没有可用角色及有效账户时不广播。示例
+  `trade_lifecycle_auto_delivery_failed_admin` 必须配置角色，并在支付业务配置环境添加
+  `yudao.trade.lifecycle.auto_delivery_failed.admin.email`（已有邮件模板编码）。
+- 付款、退款可为买家按需配置 `yudao.trade.lifecycle.order_paid.buyer.email`、
+  `yudao.trade.lifecycle.after_sale_refunded.buyer.sms`；不存在模板不启用。
+  收件地址用账户已配置资料，不从订单收件信息取手机号。
+- 自动寄件告警 `SUBMITTED` 是进入邮件队列，不表示投递；检查邮件发送日志。
+  `UNKNOWN` 不自动重发；`BLOCKED` 代表配置或收件资格不完整，可修正后重试。

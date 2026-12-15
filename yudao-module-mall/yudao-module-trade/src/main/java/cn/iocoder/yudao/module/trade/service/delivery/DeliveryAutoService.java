@@ -316,6 +316,9 @@ public class DeliveryAutoService {
     }
 
     public void resendFailureNotice(Long id) {
+        if (transactions.retryBlockedNotice(id)) {
+            return;
+        }
         if (logMapper.update(new LambdaUpdateWrapper<DeliveryAutoLogDO>()
                 .eq(DeliveryAutoLogDO::getId, id).eq(DeliveryAutoLogDO::getNotificationStatus, "FAILED")
                 .set(DeliveryAutoLogDO::getNotificationStatus, "PENDING")) != 1) {

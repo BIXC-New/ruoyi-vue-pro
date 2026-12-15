@@ -49,4 +49,13 @@ SELECT
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = DATABASE() AND table_name = 'trade_after_sale'
                 AND column_name = 'apply_pic_urls' AND character_maximum_length >= 512)
+    AND EXISTS (SELECT 1 FROM information_schema.tables
+                WHERE table_schema = DATABASE() AND table_name = 'system_notify_template_role')
+    AND EXISTS (SELECT 1 FROM information_schema.tables
+                WHERE table_schema = DATABASE() AND table_name = 'trade_lifecycle_outbox')
+    AND (SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index SEPARATOR ',')
+         FROM information_schema.statistics
+         WHERE table_schema = DATABASE() AND table_name = 'trade_lifecycle_outbox'
+           AND index_name = 'uk_trade_lifecycle_delivery' AND non_unique = 0)
+         = 'tenant_id,event_type,subject_id,recipient_id,channel'
     AS ready;

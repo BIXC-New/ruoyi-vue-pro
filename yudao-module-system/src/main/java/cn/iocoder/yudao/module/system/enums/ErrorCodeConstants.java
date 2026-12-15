@@ -171,6 +171,9 @@ public interface ErrorCodeConstants {
 
     // ========== 站内信模版 1-002-026-000 ==========
     ErrorCode NOTIFY_TEMPLATE_NOT_EXISTS = new ErrorCode(1_002_026_000, "站内信模版不存在");
+    ErrorCode NOTIFY_TEMPLATE_RECIPIENT_ROLE_INVALID = new ErrorCode(1_002_026_002, "包含不存在或已停用的接收角色");
+    ErrorCode NOTIFY_TEMPLATE_RECIPIENT_NOT_ALLOWED = new ErrorCode(1_002_026_003, "当前账号不在该模板允许的接收范围内");
+    ErrorCode NOTIFY_TEMPLATE_RECIPIENT_EMPTY = new ErrorCode(1_002_026_004, "没有符合条件的接收人");
     ErrorCode NOTIFY_TEMPLATE_CODE_DUPLICATE = new ErrorCode(1_002_026_001, "已经存在编码为【{}】的站内信模板");
 
     // ========== 站内信模版 1-002-027-000 ==========

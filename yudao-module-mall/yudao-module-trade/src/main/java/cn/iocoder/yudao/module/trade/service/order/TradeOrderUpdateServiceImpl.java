@@ -68,7 +68,8 @@ import cn.iocoder.yudao.module.trade.service.cart.CartService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryPickUpStoreService;
 import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
-import cn.iocoder.yudao.module.trade.service.message.bo.TradeOrderMessageWhenDeliveryOrderReqBO;
+import cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent;
+import static cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent.Type.*;
 import cn.iocoder.yudao.module.trade.service.order.handler.TradeOrderHandler;
 import cn.iocoder.yudao.module.trade.service.price.TradePriceService;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateReqBO;
@@ -262,6 +263,10 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         if (checkoutClaims.complete(tenantId, userId, key, order.getId(), order.getPayOrderId()) != 1) {
             throw new IllegalStateException("Checkout request claim not completed");
         }
+        tradeMessageService.publish(TradeLifecycleEvent.order(ORDER_CREATED, order));
+        if (Boolean.TRUE.equals(order.getPayStatus())) {
+            tradeMessageService.publish(TradeLifecycleEvent.order(ORDER_PAID, order));
+        }
         return order;
     }
 
@@ -389,6 +394,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         // 4. 执行 TradeOrderHandler 的后置处理
         List<TradeOrderItemDO> orderItems = tradeOrderItemMapper.selectListByOrderId(id);
         tradeOrderHandlers.forEach(handler -> handler.afterPayOrder(order, orderItems));
+        tradeMessageService.publish(TradeLifecycleEvent.order(ORDER_PAID, order));
 
         // 5. 记录订单日志
         TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), TradeOrderStatusEnum.UNDELIVERED.getStatus());
@@ -542,10 +548,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         }
         TradeOrderLogUtils.setOrderInfo(orderId, order.getStatus(), TradeOrderStatusEnum.DELIVERED.getStatus(),
                 Map.of("expressName", "同城配送", "logisticsNo", platformOrderId));
-        tradeMessageService.sendMessageWhenDeliveryOrder(new TradeOrderMessageWhenDeliveryOrderReqBO()
-                .setOrderId(orderId).setUserId(order.getUserId()).setMessage(null));
         order.setStatus(TradeOrderStatusEnum.DELIVERED.getStatus()).setDeliveryTime(deliveryTime);
         tradeOrderHandlers.forEach(handler -> handler.afterDeliveryOrder(order));
+        tradeMessageService.publish(TradeLifecycleEvent.order(ORDER_SHIPPED, order));
     }
 
     private void deliveryOrder(TradeOrderDO order, TradeOrderDeliveryReqVO deliveryReqVO, boolean automatic) {
@@ -596,9 +601,6 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
                 MapUtil.<String, Object>builder().put("expressName", express != null ? express.getName() : "")
                         .put("logisticsNo", express != null ? deliveryReqVO.getLogisticsNo() : "").build());
 
-        // 4.1 发送站内信
-        tradeMessageService.sendMessageWhenDeliveryOrder(new TradeOrderMessageWhenDeliveryOrderReqBO()
-                .setOrderId(order.getId()).setUserId(order.getUserId()).setMessage(null));
         // 4.2 发送订阅消息
         getSelf().sendDeliveryOrderMessage(order, deliveryReqVO);
 
@@ -606,6 +608,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         order.setLogisticsId(updateOrderObj.getLogisticsId()).setLogisticsNo(updateOrderObj.getLogisticsNo())
                 .setStatus(updateOrderObj.getStatus()).setDeliveryTime(updateOrderObj.getDeliveryTime());
         tradeOrderHandlers.forEach(handler -> handler.afterDeliveryOrder(order));
+        tradeMessageService.publish(TradeLifecycleEvent.order(ORDER_SHIPPED, order));
     }
 
     @Async

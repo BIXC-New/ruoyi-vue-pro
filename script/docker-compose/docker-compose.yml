@@ -106,6 +106,18 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-system-notify-template-recipients.sql
+        target: /docker-entrypoint-initdb.d/15-upgrade-system-notify-template-recipients.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-trade-lifecycle-outbox.sql
+        target: /docker-entrypoint-initdb.d/16-upgrade-trade-lifecycle-outbox.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true

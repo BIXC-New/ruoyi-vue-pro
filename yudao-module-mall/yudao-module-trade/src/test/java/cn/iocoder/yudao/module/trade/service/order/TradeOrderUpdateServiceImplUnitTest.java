@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.service.order;
 
+import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
@@ -73,6 +74,9 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
 
     @InjectMocks
     private TradeOrderUpdateServiceImpl tradeOrderUpdateService;
+
+    @Mock
+    private TradeMessageService tradeMessageService;
 
     @Mock
     private TradeOrderMapper tradeOrderMapper;

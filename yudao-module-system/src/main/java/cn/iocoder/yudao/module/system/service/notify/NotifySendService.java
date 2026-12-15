@@ -10,6 +10,8 @@ import java.util.Map;
  */
 public interface NotifySendService {
 
+    int sendToConfiguredRoles(Long templateId, Map<String, Object> templateParams);
+
     /**
      * 发送单条站内信给管理后台的用户
      *

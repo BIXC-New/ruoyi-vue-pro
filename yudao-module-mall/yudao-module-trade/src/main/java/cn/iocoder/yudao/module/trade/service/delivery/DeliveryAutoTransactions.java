@@ -18,8 +18,10 @@ import cn.iocoder.yudao.module.trade.framework.delivery.core.shipment.DeliverySh
 import cn.iocoder.yudao.module.trade.controller.admin.order.vo.TradeOrderDeliveryReqVO;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderUpdateService;
 import cn.iocoder.yudao.module.trade.service.order.handler.TradeOrderHandler;
-import cn.iocoder.yudao.module.system.api.notify.NotifyMessageSendApi;
-import cn.iocoder.yudao.module.system.api.notify.dto.NotifySendSingleToUserReqDTO;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent;
+import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
+import cn.iocoder.yudao.module.trade.service.message.TradeLifecycleOutbox;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +57,9 @@ public class DeliveryAutoTransactions {
     @Resource
     private List<TradeOrderHandler> orderHandlers;
     @Resource
-    private NotifyMessageSendApi notifyMessageSendApi;
+    private TradeMessageService tradeMessageService;
+    @Resource
+    private TradeLifecycleOutbox tradeLifecycleOutbox;
 
     @Transactional(rollbackFor = Exception.class)
     public Reserved reserve(Long orderId, boolean manual) {
@@ -140,10 +144,29 @@ public class DeliveryAutoTransactions {
         if (log == null || !"PENDING".equals(log.getNotificationStatus())) {
             return;
         }
-        notifyMessageSendApi.sendSingleMessageToAdmin(new NotifySendSingleToUserReqDTO()
-                .setUserId(log.getNotifyUserId()).setTemplateCode("trade_auto_delivery_failed")
-                .setTemplateParams(Map.of("orderNo", log.getOrderNo(), "reason", log.getResponseMessage())));
-        logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("SENT"));
+        if (!Set.of(FAILED.name(), CONFLICT.name()).contains(log.getStatus())) {
+            logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("SKIPPED"));
+            return;
+        }
+        if (TenantContextHolder.getTenantId() == null) {
+            logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("BLOCKED"));
+            return;
+        }
+        tradeMessageService.publish(new TradeLifecycleEvent(TradeLifecycleEvent.Type.AUTO_DELIVERY_FAILED,
+                TenantContextHolder.getTenantId(), log.getOrderId(), log.getOrderNo(), null, null, logId));
+        logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("QUEUED"));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public boolean retryBlockedNotice(Long id) {
+        DeliveryAutoLogDO incident = logMapper.selectByIdForUpdate(id);
+        Long tenant = TenantContextHolder.getTenantId();
+        if (incident == null || tenant == null || !"BLOCKED".equals(incident.getNotificationStatus())
+                || !tradeLifecycleOutbox.retryBlockedIncident(tenant, id)) {
+            return false;
+        }
+        logMapper.updateById(new DeliveryAutoLogDO().setId(id).setNotificationStatus("QUEUED"));
+        return true;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -163,7 +186,10 @@ public class DeliveryAutoTransactions {
     }
 
     static void markFailure(DeliveryAutoLogDO update, DeliveryAutoStatusEnum status, String code, String message) {
-        update.setStatus(status.name()).setResponseCode(code).setResponseMessage(message).setNotificationStatus("PENDING");
+        update.setStatus(status.name()).setResponseCode(code).setResponseMessage(message);
+        if (status == FAILED || status == CONFLICT) {
+            update.setNotificationStatus("PENDING");
+        }
     }
 
     static boolean isEligible(TradeOrderDO order) {

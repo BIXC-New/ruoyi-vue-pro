@@ -402,8 +402,8 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         assertPojoEquals(dbOrder, deliveryReqVO);
         assertNotNull(dbOrder.getDeliveryTime());
         // 断言调用（站内信）
-        verify(tradeMessageService).sendMessageWhenDeliveryOrder(argThat(reqBO ->
-                reqBO.getOrderId().equals(1L) && reqBO.getUserId().equals(order.getUserId())));
+        verify(tradeMessageService).publish(argThat(event ->
+                event.type() == cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent.Type.ORDER_SHIPPED));
     }
 
     @Test
@@ -494,7 +494,7 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         assertEquals(TradeOrderStatusEnum.DELIVERED.getStatus(), tradeOrderMapper.selectById(1L).getStatus());
         assertTrue(tradeOrderItemMapper.selectById(refunded.getId()).getDeliveryExcluded());
         assertFalse(tradeOrderItemMapper.selectById(remaining.getId()).getDeliveryExcluded());
-        verify(tradeMessageService, times(1)).sendMessageWhenDeliveryOrder(any());
+        verify(tradeMessageService, times(1)).publish(any());
     }
 
     @Test

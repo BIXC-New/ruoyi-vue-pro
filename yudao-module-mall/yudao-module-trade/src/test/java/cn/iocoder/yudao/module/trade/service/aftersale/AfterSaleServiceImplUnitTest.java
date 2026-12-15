@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.service.aftersale;
 
+import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
@@ -63,6 +64,9 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
 
     @InjectMocks
     private AfterSaleServiceImpl afterSaleService;
+
+    @Mock
+    private TradeMessageService tradeMessageService;
 
     @Mock
     private AfterSaleMapper tradeAfterSaleMapper;
@@ -138,6 +142,9 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
         afterSaleService.updateAfterSaleRefunded(AFTER_SALE_ID, ORDER_ID, PAY_REFUND_ID);
         // 断言：更新订单项的售后状态；记录售后日志
         verify(tradeOrderUpdateService).updateOrderItemWhenAfterSaleSuccess(ORDER_ITEM_ID, REFUND_PRICE);
+        verify(tradeMessageService).publish(argThat(event ->
+                event.type() == cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent.Type.AFTER_SALE_REFUNDED
+                        && Objects.equals(event.afterSaleId(), AFTER_SALE_ID)));
         afterSaleLogUtilsMockedStatic.verify(() -> AfterSaleLogUtils.setAfterSaleInfo(AFTER_SALE_ID,
                 AfterSaleStatusEnum.WAIT_REFUND.getStatus(), AfterSaleStatusEnum.COMPLETE.getStatus()));
     }
@@ -241,7 +248,7 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
     private void assertNoSideEffect() {
         verify(tradeAfterSaleMapper).selectByIdForUpdate(AFTER_SALE_ID);
         verifyNoMoreInteractions(tradeAfterSaleMapper);
-        verifyNoInteractions(payRefundApi, tradeOrderItemMapper, tradeOrderUpdateService);
+        verifyNoInteractions(payRefundApi, tradeOrderItemMapper, tradeOrderUpdateService, tradeMessageService);
         afterSaleLogUtilsMockedStatic.verifyNoInteractions();
     }
 

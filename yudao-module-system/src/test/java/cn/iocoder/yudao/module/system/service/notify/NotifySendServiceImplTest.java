@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static cn.hutool.core.util.RandomUtil.randomEle;
@@ -33,6 +34,8 @@ class NotifySendServiceImplTest extends BaseMockitoUnitTest {
     private NotifyTemplateService notifyTemplateService;
     @Mock
     private NotifyMessageService notifyMessageService;
+    @Mock
+    private NotifyRecipientRoleService notifyRecipientRoleService;
 
     @Test
     public void testSendSingleNotifyToAdmin() {
@@ -189,6 +192,22 @@ class NotifySendServiceImplTest extends BaseMockitoUnitTest {
         // 调用，并断言异常
         assertServiceException(() -> notifySendService.validateTemplateParams(template, templateParams),
                 NOTIFY_SEND_TEMPLATE_PARAM_MISS, "code");
+    }
+
+    @Test
+    void sendsOnlyResolvedRecipientsAndNeverFallsBackToAllAccounts() {
+        NotifyTemplateDO template = NotifyTemplateDO.builder().id(100L).code("order-placed").content("订单")
+                .status(CommonStatusEnum.ENABLE.getStatus()).params(List.of()).build();
+        when(notifyTemplateService.getNotifyTemplate(100L)).thenReturn(template);
+        when(notifyRecipientRoleService.getAdminRecipientIds(100L)).thenReturn(List.of(), List.of(11L, 12L));
+        assertServiceException(() -> notifySendService.sendToConfiguredRoles(100L, null),
+                cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEMPLATE_RECIPIENT_EMPTY);
+        verifyNoInteractions(notifyMessageService);
+        when(notifyTemplateService.formatNotifyTemplateContent("订单", Map.of())).thenReturn("订单");
+        assertEquals(2, notifySendService.sendToConfiguredRoles(100L, null));
+        verify(notifyMessageService).createNotifyMessage(11L, UserTypeEnum.ADMIN.getValue(), template, "订单", Map.of());
+        verify(notifyMessageService).createNotifyMessage(12L, UserTypeEnum.ADMIN.getValue(), template, "订单", Map.of());
+        verifyNoMoreInteractions(notifyMessageService);
     }
 
     @Test

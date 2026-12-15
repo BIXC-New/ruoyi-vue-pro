@@ -42,7 +42,10 @@ import cn.iocoder.yudao.module.trade.framework.order.config.TradeOrderProperties
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderQueryService;
 import cn.iocoder.yudao.module.trade.service.order.TradeOrderUpdateService;
+import cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent;
+import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
 import jakarta.annotation.Resource;
+import static cn.iocoder.yudao.module.trade.service.message.TradeLifecycleEvent.Type.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -79,6 +82,8 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
     @Resource
     private AfterSaleMapper tradeAfterSaleMapper;
+    @Resource
+    private TradeMessageService tradeMessageService;
     @Resource
     private TradeOrderMapper tradeOrderMapper;
     @Resource
@@ -132,7 +137,9 @@ public class AfterSaleServiceImpl implements AfterSaleService {
         }
         validateOrderItemApplicable(order, orderItem, createReqVO);
         AfterSaleEvidenceService.validate(createReqVO.getApplyPicUrls());
-        return createAfterSale(createReqVO, order, orderItem).getId();
+        AfterSaleDO sale = createAfterSale(createReqVO, order, orderItem);
+        tradeMessageService.publish(TradeLifecycleEvent.sale(AFTER_SALE_CREATED, sale));
+        return sale.getId();
     }
 
     private void validateOrderItemApplicable(TradeOrderDO order, TradeOrderItemDO orderItem,
@@ -212,6 +219,9 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 记录售后日志
         AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+        if (Objects.equals(newStatus, AfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
+            tradeMessageService.publish(TradeLifecycleEvent.sale(AFTER_SALE_WAIT_REFUND, afterSale));
+        }
     }
 
     @Override
@@ -299,6 +309,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
         updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus(), new AfterSaleDO()
                 .setQualifiedCount(qualifiedCount)
                 .setStatus(AfterSaleStatusEnum.WAIT_REFUND.getStatus()).setReceiveTime(LocalDateTime.now()));
+        tradeMessageService.publish(TradeLifecycleEvent.sale(AFTER_SALE_WAIT_REFUND, afterSale));
 
         // 记录售后日志
         AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(),
@@ -369,6 +380,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
             updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.WAIT_REFUND.getStatus(), new AfterSaleDO()
                     .setStatus(AfterSaleStatusEnum.COMPLETE.getStatus()).setRefundTime(LocalDateTime.now()));
             tradeOrderUpdateService.updateOrderItemWhenAfterSaleSuccess(afterSale.getOrderItemId(), 0);
+            tradeMessageService.publish(TradeLifecycleEvent.sale(AFTER_SALE_REFUNDED, afterSale));
             newStatus = AfterSaleStatusEnum.COMPLETE.getStatus();
         } else {
             // 发起退款单。注意，需要在事务提交后，再进行发起，避免重复发起
@@ -436,6 +448,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
             // 更新交易订单项的售后状态为【已完成】
             tradeOrderUpdateService.updateOrderItemWhenAfterSaleSuccess(afterSale.getOrderItemId(), afterSale.getRefundPrice());
+            tradeMessageService.publish(TradeLifecycleEvent.sale(AFTER_SALE_REFUNDED, afterSale));
             // 【情况二：退款失败】
         } else if (PayRefundStatusEnum.isFailure(payRefund.getStatus())) {
             // 记录售后日志
