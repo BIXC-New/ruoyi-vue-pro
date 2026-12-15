@@ -3,6 +3,10 @@ package cn.iocoder.yudao.module.trade.service.order;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.trade.controller.app.order.vo.AppTradeOrderCreateReqVO;
+import cn.iocoder.yudao.module.trade.controller.app.order.vo.AppTradeOrderSettlementReqVO;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeCheckoutClaimMapper;
 import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
@@ -80,6 +84,8 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
     private PayOrderApi payOrderApi;
     @Mock
     private PayRefundApi payRefundApi;
+    @Mock
+    private TradeCheckoutClaimMapper checkoutClaims;
 
     private MockedStatic<TradeOrderLogUtils> tradeOrderLogUtilsMockedStatic;
 
@@ -94,6 +100,52 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
     @AfterEach
     public void tearDown() {
         tradeOrderLogUtilsMockedStatic.close();
+    }
+
+    @Test
+    public void checkoutReplaysCommittedIdentifiersBeforeConsultingCartOrPayments() {
+        var req = checkoutRequest();
+        String key = req.getClientRequestId();
+        String fingerprint = TradeCheckoutIntent.fingerprint(req);
+        when(checkoutClaims.lock(5L, ORDER_USER_ID, key)).thenReturn(new TradeCheckoutClaimMapper.Claim()
+                .setFingerprint(fingerprint).setOrderId(ORDER_ID).setPayOrderId(PAY_ORDER_ID));
+        TenantContextHolder.setTenantId(5L);
+        try {
+            TradeOrderDO result = tradeOrderUpdateService.createOrder(ORDER_USER_ID, req);
+            org.junit.jupiter.api.Assertions.assertEquals(ORDER_ID, result.getId());
+            org.junit.jupiter.api.Assertions.assertEquals(PAY_ORDER_ID, result.getPayOrderId());
+            req.setAddressId(9L);
+            assertServiceException(() -> tradeOrderUpdateService.createOrder(ORDER_USER_ID, req),
+                    ORDER_CREATE_REQUEST_CONFLICT);
+            req.setClientRequestId(null);
+            assertServiceException(() -> tradeOrderUpdateService.createOrder(ORDER_USER_ID, req),
+                    ORDER_CREATE_REQUEST_ID_INVALID);
+        } finally {
+            TenantContextHolder.clear();
+        }
+        verify(checkoutClaims).claim(5L, ORDER_USER_ID, key, fingerprint);
+        verify(checkoutClaims, never()).complete(anyLong(), anyLong(), anyString(), anyLong(), any());
+        verifyNoInteractions(tradeOrderMapper, tradeOrderItemMapper, tradeOrderHandler, payOrderApi);
+    }
+
+    @Test
+    public void checkoutIntentIgnoresEstimateButPreservesPurchaseDimensions() {
+        var request = checkoutRequest();
+        String fingerprint = TradeCheckoutIntent.fingerprint(request);
+        request.setExpectedLocalDeliveryFee(100);
+        org.junit.jupiter.api.Assertions.assertEquals(fingerprint, TradeCheckoutIntent.fingerprint(request));
+        request.setCouponId(5L);
+        org.junit.jupiter.api.Assertions.assertNotEquals(fingerprint, TradeCheckoutIntent.fingerprint(request));
+        request.setCouponId(null);
+        request.getItems().get(0).setCartId(8L);
+        org.junit.jupiter.api.Assertions.assertNotEquals(fingerprint, TradeCheckoutIntent.fingerprint(request));
+    }
+
+    private static AppTradeOrderCreateReqVO checkoutRequest() {
+        var request = new AppTradeOrderCreateReqVO().setClientRequestId("0a38f117-514b-4b46-bc71-e89ece1c265d");
+        request.setDeliveryType(1).setPointStatus(false).setItems(List.of(
+                new AppTradeOrderSettlementReqVO.Item().setCartId(7L)));
+        return request;
     }
 
     @ParameterizedTest

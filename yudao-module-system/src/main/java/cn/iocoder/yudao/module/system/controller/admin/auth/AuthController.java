@@ -24,6 +24,8 @@ import cn.iocoder.yudao.module.system.service.social.SocialClientService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
 import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
+import cn.iocoder.yudao.module.system.framework.browser.BrowserAuthPolicy;
+import jakarta.servlet.http.HttpServletResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -32,7 +34,6 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,6 +69,9 @@ public class AuthController {
     @Resource
     private SecurityProperties securityProperties;
 
+    @Resource
+    private BrowserAuthPolicy browserAuthPolicy;
+
     @PostMapping("/login")
     @PasswordBody(PasswordOperation.ADMIN_LOGIN)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
@@ -80,7 +84,8 @@ public class AuthController {
     @PostMapping("/logout")
     @PermitAll
     @Operation(summary = "登出系统")
-    public CommonResult<Boolean> logout(HttpServletRequest request) {
+    public CommonResult<Boolean> logout(HttpServletRequest request, HttpServletResponse response) {
+        browserAuthPolicy.logout(request, response);
         String token = SecurityFrameworkUtils.obtainAuthorization(request,
                 securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
         if (StrUtil.isNotBlank(token)) {
@@ -94,8 +99,8 @@ public class AuthController {
     @PermitAll
     @Operation(summary = "刷新令牌")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
-    public CommonResult<AuthLoginRespVO> refreshToken(@Valid @RequestBody RefreshTokenRequest input) {
-        return success(authService.refreshToken(input.refreshToken()));
+    public CommonResult<AuthLoginRespVO> refreshToken(@RequestBody RefreshTokenRequest input, HttpServletRequest request) {
+        return success(authService.refreshToken(browserAuthPolicy.refreshInput(request, input.refreshToken())));
     }
 
     @GetMapping("/get-permission-info")
@@ -211,6 +216,6 @@ public class AuthController {
         return success(authService.qrcodeLogin(reqVO));
     }
 
-    public record RefreshTokenRequest(@NotBlank String refreshToken) {}
+    public record RefreshTokenRequest(String refreshToken) {}
 
 }

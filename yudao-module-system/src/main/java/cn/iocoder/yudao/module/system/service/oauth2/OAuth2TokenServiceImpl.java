@@ -115,6 +115,19 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void revokeBrowserRefresh(String refreshToken, long tenantId, boolean admin) {
+        OAuth2RefreshTokenDO row = oauth2RefreshTokenMapper.selectByRefreshToken(refreshToken);
+        if (row == null || !java.util.Objects.equals(row.getTenantId(), tenantId)
+                || !java.util.Objects.equals(row.getUserType(), admin ? UserTypeEnum.ADMIN.getValue() : UserTypeEnum.MEMBER.getValue())) {
+            return;
+        }
+        removeAccessTokenListByRefreshToken(refreshToken, null);
+        oauth2RefreshTokenMapper.deleteById(row.getId());
+        oauth2AccessTokenRedisDAO.delete(refreshToken);
+    }
+
+    @Override
     public OAuth2AccessTokenDO getAccessToken(String accessToken) {
         // 优先从 Redis 中获取
         OAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenRedisDAO.get(accessToken);

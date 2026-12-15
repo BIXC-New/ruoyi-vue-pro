@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.trade.controller.app.order;
 
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+
 import cn.iocoder.yudao.module.member.framework.age.MemberAgeGuard;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -94,6 +96,7 @@ public class AppTradeOrderController {
     @MemberAgeGuard.Purchase
     @PostMapping("/create")
     @Operation(summary = "创建订单")
+    @ApiAccessLog(requestEnable = false, sanitizeKeys = {"clientRequestId", "remark", "receiverName", "receiverMobile"})
     public CommonResult<AppTradeOrderCreateRespVO> createOrder(@Valid @RequestBody AppTradeOrderCreateReqVO createReqVO) {
         TradeOrderDO order;
         try {

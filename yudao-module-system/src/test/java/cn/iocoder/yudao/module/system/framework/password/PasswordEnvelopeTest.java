@@ -256,12 +256,15 @@ class PasswordEnvelopeTest {
         var auth = mock(AdminAuthService.class);
         var controller = new AuthController();
         ReflectionTestUtils.setField(controller, "authService", auth);
+        ReflectionTestUtils.setField(controller, "browserAuthPolicy",
+                new cn.iocoder.yudao.module.system.framework.browser.BrowserAuthPolicy(null, null, null, false));
         var mvc = MockMvcBuilders.standaloneSetup(controller).build();
         String path = "/system/auth/refresh-token";
         mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).param("refreshToken", "fixture"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isBadRequest());
+        var empty = assertThrows(jakarta.servlet.ServletException.class,
+                () -> mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}")));
+        assertInstanceOf(ServiceException.class, empty.getCause());
         verifyNoInteractions(auth);
         mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON)
                         .content(JSON.writeValueAsString(Map.of("refreshToken", "fixture"))))

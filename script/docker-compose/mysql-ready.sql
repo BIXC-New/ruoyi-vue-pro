@@ -38,4 +38,8 @@ SELECT
              (page.component = 'mall/trade/orderException/index' AND child.permission = 'trade:order-exception:query')
              OR (page.component = 'mall/product/lowStock/index' AND child.permission = 'product:sku:stock-log:query')
          )) = 2
+    AND (SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index)
+         FROM information_schema.statistics WHERE table_schema = DATABASE()
+           AND table_name = 'trade_order_create_request' AND index_name = 'PRIMARY'
+           AND non_unique = 0) = 'tenant_id,user_id,client_request_id'
     AS ready;

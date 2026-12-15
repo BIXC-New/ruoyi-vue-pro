@@ -157,3 +157,10 @@ docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWO
 | JDK 25 + Spring Boot 4.x | `eclipse-temurin:25-jre` | `SPRING_DATA_REDIS_*`（`spring.data.redis.*`） |
 
 并核对该分支 `yudao-server/src/main/resources/application-*.yaml` 的数据源、Redis 配置项与 `sql/mysql` 下的 SQL 文件名。
+
+
+### 下单重试与升级
+- 新装 Compose 自动建 `trade_order_create_request`；存量库先备份并执行
+  `sql/mysql/upgrade-trade-order-create-request.sql`（可重跑），再同时发布服务与支持
+  `clientRequestId` 的商城端；旧客户端需要更新，不允许绕过。
+- 成功请求记录与订单同事务提交。不要定期删除请求记录，否则旧请求重试可能重新创建订单。

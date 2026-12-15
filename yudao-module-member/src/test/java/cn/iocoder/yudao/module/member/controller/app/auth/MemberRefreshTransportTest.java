@@ -16,6 +16,8 @@ class MemberRefreshTransportTest {
         var service = mock(MemberAuthService.class);
         var controller = new AppAuthController();
         ReflectionTestUtils.setField(controller, "authService", service);
+        ReflectionTestUtils.setField(controller, "browserAuthPolicy",
+                new cn.iocoder.yudao.module.system.framework.browser.BrowserAuthPolicy(null, null, null, false));
         var mvc = MockMvcBuilders.standaloneSetup(controller).build();
         String path = "/member/auth/refresh-token";
         mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).param("refreshToken", "fixture"))

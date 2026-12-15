@@ -13,6 +13,8 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespD
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
 import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
+import cn.iocoder.yudao.module.system.framework.browser.BrowserAuthPolicy;
+import jakarta.servlet.http.HttpServletResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -25,7 +27,6 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -45,6 +46,9 @@ public class AppAuthController {
 
     @Resource
     private SecurityProperties securityProperties;
+
+    @Resource
+    private BrowserAuthPolicy browserAuthPolicy;
 
     @PostMapping("/register")
     @PasswordBody(PasswordOperation.MEMBER_REGISTER)
@@ -67,7 +71,8 @@ public class AppAuthController {
     @PostMapping("/logout")
     @Operation(summary = "登出系统")
     @PermitAll
-    public CommonResult<Boolean> logout(HttpServletRequest request) {
+    public CommonResult<Boolean> logout(HttpServletRequest request, HttpServletResponse response) {
+        browserAuthPolicy.logout(request, response);
         String token = SecurityFrameworkUtils.obtainAuthorization(request,
                 securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
         if (StrUtil.isNotBlank(token)) {
@@ -81,8 +86,8 @@ public class AppAuthController {
     @Operation(summary = "刷新令牌")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
     @PermitAll
-    public CommonResult<AppAuthLoginRespVO> refreshToken(@Valid @RequestBody RefreshTokenRequest input) {
-        return success(authService.refreshToken(input.refreshToken()));
+    public CommonResult<AppAuthLoginRespVO> refreshToken(@RequestBody RefreshTokenRequest input, HttpServletRequest request) {
+        return success(authService.refreshToken(browserAuthPolicy.refreshInput(request, input.refreshToken())));
     }
 
     // ========== 短信登录相关 ==========
@@ -148,6 +153,6 @@ public class AppAuthController {
         return success(AuthConvert.INSTANCE.convert(signature));
     }
 
-    public record RefreshTokenRequest(@NotBlank String refreshToken) {}
+    public record RefreshTokenRequest(String refreshToken) {}
 
 }

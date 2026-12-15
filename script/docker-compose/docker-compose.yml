@@ -88,6 +88,12 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-trade-order-create-request.sql
+        target: /docker-entrypoint-initdb.d/12-upgrade-trade-order-create-request.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true

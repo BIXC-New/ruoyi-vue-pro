@@ -27,6 +27,8 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeCheckoutClaimMapper;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.trade.dal.redis.no.TradeNoRedisDAO;
 import cn.iocoder.yudao.module.trade.enums.delivery.DeliveryTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.order.TradeOrderItemAfterSaleStatusEnum;
@@ -101,6 +103,8 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     private PlatformTransactionManager transactionManager;
 
     @MockitoBean
+    private TradeCheckoutClaimMapper checkoutClaims;
+    @MockitoBean
     private TradeNoRedisDAO tradeNoRedisDAO;
     @MockitoBean
     private TradeOrderHandler tradeOrderHandler;
@@ -167,6 +171,7 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         Long userId = 100L;
         String userIp = "127.0.0.1";
         AppTradeOrderCreateReqVO reqVO = new AppTradeOrderCreateReqVO();
+        reqVO.setClientRequestId("0a38f117-514b-4b46-bc71-e89ece1c265d");
         reqVO.setRemark("我是备注");
         reqVO.setItems(Arrays.asList(new AppTradeOrderSettlementReqVO.Item().setCartId(1L),
                 new AppTradeOrderSettlementReqVO.Item().setCartId(2L)));
@@ -222,7 +227,23 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         }))).thenReturn(1000L);
 
         // 调用
-        TradeOrderDO order = tradeOrderUpdateService.createOrder(userId, reqVO);
+        var claim = new TradeCheckoutClaimMapper.Claim().setFingerprint(TradeCheckoutIntent.fingerprint(reqVO));
+        when(checkoutClaims.lock(eq(1L), eq(userId), eq(reqVO.getClientRequestId()))).thenReturn(claim);
+        when(checkoutClaims.complete(eq(1L), eq(userId), eq(reqVO.getClientRequestId()), anyLong(), anyLong()))
+                .thenAnswer(call -> {
+                    claim.setOrderId(call.getArgument(3)).setPayOrderId(call.getArgument(4));
+                    return 1;
+                });
+        TradeOrderDO order;
+        TenantContextHolder.setTenantId(1L);
+        try {
+            order = tradeOrderUpdateService.createOrder(userId, reqVO);
+            TradeOrderDO repeat = tradeOrderUpdateService.createOrder(userId, reqVO);
+            assertEquals(order.getId(), repeat.getId());
+            assertEquals(order.getPayOrderId(), repeat.getPayOrderId());
+        } finally {
+            TenantContextHolder.clear();
+        }
         // 断言 TradeOrderDO 订单
         List<TradeOrderDO> tradeOrderDOs = tradeOrderMapper.selectList();
         assertEquals(1, tradeOrderDOs.size());

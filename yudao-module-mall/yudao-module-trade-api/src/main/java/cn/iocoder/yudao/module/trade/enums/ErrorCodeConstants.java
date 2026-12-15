@@ -51,6 +51,8 @@ public interface ErrorCodeConstants {
     ErrorCode ORDER_LOGISTICS_UPDATE_NOT_ALLOWED = new ErrorCode(1_011_000_044, "仅待收货的人工快递订单可修改运单");
     ErrorCode ORDER_UPDATE_ADDRESS_AREA_CHANGED = new ErrorCode(1_011_000_045, "跨地区改址可能影响运费或配送，请先核对原订单再处理");
 
+    ErrorCode ORDER_CREATE_REQUEST_ID_INVALID = new ErrorCode(1_011_000_046, "下单请求编号无效，请更新客户端后重试");
+    ErrorCode ORDER_CREATE_REQUEST_CONFLICT = new ErrorCode(1_011_000_047, "下单请求内容已变化，请重新确认");
     ErrorCode ORDER_PAYMENT_REVIEW_REQUIRED = new ErrorCode(1_011_000_080, "支付或退款状态已变化，请刷新并核对，勿重复操作");
     ErrorCode ORDER_PAYMENT_UNRESOLVED = new ErrorCode(1_011_000_081, "支付单尚未关闭或对账未完成，请稍后再删除");
 

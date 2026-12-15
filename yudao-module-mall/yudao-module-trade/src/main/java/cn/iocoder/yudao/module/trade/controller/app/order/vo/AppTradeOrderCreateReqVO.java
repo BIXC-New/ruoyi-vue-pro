@@ -10,6 +10,9 @@ import jakarta.validation.constraints.AssertTrue;
 @Data
 public class AppTradeOrderCreateReqVO extends AppTradeOrderSettlementReqVO {
 
+    @Schema(description = "本次确认下单的 UUID v4，用于安全重试", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String clientRequestId;
+
     @Schema(description = "备注", example = "这个是我的订单哟")
     private String remark;
 

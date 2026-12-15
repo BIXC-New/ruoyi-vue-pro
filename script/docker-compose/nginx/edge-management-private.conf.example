@@ -1,0 +1,6 @@
+# Only include in the dedicated management virtual host.
+# Add the exact approved VPN/office ranges before deny all, using the
+# externally verified client address. Do not add the public Internet.
+allow 127.0.0.1;
+allow ::1;
+deny all;

@@ -111,4 +111,6 @@ public interface OAuth2TokenService {
      * @param deleteLimit 清理的间隔条数
      */
     Integer cleanAccessToken(Integer exceedDay, Integer deleteLimit);
+    /** Revoke a browser session using the server-side refresh credential and its scope. */
+    void revokeBrowserRefresh(String refreshToken, long tenantId, boolean admin);
 }

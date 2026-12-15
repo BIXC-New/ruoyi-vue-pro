@@ -45,6 +45,9 @@
     </appender>
     -->
 
+    <!-- The checkout claim binds private order intent; keep its bound parameters out of SQL logs. -->
+    <logger name="cn.iocoder.yudao.module.trade.dal.mysql.order.TradeCheckoutClaimMapper" level="OFF"/>
+
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
         <!-- 本地环境下，如果不想【FILE】打印日志，可以注释掉本行 -->

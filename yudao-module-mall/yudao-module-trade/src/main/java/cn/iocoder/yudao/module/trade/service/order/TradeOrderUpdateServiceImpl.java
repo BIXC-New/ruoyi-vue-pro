@@ -51,6 +51,7 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeMoneyMapper;
 import cn.iocoder.yudao.module.trade.service.exception.ClosedPaymentPolicy;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderItemMapper;
+import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeCheckoutClaimMapper;
 import cn.iocoder.yudao.module.trade.dal.mysql.order.TradeOrderMapper;
 import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryAutoLogDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.delivery.DeliveryAutoLogMapper;
@@ -115,6 +116,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     private DeliveryAutoLogMapper deliveryAutoLogMapper;
     @Resource
     private TradeOrderItemMapper tradeOrderItemMapper;
+    @Resource
+    private TradeCheckoutClaimMapper checkoutClaims;
     @Resource
     private TradeNoRedisDAO tradeNoRedisDAO;
 
@@ -211,6 +214,23 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         if (!DeliveryTypeEnum.EXPRESS.getType().equals(createReqVO.getDeliveryType())) {
             throw exception(ORDER_CHECKOUT_EXPRESS_ONLY);
         }
+        Long tenantId = TenantContextHolder.getRequiredTenantId();
+        String key = TradeCheckoutIntent.requireKey(createReqVO.getClientRequestId());
+        String fingerprint = TradeCheckoutIntent.fingerprint(createReqVO);
+        checkoutClaims.claim(tenantId, userId, key, fingerprint);
+        TradeCheckoutClaimMapper.Claim claim = checkoutClaims.lock(tenantId, userId, key);
+        if (claim == null) {
+            throw new IllegalStateException("Checkout request claim missing");
+        }
+        if (!fingerprint.equals(claim.getFingerprint())) {
+            throw exception(ORDER_CREATE_REQUEST_CONFLICT);
+        }
+        if (claim.getOrderId() != null) {
+            // Only these two immutable IDs are used by the create response, even after a user hides the order.
+            return new TradeOrderDO().setId(claim.getOrderId()).setUserId(userId)
+                    .setPayOrderId(claim.getPayOrderId());
+        }
+
         // 1.1 价格计算
         TradePriceCalculateRespBO calculateRespBO = calculatePrice(userId, createReqVO);
         // 1.2 构建订单
@@ -233,6 +253,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
         // 4. 订单创建后的逻辑
         afterCreateTradeOrder(order, orderItems, createReqVO);
+        if (checkoutClaims.complete(tenantId, userId, key, order.getId(), order.getPayOrderId()) != 1) {
+            throw new IllegalStateException("Checkout request claim not completed");
+        }
         return order;
     }
 

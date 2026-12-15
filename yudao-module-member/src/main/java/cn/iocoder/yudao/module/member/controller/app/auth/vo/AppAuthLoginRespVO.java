@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.controller.app.auth.vo;
 
+import cn.iocoder.yudao.module.system.framework.browser.BrowserRefreshToken;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AppAuthLoginRespVO {
+public class AppAuthLoginRespVO implements BrowserRefreshToken {
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long userId;
@@ -35,4 +36,8 @@ public class AppAuthLoginRespVO {
     @Schema(description = "社交用户 openid", example = "qq768")
     private String openid;
 
+    @Override
+    public void omitBrowserRefreshToken() {
+        refreshToken = null;
+    }
 }
