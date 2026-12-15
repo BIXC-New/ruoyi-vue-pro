@@ -173,9 +173,31 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     @Override
+    public boolean isPublicReadAllowed() {
+        return !BooleanUtil.isFalse(config.getEnablePublicAccess());
+    }
+
+    @Override
+    public Long getObjectSize(String path) {
+        try {
+            return client.headObject(b -> b.bucket(config.getBucket()).key(path)).contentLength();
+        } catch (software.amazon.awssdk.services.s3.model.S3Exception e) {
+            if (e.statusCode() == 404) {
+                return null;
+            }
+            throw e;
+        }
+    }
+
+    @Override
     public String presignPutUrl(String path) {
+        return presignPutUrl(path, EXPIRATION_DEFAULT);
+    }
+
+    @Override
+    public String presignPutUrl(String path, Duration duration) {
         return presigner.presignPutObject(PutObjectPresignRequest.builder()
-                .signatureDuration(EXPIRATION_DEFAULT)
+                .signatureDuration(duration)
                 .putObjectRequest(b -> b.bucket(config.getBucket()).key(path)).build())
                 .url().toString();
     }

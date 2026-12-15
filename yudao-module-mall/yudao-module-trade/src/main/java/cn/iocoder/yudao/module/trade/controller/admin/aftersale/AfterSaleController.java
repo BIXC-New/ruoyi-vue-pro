@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.trade.controller.admin.aftersale;
 
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleEvidenceService;
+import org.springframework.http.ResponseEntity;
 import cn.iocoder.yudao.framework.security.core.service.SecurityFrameworkService;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionService;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.RefundResult;
@@ -49,6 +52,17 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 @Validated
 @Slf4j
 public class AfterSaleController {
+
+    @Resource
+    private AfterSaleEvidenceService evidence;
+
+    @GetMapping("/evidence/content")
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
+    public ResponseEntity<byte[]> getEvidence(@RequestParam("afterSaleId") long afterSaleId,
+                                              @RequestParam("attachmentRef") String ref) {
+        return evidence.adminContent(afterSaleId, ref);
+    }
 
     @Resource
     private SecurityFrameworkService security;

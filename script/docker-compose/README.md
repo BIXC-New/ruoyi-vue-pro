@@ -164,3 +164,9 @@ docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWO
   `sql/mysql/upgrade-trade-order-create-request.sql`（可重跑），再同时发布服务与支持
   `clientRequestId` 的商城端；旧客户端需要更新，不允许绕过。
 - 成功请求记录与订单同事务提交。不要定期删除请求记录，否则旧请求重试可能重新创建订单。
+
+### 示例支付入口
+示例支付、退款、提现转账及示例回调默认不注册，不影响正式支付。只允许在本地开发时以
+单一 `local` profile 和显式配置 `yudao.pay.demo.enabled=true` 同时开启。禁止使用真实商户
+凭据；任何非 local 或 mixed profile 即使误配开关也不会注册。关闭时后台动态菜单隐藏此示例，
+不会删除数据库示例菜单、支付应用或历史记录。

@@ -42,4 +42,11 @@ SELECT
          FROM information_schema.statistics WHERE table_schema = DATABASE()
            AND table_name = 'trade_order_create_request' AND index_name = 'PRIMARY'
            AND non_unique = 0) = 'tenant_id,user_id,client_request_id'
+    AND EXISTS (SELECT 1 FROM system_menu
+                WHERE permission = 'infra:file:upload' AND deleted = b'0')
+    AND EXISTS (SELECT 1 FROM information_schema.tables
+                WHERE table_schema = DATABASE() AND table_name = 'trade_after_sale_evidence')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = 'trade_after_sale'
+                AND column_name = 'apply_pic_urls' AND character_maximum_length >= 512)
     AS ready;

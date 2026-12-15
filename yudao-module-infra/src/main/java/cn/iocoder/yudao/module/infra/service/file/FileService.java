@@ -85,6 +85,10 @@ public interface FileService {
      * @return 编号
      */
     Long createFile(FileCreateReqVO createReqVO);
+
+    FilePresignedUrlRespVO presignAdminPutUrl(String name, String directory);
+
+    Long registerAdminUpload(FileCreateReqVO createReqVO);
     FileDO getFile(Long id);
 
     /**

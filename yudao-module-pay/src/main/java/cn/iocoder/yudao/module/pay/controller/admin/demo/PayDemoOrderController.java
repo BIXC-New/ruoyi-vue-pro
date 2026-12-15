@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.pay.controller.admin.demo;
 
+import cn.iocoder.yudao.framework.common.config.PayDemoAccess;
+import org.springframework.context.annotation.Conditional;
+
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -25,6 +28,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 
 @Tag(name = "管理后台 - 示例订单") // 目的：演示支付、退款功能
 @RestController
+@Conditional(PayDemoAccess.class)
 @RequestMapping("/pay/demo-order")
 @Validated
 public class PayDemoOrderController {

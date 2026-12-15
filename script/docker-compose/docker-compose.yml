@@ -94,6 +94,18 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-infra-file-upload-permission.sql
+        target: /docker-entrypoint-initdb.d/13-upgrade-infra-file-upload-permission.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-trade-after-sale-evidence.sql
+        target: /docker-entrypoint-initdb.d/14-upgrade-trade-after-sale-evidence.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true

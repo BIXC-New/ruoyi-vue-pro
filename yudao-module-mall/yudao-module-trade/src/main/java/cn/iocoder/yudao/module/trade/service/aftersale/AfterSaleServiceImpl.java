@@ -67,6 +67,9 @@ import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.*;
 public class AfterSaleServiceImpl implements AfterSaleService {
 
     @Resource
+    private AfterSaleEvidenceService evidence;
+
+    @Resource
     @Lazy // 延迟加载，避免循环依赖
     private TradeOrderUpdateService tradeOrderUpdateService;
     @Resource
@@ -128,6 +131,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
             throw exception(ORDER_ITEM_NOT_FOUND);
         }
         validateOrderItemApplicable(order, orderItem, createReqVO);
+        AfterSaleEvidenceService.validate(createReqVO.getApplyPicUrls());
         return createAfterSale(createReqVO, order, orderItem).getId();
     }
 
@@ -178,6 +182,9 @@ public class AfterSaleServiceImpl implements AfterSaleService {
         afterSale.setType(TradeOrderStatusEnum.isCompleted(order.getStatus())
                 ? AfterSaleTypeEnum.AFTER_SALE.getType() : AfterSaleTypeEnum.IN_SALE.getType());
         tradeAfterSaleMapper.insert(afterSale);
+        if (createReqVO.getApplyPicUrls() != null && !createReqVO.getApplyPicUrls().isEmpty()) {
+            evidence.bind(order.getUserId(), orderItem.getId(), afterSale.getId(), createReqVO.getApplyPicUrls());
+        }
 
         // 更新交易订单项的售后状态
         tradeOrderUpdateService.updateOrderItemWhenAfterSaleCreate(orderItem.getId(), afterSale.getId());

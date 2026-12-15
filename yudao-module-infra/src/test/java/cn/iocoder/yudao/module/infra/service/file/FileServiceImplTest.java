@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.infra.service.file;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
 import cn.iocoder.yudao.framework.test.core.util.AssertUtils;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
@@ -18,6 +20,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import javax.imageio.ImageIO;
@@ -28,6 +32,7 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -54,6 +59,9 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
     @MockitoBean
     private FileConfigService fileConfigService;
+
+    @MockitoBean
+    private StringRedisTemplate stringRedisTemplate;
 
     @BeforeEach
     public void setUp() {
@@ -971,6 +979,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getFileClient(eq(10L))).thenReturn(client);
         InputStream content = new ByteArrayInputStream(new byte[]{1});
+        when(client.isPublicReadAllowed()).thenReturn(true);
         when(client.getStream(eq("tudou.jpg"))).thenReturn(content);
 
         // 调用，并断言：直接返回客户端的文件流，不读取整个内容
@@ -978,6 +987,65 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         verify(client, never()).getContent(anyString());
         // 路径不合法
         assertServiceException(() -> fileService.getFileStream(10L, "../tudou.jpg"), FILE_PATH_INVALID);
+    }
+
+    @Test
+    public void testPrivateStorageCannotBeReadByPublicProxy() throws Exception {
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getFileClient(10L)).thenReturn(client);
+        when(client.isPublicReadAllowed()).thenReturn(false);
+        assertNull(fileService.getFileStream(10L, "receipt.png"));
+        verify(client, never()).getStream(anyString());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testAdminRegistrationUsesIssuedClaimBoundToCallerTenantConfigAndPath() {
+        ValueOperations<String, String> claims = mock(ValueOperations.class);
+        when(stringRedisTemplate.opsForValue()).thenReturn(claims);
+        java.util.Map<String, String> state = new java.util.HashMap<>();
+        doAnswer(invocation -> {
+            assertEquals(Duration.ofMinutes(10), invocation.getArgument(2));
+            state.put(invocation.getArgument(0), invocation.getArgument(1));
+            return null;
+        }).when(claims).set(anyString(), anyString(), any(Duration.class));
+        when(claims.get(anyString())).thenAnswer(invocation -> state.get(invocation.getArgument(0)));
+        when(claims.getAndDelete(anyString())).thenAnswer(invocation -> state.remove(invocation.getArgument(0)));
+
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getMasterFileClient()).thenReturn(client);
+        when(fileConfigService.getFileClient(10L)).thenReturn(client);
+        when(client.getId()).thenReturn(10L);
+        when(client.presignPutUrl(anyString(), eq(Duration.ofMinutes(10)))).thenReturn("https://fixture.invalid/put");
+        when(client.presignGetUrl(anyString(), isNull())).thenReturn("https://fixture.invalid/canonical.png?sample=synthetic");
+        when(client.getObjectSize(anyString())).thenReturn(null, 650L);
+
+        try (var auth = mockStatic(SecurityFrameworkUtils.class)) {
+            auth.when(SecurityFrameworkUtils::getLoginUserId).thenReturn(15L);
+            TenantContextHolder.setTenantId(42L);
+            FilePresignedUrlRespVO issued = fileService.presignAdminPutUrl("receipt.png", "avatar");
+            assertTrue(issued.getPath().startsWith("admin-presigned/"));
+            FileCreateReqVO req = new FileCreateReqVO().setConfigId(10L).setName("forged.png")
+                    .setPath(issued.getPath()).setUrl("https://outside.invalid/forged").setSize(1L);
+            req.setConfigId(11L);
+            assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+            req.setConfigId(10L);
+            auth.when(SecurityFrameworkUtils::getLoginUserId).thenReturn(16L);
+            assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+            auth.when(SecurityFrameworkUtils::getLoginUserId).thenReturn(15L);
+            TenantContextHolder.setTenantId(43L);
+            assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+            TenantContextHolder.setTenantId(42L);
+            assertServiceException(() -> fileService.createFile(req), FILE_PATH_INVALID);
+            assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+            FileDO file = fileMapper.selectById(fileService.registerAdminUpload(req));
+            assertEquals("receipt.png", file.getName());
+            assertEquals("https://fixture.invalid/canonical.png", file.getUrl());
+            assertEquals(650L, file.getSize());
+            assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        } finally {
+            TenantContextHolder.clear();
+        }
     }
 
 }

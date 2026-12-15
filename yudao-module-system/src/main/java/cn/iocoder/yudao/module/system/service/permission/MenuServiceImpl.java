@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.system.service.permission;
 
+import cn.iocoder.yudao.framework.common.config.PayDemoAccess;
+import org.springframework.core.env.Environment;
+
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
@@ -146,6 +149,9 @@ public class MenuServiceImpl implements MenuService {
         return menus;
     }
 
+    @Resource
+    private Environment environment;
+
     @Override
     public List<MenuDO> filterDisableMenus(List<MenuDO> menuList) {
         if (CollUtil.isEmpty(menuList)){
@@ -153,11 +159,13 @@ public class MenuServiceImpl implements MenuService {
         }
         Map<Long, MenuDO> menuMap = convertMap(menuList, MenuDO::getId);
 
+        boolean demoEnabled = PayDemoAccess.enabled(environment);
+
         // 遍历 menu 菜单，查找不是禁用的菜单，添加到 enabledMenus 结果
         List<MenuDO> enabledMenus = new ArrayList<>();
         Set<Long> disabledMenuCache = new HashSet<>(); // 存下递归搜索过被禁用的菜单，防止重复的搜索
         for (MenuDO menu : menuList) {
-            if (isMenuDisabled(menu, menuMap, disabledMenuCache)) {
+            if (isMenuDisabled(menu, menuMap, disabledMenuCache, demoEnabled)) {
                 continue;
             }
             enabledMenus.add(menu);
@@ -165,14 +173,14 @@ public class MenuServiceImpl implements MenuService {
         return enabledMenus;
     }
 
-    private boolean isMenuDisabled(MenuDO node, Map<Long, MenuDO> menuMap, Set<Long> disabledMenuCache) {
+    private boolean isMenuDisabled(MenuDO node, Map<Long, MenuDO> menuMap, Set<Long> disabledMenuCache, boolean demoEnabled) {
         // 如果已经判定是禁用的节点，直接结束
         if (disabledMenuCache.contains(node.getId())) {
             return true;
         }
 
         // 1. 先判断自身是否禁用
-        if (CommonStatusEnum.isDisable(node.getStatus())) {
+        if (CommonStatusEnum.isDisable(node.getStatus()) || (!demoEnabled && isPayDemoMenu(node))) {
             disabledMenuCache.add(node.getId());
             return true;
         }
@@ -185,11 +193,16 @@ public class MenuServiceImpl implements MenuService {
 
         // 3. 继续遍历 parent 节点
         MenuDO parent = menuMap.get(parentId);
-        if (parent == null || isMenuDisabled(parent, menuMap, disabledMenuCache)) {
+        if (parent == null || isMenuDisabled(parent, menuMap, disabledMenuCache, demoEnabled)) {
             disabledMenuCache.add(node.getId());
             return true;
         }
         return false;
+    }
+
+    private static boolean isPayDemoMenu(MenuDO menu) {
+        String component = menu.getComponent();
+        return component != null && component.replaceFirst("^/+", "").startsWith("pay/demo/");
     }
 
     @Override

@@ -1,5 +1,9 @@
 package cn.iocoder.yudao.module.trade.controller.app.aftersale;
 
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.trade.service.aftersale.AfterSaleEvidenceService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -37,6 +41,23 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 @Validated
 @Slf4j
 public class AppAfterSaleController {
+
+    @Resource
+    private AfterSaleEvidenceService evidence;
+
+    @PostMapping("/evidence/upload")
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    public CommonResult<AfterSaleEvidenceService.Attachment> uploadEvidence(
+            @RequestParam("orderItemId") long orderItemId, @RequestParam("file") MultipartFile file) {
+        return success(evidence.upload(orderItemId, file));
+    }
+
+    @GetMapping("/evidence/content")
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    public ResponseEntity<byte[]> getEvidence(@RequestParam("afterSaleId") long afterSaleId,
+                                              @RequestParam("attachmentRef") String ref) {
+        return evidence.memberContent(afterSaleId, ref);
+    }
 
     @Resource
     private TradeMoneyService money;

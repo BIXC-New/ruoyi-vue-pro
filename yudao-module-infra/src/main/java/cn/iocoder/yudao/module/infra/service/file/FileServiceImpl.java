@@ -12,6 +12,8 @@ import cn.hutool.crypto.digest.DigestUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
@@ -24,15 +26,18 @@ import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import org.apache.tika.mime.MimeTypes;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 
 import static cn.hutool.core.date.DatePattern.PURE_DATE_PATTERN;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -46,6 +51,13 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
  */
 @Service
 public class FileServiceImpl implements FileService {
+
+    private static final String ADMIN_UPLOAD_PATH = "admin-presigned";
+    private static final Duration ADMIN_UPLOAD_TTL = Duration.ofMinutes(10);
+    private static final long MAX_ADMIN_DIRECT_UPLOAD_BYTES = 100L * 1024 * 1024;
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     /**
      * 允许上传的文件类型，可按业务需要调整
@@ -237,6 +249,9 @@ public class FileServiceImpl implements FileService {
         name = FilePathUtils.validateFileName(name);
         FilePathUtils.validatePath(name);
         FilePathUtils.validateDirectory(directory);
+        if (isAdminUploadPath(directory)) {
+            throw exception(FILE_PATH_INVALID);
+        }
         // 1.2 生成前缀、后缀
         String prefix = null;
         if (PATH_PREFIX_DATE_ENABLE) {
@@ -289,6 +304,70 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    public FilePresignedUrlRespVO presignAdminPutUrl(String name, String directory) {
+        validateFileType(name);
+        String path = ADMIN_UPLOAD_PATH + "/" + UUID.randomUUID() + "/" + generateUploadPath(name, directory);
+        // Bound key size before requesting a presign and avoid storing the signed URL in Redis.
+        if (path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 512) {
+            throw exception(FILE_PATH_INVALID);
+        }
+        FileClient client = fileConfigService.getMasterFileClient();
+        String claimKey = adminUploadClaimKey(client.getId(), path);
+        String uploadUrl = client.presignPutUrl(path, ADMIN_UPLOAD_TTL);
+        String visitUrl = client.presignGetUrl(path, null);
+        stringRedisTemplate.opsForValue().set(claimKey, name, ADMIN_UPLOAD_TTL);
+        return new FilePresignedUrlRespVO().setConfigId(client.getId())
+                .setPath(path).setUploadUrl(uploadUrl).setUrl(visitUrl);
+    }
+
+    @Override
+    public Long registerAdminUpload(FileCreateReqVO req) {
+        String path = req.getPath();
+        FilePathUtils.validatePath(path);
+        if (!isAdminUploadPath(path)) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        String key = adminUploadClaimKey(req.getConfigId(), path);
+        String name = stringRedisTemplate.opsForValue().get(key);
+        if (name == null) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        // Only trusted issued config IDs and paths reach the storage client.
+        FileClient client = fileConfigService.getFileClient(req.getConfigId());
+        if (client == null) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        Long size = client.getObjectSize(path);
+        if (size == null || size <= 0 || size > MAX_ADMIN_DIRECT_UPLOAD_BYTES) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        String url = HttpUtils.removeUrlQuery(client.presignGetUrl(path, null));
+        String type = validateFileType(name);
+        // Single registration even when two requests race on the same uploaded object.
+        if (!name.equals(stringRedisTemplate.opsForValue().getAndDelete(key))) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        FileDO file = new FileDO().setConfigId(client.getId()).setPath(path).setName(name)
+                .setUrl(url).setType(type).setSize(size);
+        fileMapper.insert(file);
+        return file.getId();
+    }
+
+    private String adminUploadClaimKey(Long configId, String path) {
+        Long userId = SecurityFrameworkUtils.getLoginUserId();
+        if (userId == null || configId == null) {
+            throw exception(FILE_ADMIN_UPLOAD_CLAIM_INVALID);
+        }
+        Long tenantId = TenantContextHolder.getTenantId();
+        return "infra:admin-upload:" + tenantId + ":" + userId + ":" + configId + ":" + DigestUtil.sha256Hex(path);
+    }
+
+    private static boolean isAdminUploadPath(String path) {
+        return path != null && (path.equalsIgnoreCase(ADMIN_UPLOAD_PATH)
+                || path.toLowerCase(Locale.ROOT).startsWith(ADMIN_UPLOAD_PATH + "/"));
+    }
+
+    @Override
     public String presignGetUrl(String url, Integer expirationSeconds) {
         FileClient fileClient = fileConfigService.getMasterFileClient();
         return fileClient.presignGetUrl(url, expirationSeconds);
@@ -307,6 +386,9 @@ public class FileServiceImpl implements FileService {
     public Long createFile(FileCreateReqVO createReqVO) {
         // 1.1 校验参数的合法性
         FilePathUtils.validatePath(createReqVO.getPath());
+        if (isAdminUploadPath(createReqVO.getPath())) {
+            throw exception(FILE_PATH_INVALID);
+        }
         createReqVO.setName(FilePathUtils.validateFileName(createReqVO.getName()));
         // 1.2 校验原文件名和存储路径的类型，前端直传不校验文件内容
         String type = validateFileType(createReqVO.getName());
@@ -409,7 +491,9 @@ public class FileServiceImpl implements FileService {
 
         // 2.1 获取客户端
         FileClient client = fileConfigService.getFileClient(configId);
-        Assert.notNull(client, "客户端({}) 不能为空", configId);
+        if (client == null || !client.isPublicReadAllowed()) {
+            return null;
+        }
         // 2.2 打开文件流，由调用方关闭
         return client.getStream(path);
     }

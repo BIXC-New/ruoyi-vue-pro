@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.infra.framework.file.core.client;
 
 import java.io.InputStream;
+import java.time.Duration;
 
 /**
  * 文件客户端
@@ -62,6 +63,11 @@ public interface FileClient {
      */
     InputStream getStream(String path) throws Exception;
 
+    /** Whether the public proxy may read files from this storage config. */
+    default boolean isPublicReadAllowed() {
+        return true;
+    }
+
     // ========== 文件签名，目前仅 S3 支持 ==========
 
     /**
@@ -71,6 +77,15 @@ public interface FileClient {
      * @return 文件预签名地址
      */
     default String presignPutUrl(String path) {
+        throw new UnsupportedOperationException("不支持的操作");
+    }
+
+    default String presignPutUrl(String path, Duration duration) {
+        throw new UnsupportedOperationException("不支持的操作");
+    }
+
+    /** Returns stored object size, or null when it does not exist. */
+    default Long getObjectSize(String path) {
         throw new UnsupportedOperationException("不支持的操作");
     }
 
