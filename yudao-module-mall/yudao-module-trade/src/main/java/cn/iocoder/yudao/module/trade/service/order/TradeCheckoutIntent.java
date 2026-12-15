@@ -31,6 +31,10 @@ final class TradeCheckoutIntent {
 
     // Versioned positional encoding. Retain line order: discount allocation can depend on it.
     static String fingerprint(AppTradeOrderCreateReqVO req) {
+        return fingerprint(req, null);
+    }
+
+    static String fingerprint(AppTradeOrderCreateReqVO req, Long appId) {
         var lines = req.getItems().stream().map(item ->
                 Arrays.asList(item.getSkuId(), item.getCount(), item.getCartId())).toList();
         // For express, address ID—not client-supplied name or mobile—controls the receiver.
@@ -38,6 +42,7 @@ final class TradeCheckoutIntent {
                 req.getDeliveryType(), req.getAddressId(),
                 req.getSeckillActivityId(), req.getCombinationActivityId(), req.getCombinationHeadId(),
                 req.getBargainRecordId(), req.getPointActivityId(), req.getRemark()));
+        if (appId != null) canonical = "mall:" + appId + ":" + canonical;
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(canonical.getBytes(StandardCharsets.UTF_8)));

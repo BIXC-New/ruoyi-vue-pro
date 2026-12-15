@@ -56,7 +56,7 @@ class TradeMoneyServiceTest extends BaseMockitoUnitTest {
         payment.setRefundStatus(0).setRefundPrice(900);
         assertThrows(ServiceException.class, () -> service.refund(request, "127.0.0.1"));
         verify(refunds).createRefund(argThat(r -> "order-1".equals(r.getMerchantRefundId())
-                && "1".equals(r.getMerchantOrderId()) && r.getPrice() == 900 && "mall".equals(r.getAppKey())));
+                && Long.valueOf(2L).equals(r.getPayOrderId()) && "1".equals(r.getMerchantOrderId()) && r.getPrice() == 900 && "mall".equals(r.getAppKey())));
         verifyNoMoreInteractions(refunds);
         verify(attempts).audit(eq(1L), any());
         verifyNoMoreInteractions(attempts);

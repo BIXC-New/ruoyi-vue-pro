@@ -131,21 +131,32 @@ public class PayOrderServiceImpl implements PayOrderService {
     @Override
     public Long createOrder(PayOrderCreateReqDTO reqDTO) {
         // 校验 App
-        PayAppDO app = appService.validPayApp(reqDTO.getAppKey());
+        PayAppDO app = reqDTO.getMallPayAppId() == null ? appService.validPayApp(reqDTO.getAppKey())
+                : appService.validPayApp(reqDTO.getMallPayAppId());
 
+        if ((reqDTO.getMallAppId() != null) != (reqDTO.getMallPayAppId() != null)
+                || (reqDTO.getMallAppId() != null) != (reqDTO.getMallChannelId() != null)) throw exception(CHANNEL_NOT_FOUND);
+        if (reqDTO.getMallAppId() != null) {
+            var channel = resolvePinnedWallet(app.getId(), reqDTO.getMallChannelId(), "wallet");
+            if (!java.util.Objects.equals(channel.getId(), reqDTO.getMallChannelId())
+                    || cn.hutool.core.util.StrUtil.hasBlank(reqDTO.getMallRefundNotifyUrl(), reqDTO.getMallOrderNotifyUrl())) {
+                throw exception(CHANNEL_NOT_FOUND);
+            }
+        }
         // 查询对应的支付交易单是否已经存在。如果是，则直接返回
         PayOrderDO order = orderMapper.selectByAppIdAndMerchantOrderId(
                 app.getId(), reqDTO.getMerchantOrderId());
         if (order != null) {
             log.warn("[createOrder][appId({}) merchantOrderId({}) 已经存在对应的支付单({})]", order.getAppId(),
                     order.getMerchantOrderId(), order.getId());
+            verifyMallRoute(order, reqDTO);
             return order.getId();
         }
 
         // 创建支付交易单
         order = PayOrderConvert.INSTANCE.convert(reqDTO).setAppId(app.getId())
                 // 商户相关字段
-                .setNotifyUrl(app.getOrderNotifyUrl())
+                .setNotifyUrl(reqDTO.getMallAppId() == null ? app.getOrderNotifyUrl() : reqDTO.getMallOrderNotifyUrl())
                 // 订单相关字段
                 .setStatus(PayOrderStatusEnum.WAITING.getStatus())
                 // 退款相关字段
@@ -160,6 +171,7 @@ public class PayOrderServiceImpl implements PayOrderService {
             if (existingOrder != null) {
                 log.warn("[createOrder][appId({}) merchantOrderId({}) 并发创建冲突，复用支付单({})]",
                         app.getId(), reqDTO.getMerchantOrderId(), existingOrder.getId());
+                verifyMallRoute(existingOrder, reqDTO);
                 return existingOrder.getId();
             }
             throw exception(CREATE_ORDER_NOT_ALLOW);
@@ -177,7 +189,14 @@ public class PayOrderServiceImpl implements PayOrderService {
         // 1.1 获得 PayOrderDO ，并校验其是否存在
         PayOrderDO order = validateOrderCanSubmit(reqVO.getId());
         // 1.32 校验支付渠道是否有效
-        PayChannelDO channel = validateChannelCanSubmit(order.getAppId(), reqVO.getChannelCode());
+        Long requestApp = cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current();
+        if ((order.getMallAppId() == null) != (order.getMallChannelId() == null)
+                || !java.util.Objects.equals(order.getMallAppId(), requestApp)) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
+        PayChannelDO channel = order.getMallAppId() == null
+                ? validateChannelCanSubmit(order.getAppId(), reqVO.getChannelCode())
+                : resolvePinnedWallet(order.getAppId(), order.getMallChannelId(), reqVO.getChannelCode());
         PayClient<?> client = channelService.getPayClient(channel.getId());
 
         // 2. 获得 PayOrderExtensionDO：优先复用待支付的拓展单，避免重复创建渠道订单
@@ -432,6 +451,24 @@ public class PayOrderServiceImpl implements PayOrderService {
         });
     }
 
+    private static void verifyMallRoute(PayOrderDO order, PayOrderCreateReqDTO req) {
+        if (!java.util.Objects.equals(order.getMallAppId(), req.getMallAppId())
+                || !java.util.Objects.equals(order.getMallChannelId(), req.getMallChannelId())) {
+            throw exception(CREATE_ORDER_NOT_ALLOW);
+        }
+    }
+
+    private PayChannelDO resolvePinnedWallet(Long appId, Long channelId, String requestedCode) {
+        if (!"wallet".equals(requestedCode) || channelId == null) throw exception(CHANNEL_NOT_FOUND);
+        appService.validPayApp(appId);
+        var channel = channelService.validPayChannel(channelId);
+        if (!Objects.equals(channel.getAppId(), appId) || !"wallet".equals(channel.getCode())
+                || channelService.getPayClient(channel.getId()) == null) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
+        return channel;
+    }
+
     private PayChannelDO validateChannelCanSubmit(Long appId, String channelCode) {
         // 校验 App
         appService.validPayApp(appId);
@@ -541,7 +578,9 @@ public class PayOrderServiceImpl implements PayOrderService {
                                        PayOrderRespDTO notify) {
         // 1. 判断 PayOrderDO 是否处于待支付
         PayOrderDO order = orderMapper.selectById(orderExtension.getOrderId());
-        if (order == null) {
+        if (order == null || (order.getMallAppId() != null
+                && (!Objects.equals(order.getAppId(), channel.getAppId())
+                || !Objects.equals(order.getMallChannelId(), channel.getId())))) {
             throw exception(PAY_ORDER_NOT_FOUND);
         }
         if (PayOrderStatusEnum.isSuccessOrRefund(order.getStatus()) // 已付款的原始回调在退款后同样可以重放

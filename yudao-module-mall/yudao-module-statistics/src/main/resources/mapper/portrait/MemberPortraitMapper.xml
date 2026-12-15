@@ -54,7 +54,7 @@
         COALESCE((SELECT SUM(r.refund_price)
             FROM pay_order p
             JOIN pay_app a ON a.id = p.app_id AND a.tenant_id = #{q.tenantId}
-                AND a.deleted = 0 AND a.app_key = #{q.appKey}
+                AND a.deleted = 0 AND ((a.app_key = #{q.appKey} AND p.mall_app_id IS NULL AND p.mall_channel_id IS NULL) OR (p.mall_app_id IS NOT NULL AND p.mall_channel_id IS NOT NULL))
             JOIN pay_refund r ON r.order_id = p.id AND r.app_id = p.app_id
                 AND r.tenant_id = #{q.tenantId} AND r.deleted = 0 AND r.status = 10
                 AND r.merchant_order_id = p.merchant_order_id AND r.refund_price > 0

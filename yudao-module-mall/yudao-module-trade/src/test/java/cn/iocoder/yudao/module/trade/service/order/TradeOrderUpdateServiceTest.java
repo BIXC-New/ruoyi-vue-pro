@@ -41,6 +41,7 @@ import cn.iocoder.yudao.module.trade.service.cart.CartService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryExpressService;
 import cn.iocoder.yudao.module.trade.service.delivery.DeliveryPickUpStoreService;
 import cn.iocoder.yudao.module.trade.service.message.TradeMessageService;
+import cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService;
 import cn.iocoder.yudao.module.trade.service.order.handler.TradeOrderHandler;
 import cn.iocoder.yudao.module.trade.service.price.TradeAppCheckoutLocalizer;
 import cn.iocoder.yudao.module.trade.service.price.TradePriceService;
@@ -136,6 +137,8 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     private CombinationRecordApi combinationRecordApi;
     @MockitoBean
     private TradeOrderProperties tradeOrderProperties;
+    @MockitoBean
+    private MallAppPaymentService mallAppPaymentService;
 
     @BeforeEach
     public void setUp() {

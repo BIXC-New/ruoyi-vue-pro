@@ -144,4 +144,8 @@ public class PayOrderDO extends BaseDO {
      */
     private String channelOrderNo;
 
+    private Long mallAppId;
+    private Long mallChannelId;
+    private String mallRefundNotifyUrl;
+
 }

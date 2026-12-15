@@ -5,7 +5,7 @@
     <sql id="bound">
         FROM pay_order p
         JOIN pay_app app ON app.id=p.app_id AND app.tenant_id=p.tenant_id AND app.deleted=0
-            AND app.app_key=#{s.appKey}
+            AND ((app.app_key = #{s.appKey} AND p.mall_app_id IS NULL AND p.mall_channel_id IS NULL) OR (p.mall_app_id IS NOT NULL AND p.mall_channel_id IS NOT NULL))
         JOIN trade_order o ON o.pay_order_id=p.id AND o.tenant_id=p.tenant_id
             AND p.merchant_order_id=CONCAT('',o.id)
             AND CHAR_LENGTH(p.merchant_order_id)=CHAR_LENGTH(CONCAT('',o.id))

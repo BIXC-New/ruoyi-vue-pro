@@ -26,7 +26,7 @@ public class MallStorefrontWebConfiguration implements WebMvcConfigurer {
                 String appKey = request.getHeader("X-Mall-App");
                 if (appKey == null) return true;
                 response.setHeader(HttpHeaders.CACHE_CONTROL, "private, no-store");
-                storefront.validateAppContext(appKey);
+                cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.bind(request, storefront.validateAppContext(appKey));
                 String path = request.getServletPath();
                 if (path.endsWith("/promotion/diy-template/get") || path.endsWith("/promotion/diy-template/used")
                         || path.endsWith("/promotion/diy-page/get")) throw exception(FORBIDDEN);

@@ -126,9 +126,21 @@ public class PayRefundServiceImpl implements PayRefundService {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public Long createRefund(PayRefundCreateReqDTO reqDTO) {
         // 1.1 校验 App
-        PayAppDO app = appService.validPayApp(reqDTO.getAppKey());
+        PayOrderDO original = reqDTO.getPayOrderId() == null ? null : orderService.getOrder(reqDTO.getPayOrderId());
+        if (reqDTO.getPayOrderId() != null && !matchesOriginalOwner(reqDTO, original)) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
+        PayAppDO app = original == null ? appService.validPayApp(reqDTO.getAppKey())
+                : appService.validPayApp(original.getAppId());
+        if (original != null && original.getMallAppId() == null
+                && !java.util.Objects.equals(app.getAppKey(), reqDTO.getAppKey())) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
         // 1.2 校验支付订单
         PayOrderDO order = validatePayOrderCanRefund(reqDTO, app.getId());
+        if (original != null && !java.util.Objects.equals(original.getId(), order.getId())) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
         // 1.3 校验支付渠道是否有效
         PayChannelDO channel = channelService.validPayChannel(order.getChannelId());
         PayClient<?> client = channelService.getPayClient(channel.getId());
@@ -330,7 +342,7 @@ public class PayRefundServiceImpl implements PayRefundService {
                     .setNo(no).setAppId(app.getId()).setOrderId(order.getId()).setOrderNo(order.getNo())
                     .setChannelId(order.getChannelId()).setChannelCode(order.getChannelCode())
                     // 商户相关的字段
-                    .setNotifyUrl(app.getRefundNotifyUrl())
+                    .setNotifyUrl(order.getMallRefundNotifyUrl() != null ? order.getMallRefundNotifyUrl() : app.getRefundNotifyUrl())
                     // 渠道相关字段
                     .setChannelOrderNo(order.getChannelOrderNo())
                     // 退款相关字段
@@ -342,7 +354,7 @@ public class PayRefundServiceImpl implements PayRefundService {
             // 原因是：微信、支付宝等渠道要求退款失败后重新提交时，使用原商户退款单号，避免上一次实际受理时重复退款。未校验一致的请求字段，以本次请求为准
             PayRefundDO updateObj = new PayRefundDO().setStatus(PayRefundStatusEnum.WAITING.getStatus())
                     .setReason(reqDTO.getReason()).setUserIp(reqDTO.getUserIp())
-                    .setNotifyUrl(app.getRefundNotifyUrl());
+                    .setNotifyUrl(order.getMallRefundNotifyUrl() != null ? order.getMallRefundNotifyUrl() : app.getRefundNotifyUrl());
             // 注意：update_time 需要大于退款失败时的 update_time（至少 1 秒，兼容 datetime 秒级精度），用于区分新旧退款尝试，
             // 避免旧的查询结果（例如说，退款轮询查询到的退款失败），更新新的退款尝试，详见 notifyRefund 方法的 waitingUpdateTime 参数
             updateObj.setUpdateTime(DateUtils.max(LocalDateTime.now(), refund.getUpdateTime().plusSeconds(1)));
@@ -437,6 +449,16 @@ public class PayRefundServiceImpl implements PayRefundService {
      * @param reqDTO 退款申请信息
      * @return 支付订单
      */
+    static boolean matchesOriginalOwner(PayRefundCreateReqDTO request, PayOrderDO original) {
+        if (original == null || !java.util.Objects.equals(original.getMerchantOrderId(), request.getMerchantOrderId())
+                || (original.getMallAppId() == null) != (original.getMallChannelId() == null)) return false;
+        boolean scoped = original.getMallAppId() != null;
+        return (!scoped && original.getUserId() == null || original.getUserId() != null
+                    && java.util.Objects.equals(original.getUserId(), request.getUserId()))
+                && (!scoped && original.getUserType() == null || original.getUserType() != null
+                    && java.util.Objects.equals(original.getUserType(), request.getUserType()));
+    }
+
     private PayOrderDO validatePayOrderCanRefund(PayRefundCreateReqDTO reqDTO, Long appId) {
         PayOrderDO order = orderService.getOrder(appId, reqDTO.getMerchantOrderId());
         if (order == null) {
@@ -563,7 +585,7 @@ public class PayRefundServiceImpl implements PayRefundService {
         // 1.1 查询 PayRefundDO
         PayRefundDO refund = refundMapper.selectByAppIdAndNo(
                 channel.getAppId(), notify.getOutRefundNo());
-        if (refund == null) {
+        if (refund == null || !java.util.Objects.equals(refund.getChannelId(), channel.getId())) {
             throw exception(REFUND_NOT_FOUND);
         }
         // 如果不是待退款（例如说，已被退款回调并发更新为最终状态）、或者渠道退款单号已一致，直接返回，不用重复更新
@@ -590,7 +612,7 @@ public class PayRefundServiceImpl implements PayRefundService {
         // 1.1 查询 PayRefundDO
         PayRefundDO refund = refundMapper.selectByAppIdAndNo(
                 channel.getAppId(), notify.getOutRefundNo());
-        if (refund == null) {
+        if (refund == null || !java.util.Objects.equals(refund.getChannelId(), channel.getId())) {
             throw exception(REFUND_NOT_FOUND);
         }
         if (PayRefundStatusEnum.isSuccess(refund.getStatus())) { // 如果已经是成功，直接返回，不用重复更新
@@ -624,7 +646,7 @@ public class PayRefundServiceImpl implements PayRefundService {
         // 1.1 查询 PayRefundDO
         PayRefundDO refund = refundMapper.selectByAppIdAndNo(
                 channel.getAppId(), notify.getOutRefundNo());
-        if (refund == null) {
+        if (refund == null || !java.util.Objects.equals(refund.getChannelId(), channel.getId())) {
             throw exception(REFUND_NOT_FOUND);
         }
         if (PayRefundStatusEnum.isFailure(refund.getStatus())) { // 如果已经是成功，直接返回，不用重复更新

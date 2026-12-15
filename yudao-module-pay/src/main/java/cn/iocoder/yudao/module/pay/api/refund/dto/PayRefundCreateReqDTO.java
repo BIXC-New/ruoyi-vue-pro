@@ -67,4 +67,7 @@ public class PayRefundCreateReqDTO {
     @Min(value = 1, message = "退款金额必须大于零")
     private Integer price;
 
+    /** Trusted internal callers may specify the original payment ID instead of resolving a mutable app key. */
+    private Long payOrderId;
+
 }

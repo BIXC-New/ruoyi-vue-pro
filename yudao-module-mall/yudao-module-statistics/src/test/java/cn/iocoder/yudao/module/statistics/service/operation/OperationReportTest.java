@@ -65,6 +65,8 @@ class OperationReportTest {
             INSERT INTO pay_order VALUES(21,1,'11',10000,20,'2026-03-01 00:00:00','test',1,0),
               (22,2,'12',2500,10,'2026-03-01','other',1,0),(23,3,'13',5400,10,'2026-03-01','test',2,0),
               (24,1,'99',9900,10,'2026-03-01','unbound',1,0);
+            ALTER TABLE pay_order ADD mall_app_id BIGINT;
+            ALTER TABLE pay_order ADD mall_channel_id BIGINT;
             INSERT INTO trade_order_item VALUES(31,11,61,71,'Sample A',1,3000,1,0),(32,11,62,72,'Sample B',2,7000,1,0);
             INSERT INTO pay_refund VALUES(41,21,1,'11','81',3000,10,'2026-03-02 23:59:59',1,0),
               (42,21,1,'11','82',2000,20,'2026-03-02',1,0),(43,21,1,'11','83',1000,10,'2026-03-02',2,0);
@@ -77,6 +79,20 @@ class OperationReportTest {
         TenantContextHolder.clear();
         if (sql != null) sql.close();
         if (session != null) session.close();
+    }
+
+    @Test
+    void scopedPaymentAndRefundRequireAnExactTradeLink() throws Exception {
+        sql.execute("UPDATE pay_order SET mall_app_id=80,mall_channel_id=90 WHERE id IN (22,24)");
+        sql.execute("INSERT INTO pay_refund VALUES(44,22,2,'12','84',500,10,'2026-03-02',1,0)");
+        var result = service.summary(A, B);
+        assertEquals(2L, result.paidOrderCount());
+        assertEquals(2L, result.refundCount());
+        assertEquals(9000L, result.netAmount());
+        sql.execute("UPDATE pay_order SET merchant_order_id='13' WHERE id=22");
+        assertEquals(1L, service.summary(A, B).paidOrderCount());
+        sql.execute("UPDATE pay_order SET merchant_order_id='12',mall_channel_id=NULL WHERE id=22");
+        assertEquals(1L, service.summary(A, B).paidOrderCount());
     }
 
     @Test
@@ -121,7 +137,7 @@ class OperationReportTest {
     @Test
     void buyerIsDistinctAcrossDaysAndExcelHasWorksheet() throws Exception {
         sql.execute("INSERT INTO trade_order VALUES(15,25,51,11,10,1,0)");
-        sql.execute("INSERT INTO pay_order VALUES(25,1,'15',1000,10,'2026-03-02','another',1,0)");
+        sql.execute("INSERT INTO pay_order(id,app_id,merchant_order_id,price,status,success_time,channel_code,tenant_id,deleted) VALUES(25,1,'15',1000,10,'2026-03-02','another',1,0)");
         var summary = service.summary(A, B);
         assertEquals(1L, summary.paidBuyerCount());
         assertEquals(2L, summary.paidOrderCount());

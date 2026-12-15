@@ -30,7 +30,7 @@ public interface TradeMoneyMapper {
             LEFT JOIN pay_order p ON p.id = o.pay_order_id AND p.tenant_id = a.tenant_id AND p.deleted = 0
                 AND p.merchant_order_id = CAST(o.id AS BINARY) AND p.user_id = o.user_id AND p.user_type = 1
                 AND p.price = o.pay_price
-            LEFT JOIN pay_app app ON app.id = p.app_id AND app.tenant_id = p.tenant_id AND app.deleted = 0 AND app.app_key = #{appKey}
+            LEFT JOIN pay_app app ON app.id = p.app_id AND app.tenant_id = p.tenant_id AND app.deleted = 0 AND ((app.app_key = #{appKey} AND p.mall_app_id IS NULL AND p.mall_channel_id IS NULL) OR (p.mall_app_id IS NOT NULL AND p.mall_channel_id IS NOT NULL))
             LEFT JOIN pay_refund r ON r.app_id = app.id AND r.tenant_id = a.tenant_id AND r.deleted = 0
                 AND r.merchant_refund_id = CAST(a.id AS BINARY)
             WHERE a.tenant_id = #{tenantId} AND a.deleted = 0 AND a.status = 40 AND a.id IN
@@ -58,7 +58,7 @@ public interface TradeMoneyMapper {
             JOIN pay_order p ON p.id = o.pay_order_id AND p.tenant_id = o.tenant_id AND p.deleted = 0
                  AND p.merchant_order_id = CAST(o.id AS BINARY) AND p.user_id = o.user_id AND p.user_type = 1
                 AND p.price = o.pay_price
-            JOIN pay_app app ON app.id = p.app_id AND app.tenant_id = p.tenant_id AND app.app_key = #{appKey} AND app.deleted = 0
+            JOIN pay_app app ON app.id = p.app_id AND app.tenant_id = p.tenant_id AND ((app.app_key = #{appKey} AND p.mall_app_id IS NULL AND p.mall_channel_id IS NULL) OR (p.mall_app_id IS NOT NULL AND p.mall_channel_id IS NOT NULL)) AND app.deleted = 0
             LEFT JOIN pay_refund r ON r.app_id = p.app_id AND r.order_id = p.id AND r.tenant_id = p.tenant_id
                  AND r.merchant_order_id = p.merchant_order_id AND r.merchant_refund_id = CONCAT('order-', CAST(o.id AS BINARY)) AND r.deleted = 0
             WHERE o.tenant_id = #{tenantId} AND o.status = 40 AND o.pay_status = 0 AND o.cancel_type IN (10, 30)

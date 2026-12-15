@@ -63,4 +63,8 @@ SELECT
            AND table_name IN ('promotion_mall_app', 'promotion_mall_app_page')) = 2
     AND EXISTS (SELECT 1 FROM system_menu
                 WHERE permission = 'promotion:mall-app-page:publish' AND deleted = b'0')
+    AND EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE()
+                AND table_name = 'trade_mall_app_pay_binding')
+    AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                AND table_name = 'pay_order' AND column_name IN ('mall_app_id','mall_channel_id','mall_refund_notify_url')) = 3
     AS ready;

@@ -214,10 +214,10 @@ public class MallStorefrontService {
         }
     }
 
-    public void validateAppContext(String appKey) {
+    public long validateAppContext(String appKey) {
         if (!appKey.matches(KEY)) throw exception(BAD_REQUEST);
         tenant();
-        resolve(appKey, null, appKey);
+        return resolve(appKey, null, appKey).id();
     }
 
     private long tenant() {

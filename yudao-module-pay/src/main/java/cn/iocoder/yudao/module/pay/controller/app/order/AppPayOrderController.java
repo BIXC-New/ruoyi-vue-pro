@@ -69,7 +69,8 @@ public class AppPayOrderController {
             return success(null);
         }
         // 重要：校验订单是否是当前用户，避免越权
-        if (!isLoginUserOrder(order)) {
+        if (!isLoginUserOrder(order) || !java.util.Objects.equals(order.getMallAppId(),
+                cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current())) {
             return success(null);
         }
 
@@ -93,9 +94,13 @@ public class AppPayOrderController {
             throw exception(PAY_ORDER_NOT_FOUND);
         }
 
+        if (!java.util.Objects.equals(order.getMallAppId(),
+                cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current())) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
         // 2. 钱包支付事，需要额外传 user_id 和 user_type
         if (Objects.equals(reqVO.getChannelCode(), PayChannelEnum.WALLET.getCode())) {
-            if (reqVO.getChannelExtras() == null) {
+            if (order.getMallAppId() != null || reqVO.getChannelExtras() == null) {
                 reqVO.setChannelExtras(Maps.newHashMapWithExpectedSize(1));
             }
             PayWalletDO wallet = payWalletService.getOrCreateWallet(getLoginUserId(), getLoginUserType());

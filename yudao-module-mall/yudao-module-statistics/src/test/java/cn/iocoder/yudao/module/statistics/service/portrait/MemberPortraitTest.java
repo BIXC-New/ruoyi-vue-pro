@@ -77,6 +77,8 @@ class MemberPortraitTest {
                       (8,5,1,0,8,1,50,'2025-03-31',20),(9,5,1,0,9,1,60,'2025-03-31',20);
                     CREATE TABLE pay_order(id BIGINT, app_id BIGINT, tenant_id BIGINT, deleted INT, merchant_order_id VARCHAR);
                     INSERT INTO pay_order VALUES (5,1,1,0,'5'),(6,2,1,0,'6');
+                    ALTER TABLE pay_order ADD mall_app_id BIGINT;
+                    ALTER TABLE pay_order ADD mall_channel_id BIGINT;
                     CREATE TABLE pay_app(id BIGINT, tenant_id BIGINT, deleted INT, app_key VARCHAR);
                     INSERT INTO pay_app VALUES (1,1,0,'mall'),(2,1,0,'external');
                     CREATE TABLE pay_refund(order_id BIGINT, app_id BIGINT, tenant_id BIGINT, deleted INT,
@@ -125,6 +127,13 @@ class MemberPortraitTest {
             assertThrows(NoSuchMethodException.class, () -> Row.class.getMethod("getBirthday"));
             assertThrows(NoSuchMethodException.class, () -> Row.class.getMethod("getSex"));
             assertEquals(9L, service.get(5L).getRecentOrders().get(0).getOrderId());
+            try (var update = session.getConnection().createStatement()) {
+                update.execute("UPDATE pay_order SET mall_app_id=80,mall_channel_id=90 WHERE id=6");
+            }
+            session.clearCache();
+            assertEquals(60, mapper.page(q, 0, 10).stream()
+                    .filter(row -> row.getUserId() == 3L).findFirst().orElseThrow().getRefundAmount());
+
         } finally {
             TenantContextHolder.clear();
         }

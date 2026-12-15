@@ -110,6 +110,7 @@ public class TradeMoneyService {
         attempts.audit(payment.getOrderId(), ADMIN_REFUND_CLOSED);
         // 复用原整单退款号。Pay 层按支付单加锁，同号、同金额且明确失败才允许新尝试。
         payRefunds.createRefund(new PayRefundCreateReqDTO().setAppKey(properties.getPayAppKey())
+                .setPayOrderId(payment.getPaymentId())
                 .setUserId(payment.getUserId()).setUserType(UserTypeEnum.MEMBER.getValue()).setUserIp(ip)
                 .setMerchantOrderId(payment.getOrderId().toString()).setMerchantRefundId("order-" + payment.getOrderId())
                 .setPrice(payment.getPaid()).setReason("订单取消后收款，人工核对后原路退款"));

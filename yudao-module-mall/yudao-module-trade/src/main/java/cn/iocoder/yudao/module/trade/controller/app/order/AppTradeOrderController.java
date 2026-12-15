@@ -57,6 +57,17 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 public class AppTradeOrderController {
 
     @Resource
+    private cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService mallAppPayment;
+
+    @GetMapping("/payment-channels")
+    @Operation(summary="获取商城支付渠道",description="按本次商城应用或当前会员的历史支付订单返回可用渠道。")
+    public CommonResult<cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService.Channels> paymentChannels(
+            @io.swagger.v3.oas.annotations.Parameter(description="用于付款的原支付订单编号，结算前可不填")
+            @RequestParam(value="payOrderId", required=false) Long payOrderId) {
+        return success(mallAppPayment.channels(payOrderId, getLoginUserId()));
+    }
+
+    @Resource
     private TradeOrderUpdateService tradeOrderUpdateService;
     @Resource
     private TradeOrderQueryService tradeOrderQueryService;

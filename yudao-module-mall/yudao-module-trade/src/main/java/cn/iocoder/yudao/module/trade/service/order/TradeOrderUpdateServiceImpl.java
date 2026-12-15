@@ -153,6 +153,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
     @Resource
     private TradeOrderProperties tradeOrderProperties;
+    @Resource
+    private cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService mallAppPayment;
 
     // =================== Order ===================
 
@@ -223,7 +225,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         }
         Long tenantId = TenantContextHolder.getRequiredTenantId();
         String key = TradeCheckoutIntent.requireKey(createReqVO.getClientRequestId());
-        String fingerprint = TradeCheckoutIntent.fingerprint(createReqVO);
+        Long mallAppId = cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current();
+        String fingerprint = TradeCheckoutIntent.fingerprint(createReqVO, mallAppId);
         checkoutClaims.claim(tenantId, userId, key, fingerprint);
         TradeCheckoutClaimMapper.Claim claim = checkoutClaims.lock(tenantId, userId, key);
         if (claim == null) {
@@ -252,6 +255,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
                     .setStatus(TradeOrderStatusEnum.UNDELIVERED.getStatus());
         }
 
+        var paymentRoute = mallAppId != null && order.getPayPrice() > 0 ? mallAppPayment.require(mallAppId) : null;
         // 3. 保存订单
         tradeOrderMapper.insert(order);
         orderItems.forEach(orderItem -> orderItem.setOrderId(order.getId()));
@@ -259,7 +263,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         tradeOrderHandlers.forEach(handler -> handler.afterOrderPersist(order, orderItems));
 
         // 4. 订单创建后的逻辑
-        afterCreateTradeOrder(order, orderItems, createReqVO);
+        afterCreateTradeOrder(order, orderItems, createReqVO, paymentRoute);
         if (checkoutClaims.complete(tenantId, userId, key, order.getId(), order.getPayOrderId()) != 1) {
             throw new IllegalStateException("Checkout request claim not completed");
         }
@@ -326,7 +330,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @param createReqVO 创建订单请求
      */
     private void afterCreateTradeOrder(TradeOrderDO order, List<TradeOrderItemDO> orderItems,
-                                       AppTradeOrderCreateReqVO createReqVO) {
+                                       AppTradeOrderCreateReqVO createReqVO,
+                                       cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService.Route route) {
         // 1. 执行订单创建后置处理器
         tradeOrderHandlers.forEach(handler -> handler.afterOrderCreate(order, orderItems));
 
@@ -339,7 +344,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         // 3. 生成预支付
         // 特殊情况：积分兑换时，可能支付金额为零
         if (order.getPayPrice() > 0) {
-            createPayOrder(order, orderItems);
+            createPayOrder(order, orderItems, route);
         }
 
         // 4. 插入订单日志
@@ -348,10 +353,16 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         // TODO @LeeYan9: 是可以思考下, 订单的营销优惠记录, 应该记录在哪里, 微信讨论起来!
     }
 
-    private void createPayOrder(TradeOrderDO order, List<TradeOrderItemDO> orderItems) {
+    private void createPayOrder(TradeOrderDO order, List<TradeOrderItemDO> orderItems,
+                                cn.iocoder.yudao.module.trade.service.payment.MallAppPaymentService.Route route) {
         // 创建支付单，用于后续的支付
         PayOrderCreateReqDTO payOrderCreateReqDTO = TradeOrderConvert.INSTANCE.convert(
                 order, orderItems, tradeOrderProperties);
+        if (route != null) {
+            payOrderCreateReqDTO.setAppKey(route.appKey()).setMallAppId(route.appId())
+                    .setMallPayAppId(route.payAppId()).setMallChannelId(route.channelId())
+                    .setMallOrderNotifyUrl(route.orderNotifyUrl()).setMallRefundNotifyUrl(route.refundNotifyUrl());
+        }
         Long payOrderId = payOrderApi.createOrder(payOrderCreateReqDTO);
 
         // 更新到交易单上
@@ -1267,7 +1278,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         cancelOrder0(order, TradeOrderCancelTypeEnum.COMBINATION_CLOSE);
         // 2.2 创建退款单
         payRefundApi.createRefund(new PayRefundCreateReqDTO()
-                .setAppKey(tradeOrderProperties.getPayAppKey())  // 支付应用
+                .setAppKey(tradeOrderProperties.getPayAppKey()).setPayOrderId(order.getPayOrderId())
                 .setUserIp(NetUtil.getLocalhostStr()) // 使用本机 IP，因为是服务器发起退款的
                 .setUserId(order.getUserId()).setUserType(UserTypeEnum.MEMBER.getValue()) // 用户信息
                 .setMerchantOrderId(String.valueOf(order.getId())) // 支付单号

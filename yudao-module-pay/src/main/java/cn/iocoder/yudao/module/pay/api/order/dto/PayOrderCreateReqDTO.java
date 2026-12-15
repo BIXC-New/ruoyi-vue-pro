@@ -75,4 +75,10 @@ public class PayOrderCreateReqDTO implements Serializable {
     @NotNull(message = "支付过期时间不能为空")
     private LocalDateTime expireTime;
 
+    private Long mallAppId;
+    private Long mallPayAppId;
+    private String mallOrderNotifyUrl;
+    private Long mallChannelId;
+    private String mallRefundNotifyUrl;
+
 }
