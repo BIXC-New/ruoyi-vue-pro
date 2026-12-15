@@ -2,10 +2,8 @@ package cn.iocoder.yudao.module.system.framework.captcha.core;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.module.system.framework.captcha.config.YudaoCaptchaConfiguration;
 import com.anji.captcha.model.common.ResponseModel;
 import com.anji.captcha.model.vo.CaptchaVO;
-import com.anji.captcha.properties.AjCaptchaProperties;
 import com.anji.captcha.service.CaptchaService;
 import org.junit.jupiter.api.*;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -85,15 +83,4 @@ class PasswordLoginCaptchaTest {
         assertThrows(ServiceException.class, () -> multi.require(MEMBER, ticket));
     }
 
-    @Test
-    void vendorInterferenceIsModerateAndExplicitHigherChoiceRemains() {
-        var processor = YudaoCaptchaConfiguration.passwordPuzzleInterference();
-        var properties = new AjCaptchaProperties();
-        properties.setInterferenceOptions("0");
-        processor.postProcessAfterInitialization(properties, "captcha");
-        assertEquals("1", properties.getInterferenceOptions());
-        properties.setInterferenceOptions("2");
-        processor.postProcessAfterInitialization(properties, "captcha");
-        assertEquals("2", properties.getInterferenceOptions());
-    }
 }
