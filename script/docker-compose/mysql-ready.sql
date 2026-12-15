@@ -58,4 +58,9 @@ SELECT
          WHERE table_schema = DATABASE() AND table_name = 'trade_lifecycle_outbox'
            AND index_name = 'uk_trade_lifecycle_delivery' AND non_unique = 0)
          = 'tenant_id,event_type,subject_id,recipient_id,channel'
+    AND (SELECT COUNT(*) FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+           AND table_name IN ('promotion_mall_app', 'promotion_mall_app_page')) = 2
+    AND EXISTS (SELECT 1 FROM system_menu
+                WHERE permission = 'promotion:mall-app-page:publish' AND deleted = b'0')
     AS ready;

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static cn.iocoder.yudao.framework.web.core.util.MallAppWechatCompatibility.requireLegacy;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
@@ -37,6 +38,7 @@ public class AppSocialUserController {
     @Operation(summary = "社交绑定，使用 code 授权码", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @PermitAll
     public CommonResult<String> socialBind(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
+        requireLegacy(isWechat(reqVO.getType()));
         SocialUserBindReqDTO reqDTO = new SocialUserBindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
                 reqVO.getType(), reqVO.getCode(), reqVO.getState(), reqVO.getRedirectUri());
         String openid = socialUserApi.bindSocialUser(reqDTO);
@@ -46,6 +48,7 @@ public class AppSocialUserController {
     @DeleteMapping("/unbind")
     @Operation(summary = "取消社交绑定", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     public CommonResult<Boolean> socialUnbind(@RequestBody AppSocialUserUnbindReqVO reqVO) {
+        requireLegacy(isWechat(reqVO.getType()));
         SocialUserUnbindReqDTO reqDTO = new SocialUserUnbindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
                 reqVO.getType(), reqVO.getOpenid());
         socialUserApi.unbindSocialUser(reqDTO);
@@ -56,6 +59,7 @@ public class AppSocialUserController {
     @Operation(summary = "获得社交用户", description = "读取相应记录或配置信息，具体返回字段见响应模型。")
     @Parameter(name = "type", description = "社交平台的类型，参见 SocialTypeEnum 枚举值", required = true, example = "10")
     public CommonResult<AppSocialUserRespVO> getSocialUser(@RequestParam("type") Integer type) {
+        requireLegacy(isWechat(type));
         SocialUserRespDTO socialUser = socialUserApi.getSocialUserByUserId(UserTypeEnum.MEMBER.getValue(), getLoginUserId(), type);
         return success(BeanUtils.toBean(socialUser, AppSocialUserRespVO.class));
     }
@@ -64,6 +68,7 @@ public class AppSocialUserController {
     @Operation(summary = "获得微信小程序码(base64 image)", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
     @PermitAll
     public CommonResult<String> getWxaQrcode(@RequestBody @Valid AppSocialWxaQrcodeReqVO reqVO) {
+        requireLegacy(true);
         byte[] wxQrcode = socialClientApi.getWxaQrcode(BeanUtils.toBean(reqVO, SocialWxQrcodeReqDTO.class));
         return success(Base64.encode(wxQrcode));
     }
@@ -72,8 +77,14 @@ public class AppSocialUserController {
     @Operation(summary = "获得微信小程订阅模板列表", description = "返回当前条件可查看的记录列表，供客户端展示或选择。")
     @PermitAll
     public CommonResult<List<AppSocialWxaSubscribeTemplateRespVO>> getSubscribeTemplateList() {
+        requireLegacy(true);
         List<SocialWxaSubscribeTemplateRespDTO> template = socialClientApi.getWxaSubscribeTemplateList(UserTypeEnum.MEMBER.getValue());
         return success(BeanUtils.toBean(template, AppSocialWxaSubscribeTemplateRespVO.class));
     }
 
+
+    private static boolean isWechat(Integer type) {
+        return type != null && java.util.Arrays.stream(cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum.values())
+                .anyMatch(platform -> platform.name().startsWith("WECHAT_") && type.equals(platform.getType()));
+    }
 }

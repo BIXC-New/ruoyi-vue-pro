@@ -28,6 +28,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import static cn.iocoder.yudao.framework.web.core.util.MallAppWechatCompatibility.requireLegacy;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
@@ -65,6 +66,7 @@ public class AppAuthController {
     @Operation(summary = "使用手机 + 密码登录", description = "校验会员凭据并返回会话信息；适用的人机验证与传输保护以服务端策略为准。")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> login(@RequestBody @Valid AppAuthLoginReqVO reqVO) {
+        requireLegacy(isWechat(reqVO.getSocialType()));
         return success(authService.login(reqVO));
     }
 
@@ -96,6 +98,7 @@ public class AppAuthController {
     @Operation(summary = "使用手机 + 验证码登录", description = "验证短信登录凭据后建立会员会话，不以达到购买年龄为前提。")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> smsLogin(@RequestBody @Valid AppAuthSmsLoginReqVO reqVO) {
+        requireLegacy(isWechat(reqVO.getSocialType()));
         return success(authService.smsLogin(reqVO));
     }
 
@@ -126,6 +129,7 @@ public class AppAuthController {
     @PermitAll
     public CommonResult<String> socialAuthRedirect(@RequestParam("type") Integer type,
                                                    @RequestParam("redirectUri") String redirectUri) {
+        requireLegacy(isWechat(type));
         return CommonResult.success(authService.getSocialAuthorizeUrl(type, redirectUri));
     }
 
@@ -133,6 +137,7 @@ public class AppAuthController {
     @Operation(summary = "社交快捷登录，使用 code 授权码", description = "使用合法的第三方授权凭据登录已绑定的会员账户。")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> socialLogin(@RequestBody @Valid AppAuthSocialLoginReqVO reqVO) {
+        requireLegacy(isWechat(reqVO.getType()));
         return success(authService.socialLogin(reqVO));
     }
 
@@ -140,6 +145,7 @@ public class AppAuthController {
     @Operation(summary = "微信小程序的一键登录", description = "使用微信小程序提供的授权结果完成会员登录；购买资格在下单环节单独校验。")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> weixinMiniAppLogin(@RequestBody @Valid AppAuthWeixinMiniAppLoginReqVO reqVO) {
+        requireLegacy(true);
         return success(authService.weixinMiniAppLogin(reqVO));
     }
 
@@ -148,6 +154,7 @@ public class AppAuthController {
             description = "为指定页面地址生成微信网页接口的初始化签名，不用于会员登录。")
     @PermitAll
     public CommonResult<SocialWxJsapiSignatureRespDTO> createWeixinMpJsapiSignature(@Parameter(description = "用于微信网页签名的页面地址") @RequestParam("url") String url) {
+        requireLegacy(true);
         SocialWxJsapiSignatureRespDTO signature = socialClientApi.createWxMpJsapiSignature(
                 UserTypeEnum.MEMBER.getValue(), url);
         return success(AuthConvert.INSTANCE.convert(signature));
@@ -155,4 +162,9 @@ public class AppAuthController {
 
     public record RefreshTokenRequest(String refreshToken) {}
 
+
+    private static boolean isWechat(Integer type) {
+        return type != null && java.util.Arrays.stream(cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum.values())
+                .anyMatch(platform -> platform.name().startsWith("WECHAT_") && type.equals(platform.getType()));
+    }
 }

@@ -143,7 +143,7 @@ public class YudaoWebAutoConfiguration {
         config.setAllowCredentials(false);
         config.setAllowedHeaders(List.of("Accept", "Accept-Language", "Authorization", "Cache-Control", "Content-Type",
                 "Pragma", "X-Requested-With", "X-Api-Encrypt", "tenant-id", "visit-tenant-id", "terminal",
-                "platform", "X-Mall-Language"));
+                "platform", "X-Mall-Language", "X-Mall-App"));
         config.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setExposedHeaders(List.of(CredentialRequests.REQUEST_ID_HEADER, "Content-Disposition"));
         // 创建 UrlBasedCorsConfigurationSource 对象

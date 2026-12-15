@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Objects;
 
+import static cn.iocoder.yudao.framework.web.core.util.MallAppWechatCompatibility.requireLegacy;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
@@ -84,6 +85,8 @@ public class AppPayOrderController {
     @PostMapping("/submit")
     @Operation(summary = "提交支付订单", description = "为当前登录用户自己的支付单发起选定渠道的支付。返回渠道交互信息和服务端支付状态，不能把提交成功当作到账。")
     public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@Valid @RequestBody AppPayOrderSubmitReqVO reqVO) {
+        requireLegacy(java.util.Arrays.stream(PayChannelEnum.values())
+                .anyMatch(channel -> channel.name().startsWith("WX_") && channel.getCode().equals(reqVO.getChannelCode())));
         // 1. 重要：校验订单是否是当前用户，避免越权
         PayOrderDO order = payOrderService.getOrder(reqVO.getId());
         if (order == null || !isLoginUserOrder(order)) {

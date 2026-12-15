@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import static cn.iocoder.yudao.framework.web.core.util.MallAppWechatCompatibility.requireLegacy;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
@@ -59,6 +60,7 @@ public class AppMemberUserController {
     @PutMapping("/update-mobile-by-weixin")
     @Operation(summary = "基于微信小程序的授权码，修改用户手机", description = "根据微信小程序授权结果变更当前会员的绑定手机号。")
     public CommonResult<Boolean> updateUserMobileByWeixin(@RequestBody @Valid AppMemberUserUpdateMobileByWeixinReqVO reqVO) {
+        requireLegacy(true);
         userService.updateUserMobileByWeixin(getLoginUserId(), reqVO);
         return success(true);
     }

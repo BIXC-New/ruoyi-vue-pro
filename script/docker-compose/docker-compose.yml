@@ -118,6 +118,18 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-promotion-mall-app.sql
+        target: /docker-entrypoint-initdb.d/17-upgrade-promotion-mall-app.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-mall-multi-app-menu.sql
+        target: /docker-entrypoint-initdb.d/18-upgrade-mall-multi-app-menu.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true
