@@ -47,17 +47,20 @@ public class MemberAgePolicy {
                 ? Status.UNDERAGE : Status.VERIFIED, minimumAge);
     }
 
-    public Result validate(LocalDate birthday, Integer sex) {
-        if (birthday == null || birthday.getYear() < 1000 || birthday.isAfter(LocalDate.now(clock))) {
+    public void validateOptionalProfile(LocalDate birthday, Integer sex) {
+        if (birthday != null && (birthday.getYear() < 1000 || birthday.isAfter(LocalDate.now(clock)))) {
             throw exception(AGE_INVALID);
         }
-        if (sex == null || sex < 0 || sex > 2) {
+        if (sex != null && (sex < 0 || sex > 2)) {
             throw exception(BAD_REQUEST);
         }
-        Result result = evaluate(birthday);
-        if (result.status() != Status.VERIFIED) {
-            throw exception(AGE_UNDERAGE);
+    }
+
+    public Result validate(LocalDate birthday, Integer sex) {
+        if (birthday == null || sex == null) {
+            throw exception(BAD_REQUEST);
         }
-        return result;
+        validateOptionalProfile(birthday, sex);
+        return evaluate(birthday);
     }
 }

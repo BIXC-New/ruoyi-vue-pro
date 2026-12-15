@@ -125,7 +125,12 @@ public class MemberUserServiceImpl implements MemberUserService {
 
         MemberUserDO user = new MemberUserDO();
         user.setMobile(mobile);
-        user.setBirthday(birthday.atStartOfDay()).setSex(sex);
+        if (birthday != null) {
+            user.setBirthday(birthday.atStartOfDay());
+        }
+        if (sex != null) {
+            user.setSex(sex);
+        }
         user.setStatus(CommonStatusEnum.ENABLE.getStatus());
         user.setPassword(encodePassword(password));
         user.setRegisterIp(registerIp).setRegisterTerminal(terminal);

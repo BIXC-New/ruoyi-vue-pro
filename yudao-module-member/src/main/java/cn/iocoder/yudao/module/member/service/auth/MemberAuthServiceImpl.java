@@ -67,7 +67,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AppAuthLoginRespVO register(AppAuthRegisterReqVO reqVO) {
-        agePolicy.validate(reqVO.getBirthday(), reqVO.getSex());
+        agePolicy.validateOptionalProfile(reqVO.getBirthday(), reqVO.getSex());
         // 校验手机号未注册
         if (userService.getUserByMobile(reqVO.getMobile()) != null) {
             throw exception(AUTH_MOBILE_USED);

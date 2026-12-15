@@ -16,8 +16,8 @@ public interface ErrorCodeConstants {
     ErrorCode USER_POINT_NOT_ENOUGH = new ErrorCode(1_004_001_003, "用户积分余额不足");
     ErrorCode USER_EMAIL_USED = new ErrorCode(1_004_001_004, "修改邮箱失败，该邮箱({})已经被使用");
 
-    ErrorCode AGE_REQUIRED = new ErrorCode(1_004_001_005, "请先补全出生日期和性别");
-    ErrorCode AGE_UNDERAGE = new ErrorCode(1_004_001_006, "尚未达到商城使用年龄");
+    ErrorCode AGE_REQUIRED = new ErrorCode(1_004_001_005, "下单前请先确认年龄");
+    ErrorCode AGE_UNDERAGE = new ErrorCode(1_004_001_006, "尚未达到购买年龄");
     ErrorCode AGE_ALREADY_SET = new ErrorCode(1_004_001_007, "出生日期已确认，如需更正请联系管理员");
     ErrorCode AGE_INVALID = new ErrorCode(1_004_001_008, "出生日期无效");
 

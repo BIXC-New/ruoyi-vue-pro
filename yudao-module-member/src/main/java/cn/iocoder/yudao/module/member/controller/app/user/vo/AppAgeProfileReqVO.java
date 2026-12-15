@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.IOException;
@@ -20,12 +19,10 @@ import java.time.format.DateTimeParseException;
 public class AppAgeProfileReqVO {
 
     @Schema(description = "出生日期 yyyy-MM-dd")
-    @NotNull
     @JsonDeserialize(using = BirthdayReader.class)
     private LocalDate birthday;
 
     @Schema(description = "0 不愿透露，1 男，2 女")
-    @NotNull
     @Min(0)
     @Max(2)
     @JsonDeserialize(using = SexReader.class)

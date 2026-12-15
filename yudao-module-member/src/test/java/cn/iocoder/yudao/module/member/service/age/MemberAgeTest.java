@@ -9,7 +9,6 @@ import cn.iocoder.yudao.module.member.controller.app.user.vo.AppAgeProfileReqVO;
 import cn.iocoder.yudao.module.member.controller.app.user.vo.AppMemberUserUpdateReqVO;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberAgeMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
-import cn.iocoder.yudao.module.member.service.auth.MemberAuthServiceImpl;
 import cn.iocoder.yudao.module.member.service.user.MemberUserServiceImpl;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
@@ -80,8 +79,8 @@ class MemberAgeTest {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             var validator = factory.getValidator();
             var empty = new AppAuthRegisterReqVO();
-            assertFalse(validator.validateProperty(empty, "birthday").isEmpty());
-            assertFalse(validator.validateProperty(empty, "sex").isEmpty());
+            assertTrue(validator.validateProperty(empty, "birthday").isEmpty());
+            assertTrue(validator.validateProperty(empty, "sex").isEmpty());
             empty.setSex(-1);
             assertFalse(validator.validateProperty(empty, "sex").isEmpty());
         }
@@ -90,16 +89,15 @@ class MemberAgeTest {
     }
 
     @Test
-    void rejectBeforeSmsConsumption() {
-        MemberAuthServiceImpl auth = new MemberAuthServiceImpl();
-        ReflectionTestUtils.setField(auth, "agePolicy", policy);
-        var dto = new AppAuthRegisterReqVO();
-        dto.setBirthday(LocalDate.of(2008, 3, 1)).setSex(0);
-        assertEquals(1004001006, assertThrows(ServiceException.class, () -> auth.register(dto)).getCode());
+    void registrationCanOmitAgeOrProvideAValidMinorBirthday() {
+        policy.validateOptionalProfile(null, null);
+        policy.validateOptionalProfile(LocalDate.of(2018, 1, 2), null);
+        assertEquals(UNDERAGE, policy.validate(LocalDate.of(2018, 1, 2), 0).status());
+        assertThrows(ServiceException.class, () -> policy.validateOptionalProfile(LocalDate.of(2099, 1, 2), 0));
     }
 
     @Test
-    void automaticPhoneAndSocialAccountsRemainRestrictedWhileRegisterStoresProfile() {
+    void automaticPhoneAndSocialAccountsAndRegistrationWithoutProfile() {
         var users = new MemberUserServiceImpl();
         ReflectionTestUtils.setField(users, "memberUserMapper", mock(MemberUserMapper.class));
         ReflectionTestUtils.setField(users, "passwordEncoder", mock(PasswordEncoder.class));
@@ -110,6 +108,7 @@ class MemberAgeTest {
             assertNull(phone.getBirthday());
             assertNull(social.getBirthday());
             assertEquals(REQUIRED, policy.evaluate(null).status());
+            assertNull(users.createUserForRegister("test", "demo", "dummy", "local", 1, null, null).getBirthday());
             var birthday = LocalDate.of(2000, 1, 1);
             var registered = users.createUserForRegister("test", "demo", "dummy", "local", 1, birthday, 0);
             assertEquals(birthday.atStartOfDay(), registered.getBirthday());
@@ -146,7 +145,7 @@ class MemberAgeTest {
             sql.execute("""
                 CREATE TABLE member_user(id BIGINT,tenant_id BIGINT,status INT,deleted INT,birthday TIMESTAMP,sex INT,update_time TIMESTAMP);
                 INSERT INTO member_user VALUES (1,1,0,0,NULL,0,NULL),(1,2,0,0,'1980-01-01',2,NULL),
-                 (2,1,0,0,'2015-01-01',0,NULL),(3,1,1,0,'1980-01-01',0,NULL),(4,1,0,1,'1980-01-01',0,NULL);
+                 (5,1,0,0,NULL,0,NULL),(2,1,0,0,'2015-01-01',0,NULL),(3,1,1,0,'1980-01-01',0,NULL),(4,1,0,1,'1980-01-01',0,NULL);
                 """);
             var service = new MemberAgeService(session.getMapper(MemberAgeMapper.class), policy);
             assertEquals(401, assertThrows(ServiceException.class, service::requireVerified).getCode());
@@ -159,6 +158,12 @@ class MemberAgeTest {
                 assertEquals(401, assertThrows(ServiceException.class, service::requireVerified).getCode());
             }
             var input = new AppAgeProfileReqVO().setBirthday(LocalDate.of(1998, 5, 1)).setSex(1);
+            login(5, 1, 1);
+            var minor = new AppAgeProfileReqVO().setBirthday(LocalDate.of(2016, 9, 23)).setSex(0);
+            assertEquals(UNDERAGE, service.complete(minor).status());
+            assertEquals(UNDERAGE, service.status().status());
+            assertEquals(1004001006, assertThrows(ServiceException.class, service::requireVerified).getCode());
+            assertEquals(1004001007, assertThrows(ServiceException.class, () -> service.complete(input)).getCode());
             login(2, 1, 1);
             assertEquals(1004001006, assertThrows(ServiceException.class, service::requireVerified).getCode());
             assertEquals(1004001007, assertThrows(ServiceException.class, () -> service.complete(input)).getCode());
