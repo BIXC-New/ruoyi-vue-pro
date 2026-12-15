@@ -5,6 +5,7 @@ import com.anji.captcha.config.AjCaptchaAutoConfiguration;
 import com.anji.captcha.properties.AjCaptchaProperties;
 import com.anji.captcha.service.CaptchaCacheService;
 import com.anji.captcha.service.impl.CaptchaServiceFactory;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +20,19 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 @Configuration(proxyBeanMethods = false)
 @ImportAutoConfiguration(AjCaptchaAutoConfiguration.class) // 目的：解决 aj-captcha 针对 SpringBoot 3.X 自动配置不生效的问题
 public class YudaoCaptchaConfiguration {
+
+    @Bean
+    public static BeanPostProcessor passwordPuzzleInterference() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String beanName) {
+                if (bean instanceof AjCaptchaProperties properties && "0".equals(properties.getInterferenceOptions())) {
+                    properties.setInterferenceOptions("1");
+                }
+                return bean;
+            }
+        };
+    }
 
     @Bean(name = "AjCaptchaCacheService")
     @Primary

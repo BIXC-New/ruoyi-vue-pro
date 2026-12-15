@@ -116,6 +116,10 @@ public class OAuth2OpenController {
             throw exception0(BAD_REQUEST.getCode(), "Token 接口不支持 implicit 授权模式");
         }
 
+        if (grantTypeEnum == OAuth2GrantTypeEnum.PASSWORD) {
+            throw exception0(BAD_REQUEST.getCode(), "不支持密码授权模式，请使用授权码模式");
+        }
+
         // 1.2 校验客户端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
         OAuth2ClientDO client = oauth2ClientService.validOAuthClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1],
@@ -126,9 +130,6 @@ public class OAuth2OpenController {
         switch (grantTypeEnum) {
             case AUTHORIZATION_CODE:
                 accessTokenDO = oauth2GrantService.grantAuthorizationCodeForAccessToken(client.getClientId(), code, redirectUri, state);
-                break;
-            case PASSWORD:
-                accessTokenDO = oauth2GrantService.grantPassword(username, password, client.getClientId(), scopes);
                 break;
             case CLIENT_CREDENTIALS:
                 accessTokenDO = oauth2GrantService.grantClientCredentials(client.getClientId(), scopes);

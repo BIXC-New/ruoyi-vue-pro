@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.service.auth;
 
+import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
@@ -64,6 +65,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     @Resource
     private MemberAgePolicy agePolicy;
 
+    @Resource
+    private PasswordLoginCaptcha passwordLoginCaptcha;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AppAuthLoginRespVO register(AppAuthRegisterReqVO reqVO) {
@@ -87,6 +91,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Override
     public AppAuthLoginRespVO login(AppAuthLoginReqVO reqVO) {
+        passwordLoginCaptcha.require(PasswordLoginCaptcha.Audience.MEMBER, reqVO.getCaptchaVerification());
         // 使用手机 + 密码，进行登录。
         MemberUserDO user = login0(reqVO.getMobile(), reqVO.getPassword());
 

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.service.auth;
 
+import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
 import cn.hutool.core.lang.Pair;
 import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -78,6 +79,9 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Value("${yudao.captcha.enable:true}")
     @Setter // 为了单测：开启或者关闭验证码
     private Boolean captchaEnable;
+
+    @Resource
+    private PasswordLoginCaptcha passwordLoginCaptcha;
 
     @Override
     public AdminUserDO authenticate(String username, String password) {
@@ -205,12 +209,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @VisibleForTesting
     void validateCaptcha(AuthLoginReqVO reqVO) {
-        ResponseModel response = doValidateCaptcha(reqVO);
-        // 校验验证码
-        if (!response.isSuccess()) {
-            // 创建登录失败日志（验证码不正确)
+        try {
+            passwordLoginCaptcha.require(PasswordLoginCaptcha.Audience.ADMIN, reqVO.getCaptchaVerification());
+        } catch (cn.iocoder.yudao.framework.common.exception.ServiceException ex) {
             createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
-            throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR, response.getRepMsg());
+            throw ex;
         }
     }
 

@@ -101,22 +101,10 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testGrantPassword() {
-        // 准备参数
-        String username = randomString();
-        String password = randomString();
-        String clientId = randomString();
-        List<String> scopes = Lists.newArrayList("read", "write");
-        // mock 方法(认证)
-        AdminUserDO user = randomPojo(AdminUserDO.class);
-        when(adminAuthService.authenticate(eq(username), eq(password))).thenReturn(user);
-        // mock 方法（访问令牌）
-        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
-        when(oauth2TokenService.createAccessToken(eq(user.getId()), eq(UserTypeEnum.ADMIN.getValue()),
-                eq(clientId), eq(scopes))).thenReturn(accessTokenDO);
-
-        // 调用，并断言
-        assertPojoEquals(accessTokenDO, oauth2GrantService.grantPassword(
-                username, password, clientId, scopes));
+        cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException(
+                () -> oauth2GrantService.grantPassword("fixture", "fixture", "fixture", List.of()),
+                cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS);
+        org.mockito.Mockito.verifyNoInteractions(adminAuthService, oauth2TokenService);
     }
 
     @Test

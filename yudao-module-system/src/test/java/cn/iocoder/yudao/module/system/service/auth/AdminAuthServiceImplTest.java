@@ -57,6 +57,8 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     @MockitoBean
     private CaptchaService captchaService;
     @MockitoBean
+    private cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha passwordLoginCaptcha;
+    @MockitoBean
     private LoginLogService loginLogService;
     @MockitoBean
     private SocialUserService socialUserService;
@@ -354,50 +356,14 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void testValidateCaptcha_successWithEnable() {
-        // 准备参数
-        AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
-        // mock 验证通过
-        when(captchaService.verification(argThat(captchaVO -> {
-            assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
-            return true;
-        }))).thenReturn(ResponseModel.success());
-
-        // 调用，无需断言
-        authService.validateCaptcha(reqVO);
-    }
-
-    @Test
-    public void testValidateCaptcha_successWithDisable() {
-        // 准备参数
-        AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
-        // mock 验证码关闭
+    public void testPasswordLoginAlwaysRequiresCaptchaEvenWhenLegacyCaptchaDisabled() {
         authService.setCaptchaEnable(false);
-
-        // 调用，无需断言
-        authService.validateCaptcha(reqVO);
-    }
-
-    @Test
-    public void testCaptcha_fail() {
-        // 准备参数
-        AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
-        // mock 验证通过
-        when(captchaService.verification(argThat(captchaVO -> {
-            assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
-            return true;
-        }))).thenReturn(ResponseModel.errorMsg("就是不对"));
-
-        // 调用, 并断言异常
-        assertServiceException(() -> authService.validateCaptcha(reqVO), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "就是不对");
-        // 校验调用参数
-        verify(loginLogService).createLoginLog(
-                argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
-                        && o.getResult().equals(LoginResultEnum.CAPTCHA_CODE_ERROR.getResult()))
-        );
+        AuthLoginReqVO req = new AuthLoginReqVO().setUsername("fixture").setPassword("fixture");
+        doThrow(cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                AUTH_LOGIN_CAPTCHA_CODE_ERROR, "fixture")).when(passwordLoginCaptcha)
+                .require(cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha.Audience.ADMIN, null);
+        assertServiceException(() -> authService.login(req), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "fixture");
+        verifyNoInteractions(userService, oauth2TokenService);
     }
 
     @Test

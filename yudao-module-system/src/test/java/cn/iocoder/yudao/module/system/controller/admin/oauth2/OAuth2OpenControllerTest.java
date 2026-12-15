@@ -102,30 +102,12 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testPostAccessToken_password() {
-        // 准备参数
-        String granType = OAuth2GrantTypeEnum.PASSWORD.getGrantType();
-        String username = randomString();
-        String password = randomString();
-        String scope = "write read";
-        HttpServletRequest request = mockRequest("test_client_id", "test_client_secret");
-        // mock 方法（client）
-        OAuth2ClientDO client = randomPojo(OAuth2ClientDO.class).setClientId("test_client_id");
-        when(oauth2ClientService.validOAuthClientFromCache(eq("test_client_id"), eq("test_client_secret"),
-                eq(granType), eq(Lists.newArrayList("write", "read")), isNull())).thenReturn(client);
-
-        // mock 方法（访问令牌）
-        OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class)
-                .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 30000L, ChronoUnit.MILLIS));
-        when(oauth2GrantService.grantPassword(eq(username), eq(password), eq("test_client_id"),
-                eq(Lists.newArrayList("write", "read")))).thenReturn(accessTokenDO);
-
-        // 调用
-        CommonResult<OAuth2OpenAccessTokenRespVO> result = oauth2OpenController.postAccessToken(request, granType,
-                null, null, null, username, password, scope, null);
-        // 断言
-        assertEquals(0, result.getCode());
-        assertPojoEquals(accessTokenDO, result.getData());
-        assertTrue(ObjectUtils.equalsAny(result.getData().getExpiresIn(), 29L, 30L));  // 执行过程会过去几毫秒
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                cn.iocoder.yudao.framework.common.exception.ServiceException.class,
+                () -> oauth2OpenController.postAccessToken(null, OAuth2GrantTypeEnum.PASSWORD.getGrantType(),
+                        null, null, null, "fixture", "fixture", null, null));
+        assertEquals(400, error.getCode());
+        org.mockito.Mockito.verifyNoInteractions(oauth2GrantService, oauth2ClientService);
     }
 
     @Test

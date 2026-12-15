@@ -63,6 +63,20 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
     @Mock
     private SocialClientApi socialClientApi;
 
+    @Mock
+    private cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha passwordLoginCaptcha;
+
+    @Test
+    void passwordLoginRefusesBeforeAccountLookupWhenCaptchaMissing() {
+        var audience = cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha.Audience.MEMBER;
+        var code = cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
+        org.mockito.Mockito.doThrow(cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(code, "fixture"))
+                .when(passwordLoginCaptcha).require(audience, null);
+        assertServiceException(() -> authService.login(AppAuthLoginReqVO.builder().mobile(MOBILE).password(PASSWORD).build()),
+                code, "fixture");
+        verifyNoInteractions(userService, oauth2TokenApi, socialUserApi);
+    }
+
     @Test
     public void testLogin_userNotExists() {
         // 准备参数
