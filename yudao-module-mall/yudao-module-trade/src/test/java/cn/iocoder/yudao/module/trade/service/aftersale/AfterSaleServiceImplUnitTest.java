@@ -5,6 +5,9 @@ import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
 import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundRespDTO;
 import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
+import cn.iocoder.yudao.module.trade.controller.app.aftersale.vo.AppAfterSaleCreateReqVO;
+import cn.iocoder.yudao.module.trade.controller.app.aftersale.vo.AppAfterSaleDeliveryReqVO;
+import cn.iocoder.yudao.module.trade.service.order.TradeOrderQueryService;
 import cn.iocoder.yudao.module.trade.dal.dataobject.aftersale.AfterSaleDO;
 import cn.iocoder.yudao.module.trade.dal.dataobject.order.TradeOrderItemDO;
 import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleMapper;
@@ -69,6 +72,8 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
     private PayRefundApi payRefundApi;
     @Mock
     private TradeOrderUpdateService tradeOrderUpdateService;
+    @Mock
+    private TradeOrderQueryService tradeOrderQueryService;
 
     private MockedStatic<AfterSaleLogUtils> afterSaleLogUtilsMockedStatic;
 
@@ -81,6 +86,27 @@ public class AfterSaleServiceImplUnitTest extends BaseMockitoUnitTest {
     @AfterEach
     public void tearDown() {
         afterSaleLogUtilsMockedStatic.close();
+    }
+
+    @Test
+    public void memberOperationsOnlyUseOwnedAfterSalesAndRespectState() {
+        var sale = new AfterSaleDO().setId(AFTER_SALE_ID).setUserId(10L)
+                .setStatus(AfterSaleStatusEnum.WAIT_REFUND.getStatus());
+        when(tradeAfterSaleMapper.selectByIdAndUserId(AFTER_SALE_ID, 10L)).thenReturn(sale);
+        var delivery = new AppAfterSaleDeliveryReqVO().setId(AFTER_SALE_ID);
+        org.junit.jupiter.api.Assertions.assertSame(sale, afterSaleService.getAfterSale(10L, AFTER_SALE_ID));
+        org.junit.jupiter.api.Assertions.assertNull(afterSaleService.getAfterSale(20L, AFTER_SALE_ID));
+        assertServiceException(() -> afterSaleService.deliveryAfterSale(20L, delivery), AFTER_SALE_NOT_FOUND);
+        assertServiceException(() -> afterSaleService.cancelAfterSale(20L, AFTER_SALE_ID), AFTER_SALE_NOT_FOUND);
+        assertServiceException(() -> afterSaleService.deliveryAfterSale(10L, delivery),
+                AFTER_SALE_DELIVERY_FAIL_STATUS_NOT_SELLER_AGREE);
+        assertServiceException(() -> afterSaleService.cancelAfterSale(10L, AFTER_SALE_ID),
+                AFTER_SALE_CANCEL_FAIL_STATUS_NOT_APPLY_OR_AGREE_OR_BUYER_DELIVERY);
+        var request = new AppAfterSaleCreateReqVO().setOrderItemId(ORDER_ITEM_ID);
+        assertServiceException(() -> afterSaleService.createAfterSale(20L, request), ORDER_ITEM_NOT_FOUND);
+        verify(tradeOrderQueryService).getOrderItem(20L, ORDER_ITEM_ID);
+        verify(tradeAfterSaleMapper, never()).updateByIdAndStatus(any(), any(), any());
+        verifyNoInteractions(tradeOrderItemMapper, tradeOrderUpdateService, payRefundApi);
     }
 
     @ParameterizedTest

@@ -53,6 +53,7 @@ public interface ErrorCodeConstants {
 
     ErrorCode ORDER_CREATE_REQUEST_ID_INVALID = new ErrorCode(1_011_000_046, "下单请求编号无效，请更新客户端后重试");
     ErrorCode ORDER_CREATE_REQUEST_CONFLICT = new ErrorCode(1_011_000_047, "下单请求内容已变化，请重新确认");
+    ErrorCode ORDER_CHECKOUT_CART_UNAVAILABLE = new ErrorCode(1_011_000_048, "购物车商品已变更，请返回购物车重新结算");
     ErrorCode ORDER_PAYMENT_REVIEW_REQUIRED = new ErrorCode(1_011_000_080, "支付或退款状态已变化，请刷新并核对，勿重复操作");
     ErrorCode ORDER_PAYMENT_UNRESOLVED = new ErrorCode(1_011_000_081, "支付单尚未关闭或对账未完成，请稍后再删除");
 

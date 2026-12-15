@@ -165,6 +165,20 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     }
 
     @Test
+    public void checkoutRejectsUnavailableCartLineWithoutPricingAnyGoods() {
+        Long shopper = 100L;
+        var req = new AppTradeOrderSettlementReqVO().setDeliveryType(DeliveryTypeEnum.EXPRESS.getType())
+                .setPointStatus(false).setItems(List.of(
+                        new AppTradeOrderSettlementReqVO.Item().setSkuId(10L).setCount(1),
+                        new AppTradeOrderSettlementReqVO.Item().setCartId(44L)));
+        when(cartService.getCartList(eq(shopper), eq(asSet(44L))))
+                .thenReturn(List.of(new CartDO().setId(44L).setUserId(200L)));
+        assertServiceException(() -> tradeOrderUpdateService.settlementOrder(shopper, req),
+                cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_CHECKOUT_CART_UNAVAILABLE);
+        verifyNoInteractions(tradePriceService, payOrderApi, tradeOrderHandler);
+    }
+
+    @Test
     public void testCreateOrder_success() {
         // DONE 芋艿：重新高下
         // 准备参数
@@ -249,6 +263,17 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         assertEquals(1, tradeOrderDOs.size());
         TradeOrderDO tradeOrderDO = tradeOrderDOs.get(0);
         assertEquals(order.getId(), tradeOrderDO.getId());
+        Long otherShopper = 200L;
+        assertNotNull(tradeOrderMapper.selectByIdAndUserId(order.getId(), userId));
+        assertNull(tradeOrderMapper.selectByIdAndUserId(order.getId(), otherShopper));
+        assertServiceException(() -> tradeOrderUpdateService.receiveOrderByMember(otherShopper, order.getId()),
+                cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_NOT_FOUND);
+        assertServiceException(() -> tradeOrderUpdateService.cancelOrderByMember(otherShopper, order.getId()),
+                cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_NOT_FOUND);
+        assertServiceException(() -> tradeOrderUpdateService.deleteOrder(otherShopper, order.getId()),
+                cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_NOT_FOUND);
+        assertServiceException(() -> tradeOrderUpdateService.receiveOrderByMember(userId, order.getId()),
+                cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_RECEIVE_FAIL_STATUS_NOT_DELIVERED);
         assertNotNull(tradeOrderDO.getNo());
         assertEquals(TradeOrderTypeEnum.NORMAL.getType(), tradeOrderDO.getType());
         assertEquals(TerminalEnum.H5.getTerminal(), tradeOrderDO.getTerminal());

@@ -92,9 +92,9 @@ public class YudaoTenantAutoConfiguration {
     }
 
     @Bean
-    public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantProperties tenantProperties,
+    public TenantVisitContextInterceptor tenantVisitContextInterceptor(TenantFrameworkService tenantFrameworkService,
                                                                        SecurityFrameworkService securityFrameworkService) {
-        return new TenantVisitContextInterceptor(tenantProperties, securityFrameworkService);
+        return new TenantVisitContextInterceptor(tenantFrameworkService, securityFrameworkService);
     }
 
     @Bean

@@ -197,8 +197,14 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      */
     private TradePriceCalculateRespBO calculatePrice(Long userId, AppTradeOrderSettlementReqVO settlementReqVO) {
         // 1. 如果来自购物车，则获得购物车的商品
-        List<CartDO> cartList = cartService.getCartList(userId,
-                convertSet(settlementReqVO.getItems(), AppTradeOrderSettlementReqVO.Item::getCartId));
+        Set<Long> requestedCartIds = convertSet(settlementReqVO.getItems().stream()
+                .filter(item -> item.getCartId() != null).toList(), AppTradeOrderSettlementReqVO.Item::getCartId);
+        List<CartDO> cartList = requestedCartIds.isEmpty() ? List.of() : cartService.getCartList(userId, requestedCartIds);
+        Set<Long> ownedCartIds = convertSet(cartList.stream()
+                .filter(cart -> Objects.equals(userId, cart.getUserId())).toList(), CartDO::getId);
+        if (!ownedCartIds.containsAll(requestedCartIds)) {
+            throw exception(ORDER_CHECKOUT_CART_UNAVAILABLE);
+        }
 
         // 2. 计算价格
         TradePriceCalculateReqBO calculateReqBO = TradeOrderConvert.INSTANCE.convert(userId, settlementReqVO, cartList);
