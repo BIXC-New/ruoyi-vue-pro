@@ -50,6 +50,10 @@ public class AppPayWalletRechargeController {
     @Operation(summary = "创建钱包充值记录（发起充值）", description = "发起本人钱包充值并返回充值记录与待支付信息；余额在服务端确认支付后更新。")
     public CommonResult<AppPayWalletRechargeCreateRespVO> createWalletRecharge(
             @Valid @RequestBody  AppPayWalletRechargeCreateReqVO reqVO) {
+        if (cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current() != null) {
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                    cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.CHANNEL_NOT_FOUND);
+        }
         PayWalletRechargeDO walletRecharge = walletRechargeService.createWalletRecharge(
                 getLoginUserId(), getLoginUserType(), getClientIP(), reqVO);
         return success(PayWalletRechargeConvert.INSTANCE.convert(walletRecharge));

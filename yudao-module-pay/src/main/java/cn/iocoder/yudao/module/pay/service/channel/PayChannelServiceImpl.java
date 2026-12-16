@@ -70,6 +70,16 @@ public class PayChannelServiceImpl implements PayChannelService {
         // 更新
         PayChannelDO channel = PayChannelConvert.INSTANCE.convert(updateReqVO)
                 .setConfig(parseConfig(dbChannel.getCode(), updateReqVO.getConfig()));
+        // Channel IDs are order/refund route identities. Rotate keys, never reassign a mini merchant.
+        if (PayChannelEnum.WX_LITE.getCode().equals(dbChannel.getCode())
+                && (!(dbChannel.getConfig() instanceof WxPayClientConfig previous)
+                    || !(channel.getConfig() instanceof WxPayClientConfig next)
+                    || !java.util.Objects.equals(dbChannel.getAppId(), channel.getAppId())
+                    || !java.util.Objects.equals(previous.getAppId(), next.getAppId())
+                    || !java.util.Objects.equals(previous.getMchId(), next.getMchId())
+                    || !java.util.Objects.equals(previous.getApiVersion(), next.getApiVersion()))) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
         payChannelMapper.updateById(channel);
     }
 

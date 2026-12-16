@@ -68,6 +68,8 @@ public class PayOrderServiceImpl implements PayOrderService {
 
     @Resource
     private PayProperties payProperties;
+    @Resource
+    private MallWechatPayment mallWechat;
 
     @Resource
     private PayOrderMapper orderMapper;
@@ -137,7 +139,7 @@ public class PayOrderServiceImpl implements PayOrderService {
         if ((reqDTO.getMallAppId() != null) != (reqDTO.getMallPayAppId() != null)
                 || (reqDTO.getMallAppId() != null) != (reqDTO.getMallChannelId() != null)) throw exception(CHANNEL_NOT_FOUND);
         if (reqDTO.getMallAppId() != null) {
-            var channel = resolvePinnedWallet(app.getId(), reqDTO.getMallChannelId(), "wallet");
+            var channel = resolvePinnedChannel(app.getId(), reqDTO.getMallChannelId(), null, reqDTO.getMallAppId());
             if (!java.util.Objects.equals(channel.getId(), reqDTO.getMallChannelId())
                     || cn.hutool.core.util.StrUtil.hasBlank(reqDTO.getMallRefundNotifyUrl(), reqDTO.getMallOrderNotifyUrl())) {
                 throw exception(CHANNEL_NOT_FOUND);
@@ -196,8 +198,18 @@ public class PayOrderServiceImpl implements PayOrderService {
         }
         PayChannelDO channel = order.getMallAppId() == null
                 ? validateChannelCanSubmit(order.getAppId(), reqVO.getChannelCode())
-                : resolvePinnedWallet(order.getAppId(), order.getMallChannelId(), reqVO.getChannelCode());
+                : resolvePinnedChannel(order.getAppId(), order.getMallChannelId(), reqVO.getChannelCode(), requestApp);
+        if (requestApp != null && !Objects.equals(reqVO.getChannelCode(), channel.getCode())) throw exception(CHANNEL_NOT_FOUND);
         PayClient<?> client = channelService.getPayClient(channel.getId());
+
+        if (requestApp != null && PayChannelEnum.WX_LITE.getCode().equals(channel.getCode())) {
+            if (!(reqVO instanceof cn.iocoder.yudao.module.pay.controller.app.order.vo.AppPayOrderSubmitReqVO mini)
+                    || (mini.getChannelExtras() != null && !mini.getChannelExtras().isEmpty())
+                    || !Objects.equals(client.getId(), channel.getId())) throw exception(CHANNEL_NOT_FOUND);
+            String code = mini.getWeixinCode();
+            mini.setWeixinCode(null);
+            mini.setChannelExtras(mallWechat.payer(requestApp, channel.getId(), client.getConfig(), code));
+        }
 
         // 2. 获得 PayOrderExtensionDO：优先复用待支付的拓展单，避免重复创建渠道订单
         PayOrderExtensionDO orderExtension = getReusableOrderExtension(order, channel, reqVO, userIp);
@@ -458,11 +470,14 @@ public class PayOrderServiceImpl implements PayOrderService {
         }
     }
 
-    private PayChannelDO resolvePinnedWallet(Long appId, Long channelId, String requestedCode) {
-        if (!"wallet".equals(requestedCode) || channelId == null) throw exception(CHANNEL_NOT_FOUND);
+    private PayChannelDO resolvePinnedChannel(Long appId, Long channelId, String requestedCode, Long storefront) {
+        if (channelId == null || storefront == null) throw exception(CHANNEL_NOT_FOUND);
         appService.validPayApp(appId);
         var channel = channelService.validPayChannel(channelId);
-        if (!Objects.equals(channel.getAppId(), appId) || !"wallet".equals(channel.getCode())
+        if (!Objects.equals(channel.getAppId(), appId) || !Objects.equals(channelId, channel.getId())
+                || (requestedCode != null && !requestedCode.equals(channel.getCode()))
+                || !("wallet".equals(channel.getCode()) || ("wx_lite".equals(channel.getCode())
+                    && mallWechat.available(storefront, channelId, channel.getConfig())))
                 || channelService.getPayClient(channel.getId()) == null) {
             throw exception(CHANNEL_NOT_FOUND);
         }
@@ -592,7 +607,8 @@ public class PayOrderServiceImpl implements PayOrderService {
             throw exception(PAY_ORDER_STATUS_IS_NOT_WAITING);
         }
 
-        if (notify.getPaidPrice() != null && !Objects.equals(order.getPrice(), notify.getPaidPrice())) {
+        if ((notify.getPaidPrice() != null || (order.getMallAppId() != null && "wx_lite".equals(channel.getCode())))
+                && !Objects.equals(order.getPrice(), notify.getPaidPrice())) {
             log.error("[pay_order_amount_mismatch][payOrderId({}) extensionId({}) expected({}) actual({})]",
                     order.getId(), orderExtension.getId(), order.getPrice(), notify.getPaidPrice());
             throw exception(PAY_ORDER_PAID_PRICE_MISMATCH);

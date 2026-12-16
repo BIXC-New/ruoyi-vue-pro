@@ -181,11 +181,12 @@ docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWO
   `yudao.trade.lifecycle.after_sale_refunded.buyer.sms`；不存在模板不启用。
   收件地址用账户已配置资料，不从订单收件信息取手机号。
 - 自动寄件告警 `SUBMITTED` 是进入邮件队列，不表示投递；检查邮件发送日志。
-  `UNKNOWN` 不自动重发；`BLOCKED` 代表配置或收件资格不完整，可修正后重试。
+  快递下单结果未知且 30 分钟仍未取得任务号时，调度任务会按原寄件日志发起一次人工核对通知，不会重新寄件。
+  通知状态 `UNKNOWN` 不自动重发；本地处理耗尽重试的 `FAILED` 可人工补发；`BLOCKED` 代表配置或收件资格不完整，可修正后重试。
 
 
 ## 多租户商城应用与页面装修
 
-详见 [多应用租户方案](../../docs/mall/multi-app-tenant-design.md)。新空卷会自动装载 17、18 号脚本；已有环境先备份并按顺序手工执行 `sql/mysql/upgrade-promotion-mall-app.sql`、`sql/mysql/upgrade-mall-multi-app-menu.sql`，不要删卷重建。菜单脚本不分配新权限，由平台管理员在租户套餐及角色中按需分配。旧装修数据和原有订单不自动迁移。
+详见 [多应用租户方案](../../docs/mall/multi-app-tenant-design.md)。新空卷会自动装载 17、18、19 号脚本；已有卷或外部数据库先备份，按编号核对并仅补执行缺失的脚本：17 `sql/mysql/upgrade-promotion-mall-app.sql`、18 `sql/mysql/upgrade-mall-multi-app-menu.sql`、19 `sql/mysql/upgrade-trade-mall-app-payment.sql`。确认 `mysql-ready.sql` 输出 1，再按[商城支付绑定说明](../../docs/mall/mall-app-payment-binding.md)核对渠道和回调地址，不要删卷重建。菜单脚本不分配新权限，由平台管理员在租户套餐及角色中按需分配。旧装修数据和原有订单不自动迁移。
 
 同租户应用共享商品及交易数据，装修、独立页面按应用发布。先在管理端发布，再启用对应商城端入口；旧商城端仍使用原租户装修。首次上线不要将新应用连接到其他 AppID 的微信登录或支付凭据。

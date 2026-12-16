@@ -99,7 +99,7 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
                     throw new IllegalArgumentException(String.format("未知的 API 版本(%s)", config.getApiVersion()));
             }
         } catch (WxPayException e) {
-            log.error("[doUnifiedOrder][支付({}) 发起微信支付异常", reqDTO, e);
+            log.error("[doUnifiedOrder][支付({}) 发起微信支付异常，错误码={}]", reqDTO.getOutTradeNo(), getErrorCode(e));
             String errorCode = getErrorCode(e);
             String errorMessage = getErrorMessage(e);
             return PayOrderRespDTO.closedOf(errorCode, errorMessage,
@@ -188,6 +188,7 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         SignatureHeader signatureHeader = getRequestHeader(headers);
         WxPayNotifyV3Result response = client.parseOrderNotifyV3Result(body, signatureHeader);
         WxPayNotifyV3Result.DecryptNotifyResult result = response.getResult();
+        verifyMiniIdentity(result.getAppid(), result.getMchid());
         // 2. 构建结果
         Integer status = parseStatus(result.getTradeState());
         String openid = result.getPayer() != null ? result.getPayer().getOpenid() : null;
@@ -257,12 +258,23 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
                 .setOutTradeNo(outTradeNo);
         // 执行请求
         WxPayOrderQueryV3Result response = client.queryOrderV3(request);
+        verifyMiniIdentity(response.getAppid(), response.getMchid());
+        if (this instanceof WxLitePayClient && !Objects.equals(response.getOutTradeNo(), outTradeNo)) {
+            throw new IllegalStateException("微信支付订单不匹配");
+        }
 
         // 转换结果
         Integer status = parseStatus(response.getTradeState());
         String openid = response.getPayer() != null ? response.getPayer().getOpenid() : null;
         return PayOrderRespDTO.of(status, response.getTransactionId(), openid, parseDateV3(response.getSuccessTime()),
                 outTradeNo, response).setPaidPrice(response.getAmount() == null ? null : response.getAmount().getTotal());
+    }
+
+    void verifyMiniIdentity(String appId, String merchant) {
+        if (this instanceof WxLitePayClient && (StrUtil.hasBlank(appId, merchant)
+                || !appId.equals(config.getAppId()) || !merchant.equals(config.getMchId()))) {
+            throw new IllegalStateException("微信支付应用或商户不匹配");
+        }
     }
 
     private static Integer parseStatus(String tradeState) {

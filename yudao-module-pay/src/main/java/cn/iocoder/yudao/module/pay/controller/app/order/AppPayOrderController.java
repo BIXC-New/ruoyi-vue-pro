@@ -84,18 +84,26 @@ public class AppPayOrderController {
     }
 
     @PostMapping("/submit")
+    @cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog(requestEnable = false, responseEnable = false)
     @Operation(summary = "提交支付订单", description = "为当前登录用户自己的支付单发起选定渠道的支付。返回渠道交互信息和服务端支付状态，不能把提交成功当作到账。")
     public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@Valid @RequestBody AppPayOrderSubmitReqVO reqVO) {
-        requireLegacy(java.util.Arrays.stream(PayChannelEnum.values())
-                .anyMatch(channel -> channel.name().startsWith("WX_") && channel.getCode().equals(reqVO.getChannelCode())));
+        boolean miniWechat = PayChannelEnum.WX_LITE.getCode().equals(reqVO.getChannelCode());
+        if (!miniWechat) {
+            requireLegacy(java.util.Arrays.stream(PayChannelEnum.values())
+                    .anyMatch(channel -> channel.name().startsWith("WX_") && channel.getCode().equals(reqVO.getChannelCode())));
+        }
+        Long storefront = cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current();
+        if (miniWechat && storefront != null && (getLoginUserId() == null
+                || !cn.iocoder.yudao.framework.common.enums.UserTypeEnum.MEMBER.getValue().equals(getLoginUserType()))) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
         // 1. 重要：校验订单是否是当前用户，避免越权
         PayOrderDO order = payOrderService.getOrder(reqVO.getId());
         if (order == null || !isLoginUserOrder(order)) {
             throw exception(PAY_ORDER_NOT_FOUND);
         }
 
-        if (!java.util.Objects.equals(order.getMallAppId(),
-                cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.current())) {
+        if (!Objects.equals(order.getMallAppId(), storefront)) {
             throw exception(PAY_ORDER_NOT_FOUND);
         }
         // 2. 钱包支付事，需要额外传 user_id 和 user_type

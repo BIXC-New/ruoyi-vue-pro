@@ -47,11 +47,15 @@ public class AppDiyTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得装修模板", description = "根据请求标识查询指定装修模板的明细。")
+    @Operation(summary = "获得装修模板", description = "仅返回当前启用的旧版模板；未启用的模板不公开。")
     @Parameter(name = "id", description = "装修模板编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppDiyTemplatePropertyRespVO> getDiyTemplate(@RequestParam("id") Long id) {
-        DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);
+        // Legacy live templates have no separate snapshot. Never expose a template by arbitrary ID.
+        DiyTemplateDO diyTemplate = diyTemplateService.getUsedDiyTemplate();
+        if (diyTemplate == null || !id.equals(diyTemplate.getId())) {
+            return success(null);
+        }
         return success(buildVo(diyTemplate));
     }
 

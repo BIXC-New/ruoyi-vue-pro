@@ -121,6 +121,9 @@ public class DeliveryAutoService {
                 independently(due.getId(), () -> sync(due, config));
             }
         }
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(30);
+        logMapper.selectOverdueUnknownIds(cutoff)
+                .forEach(id -> independently(id, () -> transactions.notifyOverdueUnknown(id, cutoff)));
         logMapper.selectPendingNotificationIds().forEach(id -> independently(id, () -> sendFailureNotice(id)));
         int submitted = configService.getCurrent() != null ? submitPending(getEnabledCarriers()) : 0;
         return "提交寄件 " + submitted + " 单，检查寄件 " + dueLogs.size() + " 单";

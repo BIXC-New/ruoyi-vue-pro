@@ -1,0 +1,13 @@
+yudao:
+  member:
+    address-suggestions:
+      enabled: ${MX_TENCENT_MAP_ENABLED:false}
+      endpoint: ${MX_TENCENT_MAP_ENDPOINT:https://apis.map.qq.com/ws/place/v1/suggestion}
+      allowed-hosts:
+        - apis.map.qq.com
+      timeout-ms: 1500
+      member-per-minute: 12
+      tenant-per-minute: 180
+      # Each enabled tenant supplies its own WebService key through deployment secrets.
+      tenant-keys:
+        1: ${MX_TENCENT_MAP_KEY_TENANT_1:}

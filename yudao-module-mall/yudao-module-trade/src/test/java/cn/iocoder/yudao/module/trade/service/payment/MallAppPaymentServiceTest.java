@@ -69,6 +69,22 @@ class MallAppPaymentServiceTest {
         service.update(new MallAppPaymentService.Binding(1L,null,List.of()));
         assertThrows(ServiceException.class, () -> service.require(1));
         assertEquals(List.of("wallet"),service.channels(100L,50L).channelCodes());
+        var wechat = org.mockito.Mockito.mock(cn.iocoder.yudao.module.pay.service.order.MallWechatPayment.class);
+        var channels = org.mockito.Mockito.mock(cn.iocoder.yudao.module.pay.service.channel.PayChannelService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "wechat", wechat);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "payChannels", channels);
+        org.mockito.Mockito.when(channels.getChannel(65L)).thenReturn(new cn.iocoder.yudao.module.pay.dal.dataobject.channel.PayChannelDO());
+        org.mockito.Mockito.when(wechat.available(1L,65L,null)).thenReturn(true);
+        db.update("INSERT INTO pay_channel VALUES (65,7,11,'wx_lite',0,0)");
+        assertEquals(List.of("wallet","wx_lite"),service.options(1L).get(0).channelCodes());
+        assertEquals(List.of("wallet"),service.options(2L).get(0).channelCodes());
+        service.update(new MallAppPaymentService.Binding(1L,11L,List.of("wx_lite")));
+        assertThrows(ServiceException.class, () -> service.require(1L));
+        request.addHeader("terminal","10");
+        assertEquals(65L,service.require(1L).channelId());
+        assertEquals(List.of("wx_lite"),service.get(1L).channelCodes());
+        assertEquals(List.of("wx_lite"),service.channels(null,50L).channelCodes());
+        assertEquals(List.of("wallet"),service.channels(100L,50L).channelCodes());
         db.update("UPDATE pay_channel SET status=1 WHERE id=61");
         assertTrue(service.channels(100L,50L).channelCodes().isEmpty());
     }

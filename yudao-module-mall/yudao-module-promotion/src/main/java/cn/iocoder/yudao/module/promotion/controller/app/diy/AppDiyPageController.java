@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.promotion.controller.app.diy.vo.AppDiyPagePropert
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
 import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
+import cn.iocoder.yudao.module.promotion.service.diy.DiyTemplateService;
 import cn.iocoder.yudao.module.promotion.util.DiyTranslations;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,14 +30,20 @@ public class AppDiyPageController {
 
     @Resource
     private DiyPageService diyPageService;
+    @Resource
+    private DiyTemplateService diyTemplateService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得装修页面", description = "根据请求标识查询指定装修页面的明细。")
+    @Operation(summary = "获得装修页面", description = "仅查询当前启用旧版模板的首页或个人页；独立页面请使用已发布链接。")
     @Parameter(name = "id", description = "装修页面编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppDiyPagePropertyRespVO> getDiyPage(@RequestParam("id") Long id) {
         DiyPageDO diyPage = diyPageService.getDiyPage(id);
-        if (diyPage == null) {
+        // Standalone drafts are previewed by administrators; public links use published snapshots.
+        var live = diyTemplateService.getUsedDiyTemplate();
+        if (live == null || diyPage == null || !live.getId().equals(diyPage.getTemplateId())
+                || !(DiyPageEnum.INDEX.getName().equals(diyPage.getName())
+                || DiyPageEnum.MY.getName().equals(diyPage.getName()))) {
             return success(null);
         }
         String fallbackName = "Store Page";

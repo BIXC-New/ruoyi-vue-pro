@@ -36,8 +36,8 @@ public class MallAppPaymentController {
 
     @GetMapping("/options")
     @PreAuthorize("@ss.hasPermission('promotion:mall-app:query') && @ss.hasPermission('pay:app:query')")
-    @Operation(summary="获取可选支付应用",description="仅返回当前租户配置完整、启用且支持余额支付的应用。")
-    public CommonResult<List<Option>> options() {
-        return success(service.options());
+    @Operation(summary="获取可选支付应用",description="仅返回当前租户配置完整、启用的应用；附商城应用编号时按小程序身份筛选微信渠道。")
+    public CommonResult<List<Option>> options(@RequestParam(value="appId", required=false) Long appId) {
+        return success(service.options(appId));
     }
 }

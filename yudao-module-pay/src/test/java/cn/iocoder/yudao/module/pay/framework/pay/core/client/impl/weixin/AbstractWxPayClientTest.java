@@ -48,11 +48,20 @@ public class AbstractWxPayClientTest extends BaseMockitoUnitTest {
         WxPayClientConfig config = new WxPayClientConfig();
         config.setApiVersion(API_VERSION_V3);
         config.setAppId("wx-app-id");
+        config.setMchId("merchant");
         client = new WxLitePayClient(1L, config);
         wxPayService = mock(WxPayService.class);
         transferService = mock(TransferService.class);
         lenient().when(wxPayService.getTransferService()).thenReturn(transferService); // 退款相关的测试不使用
         ReflectionTestUtils.setField(client, "client", wxPayService);
+    }
+
+    @Test
+    void miniIdentityMustMatchChannel() {
+        client.verifyMiniIdentity("wx-app-id","merchant");
+        assertThrows(IllegalStateException.class, () -> client.verifyMiniIdentity("wx-other","merchant"));
+        assertThrows(IllegalStateException.class, () -> client.verifyMiniIdentity("wx-app-id","other"));
+        assertThrows(IllegalStateException.class, () -> client.verifyMiniIdentity(null,null));
     }
 
     @Test // 查询微信转账关闭时保留渠道转账单号，用于关闭单重试时换号

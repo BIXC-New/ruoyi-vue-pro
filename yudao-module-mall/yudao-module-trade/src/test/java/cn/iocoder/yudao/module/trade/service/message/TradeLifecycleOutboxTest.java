@@ -18,6 +18,26 @@ import static org.mockito.Mockito.*;
 
 class TradeLifecycleOutboxTest {
     @Test
+    void retryOnlyDefinitelyUnsentRowsOfTheSelectedTenantAndIncident() {
+        var jdbc = new JdbcTemplate(new DriverManagerDataSource(
+                "jdbc:h2:mem:retryIncident;MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", ""));
+        jdbc.execute("CREATE TABLE trade_lifecycle_outbox (tenant_id BIGINT, subject_id BIGINT, event_type VARCHAR(40),"
+                + "status VARCHAR(16), send_id BIGINT, attempts INT, available_at TIMESTAMP)");
+        for (String status : List.of("BLOCKED", "FAILED", "UNKNOWN", "SUBMITTED", "SENT")) {
+            jdbc.update("INSERT INTO trade_lifecycle_outbox VALUES(7,8,'AUTO_DELIVERY_FAILED',?,NULL,5,NULL)", status);
+        }
+        jdbc.execute("INSERT INTO trade_lifecycle_outbox VALUES(9,8,'AUTO_DELIVERY_FAILED','FAILED',NULL,5,NULL),"
+                + "(7,8,'AUTO_DELIVERY_FAILED','FAILED',23,5,NULL),(7,9,'AUTO_DELIVERY_FAILED','FAILED',NULL,5,NULL)");
+        var outbox = new TradeLifecycleOutbox();
+        ReflectionTestUtils.setField(outbox, "jdbc", jdbc);
+        assertEquals(true, outbox.retryBlockedIncident(7, 8));
+        assertEquals(false, outbox.retryBlockedIncident(7, 8));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM trade_lifecycle_outbox WHERE status='PENDING' AND attempts=0", Integer.class));
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM trade_lifecycle_outbox WHERE status='FAILED'", Integer.class));
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM trade_lifecycle_outbox WHERE status IN ('UNKNOWN','SUBMITTED','SENT')", Integer.class));
+    }
+
+    @Test
     void rollbackErasesEventAndDuplicateEventStillSendsOnceToOwnMember() {
         var ds = new DriverManagerDataSource("jdbc:h2:mem:lifecycle;MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
         var jdbc = new JdbcTemplate(ds);

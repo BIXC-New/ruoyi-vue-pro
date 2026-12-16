@@ -1,4 +1,7 @@
 spring:
+  config:
+    import: classpath:application-address-suggestions.yaml
+
   application:
     name: yudao-server
 
@@ -297,6 +300,20 @@ yudao:
 --- #################### 芋道相关配置 ####################
 
 yudao:
+  pay:
+    mall-wechat:
+      session:
+        url: ${MX_WECHAT_SESSION_URL:https://api.weixin.qq.com/sns/jscode2session}
+        connect-timeout-ms: ${MX_WECHAT_CONNECT_TIMEOUT_MS:3000}
+        request-timeout-ms: ${MX_WECHAT_REQUEST_TIMEOUT_MS:5000}
+      # 每个商城小程序在外部配置文件中按租户编号、商城应用编号、支付渠道编号添加。不要提交密钥。
+      # "7":
+      #   "71":
+      #     app-id: ${MX_MINI_APP_ID_7_71}
+      #     secret: ${MX_MINI_SECRET_7_71}
+      #     channels:
+      #       "61":
+      #         mch-id: ${MX_MINI_MCH_ID_7_71_61}
   info:
     version: 1.0.0
     base-package: cn.iocoder.yudao

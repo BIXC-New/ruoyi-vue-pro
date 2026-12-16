@@ -111,6 +111,17 @@ public interface DeliveryAutoLogMapper extends BaseMapperX<DeliveryAutoLogDO> {
                 .eq(DeliveryAutoLogDO::getId, id).last("FOR UPDATE"));
     }
 
+    default List<Long> selectOverdueUnknownIds(LocalDateTime cutoff) {
+        return selectList(new LambdaQueryWrapperX<DeliveryAutoLogDO>()
+                .select(DeliveryAutoLogDO::getId)
+                .eq(DeliveryAutoLogDO::getDeliveryType, DeliveryTypeEnum.EXPRESS.getType())
+                .eq(DeliveryAutoLogDO::getStatus, DeliveryAutoStatusEnum.UNKNOWN.name())
+                .isNull(DeliveryAutoLogDO::getPlatformTaskId)
+                .isNull(DeliveryAutoLogDO::getNotificationStatus)
+                .le(DeliveryAutoLogDO::getCreateTime, cutoff)
+                .orderByAsc(DeliveryAutoLogDO::getId).last("LIMIT 20")).stream().map(DeliveryAutoLogDO::getId).toList();
+    }
+
     default List<Long> selectPendingNotificationIds() {
         return selectList(new LambdaQueryWrapperX<DeliveryAutoLogDO>()
                 .select(DeliveryAutoLogDO::getId).eq(DeliveryAutoLogDO::getNotificationStatus, "PENDING")

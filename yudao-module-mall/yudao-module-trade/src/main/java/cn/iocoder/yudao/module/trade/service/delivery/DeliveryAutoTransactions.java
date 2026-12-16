@@ -138,6 +138,19 @@ public class DeliveryAutoTransactions {
         logMapper.updateById(update);
     }
 
+    // Keep the shipment UNKNOWN: a delayed callback can still supply the original task.
+    @Transactional(rollbackFor = Exception.class)
+    public void notifyOverdueUnknown(Long id, LocalDateTime cutoff) {
+        DeliveryAutoLogDO row = logMapper.selectByIdForUpdate(id);
+        if (row == null || row.getNotificationStatus() != null || !UNKNOWN.name().equals(row.getStatus())
+                || !DeliveryTypeEnum.EXPRESS.getType().equals(row.getDeliveryType())
+                || row.getPlatformTaskId() != null || row.getCreateTime() == null || row.getCreateTime().isAfter(cutoff)
+                || TenantContextHolder.getTenantId() == null) {
+            return;
+        }
+        publishIncident(row);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public void notifyFailure(Long logId) {
         DeliveryAutoLogDO log = logMapper.selectByIdForUpdate(logId);
@@ -152,9 +165,15 @@ public class DeliveryAutoTransactions {
             logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("BLOCKED"));
             return;
         }
+        publishIncident(log);
+    }
+
+    private void publishIncident(DeliveryAutoLogDO log) {
+        Long logId = log.getId();
         tradeMessageService.publish(new TradeLifecycleEvent(TradeLifecycleEvent.Type.AUTO_DELIVERY_FAILED,
                 TenantContextHolder.getTenantId(), log.getOrderId(), log.getOrderNo(), null, null, logId));
-        logMapper.updateById(new DeliveryAutoLogDO().setId(logId).setNotificationStatus("QUEUED"));
+        // If a later conflict follows the delayed callback alert, preserve the original delivery outcome.
+        tradeLifecycleOutbox.refreshIncident(TenantContextHolder.getTenantId(), logId);
     }
 
     @Transactional(rollbackFor = Exception.class)

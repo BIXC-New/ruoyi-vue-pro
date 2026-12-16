@@ -189,7 +189,7 @@ public class TradeLifecycleOutbox {
         return jdbc.update("""
                 UPDATE trade_lifecycle_outbox SET status='PENDING', attempts=0, available_at=CURRENT_TIMESTAMP
                 WHERE tenant_id=? AND event_type='AUTO_DELIVERY_FAILED' AND subject_id=?
-                  AND status='BLOCKED'
+                  AND status IN ('BLOCKED','FAILED') AND send_id IS NULL
                 """, tenantId, incidentId) > 0;
     }
 
@@ -200,7 +200,7 @@ public class TradeLifecycleOutbox {
         }
     }
 
-    private void refreshIncident(long tenant, long incidentId) {
+    public void refreshIncident(long tenant, long incidentId) {
         List<String> states = jdbc.queryForList("""
                 SELECT status FROM trade_lifecycle_outbox
                 WHERE tenant_id=? AND event_type='AUTO_DELIVERY_FAILED' AND subject_id=?

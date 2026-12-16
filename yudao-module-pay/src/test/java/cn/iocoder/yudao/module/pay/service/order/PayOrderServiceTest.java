@@ -77,6 +77,8 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
     @MockitoBean
     private PayProperties properties;
     @MockitoBean
+    private MallWechatPayment mallWechat;
+    @MockitoBean
     private PayAppService appService;
     @MockitoBean
     private PayChannelService channelService;
@@ -444,6 +446,38 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
                     .containsExactly(PayOrderStatusEnum.WAITING.getStatus(), PayOrderDisplayModeEnum.URL.getMode(), "tudou");
             // 断言，调用
             verify(payOrderServiceImpl).notifyOrder(same(channel), same(unifiedOrderResp));
+        }
+    }
+
+    @Test
+    public void scopedWechatSubmitUsesServerPayerAndOriginalChannel() {
+        var order = insertSubmitOrder();
+        orderMapper.updateById(new PayOrderDO().setId(order.getId()).setMallAppId(7L).setMallChannelId(10L));
+        var req = new cn.iocoder.yudao.module.pay.controller.app.order.vo.AppPayOrderSubmitReqVO();
+        req.setId(order.getId());
+        req.setChannelCode("wx_lite");
+        req.setWeixinCode("fresh");
+        var client = mockSubmitClient(PayChannelEnum.WX_LITE);
+        when(client.getId()).thenReturn(10L);
+        when(channelService.validPayChannel(10L)).thenReturn(new PayChannelDO().setId(10L).setCode("wx_lite").setAppId(1L));
+        when(mallWechat.available(7L,10L,null)).thenReturn(true);
+        when(mallWechat.payer(7L,10L,null,"fresh")).thenReturn(Map.of("openid","server"));
+        try (var context = mockStatic(cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext.class);
+             var spring = mockStatic(SpringUtil.class)) {
+            context.when(cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext::current).thenReturn(7L);
+            spring.when(() -> SpringUtil.getBean(PayOrderServiceImpl.class)).thenReturn(mock(PayOrderServiceImpl.class));
+            req.setChannelExtras(Map.of("openid","client"));
+            assertServiceException(() -> orderService.submitOrder(req,"127.0.0.1"), CHANNEL_NOT_FOUND);
+            verify(client,never()).unifiedOrder(any());
+            req.setChannelExtras(null);
+            when(client.unifiedOrder(any())).thenAnswer(inv -> {
+                PayOrderUnifiedReqDTO dto = inv.getArgument(0);
+                assertEquals(Map.of("openid","server"),dto.getChannelExtras());
+                return PayOrderRespDTO.waitingOf("app","payload",dto.getOutTradeNo(),null);
+            });
+            assertEquals("payload",orderService.submitOrder(req,"127.0.0.1").getDisplayContent());
+            verify(client).unifiedOrder(any());
+            assertNull(req.getWeixinCode());
         }
     }
 
