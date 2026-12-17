@@ -63,7 +63,7 @@ public class AppAuthController {
     @PostMapping("/login")
     @PasswordBody(PasswordOperation.MEMBER_LOGIN)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "使用手机 + 密码登录", description = "校验会员凭据并返回会话信息；适用的人机验证与传输保护以服务端策略为准。")
+    @Operation(summary = "使用手机 + 密码登录", description = "校验会员人机凭证和密码，成功后建立会话；连续输错按租户及账号暂时限制密码登录，锁定期间不延长。")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> login(@RequestBody @Valid AppAuthLoginReqVO reqVO) {
         requireLegacy(isWechat(reqVO.getSocialType()));

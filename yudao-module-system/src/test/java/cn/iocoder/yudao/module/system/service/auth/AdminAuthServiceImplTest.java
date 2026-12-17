@@ -19,6 +19,7 @@ import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
 import cn.iocoder.yudao.module.system.service.logger.LoginLogService;
+import cn.iocoder.yudao.module.system.framework.password.PasswordLoginGuard;
 import cn.iocoder.yudao.module.system.service.member.MemberService;
 import cn.iocoder.yudao.module.system.service.oauth2.OAuth2TokenService;
 import cn.iocoder.yudao.module.system.service.social.SocialUserService;
@@ -58,6 +59,8 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     private CaptchaService captchaService;
     @MockitoBean
     private cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha passwordLoginCaptcha;
+    @MockitoBean
+    private PasswordLoginGuard passwordLoginGuard;
     @MockitoBean
     private LoginLogService loginLogService;
     @MockitoBean
@@ -100,6 +103,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         AdminUserDO loginUser = authService.authenticate(username, password);
         // 校验
         assertPojoEquals(user, loginUser);
+        verify(passwordLoginGuard).succeed(null, AUTH_LOGIN_BAD_CREDENTIALS);
     }
 
     @Test
@@ -111,6 +115,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         // 调用, 并断言异常
         assertServiceException(() -> authService.authenticate(username, password),
                 AUTH_LOGIN_BAD_CREDENTIALS);
+        verify(passwordLoginGuard).verifyDummy(password);
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.BAD_CREDENTIALS.getResult())
@@ -363,6 +368,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
                 AUTH_LOGIN_CAPTCHA_CODE_ERROR, "fixture")).when(passwordLoginCaptcha)
                 .require(cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha.Audience.ADMIN, null);
         assertServiceException(() -> authService.login(req), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "fixture");
+        verifyNoInteractions(passwordLoginGuard);
         verifyNoInteractions(userService, oauth2TokenService);
     }
 

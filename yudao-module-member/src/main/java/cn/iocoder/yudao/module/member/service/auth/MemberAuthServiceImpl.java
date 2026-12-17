@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.member.service.auth;
 
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
+import cn.iocoder.yudao.module.system.framework.password.PasswordLoginGuard;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
@@ -67,6 +68,8 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Resource
     private PasswordLoginCaptcha passwordLoginCaptcha;
+    @Resource
+    private PasswordLoginGuard passwordLoginGuard;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -212,18 +215,20 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     private MemberUserDO login0(String mobile, String password) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_MOBILE;
-        // 校验账号是否存在
+        passwordLoginGuard.requireSource(AUTH_LOGIN_BAD_CREDENTIALS);
         MemberUserDO user = userService.getUserByMobile(mobile);
+        Long userId = user == null ? null : user.getId();
+        String attempt = passwordLoginGuard.begin(getUserType(), userId, mobile, AUTH_LOGIN_BAD_CREDENTIALS);
         if (user == null) {
-            createLoginLog(null, mobile, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
+            passwordLoginGuard.verifyDummy(password);
+        }
+        if (user == null || !userService.isPasswordMatch(password, user.getPassword())) {
+            passwordLoginGuard.fail(attempt, AUTH_LOGIN_BAD_CREDENTIALS);
+            createLoginLog(userId, mobile, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        if (!userService.isPasswordMatch(password, user.getPassword())) {
-            createLoginLog(user.getId(), mobile, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
-            throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
-        }
-        // 校验是否禁用
         validateUserStatus(user, mobile, logTypeEnum);
+        passwordLoginGuard.succeed(attempt, AUTH_LOGIN_BAD_CREDENTIALS);
         return user;
     }
 

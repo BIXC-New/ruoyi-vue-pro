@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.system.service.auth;
 
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
+import cn.iocoder.yudao.module.system.framework.password.PasswordLoginGuard;
 import cn.hutool.core.lang.Pair;
 import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -82,22 +83,26 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Resource
     private PasswordLoginCaptcha passwordLoginCaptcha;
+    @Resource
+    private PasswordLoginGuard passwordLoginGuard;
 
     @Override
     public AdminUserDO authenticate(String username, String password) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_USERNAME;
-        // 校验账号是否存在
+        passwordLoginGuard.requireSource(AUTH_LOGIN_BAD_CREDENTIALS);
         AdminUserDO user = userService.getUserByUsername(username);
+        Long userId = user == null ? null : user.getId();
+        String attempt = passwordLoginGuard.begin(getUserType(), userId, username, AUTH_LOGIN_BAD_CREDENTIALS);
         if (user == null) {
-            createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
+            passwordLoginGuard.verifyDummy(password);
+        }
+        if (user == null || !userService.isPasswordMatch(password, user.getPassword())) {
+            passwordLoginGuard.fail(attempt, AUTH_LOGIN_BAD_CREDENTIALS);
+            createLoginLog(userId, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        if (!userService.isPasswordMatch(password, user.getPassword())) {
-            createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
-            throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
-        }
-        // 校验是否禁用
         validateUserStatus(user, username, logTypeEnum);
+        passwordLoginGuard.succeed(attempt, AUTH_LOGIN_BAD_CREDENTIALS);
         return user;
     }
 

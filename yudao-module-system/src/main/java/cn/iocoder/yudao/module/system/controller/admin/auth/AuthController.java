@@ -76,7 +76,7 @@ public class AuthController {
     @PasswordBody(PasswordOperation.ADMIN_LOGIN)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
-    @Operation(summary = "使用账号密码登录", description = "校验一次性人机验证码与管理员账号密码，成功后签发管理端登录凭证；未开通的管理员不能通过此接口注册。")
+    @Operation(summary = "使用账号密码登录", description = "校验一次性人机验证码与管理员账号密码，连续输错按租户及账号暂时限制密码登录；不会自动注册管理员。")
     public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
     }
