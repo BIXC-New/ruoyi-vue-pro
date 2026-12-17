@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.captcha.core.LoginChallengePolicy;
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha.Audience;
 import com.anji.captcha.model.common.ResponseModel;
@@ -20,19 +21,21 @@ import org.springframework.web.bind.annotation.*;
 public class AdminLoginCaptchaController {
     private final PasswordLoginCaptcha captcha;
 
-    @Operation(summary = "获取管理端密码登录人机挑战", description = "为管理端密码登录申请一个人机校验图形挑战，同一挑战不能跨租户或跨商城端使用。")
+    @Operation(summary = "获取管理端密码登录人机挑战", description = "仅限未登录请求。为管理端密码登录申请一个人机校验图形挑战，同一挑战不能跨租户或跨商城端使用。")
     @PostMapping("/get")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     public ResponseModel get(@RequestBody CaptchaVO input, HttpServletRequest request) {
+        LoginChallengePolicy.requireGuest();
         return captcha.get(Audience.ADMIN, input, request);
     }
 
-    @Operation(summary = "校验管理端密码登录人机挑战", description = "提交管理端人机挑战的作答；通过后返回一次性短时凭证，需随账号密码登录请求提交。")
+    @Operation(summary = "校验管理端密码登录人机挑战", description = "仅限未登录请求。提交管理端人机挑战的作答；通过后返回一次性短时凭证，需随账号密码登录请求提交。")
     @PostMapping("/check")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     public ResponseModel check(@RequestBody CaptchaVO input, HttpServletRequest request) {
+        LoginChallengePolicy.requireGuest();
         return captcha.check(Audience.ADMIN, input, request);
     }
 }

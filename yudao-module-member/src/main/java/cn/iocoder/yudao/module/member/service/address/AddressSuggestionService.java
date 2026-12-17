@@ -4,8 +4,9 @@ import cn.iocoder.yudao.framework.ip.core.Area;
 import cn.iocoder.yudao.framework.ip.core.enums.AreaTypeEnum;
 import cn.iocoder.yudao.framework.ip.core.utils.AreaUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard.Budget;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -24,25 +25,20 @@ public class AddressSuggestionService {
     private static final int LIMIT = 6;
     private static final Pattern POI = Pattern.compile("[\\p{L}\\p{N} .·-]{2,28}");
     private static final Pattern SENSITIVE = Pattern.compile("[0-9]{5,}|[0-9]+\\s*(号|栋|幢|单元|室|楼层)");
-    private static final DefaultRedisScript<Long> QUOTA = new DefaultRedisScript<>("""
-            local count=redis.call('INCR', KEYS[1])
-            if count==1 then redis.call('EXPIRE', KEYS[1], 60) end
-            return count
-            """, Long.class);
     private final AddressSuggestionProperties properties;
-    private final StringRedisTemplate redis;
+    private final PaidApiGuard guard;
     private final ObjectMapper json;
     private final HttpClient http;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public AddressSuggestionService(AddressSuggestionProperties properties, StringRedisTemplate redis, ObjectMapper json) {
-        this(properties, redis, json, HttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeout(properties)))
+    public AddressSuggestionService(AddressSuggestionProperties properties, PaidApiGuard guard, ObjectMapper json) {
+        this(properties, guard, json, HttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeout(properties)))
                 .followRedirects(HttpClient.Redirect.NEVER).build());
     }
 
-    AddressSuggestionService(AddressSuggestionProperties properties, StringRedisTemplate redis, ObjectMapper json, HttpClient http) {
+    AddressSuggestionService(AddressSuggestionProperties properties, PaidApiGuard guard, ObjectMapper json, HttpClient http) {
         this.properties = properties;
-        this.redis = redis;
+        this.guard = guard;
         this.json = json;
         this.http = http;
     }
@@ -90,8 +86,6 @@ public class AddressSuggestionService {
         if (area == null || !AreaTypeEnum.DISTRICT.getType().equals(area.getType())
                 || !Objects.equals(AreaUtils.getParentIdByType(areaId, AreaTypeEnum.COUNTRY), Area.ID_CHINA)) return List.of();
         try {
-            if (!allowed("member:" + tenant + ":" + member, properties.getMemberPerMinute())
-                    || !allowed("tenant:" + tenant, properties.getTenantPerMinute())) return List.of();
             URI url = UriComponentsBuilder.fromUri(endpoint())
                     .queryParam("key", "{key}").queryParam("keyword", "{keyword}")
                     .queryParam("region", areaId).queryParam("region_fix", 1).queryParam("policy", 1)
@@ -99,6 +93,13 @@ public class AddressSuggestionService {
                     .encode().buildAndExpand(Map.of("key", key(tenant), "keyword", keyword)).toUri();
             var request = HttpRequest.newBuilder(url).timeout(Duration.ofMillis(timeout(properties)))
                     .header("Accept", "application/json").GET().build();
+            String actor = tenant + ":" + member;
+            guard.reserve(PaidApi.Resource.ADDRESS_SUGGESTION,
+                    new Budget("member:min:" + actor, properties.getMemberPerMinute(), 60_000),
+                    new Budget("member:day:" + actor, properties.getMemberPerDay(), 86_400_000),
+                    new Budget("tenant:min:" + tenant, properties.getTenantPerMinute(), 60_000),
+                    new Budget("tenant:day:" + tenant, properties.getTenantPerDay(), 86_400_000),
+                    new Budget("global:day", properties.getGlobalPerDay(), 86_400_000));
             var pending = http.sendAsync(request, ignored -> limitedBody());
             try {
                 var response = pending.get(timeout(properties), TimeUnit.MILLISECONDS);
@@ -113,12 +114,6 @@ public class AddressSuggestionService {
             // Never log the URI, key, keyword, or untrusted provider response. Manual entry is always available.
             return List.of();
         }
-    }
-
-    private boolean allowed(String scope, int max) {
-        if (max < 1 || max > 10000) return false;
-        Long count = redis.execute(QUOTA, List.of("member:address:suggestions:v1:" + scope));
-        return count != null && count <= max;
     }
 
     List<Suggestion> decode(byte[] body, int areaId) {

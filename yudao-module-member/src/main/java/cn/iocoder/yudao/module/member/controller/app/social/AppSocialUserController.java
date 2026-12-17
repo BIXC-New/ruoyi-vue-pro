@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.controller.app.social;
 
+import cn.iocoder.yudao.module.infra.framework.file.MediaBudget;
 import cn.hutool.core.codec.Base64;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.web.core.util.MallAppWechatCompatibility.requireLegacy;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -28,6 +31,9 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 @RequestMapping("/member/social-user")
 @Validated
 public class AppSocialUserController {
+
+    @Resource
+    private MediaBudget mediaBudget;
 
     @Resource
     private SocialUserApi socialUserApi;
@@ -65,10 +71,18 @@ public class AppSocialUserController {
     }
 
     @PostMapping("/wxa-qrcode")
-    @Operation(summary = "获得微信小程序码(base64 image)", description = "提交所选业务操作，处理结果以接口响应和服务端记录为准。")
+    @Operation(summary = "获得微信小程序码(base64 image)", description = "仅旧版应用支持首页分享码；按租户、场景和会员或匿名池限制生成次数。")
     @PermitAll
     public CommonResult<String> getWxaQrcode(@RequestBody @Valid AppSocialWxaQrcodeReqVO reqVO) {
         requireLegacy(true);
+        String scene = reqVO.getScene();
+        Integer width = reqVO.getWidth();
+        if (!"pages/index/index".equals(reqVO.getPath()) || scene == null || scene.length() > 32
+                || !scene.matches("spm=[0-9]+[.][1-6][.][0-9]+[.][0-4][.][0-4]")
+                || (width != null && (width < 280 || width > 600))) {
+            throw exception(BAD_REQUEST);
+        }
+        mediaBudget.legacyQr(scene);
         byte[] wxQrcode = socialClientApi.getWxaQrcode(BeanUtils.toBean(reqVO, SocialWxQrcodeReqDTO.class));
         return success(Base64.encode(wxQrcode));
     }

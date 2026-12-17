@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.system.controller.admin.auth;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.captcha.core.LoginChallengePolicy;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -151,10 +153,12 @@ public class AuthController {
         return success(authService.smsLogin(reqVO));
     }
 
+    @PaidApi(PaidApi.Resource.SMS)
     @PostMapping("/send-sms-code")
     @PermitAll
-    @Operation(summary = "发送手机验证码", description = "按请求场景向现有管理员绑定的手机号请求发送验证码；发送受现有短信通道及风控约束。")
+    @Operation(summary = "发送手机验证码", description = "仅允许未登录的管理员请求登录短信（21）；找回密码（23）沿用原校验。仅向已有管理员绑定的手机号发送。")
     public CommonResult<Boolean> sendLoginSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
+        LoginChallengePolicy.checkAdminSms(reqVO.getScene());
         authService.sendSmsCode(reqVO);
         return success(true);
     }

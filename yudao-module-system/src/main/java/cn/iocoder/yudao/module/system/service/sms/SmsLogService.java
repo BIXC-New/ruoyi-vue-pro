@@ -31,6 +31,9 @@ public interface SmsLogService {
     Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend,
                       SmsTemplateDO template, String templateContent, Map<String, Object> templateParams);
 
+    /** 仅允许首次消费尚未发送的日志；认领之后只有回写结果，不自动重发。 */
+    boolean claimSend(Long id);
+
     /**
      * 更新日志的发送结果
      *

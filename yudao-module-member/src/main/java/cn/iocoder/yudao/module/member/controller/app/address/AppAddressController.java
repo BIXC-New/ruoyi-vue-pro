@@ -58,7 +58,9 @@ public class AppAddressController {
 
     private static boolean isMember() {
         var user = SecurityFrameworkUtils.getLoginUser();
-        return user != null && UserTypeEnum.MEMBER.getValue().equals(user.getUserType());
+        return user != null && UserTypeEnum.MEMBER.getValue().equals(user.getUserType())
+                && !TenantContextHolder.isIgnore() && user.getTenantId() != null
+                && user.getTenantId().equals(TenantContextHolder.getTenantId());
     }
 
     public record SuggestionQuery(Integer areaId, String keyword) {}

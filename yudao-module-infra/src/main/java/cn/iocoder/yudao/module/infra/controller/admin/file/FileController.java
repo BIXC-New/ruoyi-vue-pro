@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.infra.controller.admin.file;
 
+import cn.iocoder.yudao.module.infra.framework.file.MediaBudget;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -41,6 +42,9 @@ import static cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUt
 public class FileController {
 
     @Resource
+    private MediaBudget mediaBudget;
+
+    @Resource
     private FileService fileService;
 
     @PostMapping("/upload")
@@ -67,6 +71,7 @@ public class FileController {
     public CommonResult<FilePresignedUrlRespVO> getFilePresignedUrl(
             @RequestParam("name") String name,
             @RequestParam(value = "directory", required = false) String directory) {
+        mediaBudget.adminPresign();
         return success(fileService.presignAdminPutUrl(name, directory));
     }
 

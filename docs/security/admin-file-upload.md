@@ -2,7 +2,7 @@
 
 ## 权限与部署
 
-- 管理端 `POST /infra/file/upload`、`GET /infra/file/presigned-url`、`POST /infra/file/create` 统一需要 `infra:file:upload`。当前的查询和删除权限不变；商城 App 的会员普通上传接口不变。
+- 管理端 `POST /infra/file/upload`、`GET /infra/file/presigned-url`、`POST /infra/file/create` 统一需要 `infra:file:upload`。当前的查询和删除权限不变；商城 App 的会员图片上传规则见 [商城媒体额度](mall-media-budget.md)。
 - 新库通过 Compose 的第 13 个初始化脚本创建按钮权限；已有卷不会自动运行初始化脚本。上线前，将 `sql/mysql/upgrade-infra-file-upload-permission.sql` 导入目标业务库一次，可重跑验证。确认存在一条有效的 `infra:file:upload` 按钮记录后，再启用包含此探测的新 Compose 配置。
 - SQL 不写任何角色授权。给确实要上传的运营/客服角色和需要修改个人头像的管理角色显式分配“文件上传”；勿把文件查询/删除权限当成前置，也不要给全部角色自动分配。
 - 直传请求和返回字段不变。预签名上传与登记凭据均为 10 分钟；需要访问 S3 兼容存储的对象元数据接口。登记要求对象已存在、非空且不超过 100 MiB；上传、登记失败要重新申请凭据。Redis 不可用时不写登记记录或返回新的预签名地址。一次登记仅防止重复写文件记录，不会撤销已经签发、尚在有效期内的 PUT URL。

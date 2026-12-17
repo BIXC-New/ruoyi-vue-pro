@@ -67,4 +67,6 @@ SELECT
                 AND table_name = 'trade_mall_app_pay_binding')
     AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                 AND table_name = 'pay_order' AND column_name IN ('mall_app_id','mall_channel_id','mall_refund_notify_url')) = 3
+    AND (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()
+                AND table_name IN ('infra_paid_quota','infra_paid_quota_audit')) = 2
     AS ready;

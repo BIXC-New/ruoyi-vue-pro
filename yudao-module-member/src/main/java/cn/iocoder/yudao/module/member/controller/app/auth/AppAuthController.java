@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.controller.app.auth;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -11,6 +12,7 @@ import cn.iocoder.yudao.module.member.service.auth.MemberAuthService;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespDTO;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.captcha.core.LoginChallengePolicy;
 import cn.iocoder.yudao.module.system.framework.password.PasswordBody;
 import cn.iocoder.yudao.module.system.framework.password.PasswordOperation;
 import cn.iocoder.yudao.module.system.framework.browser.BrowserAuthPolicy;
@@ -102,18 +104,21 @@ public class AppAuthController {
         return success(authService.smsLogin(reqVO));
     }
 
+    @PaidApi(PaidApi.Resource.SMS)
     @PostMapping("/send-sms-code")
-    @Operation(summary = "发送手机验证码", description = "向请求的手机号发送对应业务场景的验证码；发送结果不代表身份验证通过。")
+    @Operation(summary = "发送手机验证码", description = "仅未登录请求可申请登录短信（1），修改手机或密码（2、3）须已登录；找回密码和注册（4、5）沿用原校验。")
     @PermitAll
     public CommonResult<Boolean> sendSmsCode(@RequestBody @Valid AppAuthSmsSendReqVO reqVO) {
+        LoginChallengePolicy.checkMemberSms(reqVO.getScene());
         authService.sendSmsCode(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PostMapping("/validate-sms-code")
-    @Operation(summary = "校验手机验证码", description = "按业务场景校验手机验证码；该操作本身不建立登录会话。")
+    @Operation(summary = "校验手机验证码", description = "只校验本端场景，登录短信（1）仅限未登录请求，修改手机或密码（2、3）须已登录；不创建会话。")
     @PermitAll
     public CommonResult<Boolean> validateSmsCode(@RequestBody @Valid AppAuthSmsValidateReqVO reqVO) {
+        LoginChallengePolicy.checkMemberSms(reqVO.getScene());
         authService.validateSmsCode(getLoginUserId(), reqVO);
         return success(true);
     }

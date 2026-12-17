@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.system.service.sms;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.core.KeyValue;
@@ -52,6 +52,8 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @Resource
     private SmsProducer smsProducer;
+    @Resource
+    private PaidApiGuard paidApiGuard;
 
     @Override
     @DataPermission(enable = false) // 发送短信时，无需考虑数据权限
@@ -94,6 +96,9 @@ public class SmsSendServiceImpl implements SmsSendService {
         Boolean isSend = CommonStatusEnum.ENABLE.getStatus().equals(template.getStatus())
                 && CommonStatusEnum.ENABLE.getStatus().equals(smsChannel.getStatus());
         String content = smsTemplateService.formatSmsTemplateContent(template.getContent(), templateParams);
+        if (isSend) {
+            paidApiGuard.requireSms(mobile);
+        }
         Long sendLogId = smsLogService.createSmsLog(mobile, userId, userType, isSend, template, content, templateParams);
 
         // 发送 MQ 消息，异步执行发送短信
@@ -156,6 +161,10 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @Override
     public void doSendSms(SmsSendMessage message) {
+        // 同一日志只能被一个消费者认领；超时、提交结果失败或重复事件不能自动再次扣费。
+        if (!smsLogService.claimSend(message.getLogId())) {
+            return;
+        }
         // 获得渠道对应的 SmsClient 客户端
         SmsClient smsClient = smsChannelService.getSmsClient(message.getChannelId());
         Assert.notNull(smsClient, "短信客户端({}) 不存在", message.getChannelId());
@@ -167,9 +176,9 @@ public class SmsSendServiceImpl implements SmsSendService {
                     sendResponse.getApiCode(), sendResponse.getApiMsg(),
                     sendResponse.getApiRequestId(), sendResponse.getSerialNo());
         } catch (Throwable ex) {
-            log.error("[doSendSms][发送短信异常，日志编号({})]", message.getLogId(), ex);
+            log.error("[doSendSms][发送结果未知，日志编号({})，异常类型({})]", message.getLogId(), ex.getClass().getSimpleName());
             smsLogService.updateSmsSendResult(message.getLogId(), false,
-                    "EXCEPTION", ExceptionUtil.getRootCauseMessage(ex), null, null);
+                    "RESULT_UNKNOWN", "供应商响应不确定，请人工核对，禁止直接重发", null, null);
         }
     }
 

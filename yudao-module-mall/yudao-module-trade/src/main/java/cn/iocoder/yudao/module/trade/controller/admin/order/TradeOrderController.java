@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.controller.admin.order;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionService;
 import cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptionModels.*;
 import cn.hutool.core.collection.CollUtil;
@@ -116,6 +117,7 @@ public class TradeOrderController {
         return success(exceptionService.syncPaid(request.id()));
     }
 
+    @PaidApi(PaidApi.Resource.TRACKING)
     @GetMapping("/get-express-track-list")
     @Operation(summary = "获得交易订单的物流轨迹", description = "查询当前租户订单已绑定运单的物流轨迹；未发货或未绑定运单时不发起轨迹查询。")
     @Parameter(name = "id", description = "交易订单编号")

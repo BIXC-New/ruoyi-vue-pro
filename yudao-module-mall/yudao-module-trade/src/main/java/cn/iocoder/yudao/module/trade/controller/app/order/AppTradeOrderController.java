@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.controller.app.order;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 
 import cn.iocoder.yudao.module.member.framework.age.MemberAgeGuard;
@@ -172,6 +173,7 @@ public class AppTradeOrderController {
         return success(response);
     }
 
+    @PaidApi(PaidApi.Resource.TRACKING)
     @GetMapping("/get-express-track-list")
     @Operation(summary = "获得交易订单的物流轨迹", description = "用于跟踪当前会员自己的订单。id 为交易订单编号；无运单则返回空列表，缓存未命中时可能查询快递服务商。只读取轨迹，不确认收货；缓存或最新一条文案都不能替代商城收货状态。避免高频重复查询。")
     @Parameter(name = "id", description = "交易订单编号")

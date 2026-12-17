@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.service.delivery;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
@@ -33,10 +34,14 @@ public class ExpressTrackCache {
 
     @Resource
     private StringRedisTemplate redis;
+    @Resource
+    private PaidApiGuard paidApiGuard;
+    @org.springframework.beans.factory.annotation.Value("${yudao.tenant.enable:true}")
+    private boolean multiTenant = true;
 
     public List<ExpressTrackRespDTO> get(String provider, String carrier, String waybill, String phone,
                                         Supplier<TrackSnapshot> fetch) {
-        long tenant = TenantContextHolder.getRequiredTenantId();
+        long tenant = multiTenant ? TenantContextHolder.getRequiredTenantId() : 0L;
         String key = key(tenant, provider, carrier, waybill, phone);
         Entry previous = null;
         try {
@@ -61,6 +66,7 @@ public class ExpressTrackCache {
 
         TrackSnapshot snapshot;
         try {
+            paidApiGuard.requireTracking(tenant, carrier, waybill);
             snapshot = fetch.get();
         } catch (RuntimeException ex) {
             log.warn("Express track provider temporarily unavailable");

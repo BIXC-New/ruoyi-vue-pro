@@ -44,15 +44,4 @@ public class SmsCodeProperties {
      */
     @NotNull(message = "验证码最大校验错误次数不能为空")
     private Integer validateMaximumQuantity = 5;
-    /**
-     * 验证码最小值
-     */
-    @NotNull(message = "验证码最小值不能为空")
-    private Integer beginCode;
-    /**
-     * 验证码最大值
-     */
-    @NotNull(message = "验证码最大值不能为空")
-    private Integer endCode;
-
 }

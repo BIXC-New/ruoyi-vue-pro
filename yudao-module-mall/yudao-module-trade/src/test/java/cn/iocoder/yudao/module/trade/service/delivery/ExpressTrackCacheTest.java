@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.trade.service.delivery;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
@@ -32,9 +33,11 @@ class ExpressTrackCacheTest {
     private final ValueOperations<String, String> ops = mock(ValueOperations.class);
     private final Map<String, String> values = new ConcurrentHashMap<>();
     private final ExpressTrackCache cache = new ExpressTrackCache();
+    private final PaidApiGuard paidApiGuard = mock(PaidApiGuard.class);
 
     ExpressTrackCacheTest() {
         ReflectionTestUtils.setField(cache, "redis", redis);
+        ReflectionTestUtils.setField(cache, "paidApiGuard", paidApiGuard);
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.get(anyString())).thenAnswer(call -> values.get(call.getArgument(0)));
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
@@ -50,6 +53,15 @@ class ExpressTrackCacheTest {
         } finally {
             TenantContextHolder.clear();
         }
+    }
+
+    @Test
+    void singleTenantDoesNotRequireHeader() {
+        TenantContextHolder.clear();
+        ReflectionTestUtils.setField(cache, "multiTenant", false);
+        assertEquals(TRACKS, cache.get("test-provider", "SF", "single", "00000000000",
+                () -> new TrackSnapshot(TRACKS, false)));
+        verify(paidApiGuard).requireTracking(0L, "SF", "single");
     }
 
     @Test
@@ -72,6 +84,7 @@ class ExpressTrackCacheTest {
             assertEquals(TRACKS, first.get(3, TimeUnit.SECONDS));
             assertEquals(TRACKS, get(1, provider));
             assertEquals(1, calls.get());
+            verify(paidApiGuard, times(1)).requireTracking(anyLong(), anyString(), anyString());
         } finally {
             release.countDown();
             pool.shutdownNow();
@@ -98,5 +111,15 @@ class ExpressTrackCacheTest {
         assertEquals(TRACKS, get(1, () -> fail("cooldown must prevent a second call")));
         when(ops.get(anyString())).thenThrow(new DataAccessResourceFailureException("fake outage"));
         assertThrows(ServiceException.class, () -> get(2, () -> fail("Redis error must not fall through")));
+    }
+
+    @Test
+    void budgetDeniedUsesStaleAndNeverCallsProvider() {
+        doThrow(new ServiceException(429, "limited")).when(paidApiGuard)
+                .requireTracking(anyLong(), anyString(), anyString());
+        String key = ExpressTrackCache.key(1, "test-provider", "sf", "synthetic-waybill", "00000000000");
+        values.put(key, JsonUtils.toJsonString(new ExpressTrackCache.Entry(0, System.currentTimeMillis() + 60_000, TRACKS)));
+        assertEquals(TRACKS, get(1, () -> fail("denied")));
+        assertThrows(ServiceException.class, () -> get(2, () -> fail("denied")));
     }
 }

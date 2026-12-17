@@ -8,6 +8,16 @@ yudao:
       timeout-ms: 1500
       member-per-minute: 12
       tenant-per-minute: 180
+      member-per-day: 120
+      tenant-per-day: 2000
+      global-per-day: 10000
       # Each enabled tenant supplies its own WebService key through deployment secrets.
       tenant-keys:
         1: ${MX_TENCENT_MAP_KEY_TENANT_1:}
+  trade:
+    local-delivery-budget:
+      member-per-minute: 24
+      member-per-day: 180
+      tenant-per-minute: 180
+      tenant-per-day: 2000
+      global-per-day: 10000

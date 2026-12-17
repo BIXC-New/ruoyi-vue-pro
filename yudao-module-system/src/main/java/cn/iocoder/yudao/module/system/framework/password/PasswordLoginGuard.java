@@ -5,8 +5,7 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import com.google.common.net.InetAddresses;
-import jakarta.servlet.http.HttpServletRequest;
+import cn.iocoder.yudao.module.system.framework.paid.TrustedClientIp;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -56,18 +55,7 @@ public class PasswordLoginGuard {
 
     /** 验证码通过后、查询账号前调用。不接受任意客户端自报的转发链。 */
     public void requireSource(ErrorCode denied) {
-        HttpServletRequest request = ServletUtils.getRequest();
-        if (request == null || request.getRemoteAddr() == null) {
-            throw exception(denied);
-        }
-        String ip = request.getRemoteAddr();
-        if (policy.getTrustedProxies().contains(ip)) {
-            String realIp = request.getHeader("X-Real-IP");
-            if (realIp == null || !InetAddresses.isInetAddress(realIp)) {
-                throw exception(denied);
-            }
-            ip = InetAddresses.toAddrString(InetAddresses.forString(realIp));
-        }
+        String ip = TrustedClientIp.resolve(ServletUtils.getRequest(), policy.getTrustedProxies(), denied);
         if (execute(IP, PREFIX + "ip:" + DigestUtil.sha256Hex(ip), denied) > policy.getIpPerMinute()) {
             throw exception(denied);
         }

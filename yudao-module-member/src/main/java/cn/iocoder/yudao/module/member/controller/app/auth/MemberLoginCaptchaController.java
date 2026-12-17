@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.member.controller.app.auth;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.module.system.framework.captcha.core.LoginChallengePolicy;
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
 import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha.Audience;
 import com.anji.captcha.model.common.ResponseModel;
@@ -20,18 +21,20 @@ public class MemberLoginCaptchaController {
     private final PasswordLoginCaptcha captcha;
 
     @PostMapping("/get")
-    @Operation(summary = "获取登录人机验证挑战", description = "返回会员密码登录所需的人机挑战，不执行账号认证。")
+    @Operation(summary = "获取登录人机验证挑战", description = "仅限未登录请求。返回会员密码登录所需的人机挑战，不执行账号认证。")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     public ResponseModel get(@RequestBody CaptchaVO input, HttpServletRequest request) {
+        LoginChallengePolicy.requireGuest();
         return captcha.get(Audience.MEMBER, input, request);
     }
 
     @PostMapping("/check")
-    @Operation(summary = "校验登录人机验证", description = "提交挑战的校验结果。人机验证通过不代表会员身份认证成功。")
+    @Operation(summary = "校验登录人机验证", description = "仅限未登录请求。提交挑战的校验结果。人机验证通过不代表会员身份认证成功。")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
     public ResponseModel check(@RequestBody CaptchaVO input, HttpServletRequest request) {
+        LoginChallengePolicy.requireGuest();
         return captcha.check(Audience.MEMBER, input, request);
     }
 }

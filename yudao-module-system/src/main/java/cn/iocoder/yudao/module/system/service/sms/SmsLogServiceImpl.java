@@ -53,6 +53,11 @@ public class SmsLogServiceImpl implements SmsLogService {
     }
 
     @Override
+    public boolean claimSend(Long id) {
+        return id != null && smsLogMapper.claimSend(id, LocalDateTime.now()) == 1;
+    }
+
+    @Override
     public void updateSmsSendResult(Long id, Boolean success,
                                     String apiSendCode, String apiSendMsg,
                                     String apiRequestId, String apiSerialNo) {

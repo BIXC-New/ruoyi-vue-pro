@@ -188,4 +188,16 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         return MapUtil.<String, Object>builder().put(randomString(), randomString())
                 .put(randomString(), randomString()).build();
     }
+
+    @Test
+    void claimSendOnlyOnce() {
+        SmsLogDO log = randomSmsLogDO(o -> {
+            o.setSendStatus(SmsSendStatusEnum.INIT.getStatus());
+            o.setSendTime(null);
+        });
+        smsLogMapper.insert(log);
+        assertEquals(true, smsLogService.claimSend(log.getId()));
+        assertEquals(false, smsLogService.claimSend(log.getId()));
+        assertNotNull(smsLogMapper.selectById(log.getId()).getSendTime());
+    }
 }

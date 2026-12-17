@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.controller.admin.sms;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -111,6 +112,7 @@ public class SmsTemplateController {
                 BeanUtils.toBean(list, SmsTemplateRespVO.class));
     }
 
+    @PaidApi(PaidApi.Resource.SMS)
     @PostMapping("/send-sms")
     @Operation(summary = "发送短信", description = "根据指定接收人、业务场景和模板发起短信模板发送，结果受实际通道状态约束。需要该操作对应的后台授权。")
     @PreAuthorize("@ss.hasPermission('system:sms-template:send-sms')")

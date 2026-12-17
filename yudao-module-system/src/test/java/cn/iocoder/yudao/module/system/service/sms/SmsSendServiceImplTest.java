@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.service.sms;
 
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
 import cn.hutool.core.map.MapUtil;
 import cn.iocoder.yudao.framework.common.core.KeyValue;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -51,6 +52,8 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
     private SmsLogService smsLogService;
     @Mock
     private SmsProducer smsProducer;
+    @Mock
+    private PaidApiGuard paidApiGuard;
 
     @Test
     public void testSendSingleSmsToAdmin() {
@@ -262,6 +265,7 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
     public void testDoSendSms() throws Throwable {
         // 准备参数
         SmsSendMessage message = randomPojo(SmsSendMessage.class);
+        when(smsLogService.claimSend(message.getLogId())).thenReturn(true);
         // mock SmsClientFactory 的方法
         SmsClient smsClient = spy(SmsClient.class);
         when(smsChannelService.getSmsClient(eq(message.getChannelId()))).thenReturn(smsClient);
@@ -307,4 +311,12 @@ public class SmsSendServiceImplTest extends BaseMockitoUnitTest {
         verifyNoMoreInteractions(smsLogService);
     }
 
+
+    @Test
+    void duplicateEventSkipsProvider() {
+        SmsSendMessage message = randomPojo(SmsSendMessage.class);
+        when(smsLogService.claimSend(message.getLogId())).thenReturn(false);
+        smsSendService.doSendSms(message);
+        org.mockito.Mockito.verifyNoInteractions(smsChannelService);
+    }
 }

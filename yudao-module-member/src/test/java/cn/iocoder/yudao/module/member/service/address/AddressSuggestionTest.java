@@ -1,10 +1,20 @@
 package cn.iocoder.yudao.module.member.service.address;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.member.controller.app.address.AppAddressController;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.RedisScript;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard.Budget;
 
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -16,9 +26,9 @@ import static org.mockito.Mockito.*;
 
 class AddressSuggestionTest {
     private final AddressSuggestionProperties properties = new AddressSuggestionProperties();
-    private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
+    private final PaidApiGuard guard = mock(PaidApiGuard.class);
     private final HttpClient client = mock(HttpClient.class);
-    private final AddressSuggestionService service = new AddressSuggestionService(properties, redis, new ObjectMapper(), client);
+    private final AddressSuggestionService service = new AddressSuggestionService(properties, guard, new ObjectMapper(), client);
 
     AddressSuggestionTest() {
         properties.setEndpoint("https://maps.example.test/poi/input");
@@ -43,14 +53,13 @@ class AddressSuggestionTest {
         assertEquals(List.of(), service.suggest(2L, 2L, 370102, "广场"));
         assertEquals(List.of(), service.suggest(1L, 2L, 370102, "广场13812345678"));
         assertEquals(List.of(), service.suggest(1L, 2L, 370102, "广场18号楼"));
-        verifyNoInteractions(client, redis);
+        verifyNoInteractions(client, guard);
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void constrainsRequestAndFiltersResultByDistrictThenOmitsCoordinates() {
         properties.setEnabled(true);
-        when(redis.execute(any(RedisScript.class), anyList())).thenReturn(1L);
         HttpResponse<byte[]> response = mock(HttpResponse.class);
         when(response.statusCode()).thenReturn(200);
         when(response.body()).thenReturn("""
@@ -73,18 +82,38 @@ class AddressSuggestionTest {
                 Arrays.stream(sent.getValue().uri().getRawQuery().split("&"))
                         .map(pair -> pair.substring(0, pair.indexOf('='))).collect(java.util.stream.Collectors.toSet()));
         assertTrue(sent.getValue().uri().getRawQuery().contains("region=370102&region_fix=1"));
-        verify(redis).execute(any(RedisScript.class), eq(List.of("member:address:suggestions:v1:member:1:2")));
-        verify(redis).execute(any(RedisScript.class), eq(List.of("member:address:suggestions:v1:tenant:1")));
+        verify(guard).reserve(PaidApi.Resource.ADDRESS_SUGGESTION,
+                new Budget("member:min:1:2", 12, 60_000), new Budget("member:day:1:2", 120, 86_400_000),
+                new Budget("tenant:min:1", 180, 60_000), new Budget("tenant:day:1", 2000, 86_400_000),
+                new Budget("global:day", 10000, 86_400_000));
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void quotaAndRedisFailureBothPreventProviderCall() {
         properties.setEnabled(true);
-        when(redis.execute(any(RedisScript.class), anyList())).thenReturn(1L, 181L)
-                .thenThrow(new IllegalStateException("redis unavailable"));
+        doThrow(new IllegalStateException("quota")).doThrow(new IllegalStateException("redis unavailable"))
+                .when(guard).reserve(eq(PaidApi.Resource.ADDRESS_SUGGESTION), any(Budget[].class));
         assertEquals(List.of(), service.suggest(1L, 2L, 370102, "广场"));
         assertEquals(List.of(), service.suggest(1L, 2L, 370102, "广场"));
         verifyNoInteractions(client);
+    }
+
+    @Test
+    void mismatchedTenantCannotSpendConfiguredKey() {
+        properties.setEnabled(true);
+        var controller = new AppAddressController();
+        ReflectionTestUtils.setField(controller, "suggestions", service);
+        try {
+            TenantContextHolder.setTenantId(1L);
+            SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(2L).setUserType(UserTypeEnum.MEMBER.getValue())
+                    .setTenantId(2L), new MockHttpServletRequest());
+            assertFalse(controller.suggestionsEnabled(new MockHttpServletResponse()).getData());
+            assertTrue(controller.suggest(new AppAddressController.SuggestionQuery(370102, "广场"),
+                    new MockHttpServletResponse()).getData().isEmpty());
+            verifyNoInteractions(client, guard);
+        } finally {
+            SecurityContextHolder.clearContext();
+            TenantContextHolder.clear();
+        }
     }
 }

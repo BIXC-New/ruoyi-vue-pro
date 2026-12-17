@@ -19,6 +19,13 @@ import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDelivery
 import cn.iocoder.yudao.module.trade.framework.delivery.core.local.LocalDeliveryClient.Route;
 import cn.iocoder.yudao.module.trade.service.price.bo.TradePriceCalculateRespBO.OrderItem;
 import cn.iocoder.yudao.module.trade.service.delivery.LocalDeliveryProviderConfigService.ProviderOption;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApi;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard;
+import cn.iocoder.yudao.module.system.framework.paid.PaidApiGuard.Budget;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -42,9 +49,18 @@ public class LocalDeliveryCheckoutService implements LocalDeliveryStoreApi {
     private final LocalDeliveryProviderConfigService providerConfigService;
     private final Map<String, LocalDeliveryClient> clients;
 
+    private final PaidApiGuard guard;
+    private final LocalDeliveryBudgetProperties properties;
+    private final boolean tenantEnabled;
+
     public LocalDeliveryCheckoutService(DeliveryPickUpStoreMapper storeMapper,
                                         LocalDeliveryProviderConfigService providerConfigService,
-                                        List<LocalDeliveryClient> clients) {
+                                        List<LocalDeliveryClient> clients, PaidApiGuard guard,
+                                        LocalDeliveryBudgetProperties properties,
+                                        @Value("${yudao.tenant.enable:true}") boolean tenantEnabled) {
+        this.guard = guard;
+        this.properties = properties;
+        this.tenantEnabled = tenantEnabled;
         this.storeMapper = storeMapper;
         this.providerConfigService = providerConfigService;
         this.clients = clients.stream().collect(Collectors.toUnmodifiableMap(LocalDeliveryClient::getProvider,
@@ -97,12 +113,39 @@ public class LocalDeliveryCheckoutService implements LocalDeliveryStoreApi {
                 .orElseThrow(() -> exception(DELIVERY_LOCAL_UNAVAILABLE, "发货门店暂未启用可用的服务商"));
     }
 
+    // 仅用于用户主动发起的同城预判、定位和报价，不阻断已经支付订单的履约和对账。
+    private void reserve(MemberAddressRespDTO address) {
+        var user = SecurityFrameworkUtils.getLoginUser();
+        Long tenant = tenantEnabled ? TenantContextHolder.getTenantId() : Long.valueOf(0);
+        if (user == null || !UserTypeEnum.MEMBER.getValue().equals(user.getUserType())
+                || user.getId() == null || user.getId() <= 0
+                || tenantEnabled && (tenant == null || tenant <= 0 || TenantContextHolder.isIgnore()
+                        || !tenant.equals(user.getTenantId()))
+                || address != null && !user.getId().equals(address.getUserId())) {
+            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "请重新登录并选择收货地址");
+        }
+        try {
+            String actor = tenant + ":" + user.getId();
+            guard.reserve(PaidApi.Resource.LOCAL_DELIVERY,
+                    new Budget("member:min:" + actor, properties.getMemberPerMinute(), 60_000),
+                    new Budget("member:day:" + actor, properties.getMemberPerDay(), 86_400_000),
+                    new Budget("tenant:min:" + tenant, properties.getTenantPerMinute(), 60_000),
+                    new Budget("tenant:day:" + tenant, properties.getTenantPerDay(), 86_400_000),
+                    new Budget("global:day", properties.getGlobalPerDay(), 86_400_000));
+        } catch (RuntimeException ex) {
+            throw exception(DELIVERY_LOCAL_UNAVAILABLE, "同城配送查询暂不可用，请稍后重试");
+        }
+    }
+
     public String preview(Long storeId, Coordinates position) {
         DeliveryPickUpStoreDO store = requireStore(storeId);
         LocalDeliveryClient client = requireAvailableClient(store.getLocalDeliveryProvider());
         Integer areaId;
         try {
+            reserve(null);
             areaId = client.locateArea(position).orElse(null);
+        } catch (ServiceException denied) {
+            areaId = null;
         } catch (RuntimeException ex) {
             log.warn("[preview][门店({}) 定位服务异常({})]", storeId, ex.getClass().getSimpleName());
             areaId = null;
@@ -134,6 +177,7 @@ public class LocalDeliveryCheckoutService implements LocalDeliveryStoreApi {
         Address receiverAddress = new Address(address.getName(), address.getMobile(), receiverAreaId,
                 AreaUtils.format(receiverAreaId), address.getDetailAddress(), null);
         try {
+            reserve(address);
             Coordinates receiverCoordinates = client.locate(receiverAddress).filter(Coordinates::isValid)
                     .orElseThrow(() -> exception(DELIVERY_LOCAL_UNAVAILABLE, "收货地址无法定位，请完善详细地址"));
             validateDistance(store, senderCoordinates, receiverCoordinates);
@@ -143,6 +187,7 @@ public class LocalDeliveryCheckoutService implements LocalDeliveryStoreApi {
                     .map(item -> new Goods(item.getSpuName(), item.getCount(), item.getWeight()))
                     .toList();
             Route route = new Route(sender, receiver, goods);
+            reserve(address);
             Quote quote = client.quote(route).filter(value -> value.fee() >= 0)
                     .orElseThrow(() -> exception(DELIVERY_LOCAL_UNAVAILABLE, "服务商暂无法配送该地址"));
             return new Dispatch(client.getProvider(), route, quote);

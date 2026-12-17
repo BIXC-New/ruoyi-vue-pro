@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.system.mq.consumer.sms;
 import cn.iocoder.yudao.module.system.mq.message.sms.SmsSendMessage;
 import cn.iocoder.yudao.module.system.service.sms.SmsSendService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.event.EventListener;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -21,10 +21,10 @@ public class SmsSendConsumer {
     @Resource
     private SmsSendService smsSendService;
 
-    @EventListener
+    @TransactionalEventListener(fallbackExecution = true) // 事务提交后再认领；无事务时保留原异步发送。
     @Async // Spring Event 默认在 Producer 发送的线程，通过 @Async 实现异步
     public void onMessage(SmsSendMessage message) {
-        log.info("[onMessage][消息内容({})]", message);
+        log.info("[onMessage][短信日志编号({})]", message.getLogId());
         smsSendService.doSendSms(message);
     }
 
