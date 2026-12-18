@@ -356,8 +356,10 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         WxPayRefundV3Result response = client.refundV3(request);
         // 2.2 创建返回结果
         if (Objects.equals("SUCCESS", response.getStatus())) {
+            requireRefundNumber(reqDTO.getOutRefundNo(), response.getOutRefundNo());
             return PayRefundRespDTO.successOf(response.getRefundId(), parseDateV3(response.getSuccessTime()),
-                    reqDTO.getOutRefundNo(), response);
+                    response.getOutRefundNo(), response).setOutTradeNo(response.getOutTradeNo())
+                    .setRefundPrice(response.getAmount() == null ? null : response.getAmount().getRefund());
         }
         if (Objects.equals("PROCESSING", response.getStatus())) {
             return PayRefundRespDTO.waitingOf(response.getRefundId(),
@@ -382,10 +384,12 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         // 1. 解析回调
         WxPayRefundNotifyResult response = client.parseRefundNotifyResult(body);
         WxPayRefundNotifyResult.ReqInfo result = response.getReqInfo();
+        verifyRefundMerchant(response.getMchId());
         // 2. 构建结果
         if (Objects.equals("SUCCESS", result.getRefundStatus())) {
             return PayRefundRespDTO.successOf(result.getRefundId(), parseDateV2B(result.getSuccessTime()),
-                    result.getOutRefundNo(), response);
+                    result.getOutRefundNo(), response).setOutTradeNo(result.getOutTradeNo())
+                    .setRefundPrice(result.getRefundFee());
         }
         return PayRefundRespDTO.failureOf(result.getOutRefundNo(), response);
     }
@@ -395,10 +399,12 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         SignatureHeader signatureHeader = getRequestHeader(headers);
         WxPayRefundNotifyV3Result response = client.parseRefundNotifyV3Result(body, signatureHeader);
         WxPayRefundNotifyV3Result.DecryptNotifyResult result = response.getResult();
+        verifyRefundMerchant(result.getMchid());
         // 2. 构建结果
         if (Objects.equals("SUCCESS", result.getRefundStatus())) {
             return PayRefundRespDTO.successOf(result.getRefundId(), parseDateV3(result.getSuccessTime()),
-                    result.getOutRefundNo(), response);
+                    result.getOutRefundNo(), response).setOutTradeNo(result.getOutTradeNo())
+                    .setRefundPrice(result.getAmount() == null ? null : result.getAmount().getRefund());
         }
         return PayRefundRespDTO.failureOf(result.getOutRefundNo(), response);
     }
@@ -445,7 +451,8 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         switch (refund.getRefundStatus()) {
             case "SUCCESS":
                 return PayRefundRespDTO.successOf(refund.getRefundId(), parseDateV2B(refund.getRefundSuccessTime()),
-                        outRefundNo, response);
+                        refund.getOutRefundNo(), response).setOutTradeNo(response.getOutTradeNo())
+                        .setRefundPrice(refund.getRefundFee());
             case "PROCESSING":
                 return PayRefundRespDTO.waitingOf(refund.getRefundId(),
                         outRefundNo, response);
@@ -466,8 +473,10 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
         // 2.2 创建返回结果
         switch (response.getStatus()) {
             case "SUCCESS":
+                requireRefundNumber(outRefundNo, response.getOutRefundNo());
                 return PayRefundRespDTO.successOf(response.getRefundId(), parseDateV3(response.getSuccessTime()),
-                        outRefundNo, response);
+                        response.getOutRefundNo(), response).setOutTradeNo(response.getOutTradeNo())
+                        .setRefundPrice(response.getAmount() == null ? null : response.getAmount().getRefund());
             case "PROCESSING":
                 return PayRefundRespDTO.waitingOf(response.getRefundId(),
                         outRefundNo, response);
@@ -476,6 +485,18 @@ public abstract class AbstractWxPayClient extends AbstractPayClient<WxPayClientC
                 return PayRefundRespDTO.failureOf(outRefundNo, response);
             default:
                 throw new IllegalArgumentException(String.format("未知的退款状态(%s)", response.getStatus()));
+        }
+    }
+
+    private void verifyRefundMerchant(String merchant) {
+        if (StrUtil.isBlank(merchant) || !Objects.equals(merchant, config.getMchId())) {
+            throw new IllegalStateException("微信退款商户不匹配");
+        }
+    }
+
+    private static void requireRefundNumber(String expected, String actual) {
+        if (StrUtil.isBlank(actual) || !Objects.equals(expected, actual)) {
+            throw new IllegalStateException("微信退款单号不匹配");
         }
     }
 

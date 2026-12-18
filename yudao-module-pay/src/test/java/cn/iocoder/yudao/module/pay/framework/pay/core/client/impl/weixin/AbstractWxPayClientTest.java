@@ -11,6 +11,8 @@ import cn.iocoder.yudao.module.pay.framework.pay.core.client.exception.PayClient
 import com.github.binarywang.wxpay.bean.request.WxPayRefundQueryV3Request;
 import com.github.binarywang.wxpay.bean.request.WxPayRefundV3Request;
 import com.github.binarywang.wxpay.bean.result.WxPayRefundQueryV3Result;
+import com.github.binarywang.wxpay.bean.result.WxPayRefundV3Result;
+import com.github.binarywang.wxpay.bean.notify.WxPayRefundNotifyV3Result;
 import com.github.binarywang.wxpay.bean.transfer.TransferBillsGetResult;
 import com.github.binarywang.wxpay.exception.WxPayException;
 import com.github.binarywang.wxpay.service.TransferService;
@@ -189,6 +191,55 @@ public class AbstractWxPayClientTest extends BaseMockitoUnitTest {
 
         // 调用，并断言异常
         assertThrows(PayClientException.class, () -> client.getRefund("P001", "R001"));
+    }
+
+    @Test
+    void refundSuccessUsesProviderValuesForCreateQueryAndCallback() throws Exception {
+        var created = new WxPayRefundV3Result();
+        created.setStatus("SUCCESS");
+        created.setOutRefundNo("R001");
+        created.setOutTradeNo("P001");
+        created.setRefundId("provider-refund");
+        created.setSuccessTime("2026-01-01T12:00:00+08:00");
+        var createdAmount = new WxPayRefundV3Result.Amount();
+        createdAmount.setRefund(10);
+        created.setAmount(createdAmount);
+        when(wxPayService.refundV3(any(WxPayRefundV3Request.class))).thenReturn(created);
+        assertRefundConfirmation(client.unifiedRefund(buildRefundUnifiedReqDTO()));
+
+        var queried = new WxPayRefundQueryV3Result();
+        queried.setStatus("SUCCESS");
+        queried.setOutRefundNo("R001");
+        queried.setOutTradeNo("P001");
+        queried.setRefundId("provider-refund");
+        queried.setSuccessTime("2026-01-01T12:00:00+08:00");
+        var queriedAmount = new WxPayRefundQueryV3Result.Amount();
+        queriedAmount.setRefund(10);
+        queried.setAmount(queriedAmount);
+        when(wxPayService.refundQueryV3(any(WxPayRefundQueryV3Request.class))).thenReturn(queried);
+        assertRefundConfirmation(client.getRefund("P001", "R001"));
+
+        var event = new WxPayRefundNotifyV3Result.DecryptNotifyResult();
+        event.setRefundStatus("SUCCESS");
+        event.setMchid("merchant");
+        event.setOutRefundNo("R001");
+        event.setOutTradeNo("P001");
+        event.setRefundId("provider-refund");
+        event.setSuccessTime("2026-01-01T12:00:00+08:00");
+        var eventAmount = new WxPayRefundNotifyV3Result.Amount();
+        eventAmount.setRefund(10);
+        event.setAmount(eventAmount);
+        var signedResult = new WxPayRefundNotifyV3Result();
+        signedResult.setResult(event);
+        when(wxPayService.parseRefundNotifyV3Result(any(), any())).thenReturn(signedResult);
+        assertRefundConfirmation(client.doParseRefundNotify(Map.of(), "fixture", Map.of()));
+    }
+
+    private static void assertRefundConfirmation(PayRefundRespDTO received) {
+        assertEquals(PayRefundStatusEnum.SUCCESS.getStatus(), received.getStatus());
+        assertEquals("R001", received.getOutRefundNo());
+        assertEquals("P001", received.getOutTradeNo());
+        assertEquals(10, received.getRefundPrice());
     }
 
     private static PayRefundUnifiedReqDTO buildRefundUnifiedReqDTO() {

@@ -23,6 +23,7 @@ import cn.iocoder.yudao.module.pay.dal.dataobject.refund.PayRefundDO;
 import cn.iocoder.yudao.module.pay.dal.mysql.refund.PayRefundMapper;
 import cn.iocoder.yudao.module.pay.dal.redis.no.PayNoRedisDAO;
 import cn.iocoder.yudao.module.pay.dal.redis.refund.PayRefundLockRedisDAO;
+import cn.iocoder.yudao.module.pay.enums.PayChannelEnum;
 import cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
@@ -614,6 +615,13 @@ public class PayRefundServiceImpl implements PayRefundService {
                 channel.getAppId(), notify.getOutRefundNo());
         if (refund == null || !java.util.Objects.equals(refund.getChannelId(), channel.getId())) {
             throw exception(REFUND_NOT_FOUND);
+        }
+        // 微信渠道必须以渠道确认的原支付单号和退款金额为准，不可使用请求参数代替。
+        if (PayChannelEnum.isWeixin(channel.getCode())
+                && (StrUtil.isBlank(notify.getOutTradeNo()) || notify.getRefundPrice() == null
+                || !ObjectUtil.equal(refund.getOrderNo(), notify.getOutTradeNo())
+                || !ObjectUtil.equal(refund.getRefundPrice(), notify.getRefundPrice()))) {
+            throw exception(REFUND_CHANNEL_RESULT_NOT_MATCH);
         }
         if (PayRefundStatusEnum.isSuccess(refund.getStatus())) { // 如果已经是成功，直接返回，不用重复更新
             log.info("[notifyRefundSuccess][退款订单({}) 已经是退款成功，无需更新]", refund.getId());

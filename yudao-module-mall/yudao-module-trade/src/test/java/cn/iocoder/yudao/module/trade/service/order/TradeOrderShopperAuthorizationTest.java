@@ -26,8 +26,7 @@ class TradeOrderShopperAuthorizationTest extends BaseMockitoUnitTest {
     void orderItemAndTrackingAreScopedToOwner() {
         var order = new TradeOrderDO().setId(1L).setUserId(10L);
         var item = new TradeOrderItemDO().setId(2L).setOrderId(1L).setUserId(10L);
-        when(orders.selectById(1L)).thenReturn(order);
-        when(items.selectById(2L)).thenReturn(item);
+        when(items.selectByIdAndUserId(2L, 10L)).thenReturn(item);
         when(orders.selectByIdAndUserId(1L, 10L)).thenReturn(order);
         when(orders.selectByIdAndUserId(1L, 20L)).thenReturn(null);
         assertSame(order, service.getOrder(10L, 1L));
@@ -36,6 +35,15 @@ class TradeOrderShopperAuthorizationTest extends BaseMockitoUnitTest {
         assertNull(service.getOrderItem(20L, 2L));
         assertServiceException(() -> service.getExpressTrackList(1L, 20L), ORDER_NOT_FOUND);
         assertTrue(service.getExpressTrackList(1L, 10L).isEmpty());
+        verify(orders, never()).selectById(anyLong());
+        verify(items, never()).selectById(anyLong());
         verifyNoInteractions(express);
+    }
+    @Test
+    void anonymousShopperDoesNotQueryOrdersOrTracking() {
+        assertNull(service.getOrder(null, 1L));
+        assertNull(service.getOrderItem(null, 2L));
+        assertServiceException(() -> service.getExpressTrackList(1L, null), ORDER_NOT_FOUND);
+        verifyNoInteractions(orders, items, express);
     }
 }

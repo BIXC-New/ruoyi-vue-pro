@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.trade.service.order;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
@@ -75,12 +74,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
 
     @Override
     public TradeOrderDO getOrder(Long userId, Long id) {
-        TradeOrderDO order = tradeOrderMapper.selectById(id);
-        if (order != null
-                && ObjectUtil.notEqual(order.getUserId(), userId)) {
-            return null;
-        }
-        return order;
+        return userId == null || id == null ? null : tradeOrderMapper.selectByIdAndUserId(id, userId);
     }
 
     @Override
@@ -165,7 +159,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
     @Override
     public List<ExpressTrackRespDTO> getExpressTrackList(Long id, Long userId) {
         // 查询订单
-        TradeOrderDO order = tradeOrderMapper.selectByIdAndUserId(id, userId);
+        TradeOrderDO order = getOrder(userId, id);
         if (order == null) {
             throw exception(ORDER_NOT_FOUND);
         }
@@ -245,12 +239,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
 
     @Override
     public TradeOrderItemDO getOrderItem(Long userId, Long itemId) {
-        TradeOrderItemDO orderItem = tradeOrderItemMapper.selectById(itemId);
-        if (orderItem != null
-                && ObjectUtil.notEqual(orderItem.getUserId(), userId)) {
-            return null;
-        }
-        return orderItem;
+        return userId == null || itemId == null ? null : tradeOrderItemMapper.selectByIdAndUserId(itemId, userId);
     }
 
     @Override

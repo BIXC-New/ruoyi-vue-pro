@@ -89,15 +89,17 @@ public interface DeliveryAutoLogMapper extends BaseMapperX<DeliveryAutoLogDO> {
                 .set(DeliveryAutoLogDO::getNextSyncTime, expires)) == 1;
     }
 
-    default void acceptCallbackTask(Long id, String taskId, String platformOrderId, LocalDateTime now) {
-        update(new LambdaUpdateWrapper<DeliveryAutoLogDO>()
+    default boolean acceptCallbackTask(Long id, String taskId, String platformOrderId, LocalDateTime now) {
+        return update(new LambdaUpdateWrapper<DeliveryAutoLogDO>()
                 .eq(DeliveryAutoLogDO::getId, id)
                 .in(DeliveryAutoLogDO::getStatus, List.of(DeliveryAutoStatusEnum.UNKNOWN.name(),
                         DeliveryAutoStatusEnum.PROCESSING.name()))
                 .isNull(DeliveryAutoLogDO::getPlatformTaskId)
+                .and(query -> query.isNull(DeliveryAutoLogDO::getPlatformOrderId)
+                        .or().eq(DeliveryAutoLogDO::getPlatformOrderId, platformOrderId))
                 .set(DeliveryAutoLogDO::getPlatformOrderId, platformOrderId)
                 .set(DeliveryAutoLogDO::getPlatformTaskId, taskId)
-                .setSql("next_sync_time = CASE WHEN status = 'UNKNOWN' THEN {0} ELSE next_sync_time END", now));
+                .setSql("next_sync_time = CASE WHEN status = 'UNKNOWN' THEN {0} ELSE next_sync_time END", now)) == 1;
     }
 
     default boolean hasActiveShipment(String provider) {

@@ -2,7 +2,7 @@
 
 目标：用 Docker Compose V2 快速搭建一套可登录的体验环境，了解各组件之间的依赖关系。
 
-包含：`yudao-server` 后端、前端 Nginx、MySQL、Redis。仅用于入门体验与测试，不是生产高可用方案。
+包含：`yudao-server` 后端、前端 Nginx、MySQL、Redis。仅用于本机体验与测试，默认只有宿主机可访问。上线不要直接暴露此 HTTP 入口；参考[安全上线验收](../../docs/security/mxcloud-release.md#发布前安全验收)。
 
 ## 文件列表
 
@@ -23,9 +23,11 @@ script/docker-compose
 | `mysql` | `mysql:8.4` | 空卷首次启动按编号导入基线及商城 SQL（基线已含 Quartz），数据卷 `yudao-boot_mysql-data` |
 | `redis` | `redis:7.4-alpine` | 开启密码与 AOF，数据卷 `yudao-boot_redis-data` |
 | `yudao-server` | `yudao-server:${IMAGE_TAG}` | 由 `yudao-server/Dockerfile` 构建，端口 48080，只在 Compose 网络内访问 |
-| `web` | `nginx:1.28-alpine` | 对宿主机开放 `${WEB_PORT}`（默认 8080） |
+| `web` | `nginx:1.28-alpine` | 仅映射宿主机 `127.0.0.1:${WEB_PORT}`（默认 8080） |
 
 容器之间通过服务名（`mysql`、`redis`、`yudao-server`）访问。MySQL、Redis、后端默认不映射到宿主机，不会与本机已有的 3306、6379、48080 冲突；需要时取消 `docker-compose.yml` 中对应 `ports` 的注释。
+
+如需在别的设备测试，使用受控的 SSH 隧道或专用开发入口，不建议将回环绑定改成全网监听。正式环境需要独立的 TLS 入口和可信代理配置，这里的 Nginx 会覆盖未经信任的转发头。
 
 ## 前置条件
 
@@ -88,8 +90,8 @@ cp .env.example .env
 以下命令均在 `script/docker-compose` 目录执行：
 
 ```shell
-# 检查配置（变量缺失会直接报错）
-docker compose config
+# 检查配置（变量缺失会直接报错，校验模式不打印展开的环境变量）
+docker compose config --quiet
 
 # 构建后端镜像并启动
 docker compose up -d --build

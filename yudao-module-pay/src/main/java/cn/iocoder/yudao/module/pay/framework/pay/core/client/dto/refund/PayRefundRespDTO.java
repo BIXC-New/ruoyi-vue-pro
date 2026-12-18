@@ -28,6 +28,12 @@ public class PayRefundRespDTO {
      */
     private String outRefundNo;
 
+    /** 渠道返回的原支付单号，对应 PayRefundDO.orderNo */
+    private String outTradeNo;
+
+    /** 渠道确认的退款金额，单位：分 */
+    private Integer refundPrice;
+
     /**
      * 渠道退款单号
      *

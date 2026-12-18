@@ -48,13 +48,14 @@ class AddressTenantAuthorizationTest {
                   creator VARCHAR(32),updater VARCHAR(32),create_time TIMESTAMP,update_time TIMESTAMP,deleted BOOLEAN);
                 INSERT INTO member_address(id,user_id,tenant_id,name,default_status,deleted) VALUES
                   (1,42,11,'fixture-a',TRUE,FALSE),(2,43,11,'fixture-b',TRUE,FALSE),
-                  (3,42,12,'fixture-c',TRUE,FALSE),(4,42,11,'fixture-deleted',TRUE,TRUE);
+                  (3,42,12,'fixture-c',TRUE,FALSE),(4,42,11,'fixture-deleted',TRUE,TRUE),
+                  (5,43,12,'fixture-d',TRUE,FALSE);
                 """);
             var service = new AddressServiceImpl();
             ReflectionTestUtils.setField(service, "memberAddressMapper", session.getMapper(MemberAddressMapper.class));
             assertEquals(1L, service.getDefaultUserAddress(42L).getId());
             assertEquals(1, service.getAddressList(42L).size());
-            for (long id : new long[]{2, 3, 4}) {
+            for (long id : new long[]{2, 3, 4, 5}) {
                 assertNull(service.getAddress(42L, id));
                 assertThrows(ServiceException.class, () -> service.deleteAddress(42L, id));
                 var update = new AppAddressUpdateReqVO();
@@ -67,6 +68,9 @@ class AddressTenantAuthorizationTest {
             assertNull(service.getAddress(42L, 1L));
             TenantContextHolder.setTenantId(12L);
             assertEquals(3L, service.getDefaultUserAddress(42L).getId());
+            assertEquals(5L, service.getDefaultUserAddress(43L).getId());
+            assertNull(service.getAddress(42L, 5L));
+            assertNull(service.getAddress(43L, 2L));
         }
     }
 }

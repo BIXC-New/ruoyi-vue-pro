@@ -15,6 +15,10 @@ import cn.iocoder.yudao.module.pay.framework.pay.core.client.dto.refund.PayRefun
 import cn.iocoder.yudao.module.pay.service.app.PayAppService;
 import cn.iocoder.yudao.module.pay.service.channel.PayChannelService;
 import cn.iocoder.yudao.module.pay.service.order.PayOrderService;
+import cn.iocoder.yudao.module.pay.service.notify.PayNotifyService;
+import cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum;
+import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
+import static cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.REFUND_CHANNEL_RESULT_NOT_MATCH;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDateTime;
@@ -105,5 +109,44 @@ class MallOriginalRefundScopeTest {
         }
         verify(mapper, times(3)).selectByAppIdAndNo(11L, "fixture");
         verifyNoMoreInteractions(mapper);
+    }
+
+    @Test
+    void wechatSuccessRequiresCompleteMatchingResultAndAccountsOnlyOnce() {
+        var service = new PayRefundServiceImpl();
+        var mapper = mock(PayRefundMapper.class);
+        var orders = mock(PayOrderService.class);
+        var notifications = mock(PayNotifyService.class);
+        ReflectionTestUtils.setField(service, "refundMapper", mapper);
+        ReflectionTestUtils.setField(service, "orderService", orders);
+        ReflectionTestUtils.setField(service, "notifyService", notifications);
+        var channel = new PayChannelDO().setAppId(11L).setId(61L).setCode("wx_lite");
+        var saved = new PayRefundDO().setId(81L).setOrderId(91L).setChannelId(61L)
+                .setOrderNo("fixture-payment").setRefundPrice(30)
+                .setStatus(PayRefundStatusEnum.WAITING.getStatus());
+        var confirmed = PayRefundRespDTO.successOf("fixture-channel", LocalDateTime.now(), "fixture-refund", null);
+        when(mapper.selectByAppIdAndNo(11L, "fixture-refund")).thenReturn(saved);
+        assertEquals(REFUND_CHANNEL_RESULT_NOT_MATCH.getCode(), assertThrows(ServiceException.class,
+                () -> service.notifyRefund(channel, confirmed)).getCode());
+        confirmed.setOutTradeNo("fixture-payment").setRefundPrice(29);
+        assertEquals(REFUND_CHANNEL_RESULT_NOT_MATCH.getCode(), assertThrows(ServiceException.class,
+                () -> service.notifyRefund(channel, confirmed)).getCode());
+        confirmed.setOutTradeNo("fixture-other-payment").setRefundPrice(30);
+        assertEquals(REFUND_CHANNEL_RESULT_NOT_MATCH.getCode(), assertThrows(ServiceException.class,
+                () -> service.notifyRefund(channel, confirmed)).getCode());
+        verify(mapper, never()).updateByIdAndStatus(anyLong(), anyInt(), any());
+        verifyNoInteractions(orders, notifications);
+
+        confirmed.setOutTradeNo("fixture-payment");
+        when(mapper.updateByIdAndStatus(eq(81L), eq(PayRefundStatusEnum.WAITING.getStatus()), any()))
+                .thenAnswer(invocation -> {
+                    saved.setStatus(PayRefundStatusEnum.SUCCESS.getStatus());
+                    return 1;
+                });
+        service.notifyRefund(channel, confirmed);
+        service.notifyRefund(channel, confirmed);
+        verify(mapper, times(1)).updateByIdAndStatus(eq(81L), eq(PayRefundStatusEnum.WAITING.getStatus()), any());
+        verify(orders, times(1)).updateOrderRefundPrice(91L, 30);
+        verify(notifications, times(1)).createPayNotifyTask(PayNotifyTypeEnum.REFUND.getType(), 81L);
     }
 }

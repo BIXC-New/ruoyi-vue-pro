@@ -94,6 +94,28 @@ class AfterSaleEvidenceTest {
     }
 
     @Test
+    void eachTenantCanReadItsOwnBoundEvidenceWithoutSharingWithOtherMembers() {
+        jdbc.execute("INSERT INTO member_user VALUES(1,2,0,0),(2,2,0,0)");
+        jdbc.execute("INSERT INTO trade_order VALUES(81,2,1,0)");
+        jdbc.execute("INSERT INTO trade_order_item VALUES(92,2,1,81,0)");
+        jdbc.execute("INSERT INTO trade_after_sale VALUES(102,2,1,92,0)");
+        var first = service.upload(90, png).attachmentRef();
+        tx.executeWithoutResult(status -> service.bind(1, 90, 100, List.of(first)));
+        login(1, 2, 1);
+        var second = service.upload(92, png).attachmentRef();
+        tx.executeWithoutResult(status -> service.bind(1, 92, 102, List.of(second)));
+        assertEquals(200, service.memberContent(102, second).getStatusCode().value());
+        assertThrows(ServiceException.class, () -> service.memberContent(100, first));
+        login(2, 2, 1);
+        assertThrows(ServiceException.class, () -> service.memberContent(102, second));
+        login(1, 1, 1);
+        assertEquals(200, service.memberContent(100, first).getStatusCode().value());
+        assertThrows(ServiceException.class, () -> service.memberContent(102, second));
+        login(2, 1, 1);
+        assertThrows(ServiceException.class, () -> service.memberContent(100, first));
+    }
+
+    @Test
     void invalidContentAndLegacyUrlsRejected() {
         assertThrows(ServiceException.class, () -> service.upload(90,
                 new MockMultipartFile("file", "test.jpg", "image/jpeg", "not an image".getBytes())));

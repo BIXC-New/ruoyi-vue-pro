@@ -241,26 +241,35 @@ public class DeliveryAutoService {
     }
 
     public boolean acknowledgeCallback(Long id, String taskId, String signature, String param) {
-        if (param.length() > 32768 || !taskId.matches("[A-Za-z0-9_-]{1,64}") || !signature.matches("[A-Fa-f0-9]{32}")) {
+        if (param == null || taskId == null || signature == null || param.length() > 32768 || !taskId.matches("[A-Za-z0-9_-]{1,64}") || !signature.matches("[A-Fa-f0-9]{32}")) {
             return false;
         }
         DeliveryAutoLogDO row = logMapper.selectById(id);
         if (row == null || DeliveryTypeEnum.isLocal(row.getDeliveryType())
                 || !Kd100DeliveryShipmentClient.PROVIDER.equals(row.getProvider())
+                || StrUtil.isBlank(row.getCallbackSalt())
                 || !Kd100DeliveryShipmentClient.verifyCallback(param, signature, row.getCallbackSalt())) {
             return false;
-        }
-        if (row.getPlatformTaskId() != null) {
-            return row.getPlatformTaskId().equals(taskId);
         }
         JsonNode content = JsonUtils.parseTreeQuietly(param);
         String platformOrderId = content == null ? "" : content.path("data").path("orderId").asText("");
         if (!platformOrderId.matches("[A-Za-z0-9_-]{1,64}")) {
             return false;
         }
-        // 回调签名覆盖业务内容，任务号最终还需通过平台详情核对已签名的平台订单号。
-        logMapper.acceptCallbackTask(id, taskId, platformOrderId, LocalDateTime.now());
-        return true;
+        if (row.getPlatformTaskId() != null) {
+            return matchesCallback(row, taskId, platformOrderId);
+        }
+        // 回调只登记候选任务，不直接发货。实际发货前还要通过平台详情核对已签名的订单号。
+        if (logMapper.acceptCallbackTask(id, taskId, platformOrderId, LocalDateTime.now())) {
+            return true;
+        }
+        // 并发更新或进入终态时，只有已登记的同一任务才按重复回调确认。
+        return matchesCallback(logMapper.selectById(id), taskId, platformOrderId);
+    }
+
+    private static boolean matchesCallback(DeliveryAutoLogDO row, String taskId, String platformOrderId) {
+        return row != null && taskId.equals(row.getPlatformTaskId())
+                && platformOrderId.equals(row.getPlatformOrderId());
     }
 
     private void sync(DeliveryAutoLogDO row, DeliveryAutoConfigDO config) {

@@ -5,8 +5,6 @@ import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.statistics.dal.mysql.operation.OperationReportMapper;
 import cn.iocoder.yudao.module.statistics.controller.admin.operation.OperationReportController;
 import org.springframework.mock.web.MockHttpServletResponse;
-import java.nio.file.Files;
-import java.util.zip.ZipFile;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
 import net.sf.jsqlparser.expression.LongValue;
@@ -18,9 +16,13 @@ import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.*;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -151,6 +153,41 @@ class OperationReportTest {
             Files.write(file, response.getContentAsByteArray());
             try (var zip = new ZipFile(file.toFile())) {
                 assertNotNull(zip.getEntry("xl/worksheets/sheet1.xml"));
+            }
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    void downloadsContainOnlyProductsFromCurrentTenant() throws Exception {
+        sql.execute("INSERT INTO trade_order_item VALUES(33,13,63,73,'Tenant two only',1,5400,2,0)");
+        assertEquals(List.of(62L, 61L),
+                service.export(A, B).stream().map(OperationModels.Product::getSpuId).toList());
+        TenantContextHolder.setTenantId(2L);
+        assertEquals(5400L, service.summary(A, B).netAmount());
+        assertEquals(List.of(63L),
+                service.export(A, B).stream().map(OperationModels.Product::getSpuId).toList());
+        var response = new MockHttpServletResponse();
+        new OperationReportController(service).export(A, B, response);
+        assertTrue(response.getHeader("Content-Disposition").contains(".xlsx"));
+        var file = Files.createTempFile("tenant-operation-report-", ".xlsx");
+        try {
+            Files.write(file, response.getContentAsByteArray());
+            try (var zip = new ZipFile(file.toFile())) {
+                var contents = new StringBuilder();
+                for (String name : List.of("xl/worksheets/sheet1.xml", "xl/sharedStrings.xml")) {
+                    var entry = zip.getEntry(name);
+                    if (entry != null) {
+                        try (var stream = zip.getInputStream(entry)) {
+                            contents.append(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+                        }
+                    }
+                }
+                String xml = contents.toString();
+                assertTrue(xml.contains("Tenant two only"));
+                assertFalse(xml.contains("Sample A"));
+                assertFalse(xml.contains("Sample B"));
             }
         } finally {
             Files.deleteIfExists(file);
