@@ -36,8 +36,6 @@ import com.anji.captcha.service.CaptchaService;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
-import lombok.Setter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,13 +71,6 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private CaptchaService captchaService;
     @Resource
     private SmsCodeApi smsCodeApi;
-
-    /**
-     * 验证码的开关，默认为 true
-     */
-    @Value("${yudao.captcha.enable:true}")
-    @Setter // 为了单测：开启或者关闭验证码
-    private Boolean captchaEnable;
 
     @Resource
     private PasswordLoginCaptcha passwordLoginCaptcha;
@@ -228,7 +219,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     private ResponseModel doValidateCaptcha(CaptchaVerificationReqVO reqVO) {
         // 如果验证码关闭，则不进行校验
-        if (!captchaEnable) {
+        if (!passwordLoginCaptcha.isRequired()) {
             return ResponseModel.success();
         }
         ValidationUtils.validate(validator, reqVO, CaptchaVerificationReqVO.CodeEnableGroup.class);

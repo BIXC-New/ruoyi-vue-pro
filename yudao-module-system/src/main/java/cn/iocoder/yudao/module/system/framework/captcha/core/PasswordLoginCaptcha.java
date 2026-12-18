@@ -7,6 +7,7 @@ import com.anji.captcha.model.vo.CaptchaVO;
 import com.anji.captcha.service.CaptchaService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -28,17 +29,27 @@ public class PasswordLoginCaptcha {
     private final CaptchaService captchaService;
     private final StringRedisTemplate redis;
     private final boolean tenantEnabled;
+    private final boolean required;
 
     public PasswordLoginCaptcha(CaptchaService captchaService, StringRedisTemplate redis,
-                                @Value("${yudao.tenant.enable:true}") boolean tenantEnabled) {
+                                @Value("${yudao.tenant.enable:true}") boolean tenantEnabled,
+                                Environment environment) {
         this.captchaService = captchaService;
         this.redis = redis;
         this.tenantEnabled = tenantEnabled;
+        String[] profiles = environment.getActiveProfiles();
+        // 只有服务端明确的单一 local 环境允许关闭图片校验，配置缺失或不明时保持开启。
+        this.required = !(profiles.length == 1 && "local".equals(profiles[0])
+                && "false".equalsIgnoreCase(environment.getProperty("yudao.captcha.enable", "true").trim()));
+    }
+
+    public boolean isRequired() {
+        return required;
     }
 
     public ResponseModel get(Audience scope, CaptchaVO payload, HttpServletRequest request) {
         String prefix = prefix(scope);
-        if (!supported(payload.getCaptchaType())) {
+        if (!required || !supported(payload.getCaptchaType())) {
             return failed();
         }
         CaptchaVO input = new CaptchaVO();
@@ -55,7 +66,7 @@ public class PasswordLoginCaptcha {
 
     public ResponseModel check(Audience scope, CaptchaVO payload, HttpServletRequest request) {
         String prefix = prefix(scope);
-        if (!supported(payload.getCaptchaType()) || !captchaToken(payload.getToken())
+        if (!required || !supported(payload.getCaptchaType()) || !captchaToken(payload.getToken())
                 || payload.getPointJson() == null || payload.getPointJson().isBlank() || payload.getPointJson().length() > 2048) {
             return failed();
         }
@@ -79,6 +90,9 @@ public class PasswordLoginCaptcha {
 
     public void require(Audience scope, String ticket) {
         String prefix = prefix(scope);
+        if (!required) {
+            return;
+        }
         if (ticket == null || !ticket.matches("[0-9a-f]{32}")
                 || !"1".equals(redis.opsForValue().getAndDelete(prefix + "t:" + ticket))) {
             throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR, INVALID);

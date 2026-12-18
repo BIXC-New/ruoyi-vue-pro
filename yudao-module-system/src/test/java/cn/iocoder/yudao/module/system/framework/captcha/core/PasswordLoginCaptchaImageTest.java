@@ -42,7 +42,7 @@ class PasswordLoginCaptchaImageTest {
             assertEquals("0", context.getBean(AjCaptchaProperties.class).getInterferenceOptions());
             TenantContextHolder.setTenantId(7L);
             try {
-                var gate = new PasswordLoginCaptcha(provider, redis, true);
+                var gate = new PasswordLoginCaptcha(provider, redis, true, new org.springframework.mock.env.MockEnvironment());
                 var mapper = new ObjectMapper();
                 for (var audience : PasswordLoginCaptcha.Audience.values()) {
                     for (int index = 0; index < 32; index++) {

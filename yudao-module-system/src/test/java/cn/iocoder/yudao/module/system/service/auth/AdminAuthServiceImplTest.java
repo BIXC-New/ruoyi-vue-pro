@@ -76,7 +76,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @BeforeEach
     public void setUp() {
-        authService.setCaptchaEnable(true);
+        when(passwordLoginCaptcha.isRequired()).thenReturn(true);
         // 注入一个 Validator 对象
         ReflectUtil.setFieldValue(authService, "validator",
                 Validation.buildDefaultValidatorFactory().getValidator());
@@ -174,7 +174,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
                         .setSocialType(randomEle(SocialTypeEnum.values()).getType()));
 
         // mock 验证码正确
-        authService.setCaptchaEnable(false);
+        when(passwordLoginCaptcha.isRequired()).thenReturn(false);
         // mock user 数据
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L).setUsername("test_username")
                 .setPassword("test_password").setStatus(CommonStatusEnum.ENABLE.getStatus()));
@@ -347,7 +347,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void testRegister_success() {
         // 准备参数
         AuthRegisterReqVO reqVO = randomPojo(AuthRegisterReqVO.class);
-        authService.setCaptchaEnable(false);
+        when(passwordLoginCaptcha.isRequired()).thenReturn(false);
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L)
                 .setUsername(reqVO.getUsername()).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.registerUser(reqVO)).thenReturn(user);
@@ -363,8 +363,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void testPasswordLoginAlwaysRequiresCaptchaEvenWhenLegacyCaptchaDisabled() {
-        authService.setCaptchaEnable(false);
+    public void testPasswordLoginRejectsInvalidTicketBeforePasswordLookup() {
         AuthLoginReqVO req = new AuthLoginReqVO().setUsername("fixture").setPassword("fixture");
         doThrow(cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
                 AUTH_LOGIN_CAPTCHA_CODE_ERROR, "fixture")).when(passwordLoginCaptcha)

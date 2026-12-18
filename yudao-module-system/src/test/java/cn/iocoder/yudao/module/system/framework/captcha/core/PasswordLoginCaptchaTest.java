@@ -39,7 +39,7 @@ class PasswordLoginCaptchaTest {
             return null;
         }).when(values).set(anyString(), anyString(), any(Duration.class));
         when(values.getAndDelete(anyString())).thenAnswer(call -> entries.remove(call.getArgument(0)));
-        var gate = new PasswordLoginCaptcha(provider, redis, true);
+        var gate = new PasswordLoginCaptcha(provider, redis, true, new org.springframework.mock.env.MockEnvironment());
         var request = new MockHttpServletRequest();
         var input = new CaptchaVO();
         input.setCaptchaType("blockPuzzle");
@@ -73,8 +73,8 @@ class PasswordLoginCaptchaTest {
         ValueOperations<String, String> values = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(values);
         var provider = mock(CaptchaService.class);
-        var single = new PasswordLoginCaptcha(provider, redis, false);
-        var multi = new PasswordLoginCaptcha(provider, redis, true);
+        var single = new PasswordLoginCaptcha(provider, redis, false, new org.springframework.mock.env.MockEnvironment());
+        var multi = new PasswordLoginCaptcha(provider, redis, true, new org.springframework.mock.env.MockEnvironment());
         var ticket = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         when(values.getAndDelete("password-login-captcha:v1:MEMBER:single:t:" + ticket)).thenReturn("1");
         assertThrows(ServiceException.class, () -> multi.require(MEMBER, ticket));

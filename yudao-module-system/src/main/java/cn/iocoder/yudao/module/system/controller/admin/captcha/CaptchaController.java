@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.system.controller.admin.captcha;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.system.framework.captcha.core.PasswordLoginCaptcha;
 import com.anji.captcha.model.common.ResponseModel;
 import com.anji.captcha.model.vo.CaptchaVO;
 import com.anji.captcha.service.CaptchaService;
@@ -23,12 +24,17 @@ public class CaptchaController {
 
     @Resource
     private CaptchaService captchaService;
+    @Resource
+    private PasswordLoginCaptcha passwordLoginCaptcha;
 
     @PostMapping({"/get"})
     @Operation(summary = "获得验证码", description = "根据请求条件读取验证码；未命中时按现有查询规则返回。")
     @PermitAll
     @TenantIgnore
     public ResponseModel get(@RequestBody CaptchaVO data, HttpServletRequest request) {
+        if (!passwordLoginCaptcha.isRequired()) {
+            return ResponseModel.errorMsg("本地已关闭图片验证码");
+        }
         assert request.getRemoteHost() != null;
         data.setBrowserInfo(getRemoteId(request));
         return captchaService.get(data);
@@ -39,6 +45,9 @@ public class CaptchaController {
     @PermitAll
     @TenantIgnore
     public ResponseModel check(@RequestBody CaptchaVO data, HttpServletRequest request) {
+        if (!passwordLoginCaptcha.isRequired()) {
+            return ResponseModel.errorMsg("本地已关闭图片验证码");
+        }
         data.setBrowserInfo(getRemoteId(request));
         return captchaService.check(data);
     }

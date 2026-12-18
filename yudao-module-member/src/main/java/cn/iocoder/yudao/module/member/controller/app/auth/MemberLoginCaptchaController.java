@@ -10,6 +10,10 @@ import com.anji.captcha.model.common.ResponseModel;
 import com.anji.captcha.model.vo.CaptchaVO;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import org.springframework.http.HttpHeaders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +23,16 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MemberLoginCaptchaController {
     private final PasswordLoginCaptcha captcha;
+
+    @GetMapping("/policy")
+    @Operation(summary = "查询图片验证码策略", description = "返回服务端生效的图片验证要求。true 表示应展示并完成验证码，false 仅用于明确关闭验证的本地环境。本接口不发送图片或签发凭证。")
+    @PermitAll
+    @TenantIgnore
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    public CommonResult<Boolean> policy(HttpServletResponse response) {
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        return CommonResult.success(captcha.isRequired());
+    }
 
     @PostMapping("/get")
     @Operation(summary = "获取登录人机验证挑战", description = "仅限未登录请求。返回会员密码登录所需的人机挑战，不执行账号认证。")
