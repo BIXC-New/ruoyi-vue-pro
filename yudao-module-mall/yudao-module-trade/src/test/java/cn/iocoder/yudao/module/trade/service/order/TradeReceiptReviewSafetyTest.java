@@ -27,11 +27,16 @@ import static org.mockito.Mockito.*;
 
 class TradeReceiptReviewSafetyTest extends BaseMockitoUnitTest {
 
-    @InjectMocks private TradeOrderUpdateServiceImpl service;
-    @Mock private TradeOrderMapper orders;
-    @Mock private TradeOrderItemMapper items;
-    @Mock private TradeOrderProperties properties;
-    @Mock private ProductCommentApi comments;
+    @InjectMocks
+    private TradeOrderUpdateServiceImpl service;
+    @Mock
+    private TradeOrderMapper orders;
+    @Mock
+    private TradeOrderItemMapper items;
+    @Mock
+    private TradeOrderProperties properties;
+    @Mock
+    private ProductCommentApi comments;
 
     @Test
     void staleCandidateCannotConfirmExpressOrClosedOrder() {

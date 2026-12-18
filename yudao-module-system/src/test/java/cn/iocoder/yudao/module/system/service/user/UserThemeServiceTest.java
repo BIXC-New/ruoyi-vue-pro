@@ -21,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @Import(UserThemeService.class)
 class UserThemeServiceTest extends BaseDbUnitTest {
 
-    @Resource private UserThemeService service;
-    @Resource private javax.sql.DataSource dataSource;
+    @Resource
+    private UserThemeService service;
+    @Resource
+    private javax.sql.DataSource dataSource;
 
     private void login(long id, long tenant) {
         TenantContextHolder.setTenantId(tenant);

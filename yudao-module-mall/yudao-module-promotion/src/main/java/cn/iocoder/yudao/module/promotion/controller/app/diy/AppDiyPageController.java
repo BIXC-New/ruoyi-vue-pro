@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.product.util.MallLanguage;
 import cn.iocoder.yudao.module.promotion.controller.app.diy.vo.AppDiyPagePropertyRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
+import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyTemplateDO;
 import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
 import cn.iocoder.yudao.module.promotion.service.diy.DiyTemplateService;
@@ -39,21 +40,17 @@ public class AppDiyPageController {
     @PermitAll
     public CommonResult<AppDiyPagePropertyRespVO> getDiyPage(@RequestParam("id") Long id) {
         DiyPageDO diyPage = diyPageService.getDiyPage(id);
-        // Standalone drafts are previewed by administrators; public links use published snapshots.
-        var live = diyTemplateService.getUsedDiyTemplate();
-        if (live == null || diyPage == null || !live.getId().equals(diyPage.getTemplateId())
-                || !(DiyPageEnum.INDEX.getName().equals(diyPage.getName())
-                || DiyPageEnum.MY.getName().equals(diyPage.getName()))) {
+        // 独立页面不走此入口，仅提供旧版启用模板的内置页。
+        DiyTemplateDO liveTemplate = diyTemplateService.getUsedDiyTemplate();
+        if (liveTemplate == null || diyPage == null || !liveTemplate.getId().equals(diyPage.getTemplateId())) {
             return success(null);
         }
-        String fallbackName = "Store Page";
-        if (DiyPageEnum.INDEX.getName().equals(diyPage.getName())) {
-            fallbackName = "Home";
-        } else if (DiyPageEnum.MY.getName().equals(diyPage.getName())) {
-            fallbackName = "My Account";
+        DiyPageEnum page = DiyPageEnum.findLegacyPage(diyPage.getName());
+        if (page == null) {
+            return success(null);
         }
         AppDiyPagePropertyRespVO response = BeanUtils.toBean(diyPage, AppDiyPagePropertyRespVO.class);
-        response.setName(MallLanguage.text(diyPage.getTranslations(), "name", diyPage.getName(), fallbackName));
+        response.setName(MallLanguage.text(diyPage.getTranslations(), "name", diyPage.getName(), page.getFallbackName()));
         response.setProperty(DiyTranslations.property(diyPage.getTranslations(), diyPage.getProperty()));
         return success(response);
     }

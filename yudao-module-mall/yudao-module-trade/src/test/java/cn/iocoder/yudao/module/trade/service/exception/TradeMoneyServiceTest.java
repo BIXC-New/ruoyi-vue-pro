@@ -23,12 +23,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class TradeMoneyServiceTest extends BaseMockitoUnitTest {
-    @InjectMocks private TradeMoneyService service;
-    @Mock private TradeMoneyMapper mapper;
-    @Mock private TradePaymentAttemptService attempts;
-    @Mock private TradeOrderMapper orders;
-    @Mock private TradeOrderProperties properties;
-    @Mock private PayRefundApi refunds;
+    @InjectMocks
+    private TradeMoneyService service;
+    @Mock
+    private TradeMoneyMapper mapper;
+    @Mock
+    private TradePaymentAttemptService attempts;
+    @Mock
+    private TradeOrderMapper orders;
+    @Mock
+    private TradeOrderProperties properties;
+    @Mock
+    private PayRefundApi refunds;
     private MockedStatic<SecurityFrameworkUtils> auth;
     private final PaymentRequest request = new PaymentRequest(1L, 2L, 900, 7L);
     private final ClosedPayment payment = new ClosedPayment().setOrderId(1L).setPaymentId(2L).setUserId(3L)

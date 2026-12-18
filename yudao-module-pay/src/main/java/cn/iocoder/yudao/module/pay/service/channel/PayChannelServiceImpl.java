@@ -59,7 +59,9 @@ public class PayChannelServiceImpl implements PayChannelService {
 
     @Override
     public Long createChannel(PayChannelCreateReqVO reqVO) {
-        if (!allowedCode(reqVO.getCode()) && CommonStatusEnum.isEnable(reqVO.getStatus())) throw exception(CHANNEL_IS_DISABLE);
+        if (!allowedCode(reqVO.getCode()) && CommonStatusEnum.isEnable(reqVO.getStatus())) {
+            throw exception(CHANNEL_IS_DISABLE);
+        }
         // 断言是否有重复的
         PayChannelDO dbChannel = getChannelByAppIdAndCode(reqVO.getAppId(), reqVO.getCode());
         if (dbChannel != null) {
@@ -78,14 +80,21 @@ public class PayChannelServiceImpl implements PayChannelService {
     public void updateChannel(PayChannelUpdateReqVO updateReqVO) {
         // Serialize updates, so a metadata edit cannot restore a key that a concurrent rotation retired.
         PayChannelDO dbChannel = payChannelMapper.selectForCredentialUpdate(updateReqVO.getId());
-        if (dbChannel == null) throw exception(CHANNEL_NOT_FOUND);
+        if (dbChannel == null) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
 
-        if (!allowedCode(dbChannel.getCode()) && CommonStatusEnum.isEnable(updateReqVO.getStatus())) throw exception(CHANNEL_IS_DISABLE);
+        if (!allowedCode(dbChannel.getCode()) && CommonStatusEnum.isEnable(updateReqVO.getStatus())) {
+            throw exception(CHANNEL_IS_DISABLE);
+        }
         // 更新
-        if (!java.util.Objects.equals(updateReqVO.getAppId(), dbChannel.getAppId())) throw exception(CHANNEL_CONFIG_INVALID);
+        if (!java.util.Objects.equals(updateReqVO.getAppId(), dbChannel.getAppId())) {
+            throw exception(CHANNEL_CONFIG_INVALID);
+        }
         var edit = cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.merge(dbChannel.getConfig(), updateReqVO.getConfig());
-        if (edit.replaced() && !access.hasPermission("pay:channel:rotate-credential"))
+        if (edit.replaced() && !access.hasPermission("pay:channel:rotate-credential")) {
             throw exception(cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN);
+        }
         PayChannelDO channel = PayChannelConvert.INSTANCE.convert(updateReqVO)
                 .setConfig(parseConfig(dbChannel.getCode(), edit.json()));
         // Channel IDs are order/refund route identities. Rotate keys, never reassign a mini merchant.
@@ -120,7 +129,9 @@ public class PayChannelServiceImpl implements PayChannelService {
         Assert.notNull(config);
         if (config instanceof AlipayPayClientConfig ali && !java.util.Set.of(
                 "https://openapi.alipay.com/gateway.do", "https://openapi-sandbox.dl.alipaydev.com/gateway.do").contains(
-                        java.util.Objects.toString(ali.getServerUrl(), ""))) throw exception(CHANNEL_CONFIG_INVALID);
+                        java.util.Objects.toString(ali.getServerUrl(), ""))) {
+            throw exception(CHANNEL_CONFIG_INVALID);
+        }
 
         // 验证参数
         config.validate(validator);

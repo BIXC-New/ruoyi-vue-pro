@@ -17,10 +17,14 @@ import static org.mockito.Mockito.*;
 
 class TradeOrderShopperAuthorizationTest extends BaseMockitoUnitTest {
 
-    @Mock private TradeOrderMapper orders;
-    @Mock private TradeOrderItemMapper items;
-    @Mock private DeliveryExpressService express;
-    @InjectMocks private TradeOrderQueryServiceImpl service;
+    @Mock
+    private TradeOrderMapper orders;
+    @Mock
+    private TradeOrderItemMapper items;
+    @Mock
+    private DeliveryExpressService express;
+    @InjectMocks
+    private TradeOrderQueryServiceImpl service;
 
     @Test
     void orderItemAndTrackingAreScopedToOwner() {

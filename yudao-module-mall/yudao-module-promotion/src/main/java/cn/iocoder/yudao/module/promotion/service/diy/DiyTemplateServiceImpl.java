@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.promotion.convert.diy.DiyPageConvert;
 import cn.iocoder.yudao.module.promotion.convert.diy.DiyTemplateConvert;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyTemplateDO;
 import cn.iocoder.yudao.module.promotion.dal.mysql.diy.DiyTemplateMapper;
+import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,8 +60,10 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
      */
     private void createDefaultPage(DiyTemplateDO diyTemplate) {
         String remark = String.format("模板【%s】自动创建", diyTemplate.getName());
-        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "首页", remark));
-        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "我的", remark));
+        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(
+                diyTemplate.getId(), DiyPageEnum.INDEX.getName(), remark));
+        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(
+                diyTemplate.getId(), DiyPageEnum.MY.getName(), remark));
     }
 
     @Override
@@ -79,14 +82,7 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
             return;
         }
         DiyTemplateDO template = diyTemplateMapper.selectByName(name);
-        if (template == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的模板
-        if (id == null) {
-            throw exception(DIY_TEMPLATE_NAME_USED, name);
-        }
-        if (!template.getId().equals(id)) {
+        if (template != null && (id == null || !template.getId().equals(id))) {
             throw exception(DIY_TEMPLATE_NAME_USED, name);
         }
     }
@@ -130,7 +126,6 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
     public void useDiyTemplate(Long id) {
         // 校验存在
         validateDiyTemplateExists(id);
-        // TODO @疯狂：要不已使用的情况，抛个业务异常？
         // 已使用的更新为未使用
         DiyTemplateDO used = diyTemplateMapper.selectByUsed(true);
         if (used != null) {

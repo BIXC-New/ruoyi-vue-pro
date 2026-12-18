@@ -28,7 +28,9 @@ public class FileDO extends BaseDO {
      */
     private Long id;
 
-    /** 创建时绑定；NULL = 尚未确认归属的历史文件，不进入任何租户的管理范围。 */
+    /**
+     * 创建时绑定；NULL = 尚未确认归属的历史文件，不进入任何租户的管理范围。
+     */
     private Long ownerTenantId;
     /**
      * 配置编号

@@ -54,7 +54,9 @@ class AppMediaGuardTest {
 
     @AfterAll
     static void stop() {
-        if (client != null) client.shutdown();
+        if (client != null) {
+            client.shutdown();
+        }
     }
 
     @BeforeEach

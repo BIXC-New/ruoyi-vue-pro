@@ -44,13 +44,21 @@ public final class PayRuntimePolicy {
         }
     }
 
-    public boolean mockAllowed() { return mockEnabled; }
+    public boolean mockAllowed() {
+        return mockEnabled;
+    }
 
     public void requireDestination(Long tenant, String appKey, PayNotifyTypeEnum type, String url) {
-        if (type == null || url == null) throw exception(APP_CALLBACK_NOT_APPROVED);
-        if (development && DEV_PATHS.get(type).stream().anyMatch(path -> url.equals("http://127.0.0.1:48080" + path))) return;
+        if (type == null || url == null) {
+            throw exception(APP_CALLBACK_NOT_APPROVED);
+        }
+        if (development && DEV_PATHS.get(type).stream().anyMatch(path -> url.equals("http://127.0.0.1:48080" + path))) {
+            return;
+        }
         if (tenant != null && appKey != null && httpsEndpoint(url)
-                && approved.contains(tenant + "/" + appKey + "/" + type.name().toLowerCase(java.util.Locale.ROOT) + "=" + url)) return;
+                && approved.contains(tenant + "/" + appKey + "/" + type.name().toLowerCase(java.util.Locale.ROOT) + "=" + url)) {
+            return;
+        }
         throw exception(APP_CALLBACK_NOT_APPROVED);
     }
 
@@ -60,6 +68,8 @@ public final class PayRuntimePolicy {
             return "https".equals(uri.getScheme()) && uri.getHost() != null && uri.getRawUserInfo() == null
                     && uri.getRawQuery() == null && uri.getRawFragment() == null && !uri.getRawPath().isEmpty()
                     && uri.getRawPath().matches("/[A-Za-z0-9_./~-]*") && uri.normalize().equals(uri);
-        } catch (IllegalArgumentException e) { return false; }
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 }

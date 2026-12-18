@@ -29,11 +29,16 @@ import static cn.iocoder.yudao.module.trade.enums.order.TradeOrderOperateTypeEnu
 
 @Service
 public class TradeMoneyService {
-    @Resource private TradeMoneyMapper mapper;
-    @Resource private TradePaymentAttemptService attempts;
-    @Resource private TradeOrderMapper orders;
-    @Resource private TradeOrderProperties properties;
-    @Resource private PayRefundApi payRefunds;
+    @Resource
+    private TradeMoneyMapper mapper;
+    @Resource
+    private TradePaymentAttemptService attempts;
+    @Resource
+    private TradeOrderMapper orders;
+    @Resource
+    private TradeOrderProperties properties;
+    @Resource
+    private PayRefundApi payRefunds;
 
     public Map<Long, RefundTrace> refundTraces(Collection<Long> ids) {
         if (ids.isEmpty()) {

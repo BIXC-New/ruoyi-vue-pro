@@ -25,13 +25,20 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SourceStockReviewTest {
-    @Mock ProductSourcePlatformService platformService;
-    @Mock ProductSourceFetcherFactory fetcherFactory;
-    @Mock ProductSourceFetcher fetcher;
-    @Mock ProductSpuMapper productSpuMapper;
-    @Mock ProductSkuService productSkuService;
-    @InjectMocks ProductSourceImportServiceImpl importer;
-    @InjectMocks ProductSpuServiceImpl products;
+    @Mock
+    ProductSourcePlatformService platformService;
+    @Mock
+    ProductSourceFetcherFactory fetcherFactory;
+    @Mock
+    ProductSourceFetcher fetcher;
+    @Mock
+    ProductSpuMapper productSpuMapper;
+    @Mock
+    ProductSkuService productSkuService;
+    @InjectMocks
+    ProductSourceImportServiceImpl importer;
+    @InjectMocks
+    ProductSpuServiceImpl products;
 
     @Test
     void previewIsNotAReceipt() {

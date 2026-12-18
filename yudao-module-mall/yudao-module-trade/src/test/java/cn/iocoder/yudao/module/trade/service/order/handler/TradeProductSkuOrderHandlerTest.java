@@ -19,9 +19,12 @@ import static org.mockito.Mockito.*;
 
 class TradeProductSkuOrderHandlerTest extends BaseMockitoUnitTest {
 
-    @InjectMocks private TradeProductSkuOrderHandler handler;
-    @Mock private ProductSkuApi sku;
-    @Mock private AfterSaleMapper sales;
+    @InjectMocks
+    private TradeProductSkuOrderHandler handler;
+    @Mock
+    private ProductSkuApi sku;
+    @Mock
+    private AfterSaleMapper sales;
 
     @Test
     void refundsBeforeHandoverReleaseLocalStockForEveryDeliveryMode() {

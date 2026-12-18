@@ -249,8 +249,10 @@ public class PayNotifyServiceImpl implements PayNotifyService {
         }
         // Revalidate queued snapshots against today's deployment policy; never follow redirects carrying tenant data.
         var app = appService.getApp(task.getAppId());
-        if (app == null) throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+        if (app == null) {
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
                 cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.APP_CALLBACK_NOT_APPROVED);
+        }
         PayNotifyTypeEnum kind = java.util.Arrays.stream(PayNotifyTypeEnum.values())
                 .filter(it -> it.getType().equals(task.getType())).findFirst().orElse(null);
         callbackPolicy.requireDestination(task.getTenantId() == null ? 0L : task.getTenantId(), app.getAppKey(), kind, task.getNotifyUrl());

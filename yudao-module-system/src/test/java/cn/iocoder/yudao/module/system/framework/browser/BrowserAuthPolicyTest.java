@@ -50,7 +50,10 @@ class BrowserAuthPolicyTest {
         ValueOperations<String, String> values = mock(ValueOperations.class);
         var store = new HashMap<String, String>();
         when(redis.opsForValue()).thenReturn(values);
-        doAnswer(call -> { store.put(call.getArgument(0), call.getArgument(1)); return null; })
+        doAnswer(call -> {
+            store.put(call.getArgument(0), call.getArgument(1));
+            return null;
+        })
                 .when(values).set(anyString(), anyString(), any(Duration.class));
         when(values.getAndDelete(anyString())).thenAnswer(call -> store.remove(call.getArgument(0)));
         var oauth = mock(OAuth2TokenService.class);

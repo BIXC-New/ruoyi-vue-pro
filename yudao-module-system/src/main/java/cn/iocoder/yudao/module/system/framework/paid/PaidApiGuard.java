@@ -92,7 +92,9 @@ public class PaidApiGuard {
 
     /** 仅真实刷新时调用，在订单归属、缓存和同单互斥检查之后执行。 */
     public void requireTracking(long tenant, String carrier, String waybill) {
-        if (tenant != quotas.tenant()) throw exception(TOO_MANY_REQUESTS);
+        if (tenant != quotas.tenant()) {
+            throw exception(TOO_MANY_REQUESTS);
+        }
         String order = DigestUtil.sha256Hex(carrier.trim().toLowerCase(Locale.ROOT) + ":"
                 + waybill.trim().toUpperCase(Locale.ROOT));
         var user = SecurityFrameworkUtils.getLoginUser();
@@ -130,7 +132,9 @@ public class PaidApiGuard {
             args.add(Long.toString(budget.millis()));
             args.add(Long.toString(budget.cost()));
         }
-        if (dailyRule != null && !applied) throw exception(TOO_MANY_REQUESTS);
+        if (dailyRule != null && !applied) {
+            throw exception(TOO_MANY_REQUESTS);
+        }
         try {
             if (Long.valueOf(1L).equals(redis.execute(RESERVE, keys, args.toArray()))) {
                 return;

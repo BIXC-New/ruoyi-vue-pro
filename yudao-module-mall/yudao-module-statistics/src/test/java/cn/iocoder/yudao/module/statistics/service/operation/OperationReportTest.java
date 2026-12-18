@@ -79,8 +79,12 @@ class OperationReportTest {
     @AfterEach
     void close() throws Exception {
         TenantContextHolder.clear();
-        if (sql != null) sql.close();
-        if (session != null) session.close();
+        if (sql != null) {
+            sql.close();
+        }
+        if (session != null) {
+            session.close();
+        }
     }
 
     @Test

@@ -107,7 +107,9 @@ class ExpressTrackCacheTest {
     void staleCacheSurvivesProviderFailureAndRedisOutageDoesNotCallProvider() {
         String key = ExpressTrackCache.key(1, "test-provider", "sf", "synthetic-waybill", "00000000000");
         values.put(key, JsonUtils.toJsonString(new ExpressTrackCache.Entry(0, System.currentTimeMillis() + 60_000, TRACKS)));
-        assertEquals(TRACKS, get(1, () -> { throw new IllegalStateException("fake timeout"); }));
+        assertEquals(TRACKS, get(1, () -> {
+            throw new IllegalStateException("fake timeout");
+        }));
         assertEquals(TRACKS, get(1, () -> fail("cooldown must prevent a second call")));
         when(ops.get(anyString())).thenThrow(new DataAccessResourceFailureException("fake outage"));
         assertThrows(ServiceException.class, () -> get(2, () -> fail("Redis error must not fall through")));

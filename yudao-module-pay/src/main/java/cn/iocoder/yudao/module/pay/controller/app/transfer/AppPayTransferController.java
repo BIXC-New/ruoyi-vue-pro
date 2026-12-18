@@ -29,7 +29,8 @@ public class AppPayTransferController {
     private boolean tenantEnabled;
 
     @GetMapping("/sync")
-    @Operation(summary = "同步转账单", description = "同步指定转账单的渠道状态；接口处理成功不代表转账已到账。") // 目的：解决微信转账的异步回调可能有延迟的问题
+    @Operation(summary = "同步转账单", description = "同步指定转账单的渠道状态；接口处理成功不代表转账已到账。")
+    // 目的：解决微信转账的异步回调可能有延迟的问题
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<Boolean> syncTransfer(@RequestParam("id") Long id) {
         var member = cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();

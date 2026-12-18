@@ -29,7 +29,10 @@ import static org.mockito.Mockito.*;
 class ChannelTicketContractTest {
     private static final int ADMIN = UserTypeEnum.ADMIN.getValue();
 
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @AfterEach
+    void clear() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -40,7 +43,10 @@ class ChannelTicketContractTest {
         Map<String,String> stored = new HashMap<>();
         when(redis.opsForValue()).thenReturn(values);
         when(redis.execute(any(org.springframework.data.redis.core.script.RedisScript.class),anyList())).thenReturn(1L);
-        doAnswer(call -> {stored.put(call.getArgument(0), call.getArgument(1)); return null;})
+        doAnswer(call -> {
+            stored.put(call.getArgument(0), call.getArgument(1));
+            return null;
+        })
                 .when(values).set(anyString(), anyString(), any(Duration.class));
         when(values.get(anyString())).thenAnswer(c -> stored.get((String)c.getArgument(0)));
         when(values.getAndDelete(anyString())).thenAnswer(c -> stored.remove((String)c.getArgument(0)));
@@ -66,7 +72,8 @@ class ChannelTicketContractTest {
         assertThrows(ServiceException.class,() -> service.issue(BI,55L,3L,6L,UserTypeEnum.MEMBER.getValue()));
     }
 
-    @Test void reportCookieIsScopedAndAbsentFromResponseBody() {
+    @Test
+    void reportCookieIsScopedAndAbsentFromResponseBody() {
         var api = mock(ChannelTicketApi.class);
         when(api.issue(BI,55L,3L,6L,ADMIN)).thenReturn("report-fixture");
         var controller = new AdminChannelTicketController(api, new MockEnvironment());
@@ -81,8 +88,10 @@ class ChannelTicketContractTest {
         assertTrue(cookies.get(0).contains("Path=/drag"));
         assertTrue(cookies.get(1).contains("Path=/jimubi"));
         for (String cookie : cookies) {
-            assertTrue(cookie.contains("HttpOnly")); assertTrue(cookie.contains("Secure"));
-            assertTrue(cookie.contains("SameSite=Strict")); assertTrue(cookie.contains("Max-Age=300"));
+            assertTrue(cookie.contains("HttpOnly"));
+            assertTrue(cookie.contains("Secure"));
+            assertTrue(cookie.contains("SameSite=Strict"));
+            assertTrue(cookie.contains("Max-Age=300"));
         }
         assertFalse(ReportChannelCookies.sameOrigin(request));
         request.addHeader("Sec-Fetch-Site","same-origin");
@@ -92,11 +101,13 @@ class ChannelTicketContractTest {
         assertFalse(JsonUtils.toJsonString(out.getBody()).contains("report-fixture"));
     }
 
-    @Test void metadataHasNoCredentialPropertiesAndUrlsDoNotAuthenticate() {
+    @Test
+    void metadataHasNoCredentialPropertiesAndUrlsDoNotAuthenticate() {
         var names = java.util.Arrays.stream(OAuth2AccessTokenRespVO.class.getDeclaredFields())
                 .map(java.lang.reflect.Field::getName).toList();
         assertTrue(names.contains("id"));
-        assertFalse(names.contains("accessToken")); assertFalse(names.contains("refreshToken"));
+        assertFalse(names.contains("accessToken"));
+        assertFalse(names.contains("refreshToken"));
         var request = new MockHttpServletRequest("GET","/profile");
         request.setParameter("token","query-fixture");
         assertNull(SecurityFrameworkUtils.obtainAuthorization(request,"Authorization","token"));

@@ -191,4 +191,10 @@ docker compose -p mall-fresh-check exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWO
 
 详见 [多应用租户方案](../../docs/mall/multi-app-tenant-design.md)。新空卷会自动装载 17、18、19 号脚本；已有卷或外部数据库先备份，按编号核对并仅补执行缺失的脚本：17 `sql/mysql/upgrade-promotion-mall-app.sql`、18 `sql/mysql/upgrade-mall-multi-app-menu.sql`、19 `sql/mysql/upgrade-trade-mall-app-payment.sql`。确认 `mysql-ready.sql` 输出 1，再按[商城支付绑定说明](../../docs/mall/mall-app-payment-binding.md)核对渠道和回调地址，不要删卷重建。菜单脚本不分配新权限，由平台管理员在租户套餐及角色中按需分配。旧装修数据和原有订单不自动迁移。
 
+管理端导航统一为「商城 → 营销中心 → 商城装修」。新空卷自动装载 25 号脚本 `sql/mysql/upgrade-mall-decoration-menu-labels.sql`，已有库可在执行上述多应用菜单脚本后按需补跑。25 号仅更新原菜单名称，便于平台管理员核对权限，不修改父级、菜单/权限编号、角色或租户套餐。导航归类由管理端完成，未补跑也不影响权限与访问。
+
 同租户应用共享商品及交易数据，装修、独立页面按应用发布。先在管理端发布，再启用对应商城端入口；旧商城端仍使用原租户装修。首次上线不要将新应用连接到其他 AppID 的微信登录或支付凭据。
+
+## 商城数据库字段注释
+
+新装库在建表和添加字段时就带有中文注释。已有卷请先备份，确认之前的迁移已完成，再使用 MySQL 8 在目标库执行 [24 号字段注释脚本](../../sql/mysql/upgrade-mall-column-comments.sql)。不要重放初始化 SQL 或删除数据卷。该脚本只补空注释，不覆盖已有说明，不回填业务数据；可重复执行。需要临时表与目标表 ALTER 权限，建议避开长事务。如果列定义与受支持的类型或默认值不符，请先用 `SHOW CREATE TABLE` 核查，不要降低校验或强制复制整表。

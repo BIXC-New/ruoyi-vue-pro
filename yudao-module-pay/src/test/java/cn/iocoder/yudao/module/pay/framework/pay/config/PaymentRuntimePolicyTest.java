@@ -14,7 +14,8 @@ class PaymentRuntimePolicyTest {
         return new PayRuntimePolicy(env, flag, list);
     }
 
-    @Test void optInInDevAndLocalOnly() {
+    @Test
+    void optInInDevAndLocalOnly() {
         for (String name : new String[]{"dev", "local"}) {
             var p = policy(true, "", name);
             assertTrue(p.mockAllowed());
@@ -28,7 +29,8 @@ class PaymentRuntimePolicyTest {
         }
     }
 
-    @Test void callbackIsBoundToTenantAppAndEvent() {
+    @Test
+    void callbackIsBoundToTenantAppAndEvent() {
         String url = "https://merchant.example.invalid/business/paid";
         var p = policy(false, "3/store/order=" + url, "prod");
         assertDoesNotThrow(() -> p.requireDestination(3L, "store", ORDER, url));
@@ -38,7 +40,8 @@ class PaymentRuntimePolicyTest {
         assertThrows(RuntimeException.class, () -> p.requireDestination(3L, "store", ORDER, url + "/other"));
     }
 
-    @Test void builtInDeveloperCallbackIsEventSpecificAndNeverProduction() {
+    @Test
+    void builtInDeveloperCallbackIsEventSpecificAndNeverProduction() {
         String url = "http://127.0.0.1:48080/app-api/trade/order/update-paid";
         assertDoesNotThrow(() -> policy(false, "", "dev").requireDestination(1L, "mall", ORDER, url));
         assertThrows(RuntimeException.class, () -> policy(false, "", "dev").requireDestination(1L, "mall", REFUND, url));

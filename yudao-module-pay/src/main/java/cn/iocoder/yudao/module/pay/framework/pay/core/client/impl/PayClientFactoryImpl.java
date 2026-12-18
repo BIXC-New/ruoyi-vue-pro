@@ -40,7 +40,9 @@ public class PayClientFactoryImpl implements PayClientFactory {
      */
     private final Map<PayChannelEnum, Class<? extends PayClient<?>>> clientClass = new ConcurrentHashMap<>();
 
-    public PayClientFactoryImpl() { this(false); }
+    public PayClientFactoryImpl() {
+        this(false);
+    }
 
     public PayClientFactoryImpl(boolean allowMock) {
         // 微信支付客户端
@@ -60,7 +62,9 @@ public class PayClientFactoryImpl implements PayClientFactory {
         // 钱包支付客户端
         clientClass.put(WALLET, WalletPayClient.class);
         // Mock 支付客户端
-        if (allowMock) clientClass.put(MOCK, MockPayClient.class);
+        if (allowMock) {
+            clientClass.put(MOCK, MockPayClient.class);
+        }
     }
 
     @Override

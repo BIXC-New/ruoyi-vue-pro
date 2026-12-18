@@ -34,7 +34,8 @@ class AccountRecoverySecurityTest {
     private final AppMemberUserController api = new AppMemberUserController();
     private final MemberUserDO account = MemberUserDO.builder().id(ID).mobile(OLD).build();
 
-    @BeforeEach void setup() {
+    @BeforeEach
+    void setup() {
         var encoder = mock(PasswordEncoder.class);
         ReflectionTestUtils.setField(service, "passwordEncoder", encoder);
         ReflectionTestUtils.setField(service, "smsCodeApi", sms);
@@ -48,12 +49,16 @@ class AccountRecoverySecurityTest {
         when(repo.lockByMobile(OLD)).thenReturn(account);
         when(encoder.encode("synthetic")).thenReturn("encoded");
     }
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @AfterEach
+    void clear() {
+        SecurityContextHolder.clearContext();
+    }
 
     private AppMemberUserUpdateMobileReqVO mobile() {
         return new AppMemberUserUpdateMobileReqVO().setMobile(NEW).setCode("2222");
     }
-    @Test void existingNumberNeedsBothIndependentFactorsAndRevokesSessions() {
+    @Test
+    void existingNumberNeedsBothIndependentFactorsAndRevokesSessions() {
         api.updateUserMobile(mobile().setOldCode("1111"));
         var writes = inOrder(sms,repo,sessions);
         writes.verify(sms).useSmsCode(argThat(v -> OLD.equals(v.getMobile()) && v.getScene()==6 && "1111".equals(v.getCode())));
@@ -61,24 +66,30 @@ class AccountRecoverySecurityTest {
         writes.verify(repo).updateById(argThat((MemberUserDO u) -> ID.equals(u.getId()) && NEW.equals(u.getMobile())));
         writes.verify(sessions).removeAccessToken(ID, UserTypeEnum.MEMBER.getValue());
     }
-    @Test void noChangingBoundNumberWithOnlyNewProof() {
+    @Test
+    void noChangingBoundNumberWithOnlyNewProof() {
         assertThrows(ServiceException.class, () -> api.updateUserMobile(mobile()));
         verifyNoInteractions(sms,sessions);
         verify(repo,never()).updateById(any(MemberUserDO.class));
     }
-    @Test void failedOldProofDoesNotPersistOrRevoke() {
+    @Test
+    void failedOldProofDoesNotPersistOrRevoke() {
         doThrow(ServiceException.class).when(sms).useSmsCode(any());
         assertThrows(ServiceException.class, () -> api.updateUserMobile(mobile().setOldCode("1111")));
-        verify(repo,never()).updateById(any(MemberUserDO.class)); verifyNoInteractions(sessions);
+        verify(repo,never()).updateById(any(MemberUserDO.class));
+        verifyNoInteractions(sessions);
     }
-    @Test void firstSmsBindingPreservesSignedInOnboarding() {
+    @Test
+    void firstSmsBindingPreservesSignedInOnboarding() {
         account.setMobile(null);
         api.updateUserMobile(mobile());
         verify(sms).useSmsCode(argThat(v -> NEW.equals(v.getMobile()) && v.getScene()==2));
-        verifyNoMoreInteractions(sms); verifyNoInteractions(sessions);
+        verifyNoMoreInteractions(sms);
+        verifyNoInteractions(sessions);
         verify(repo).updateById(argThat((MemberUserDO u) -> ID.equals(u.getId()) && NEW.equals(u.getMobile())));
     }
-    @Test void firstWechatBindingOnly() {
+    @Test
+    void firstWechatBindingOnly() {
         var req = new AppMemberUserUpdateMobileByWeixinReqVO().setCode("fixture");
         assertThrows(ServiceException.class, () -> service.updateUserMobileByWeixin(ID, req));
         verifyNoInteractions(wx);
@@ -89,7 +100,8 @@ class AccountRecoverySecurityTest {
         verify(repo).updateById(argThat((MemberUserDO u) -> ID.equals(u.getId()) && NEW.equals(u.getMobile())));
         verifyNoInteractions(sessions);
     }
-    @Test void onlyRegisteredMobileGetsOldVerificationCode() {
+    @Test
+    void onlyRegisteredMobileGetsOldVerificationCode() {
         var auth = new MemberAuthServiceImpl();
         ReflectionTestUtils.setField(auth,"userService",service);
         ReflectionTestUtils.setField(auth,"smsCodeApi",sms);
@@ -97,19 +109,22 @@ class AccountRecoverySecurityTest {
         auth.sendSmsCode(ID,new AppAuthSmsSendReqVO().setMobile(NEW).setScene(6));
         verify(sms).sendSmsCode(argThat(v -> OLD.equals(v.getMobile()) && v.getScene()==6));
     }
-    @Test void concurrentChangeCannotIssueSessionUsingStaleCredential() {
+    @Test
+    void concurrentChangeCannotIssueSessionUsingStaleCredential() {
         var verified = MemberUserDO.builder().id(ID).mobile(OLD).password("older").status(0).build();
         account.setPassword("newer").setStatus(0);
         assertThrows(ServiceException.class, () -> service.withVerifiedCredentials(verified, () -> fail("not issued")));
         assertEquals("issued", service.withVerifiedCredentials(account, () -> "issued"));
     }
 
-    @Test void passwordChangeReauthenticatesThisMember() {
+    @Test
+    void passwordChangeReauthenticatesThisMember() {
         api.updateUserPassword(new AppMemberUserUpdatePasswordReqVO().setCode("1111").setPassword("synthetic"));
         verify(sms).useSmsCode(argThat(v -> OLD.equals(v.getMobile()) && v.getScene()==3));
         verify(sessions).removeAccessToken(ID, UserTypeEnum.MEMBER.getValue());
     }
-    @Test void passwordRecoveryInvalidatesTargetOnly() {
+    @Test
+    void passwordRecoveryInvalidatesTargetOnly() {
         api.resetUserPassword(new AppMemberUserResetPasswordReqVO().setMobile(OLD).setCode("1111").setPassword("synthetic"));
         verify(sms).useSmsCode(argThat(v -> OLD.equals(v.getMobile()) && v.getScene()==4));
         verify(sessions).removeAccessToken(ID, UserTypeEnum.MEMBER.getValue());

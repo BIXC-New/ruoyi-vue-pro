@@ -1,25 +1,28 @@
 package cn.iocoder.yudao.module.promotion.service.storefront;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.tenant.config.*;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.tenant.core.service.TenantFrameworkService;
-import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
-import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
-import cn.iocoder.yudao.module.system.dal.mysql.tenant.TenantMapper;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.*;
-import cn.iocoder.yudao.framework.tenant.config.*;
 import cn.iocoder.yudao.framework.web.config.WebProperties;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalExceptionHandler;
 import cn.iocoder.yudao.module.promotion.controller.app.storefront.AppMallStorefrontController;
-import org.springframework.mock.web.*;
-import org.springframework.web.context.support.StaticWebApplicationContext;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-import java.util.Map;
+import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
+import cn.iocoder.yudao.module.promotion.dal.mysql.storefront.MallStorefrontMapper;
+import cn.iocoder.yudao.module.promotion.service.diy.DiyPageService;
+import cn.iocoder.yudao.module.system.dal.mysql.tenant.TenantMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.embedded.*;
+import org.springframework.mock.web.*;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.support.StaticWebApplicationContext;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
 import java.util.List;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -51,7 +54,7 @@ class MallStorefrontServiceTest {
         storefront = new MallStorefrontService();
         tenants = mock(TenantMapper.class);
         pages = mock(DiyPageService.class);
-        ReflectionTestUtils.setField(storefront, "jdbc", jdbc);
+        ReflectionTestUtils.setField(storefront, "storefrontMapper", new MallStorefrontMapper(jdbc));
         ReflectionTestUtils.setField(storefront, "json", new ObjectMapper());
         ReflectionTestUtils.setField(storefront, "tenants", mock(TenantFrameworkService.class));
         ReflectionTestUtils.setField(storefront, "tenantMapper", tenants);

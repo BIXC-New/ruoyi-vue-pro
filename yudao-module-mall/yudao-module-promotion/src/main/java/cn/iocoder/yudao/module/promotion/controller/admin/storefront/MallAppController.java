@@ -11,8 +11,15 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 商城应用", description = "维护本租户的商城应用和装修发布。")
@@ -20,17 +27,23 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RequestMapping("/promotion/mall-app")
 @Validated
 public class MallAppController {
-    @Resource private MallStorefrontService storefront;
+
+    @Resource
+    private MallStorefrontService storefront;
 
     @GetMapping("/list")
     @Operation(summary = "查询商城应用", description = "列出当前租户的商城应用。")
     @PreAuthorize("@ss.hasPermission('promotion:mall-app:query')")
-    public CommonResult<List<App>> list() { return success(storefront.listApps()); }
+    public CommonResult<List<App>> list() {
+        return success(storefront.listApps());
+    }
 
     @PostMapping("/create")
     @Operation(summary = "创建商城应用", description = "创建独立的商城发布入口，不自动开放微信登录或支付。")
     @PreAuthorize("@ss.hasPermission('promotion:mall-app:create')")
-    public CommonResult<Long> create(@Valid @RequestBody App input) { return success(storefront.createApp(input)); }
+    public CommonResult<Long> create(@Valid @RequestBody App input) {
+        return success(storefront.createApp(input));
+    }
 
     @PutMapping("/update")
     @Operation(summary = "更新商城应用", description = "更改当前租户应用资料和启用状态。")
@@ -48,5 +61,7 @@ public class MallAppController {
         return success(true);
     }
 
-    public record Publish(@NotNull @Positive Long id, @NotNull @Positive Long templateId) {}
+    public record Publish(@NotNull @Positive Long id, @NotNull @Positive Long templateId) {
+    }
+
 }

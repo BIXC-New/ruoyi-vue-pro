@@ -53,7 +53,9 @@ public class AddressSuggestionService {
     }
 
     private String key(Long tenant) {
-        if (tenant == null) return null;
+        if (tenant == null) {
+            return null;
+        }
         String key = properties.getTenantKeys().get(tenant);
         return key != null && key.matches("[A-Za-z0-9-]{10,128}") ? key : null;
     }
@@ -68,7 +70,9 @@ public class AddressSuggestionService {
                     || properties.getAllowedHosts().stream().noneMatch(host::equalsIgnoreCase)
                     || uri.getRawUserInfo() != null || uri.getRawQuery() != null || uri.getRawFragment() != null
                     || !(uri.getPort() == -1 || uri.getPort() == 443)
-                    || !uri.getRawPath().matches("/[A-Za-z0-9/_-]+")) return null;
+                    || !uri.getRawPath().matches("/[A-Za-z0-9/_-]+")) {
+                return null;
+            }
             return uri;
         } catch (IllegalArgumentException | NullPointerException ex) {
             return null;
@@ -81,10 +85,14 @@ public class AddressSuggestionService {
         String keyword = input == null || input.length() > 80 ? "" : input.strip();
         if (!enabled(tenant) || member == null || member < 1 || areaId == null || areaId < 110101
                 || areaId > 659999 || !POI.matcher(keyword).matches()
-                || keyword.chars().noneMatch(Character::isLetter) || SENSITIVE.matcher(keyword).find()) return List.of();
+                || keyword.chars().noneMatch(Character::isLetter) || SENSITIVE.matcher(keyword).find()) {
+            return List.of();
+        }
         Area area = AreaUtils.getArea(areaId);
         if (area == null || !AreaTypeEnum.DISTRICT.getType().equals(area.getType())
-                || !Objects.equals(AreaUtils.getParentIdByType(areaId, AreaTypeEnum.COUNTRY), Area.ID_CHINA)) return List.of();
+                || !Objects.equals(AreaUtils.getParentIdByType(areaId, AreaTypeEnum.COUNTRY), Area.ID_CHINA)) {
+            return List.of();
+        }
         try {
             URI url = UriComponentsBuilder.fromUri(endpoint())
                     .queryParam("key", "{key}").queryParam("keyword", "{keyword}")
@@ -108,7 +116,9 @@ public class AddressSuggestionService {
                 Thread.currentThread().interrupt();
                 return List.of();
             } finally {
-                if (!pending.isDone()) pending.cancel(true);
+                if (!pending.isDone()) {
+                    pending.cancel(true);
+                }
             }
         } catch (RuntimeException | ExecutionException | TimeoutException ex) {
             // Never log the URI, key, keyword, or untrusted provider response. Manual entry is always available.
@@ -119,14 +129,22 @@ public class AddressSuggestionService {
     List<Suggestion> decode(byte[] body, int areaId) {
         try {
             var root = json.readTree(body);
-            if (root == null || root.path("status").asInt(-1) != 0 || !root.path("data").isArray()) return List.of();
+            if (root == null || root.path("status").asInt(-1) != 0 || !root.path("data").isArray()) {
+                return List.of();
+            }
             var results = new LinkedHashSet<Suggestion>();
             for (var poi : root.path("data")) {
-                if (poi.path("adcode").asInt(-1) != areaId || poi.path("type").asInt(-1) != 0) continue;
+                if (poi.path("adcode").asInt(-1) != areaId || poi.path("type").asInt(-1) != 0) {
+                    continue;
+                }
                 String title = text(poi.path("title").asText(""), 80);
                 String address = text(poi.path("address").asText(""), 160);
-                if (!title.isEmpty() && !address.isEmpty()) results.add(new Suggestion(title, address));
-                if (results.size() >= LIMIT) break;
+                if (!title.isEmpty() && !address.isEmpty()) {
+                    results.add(new Suggestion(title, address));
+                }
+                if (results.size() >= LIMIT) {
+                    break;
+                }
             }
             return List.copyOf(results);
         } catch (java.io.IOException ex) {
@@ -145,8 +163,13 @@ public class AddressSuggestionService {
         return new HttpResponse.BodySubscriber<>() {
             private Flow.Subscription subscription;
             private long seen;
-            public CompletionStage<byte[]> getBody() { return delegate.getBody(); }
-            public void onSubscribe(Flow.Subscription s) { subscription = s; delegate.onSubscribe(s); }
+            public CompletionStage<byte[]> getBody() {
+                return delegate.getBody();
+            }
+            public void onSubscribe(Flow.Subscription s) {
+                subscription = s;
+                delegate.onSubscribe(s);
+            }
             public void onNext(List<ByteBuffer> chunks) {
                 for (var chunk : chunks) {
                     seen += chunk.remaining();
@@ -158,8 +181,12 @@ public class AddressSuggestionService {
                 }
                 delegate.onNext(chunks);
             }
-            public void onError(Throwable t) { delegate.onError(t); }
-            public void onComplete() { delegate.onComplete(); }
+            public void onError(Throwable t) {
+                delegate.onError(t);
+            }
+            public void onComplete() {
+                delegate.onComplete();
+            }
         };
     }
 }

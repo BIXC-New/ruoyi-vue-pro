@@ -392,11 +392,15 @@ public class PayChannelServiceTest extends BaseDbUnitTest {
         var old = new WxPayClientConfig().setAppId("APP").setMchId("MCH").setApiVersion("v2")
                 .setMchKey("TEST-ONLY").setKeyContent("TEST-CERT");
         PayChannelDO stored = randomPojo(PayChannelDO.class, channel -> {
-            channel.setCode(PayChannelEnum.WX_PUB.getCode()); channel.setConfig(old);
+            channel.setCode(PayChannelEnum.WX_PUB.getCode());
+            channel.setConfig(old);
         });
         channelMapper.insert(stored);
         var req = new PayChannelUpdateReqVO();
-        req.setId(stored.getId()); req.setAppId(stored.getAppId()); req.setStatus(0); req.setFeeRate(0.1);
+        req.setId(stored.getId());
+        req.setAppId(stored.getAppId());
+        req.setStatus(0);
+        req.setFeeRate(0.1);
         String description = cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.describe(old);
         req.setConfig(description);
         channelService.updateChannel(req);
@@ -409,7 +413,8 @@ public class PayChannelServiceTest extends BaseDbUnitTest {
         when(access.hasPermission("pay:channel:rotate-credential")).thenReturn(true);
         channelService.updateChannel(req);
         var current = (WxPayClientConfig) channelMapper.selectById(stored.getId()).getConfig();
-        assertEquals("TEST-ROTATED", current.getMchKey()); assertEquals(old.getKeyContent(), current.getKeyContent());
+        assertEquals("TEST-ROTATED", current.getMchKey());
+        assertEquals(old.getKeyContent(), current.getKeyContent());
     }
 
     public WxPayClientConfig randomWxPayClientConfig() {

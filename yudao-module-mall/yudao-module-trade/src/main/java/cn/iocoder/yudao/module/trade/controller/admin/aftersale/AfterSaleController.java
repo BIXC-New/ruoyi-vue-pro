@@ -205,7 +205,8 @@ public class AfterSaleController {
     }
 
     @PostMapping("/update-refunded")
-    @Operation(summary = "更新售后订单为已退款", description = "供支付服务同步退款结果，核对售后、订单、退款单和金额；已处理的同一笔成功结果不重复推进。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新售后订单为已退款", description = "供支付服务同步退款结果，核对售后、订单、退款单和金额；已处理的同一笔成功结果不重复推进。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录，安全由 AfterSaleService 内部校验实现
     public CommonResult<Boolean> updateAfterSaleRefunded(@RequestBody PayRefundNotifyReqDTO notifyReqDTO) {
         log.info("[updateAfterRefund][notifyReqDTO({})]", notifyReqDTO);

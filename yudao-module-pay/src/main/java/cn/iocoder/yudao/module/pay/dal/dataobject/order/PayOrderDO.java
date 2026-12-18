@@ -144,8 +144,21 @@ public class PayOrderDO extends BaseDO {
      */
     private String channelOrderNo;
 
+    /**
+     * 下单时的商城应用编号；未使用商城应用入口时为空
+     *
+     * 此处为店铺入口的应用编号，不是支付应用编号 {@link #appId}
+     */
     private Long mallAppId;
+    /**
+     * 下单时商城应用绑定的支付渠道编号，未使用商城应用入口时为空
+     *
+     * 关联 {@link PayChannelDO#getId()}
+     */
     private Long mallChannelId;
+    /**
+     * 下单时保存的退款业务通知地址，退款时沿用，不是支付机构的回调地址
+     */
     private String mallRefundNotifyUrl;
 
 }

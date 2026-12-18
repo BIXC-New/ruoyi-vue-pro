@@ -37,7 +37,7 @@ public class AppDiyTemplateController {
     @Resource
     private DiyPageService diyPageService;
 
-    // TODO @疯狂：要不要把 used 和 get 接口合并哈；不传递 id，直接拿默认；
+    // 保留旧版客户端的默认模板与按编号查询两个入口。
     @GetMapping("/used")
     @Operation(summary = "使用中的装修模板", description = "读取当前启用的商城装修模板，供商城首页、个人页等位置渲染。")
     @PermitAll
@@ -51,7 +51,7 @@ public class AppDiyTemplateController {
     @Parameter(name = "id", description = "装修模板编号", required = true, example = "1024")
     @PermitAll
     public CommonResult<AppDiyTemplatePropertyRespVO> getDiyTemplate(@RequestParam("id") Long id) {
-        // Legacy live templates have no separate snapshot. Never expose a template by arbitrary ID.
+        // 旧版仅返回当前启用的模板，不能按任意编号读取后台草稿。
         DiyTemplateDO diyTemplate = diyTemplateService.getUsedDiyTemplate();
         if (diyTemplate == null || !id.equals(diyTemplate.getId())) {
             return success(null);
@@ -65,13 +65,18 @@ public class AppDiyTemplateController {
         }
         // 查询模板下的页面
         List<DiyPageDO> pages = diyPageService.getDiyPageByTemplateId(diyTemplate.getId());
-        String home = findFirst(pages, page -> DiyPageEnum.INDEX.getName().equals(page.getName()), page -> DiyTranslations.property(page.getTranslations(), page.getProperty()));
-        String user = findFirst(pages, page -> DiyPageEnum.MY.getName().equals(page.getName()), page -> DiyTranslations.property(page.getTranslations(), page.getProperty()));
+        String home = readLegacyPageProperty(pages, DiyPageEnum.INDEX);
+        String user = readLegacyPageProperty(pages, DiyPageEnum.MY);
         // 拼接返回
         AppDiyTemplatePropertyRespVO response = DiyTemplateConvert.INSTANCE.convertPropertyVo2(diyTemplate, home, user);
         response.setName(MallLanguage.text(diyTemplate.getTranslations(), "name", diyTemplate.getName(), "Store Template"));
         response.setProperty(DiyTranslations.property(diyTemplate.getTranslations(), diyTemplate.getProperty()));
         return response;
+    }
+
+    private static String readLegacyPageProperty(List<DiyPageDO> pages, DiyPageEnum type) {
+        return findFirst(pages, page -> type.getName().equals(page.getName()),
+                page -> DiyTranslations.property(page.getTranslations(), page.getProperty()));
     }
 
 }

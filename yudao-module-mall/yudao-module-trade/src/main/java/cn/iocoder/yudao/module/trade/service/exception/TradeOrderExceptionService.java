@@ -40,7 +40,8 @@ import static cn.iocoder.yudao.module.trade.service.exception.TradeOrderExceptio
 @Service
 @Slf4j
 public class TradeOrderExceptionService {
-    @Resource private TradeMoneyService money;
+    @Resource
+    private TradeMoneyService money;
     @Resource private TradeOrderExceptionMapper mapper;
     @Resource private TradeOrderProperties properties;
     @Resource private SecurityFrameworkService security;

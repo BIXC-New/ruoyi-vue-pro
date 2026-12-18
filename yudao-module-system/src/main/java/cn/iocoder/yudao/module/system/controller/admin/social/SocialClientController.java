@@ -85,7 +85,8 @@ public class SocialClientController {
     }
 
     @PostMapping("/send-subscribe-message")
-    @Operation(summary = "发送订阅消息", description = "根据指定接收人、业务场景和模板发起社交客户端发送，结果受实际通道状态约束。需要该操作对应的后台授权。") // 用于测试
+    @Operation(summary = "发送订阅消息", description = "根据指定接收人、业务场景和模板发起社交客户端发送，结果受实际通道状态约束。需要该操作对应的后台授权。")
+    // 用于测试
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public void sendSubscribeMessage(@RequestBody SocialWxaSubscribeMessageSendReqDTO reqDTO) {
         socialClientApi.sendWxaSubscribeMessage(reqDTO);

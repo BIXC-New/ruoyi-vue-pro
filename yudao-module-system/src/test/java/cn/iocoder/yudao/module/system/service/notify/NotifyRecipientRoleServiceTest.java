@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.system.controller.admin.notify.NotifyTemplateController;
 import cn.iocoder.yudao.module.system.controller.admin.notify.vo.template.NotifyTemplateSendReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.notify.NotifyTemplateDO;
-import org.springframework.security.access.prepost.PreAuthorize;
+import cn.iocoder.yudao.module.system.dal.mysql.notify.NotifyRecipientRoleMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -61,7 +62,7 @@ class NotifyRecipientRoleServiceTest {
         NotifyTemplateService templates = mock(NotifyTemplateService.class);
         NotifyTemplateDO template = NotifyTemplateDO.builder().id(100L).status(0).build();
         when(templates.getNotifyTemplate(100L)).thenReturn(template);
-        ReflectionTestUtils.setField(service, "jdbcTemplate", jdbc);
+        ReflectionTestUtils.setField(service, "recipientMapper", new NotifyRecipientRoleMapper(jdbc));
         ReflectionTestUtils.setField(service, "notifyTemplateService", templates);
         TenantContextHolder.setTenantId(1L);
     }

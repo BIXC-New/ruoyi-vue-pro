@@ -41,11 +41,14 @@ public class PayAppServiceImpl implements PayAppService {
     private void validateDestinations(cn.iocoder.yudao.module.pay.controller.admin.app.vo.PayAppBaseVO vo) {
         Long tenant = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
         // Tenant-less mode intentionally uses the reserved single-tenant identity.
-        if (tenant == null) tenant = 0L;
+        if (tenant == null) {
+            tenant = 0L;
+        }
         callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.ORDER, vo.getOrderNotifyUrl());
         callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.REFUND, vo.getRefundNotifyUrl());
-        if (vo.getTransferNotifyUrl() != null && !vo.getTransferNotifyUrl().isBlank())
+        if (vo.getTransferNotifyUrl() != null && !vo.getTransferNotifyUrl().isBlank()) {
             callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.TRANSFER, vo.getTransferNotifyUrl());
+        }
     }
 
     @Resource

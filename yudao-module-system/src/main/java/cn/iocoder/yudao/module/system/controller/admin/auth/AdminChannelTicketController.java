@@ -30,11 +30,14 @@ public class AdminChannelTicketController {
     public ResponseEntity<CommonResult<String>> issue(@RequestParam ChannelTicketApi.Audience audience, HttpServletRequest request) {
         var user = SecurityFrameworkUtils.getLoginUser();
         if (user == null || !UserTypeEnum.ADMIN.getValue().equals(user.getUserType())
-                || (user.getVisitTenantId() != null && !java.util.Objects.equals(user.getTenantId(),user.getVisitTenantId())))
+                || (user.getVisitTenantId() != null && !java.util.Objects.equals(user.getTenantId(),user.getVisitTenantId()))) {
             return ResponseEntity.status(403).cacheControl(CacheControl.noStore()).body(CommonResult.error(FORBIDDEN));
+        }
         var out = ResponseEntity.ok().cacheControl(CacheControl.noStore());
         String ticket = tickets.issue(audience, user.getSessionId(), user.getTenantId(), user.getId(), user.getUserType());
-        if (!audience.report()) return out.body(CommonResult.success(ticket));
+        if (!audience.report()) {
+            return out.body(CommonResult.success(ticket));
+        }
         // BI SDK loads resources under both disjoint prefixes. Never widen the cookie to "/".
         java.util.List<String> paths = audience == ChannelTicketApi.Audience.BI ?
                 java.util.List.of("/drag", "/jimubi") : java.util.List.of(ReportChannelCookies.path(audience));

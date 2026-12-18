@@ -11,10 +11,10 @@ import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.page.DiyPageUpd
 import cn.iocoder.yudao.module.promotion.convert.diy.DiyPageConvert;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
 import cn.iocoder.yudao.module.promotion.dal.mysql.diy.DiyPageMapper;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 
@@ -57,25 +57,18 @@ public class DiyPageServiceImpl implements DiyPageService {
     }
 
     /**
-     * 校验 Page 页面，在一个 template 模版下的名字是唯一的
+     * 校验独立页面名称，模板中的内置页由模板创建流程管理。
      *
-     * @param id Page 编号
-     * @param templateId 模版编号
-     * @param name Page 名字
+     * @param id 页面编号
+     * @param templateId 装修模板编号
+     * @param name 页面名称
      */
     void validateNameUnique(Long id, Long templateId, String name) {
         if (templateId != null || StrUtil.isBlank(name)) {
             return;
         }
         DiyPageDO page = diyPageMapper.selectByNameAndTemplateIdIsNull(name);
-        if (page == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的页面
-        if (id == null) {
-            throw exception(DIY_PAGE_NAME_USED, name);
-        }
-        if (!page.getId().equals(id)) {
+        if (page != null && (id == null || !page.getId().equals(id))) {
             throw exception(DIY_PAGE_NAME_USED, name);
         }
     }

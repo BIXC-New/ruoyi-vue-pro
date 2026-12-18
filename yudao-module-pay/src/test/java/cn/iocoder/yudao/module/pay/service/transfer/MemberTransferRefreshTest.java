@@ -20,8 +20,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class MemberTransferRefreshTest {
-    @AfterEach void cleanup() { TenantContextHolder.clear(); SecurityContextHolder.clearContext(); }
-    @Test void controllerPassesOnlyAuthenticatedMemberAndMatchingTenant() {
+    @AfterEach
+    void cleanup() {
+        TenantContextHolder.clear();
+        SecurityContextHolder.clearContext();
+    }
+    @Test
+    void controllerPassesOnlyAuthenticatedMemberAndMatchingTenant() {
         var service = mock(PayTransferService.class);
         var controller = new AppPayTransferController();
         ReflectionTestUtils.setField(controller, "transferService", service);
@@ -36,7 +41,8 @@ class MemberTransferRefreshTest {
         verifyNoMoreInteractions(service);
     }
 
-    @Test void onlyOwnedPendingTransfersCanRequestReconciliationAndDuplicateChecksAreCoalesced() {
+    @Test
+    void onlyOwnedPendingTransfersCanRequestReconciliationAndDuplicateChecksAreCoalesced() {
         var service = new PayTransferServiceImpl();
         var mapper = mock(PayTransferMapper.class);
         var channels = mock(PayChannelService.class);

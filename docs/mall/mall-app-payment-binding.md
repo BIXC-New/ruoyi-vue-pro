@@ -27,7 +27,7 @@
    `secret` 是小程序 AppSecret，不是商户 API v3 密钥。小程序 AppID 必须与商城应用、支付渠道一致；商户号必须与该渠道一致。缺失或不匹配时不使用租户默认社交应用或其他店铺的凭据。
    微信临时码兑换的客户端配置放在后端 `application.yaml` 的 `yudao.pay.mall-wechat.session` 下：`url`、`connect-timeout-ms`（默认 3000）、`request-timeout-ms`（默认 5000）。可分别用 `MX_WECHAT_SESSION_URL`、`MX_WECHAT_CONNECT_TIMEOUT_MS`、`MX_WECHAT_REQUEST_TIMEOUT_MS` 注入部署设置。实际出站目标仍必须符合内置腾讯端点策略（HTTPS、精确主机和路径），不跟随重定向；禁止把该配置用于任意第三方地址。
 
-4. 在「商城 → 营销中心 → 商城应用 → 支付绑定」选该租户的支付应用及微信小程序支付，保存、重新打开确认。候选为空时核查租户、权限、渠道启停与重复配置、回调地址、AppID 和商户号。查询需同时有 `promotion:mall-app:query` 和 `pay:app:query`，保存或解绑需同时有两类应用的 `update` 权限。
+4. 在「商城 → 营销中心 → 商城装修 → 商城应用」的「支付绑定」选该租户的支付应用及微信小程序支付，保存、重新打开确认。候选为空时核查租户、权限、渠道启停与重复配置、回调地址、AppID 和商户号。查询需同时有 `promotion:mall-app:query` 和 `pay:app:query`，保存或解绑需同时有两类应用的 `update` 权限。
 5. 如果只需余额，准备已启用的余额渠道并选择余额即可，不需要微信凭据。新应用未绑定、渠道停用或身份无法核实时，不应返回默认收款选项。
 
 ## 请求与订单归属

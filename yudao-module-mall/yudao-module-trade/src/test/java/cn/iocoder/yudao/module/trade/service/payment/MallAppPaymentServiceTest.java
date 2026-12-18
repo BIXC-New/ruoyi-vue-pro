@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.trade.service.payment;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext;
+import cn.iocoder.yudao.module.trade.dal.mysql.payment.MallAppPaymentMapper;
 import cn.iocoder.yudao.module.trade.framework.order.config.TradeOrderProperties;
 import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +14,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class MallAppPaymentServiceTest {
@@ -45,7 +47,7 @@ class MallAppPaymentServiceTest {
             """);
         var config = new TradeOrderProperties();
         config.setPayAppKey("mall");
-        var service = new MallAppPaymentService(db,config);
+        var service = new MallAppPaymentService(new MallAppPaymentMapper(db),config);
         TenantContextHolder.setTenantId(7L);
         assertEquals(List.of(11L,12L),service.options().stream().map(MallAppPaymentService.Option::id).toList());
         assertThrows(ServiceException.class, () -> service.require(1));

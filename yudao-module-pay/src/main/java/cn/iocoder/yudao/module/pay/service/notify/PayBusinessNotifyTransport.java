@@ -27,10 +27,13 @@ final class PayBusinessNotifyTransport {
         headers.forEach(builder::header);
         try {
             var response = CLIENT.send(builder.build(), info -> new BoundedBody());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IllegalStateException();
-            var data = JsonUtils.getObjectMapper().readTree(response.body());
-            if (data == null || !data.path("code").isIntegralNumber() || !data.get("code").canConvertToInt())
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new IllegalStateException();
+            }
+            var data = JsonUtils.getObjectMapper().readTree(response.body());
+            if (data == null || !data.path("code").isIntegralNumber() || !data.get("code").canConvertToInt()) {
+                throw new IllegalStateException();
+            }
             int code = data.get("code").intValue();
             return CommonResult.isSuccess(code) ? CommonResult.success(true) : CommonResult.error(code, "业务未确认通知");
         } catch (InterruptedException e) {
@@ -46,18 +49,34 @@ final class PayBusinessNotifyTransport {
         private final HttpResponse.BodySubscriber<byte[]> delegate = HttpResponse.BodySubscribers.ofByteArray();
         private Flow.Subscription subscription;
         private int remaining = MAX_RESPONSE;
-        @Override public CompletionStage<byte[]> getBody() { return delegate.getBody(); }
-        @Override public void onSubscribe(Flow.Subscription s) { subscription = s; delegate.onSubscribe(s); }
-        @Override public void onNext(List<ByteBuffer> buffers) {
+        @Override
+        public CompletionStage<byte[]> getBody() {
+            return delegate.getBody();
+        }
+        @Override
+        public void onSubscribe(Flow.Subscription s) {
+            subscription = s;
+            delegate.onSubscribe(s);
+        }
+        @Override
+        public void onNext(List<ByteBuffer> buffers) {
             for (ByteBuffer buffer : buffers) {
                 if (buffer.remaining() > remaining) {
-                    subscription.cancel(); delegate.onError(new IllegalStateException("响应过大")); return;
+                    subscription.cancel();
+                    delegate.onError(new IllegalStateException("响应过大"));
+                    return;
                 }
                 remaining -= buffer.remaining();
             }
             delegate.onNext(buffers);
         }
-        @Override public void onError(Throwable error) { delegate.onError(error); }
-        @Override public void onComplete() { delegate.onComplete(); }
+        @Override
+        public void onError(Throwable error) {
+            delegate.onError(error);
+        }
+        @Override
+        public void onComplete() {
+            delegate.onComplete();
+        }
     }
 }

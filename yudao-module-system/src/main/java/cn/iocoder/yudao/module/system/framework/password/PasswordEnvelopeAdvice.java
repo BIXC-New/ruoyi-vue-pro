@@ -48,8 +48,14 @@ public class PasswordEnvelopeAdvice extends RequestBodyAdviceAdapter {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setContentLength(clear.length);
         return new HttpInputMessage() {
-            @Override public InputStream getBody() { return new ByteArrayInputStream(clear); }
-            @Override public HttpHeaders getHeaders() { return headers; }
+            @Override
+            public InputStream getBody() {
+                return new ByteArrayInputStream(clear);
+            }
+            @Override
+            public HttpHeaders getHeaders() {
+                return headers;
+            }
         };
     }
 }

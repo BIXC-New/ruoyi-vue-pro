@@ -18,10 +18,16 @@ public final class MallPaymentAppContext {
 
     public static Long current() {
         var request = ServletUtils.getRequest();
-        if (request == null) return null;
+        if (request == null) {
+            return null;
+        }
         Object verified = request.getAttribute(VERIFIED);
-        if (verified instanceof Long id) return id;
-        if (request.getHeader(MallAppWechatCompatibility.HEADER) != null) throw exception(FORBIDDEN);
+        if (verified instanceof Long id) {
+            return id;
+        }
+        if (request.getHeader(MallAppWechatCompatibility.HEADER) != null) {
+            throw exception(FORBIDDEN);
+        }
         return null;
     }
 }

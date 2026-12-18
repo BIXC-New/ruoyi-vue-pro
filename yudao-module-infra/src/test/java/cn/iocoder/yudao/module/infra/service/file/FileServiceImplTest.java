@@ -69,7 +69,9 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     @org.junit.jupiter.api.AfterEach
-    void clearTenant() { TenantContextHolder.clear(); }
+    void clearTenant() {
+        TenantContextHolder.clear();
+    }
 
     @Test
     public void testGetFilePage() {
@@ -568,7 +570,9 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         FileDO own = randomPojo(FileDO.class, o -> o.setOwnerTenantId(42L).setConfigId(10L).setUrl("a").setPath("a.png"));
         FileDO other = randomPojo(FileDO.class, o -> o.setOwnerTenantId(43L).setConfigId(10L).setUrl("b").setPath("b.png"));
         FileDO legacy = randomPojo(FileDO.class, o -> o.setOwnerTenantId(null).setConfigId(10L).setUrl("c").setPath("c.png"));
-        fileMapper.insert(own); fileMapper.insert(other); fileMapper.insert(legacy);
+        fileMapper.insert(own);
+        fileMapper.insert(other);
+        fileMapper.insert(legacy);
         assertEquals(own.getId(), fileService.getFile(own.getId()).getId());
         assertEquals(1L, fileService.getFilePage(new FilePageReqVO()).getTotal());
         assertEquals(List.of(own.getId()), fileService.getFileListByUrls(List.of("a", "b", "c")).stream().map(FileDO::getId).toList());

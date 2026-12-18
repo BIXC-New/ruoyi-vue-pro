@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.product.service.spu;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.product.dal.mysql.source.ProductSourcePlatformMapper;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -158,23 +157,15 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         }
         // 仅 1688 的 offerId 跨配置唯一；generic 可能来自完全不同的供应商，仍按配置隔离。
         boolean alibaba = ProductSourcePlatformEnum.ALIBABA_1688.getCode().equals(spu.getSourcePlatformCode());
-        var locks = new LambdaQueryWrapperX<ProductSourcePlatformDO>();
-        if (alibaba) {
-            locks.eq(ProductSourcePlatformDO::getPlatformCode, ProductSourcePlatformEnum.ALIBABA_1688.getCode());
-        } else {
-            locks.eq(ProductSourcePlatformDO::getId, spu.getSourcePlatformId());
-        }
-        var accounts = sourcePlatformMapper.selectList(locks.orderByAsc(ProductSourcePlatformDO::getId).last("FOR UPDATE"));
+        var accounts = sourcePlatformMapper.selectSourceScopeForUpdate(spu.getSourcePlatformId(),
+                alibaba ? spu.getSourcePlatformCode() : null);
         if (accounts.stream().noneMatch(a -> Objects.equals(a.getId(), spu.getSourcePlatformId())
                 && Objects.equals(a.getPlatformCode(), spu.getSourcePlatformCode()))) {
             throw exception(SPU_SOURCE_CHANGE);
         }
         List<Long> accountIds = duplicateScope(spu, accounts);
-        var duplicates = new LambdaQueryWrapperX<ProductSpuDO>()
-                .eq(ProductSpuDO::getSourceProductId, spu.getSourceProductId())
-                .and(q -> q.in(ProductSpuDO::getSourcePlatformId, accountIds)
-                        .or(alibaba).eq(alibaba, ProductSpuDO::getSourcePlatformCode, ProductSourcePlatformEnum.ALIBABA_1688.getCode()));
-        if (!productSpuMapper.selectList(duplicates.last("FOR UPDATE")).isEmpty()) {
+        if (productSpuMapper.existsDuplicateSourceForUpdate(spu.getSourceProductId(), accountIds,
+                alibaba ? spu.getSourcePlatformCode() : null)) {
             throw exception(SPU_SOURCE_DUPLICATE);
         }
     }

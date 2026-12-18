@@ -24,6 +24,19 @@ import java.util.Set;
 @Mapper
 public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
 
+    /**
+     * 锁定同一来源编号的商品并判断是否重复；共享平台同时覆盖尚未绑定配置的旧商品。
+     */
+    default boolean existsDuplicateSourceForUpdate(String sourceProductId, Collection<Long> platformIds,
+                                                   String sharedPlatformCode) {
+        return !selectList(new LambdaQueryWrapperX<ProductSpuDO>()
+                .eq(ProductSpuDO::getSourceProductId, sourceProductId)
+                .and(query -> query.in(ProductSpuDO::getSourcePlatformId, platformIds)
+                        .or(sharedPlatformCode != null)
+                        .eq(sharedPlatformCode != null, ProductSpuDO::getSourcePlatformCode, sharedPlatformCode))
+                .last("FOR UPDATE")).isEmpty();
+    }
+
     default List<ProductSpuDO> selectBatchIdsForUpdate(Collection<Long> ids) {
         return selectList(new LambdaQueryWrapperX<ProductSpuDO>()
                 .in(ProductSpuDO::getId, ids)

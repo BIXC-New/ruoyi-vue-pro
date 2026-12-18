@@ -67,7 +67,8 @@ public class MpOpenController {
      *
      * 对应 <a href="https://developers.weixin.qq.com/doc/offiaccount/Basic_Information/Access_Overview.html">文档</a>
      */
-    @Operation(summary = "校验签名", description = "用于微信公众号平台校验接入地址；仅用于平台接入验证。") // 参见
+    @Operation(summary = "校验签名", description = "用于微信公众号平台校验接入地址；仅用于平台接入验证。")
+    // 参见
     @GetMapping(value = "/{appId}", produces = "text/plain;charset=utf-8")
     @TenantIgnore
     public String checkSignature(@Parameter(description = "微信公众号的应用标识") @PathVariable("appId") String appId,

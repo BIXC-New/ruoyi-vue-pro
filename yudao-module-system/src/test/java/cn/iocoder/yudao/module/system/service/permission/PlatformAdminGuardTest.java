@@ -16,14 +16,19 @@ import static org.mockito.Mockito.*;
 class PlatformAdminGuardTest {
     PermissionService roles = mock(PermissionService.class);
     TenantService tenants = mock(TenantService.class);
-    @AfterEach void clear() { TenantContextHolder.clear(); SecurityContextHolder.clearContext(); }
+    @AfterEach
+    void clear() {
+        TenantContextHolder.clear();
+        SecurityContextHolder.clearContext();
+    }
     LoginUser login(UserTypeEnum type) {
         var u = new LoginUser().setId(11L).setUserType(type.getValue()).setTenantId(31L);
         SecurityFrameworkUtils.setLoginUser(u, new MockHttpServletRequest());
         TenantContextHolder.setTenantId(31L);
         return u;
     }
-    @Test void sharedConfigNeedsSystemTenantAndRealRole() {
+    @Test
+    void sharedConfigNeedsSystemTenantAndRealRole() {
         var guard = new PlatformAdminGuard(roles, tenants, true);
         var u = login(UserTypeEnum.ADMIN);
         when(roles.hasAnyRoles(11L, "super_admin")).thenReturn(true);
@@ -33,10 +38,12 @@ class PlatformAdminGuardTest {
         assertTrue(guard.isPlatformAdmin());
         u.setVisitTenantId(32L);
         assertFalse(guard.isPlatformAdmin());
-        u.setVisitTenantId(null); TenantContextHolder.setTenantId(32L);
+        u.setVisitTenantId(null);
+        TenantContextHolder.setTenantId(32L);
         assertFalse(guard.isPlatformAdmin());
     }
-    @Test void singleTenantStillRequiresARealAdministrator() {
+    @Test
+    void singleTenantStillRequiresARealAdministrator() {
         var guard = new PlatformAdminGuard(roles, tenants, false);
         assertFalse(guard.isPlatformAdmin());
         login(UserTypeEnum.MEMBER);

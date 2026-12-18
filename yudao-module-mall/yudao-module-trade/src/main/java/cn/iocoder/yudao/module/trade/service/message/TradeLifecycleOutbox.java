@@ -2,10 +2,10 @@ package cn.iocoder.yudao.module.trade.service.message;
 
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.system.api.notify.NotifyMessageSendApi;
+import cn.iocoder.yudao.module.trade.dal.mysql.message.TradeLifecycleOutboxMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -18,13 +18,16 @@ import java.util.Map;
 @Service
 @Slf4j
 public class TradeLifecycleOutbox {
-    @Resource private JdbcTemplate jdbc;
-    @Resource private Environment environment;
-    @Resource private TransactionTemplate transaction;
-    @Resource private NotifyMessageSendApi notify;
-    @Resource private TradeLifecycleChannelSender sender;
-
-    private static final String TABLE = "trade_lifecycle_outbox";
+    @Resource
+    private TradeLifecycleOutboxMapper outboxMapper;
+    @Resource
+    private Environment environment;
+    @Resource
+    private TransactionTemplate transaction;
+    @Resource
+    private NotifyMessageSendApi notify;
+    @Resource
+    private TradeLifecycleChannelSender sender;
 
     public void append(TradeLifecycleEvent event) {
         if (event.tenantId() == null) {
@@ -35,20 +38,14 @@ public class TradeLifecycleOutbox {
     }
 
     private void insert(TradeLifecycleEvent event, long recipient, String channel, String template, String status) {
-        jdbc.update("""
-                INSERT INTO trade_lifecycle_outbox
-                    (tenant_id,event_type,subject_id,order_id,order_no,after_sale_id,member_id,incident_id,
-                     recipient_id,channel,template_code,status)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
-                ON DUPLICATE KEY UPDATE id=id
-                """, event.tenantId(), event.type().name(), event.subjectId(), event.orderId(), event.orderNo(),
-                event.afterSaleId(), event.memberId(), event.incidentId(), recipient, channel, template, status);
+        outboxMapper.insertEvent(event.type().name(), event.tenantId(), event.subjectId(), event.orderId(),
+                event.orderNo(), event.afterSaleId(), event.memberId(), event.incidentId(), recipient, channel,
+                template, status);
     }
 
     @Scheduled(fixedDelay = 10_000, initialDelay = 30_000)
     public void deliverBatch() {
-        List<Long> ids = jdbc.queryForList("SELECT id FROM " + TABLE
-                + " WHERE status='PENDING' AND available_at<=CURRENT_TIMESTAMP ORDER BY id LIMIT 50", Long.class);
+        List<Long> ids = outboxMapper.selectPendingIds();
         for (Long id : ids) {
             try {
                 Task external = transaction.execute(tx -> process(id));
@@ -56,33 +53,24 @@ public class TradeLifecycleOutbox {
                     submitExternal(external);
                 }
             } catch (RuntimeException ex) {
-                // No personal data or service exception body in the warning. Allow bounded retry of local atomic work.
+                // 仅本地事务失败可有限次重试，不记录用户数据或第三方响应正文。
                 log.warn("Trade lifecycle task {} failed ({})", id, ex.getClass().getSimpleName());
-                jdbc.update("UPDATE " + TABLE + """
-                         SET attempts=attempts+1, available_at=DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 5 MINUTE),
-                             status=IF(attempts>=5,'FAILED','PENDING')
-                         WHERE id=? AND status='PENDING'
-                         """, id);
-                jdbc.query("SELECT tenant_id,incident_id FROM " + TABLE
-                                + " WHERE id=? AND status='FAILED' AND incident_id IS NOT NULL",
-                        rs -> { refreshIncident(rs.getLong(1), rs.getLong(2)); }, id);
+                outboxMapper.postponeAfterFailure(id);
+                outboxMapper.selectFailedIncidents(id)
+                        .forEach(incident -> refreshIncident(incident.tenantId(), incident.incidentId()));
             }
         }
     }
 
     private Task process(long id) {
-        List<Task> rows = jdbc.query("SELECT * FROM " + TABLE
-                + " WHERE id=? AND status='PENDING' AND available_at<=CURRENT_TIMESTAMP FOR UPDATE", (rs, n) -> {
-            var event = new TradeLifecycleEvent(TradeLifecycleEvent.Type.valueOf(rs.getString("event_type")),
-                    rs.getLong("tenant_id"), rs.getLong("order_id"), rs.getString("order_no"),
-                    rs.getObject("after_sale_id", Long.class), rs.getObject("member_id", Long.class),
-                    rs.getObject("incident_id", Long.class));
-            return new Task(id, event, rs.getLong("recipient_id"), rs.getString("channel"), rs.getString("template_code"));
-        }, id);
+        var rows = outboxMapper.lockPending(id);
         if (rows.isEmpty()) {
             return null;
         }
-        Task task = rows.get(0);
+        var row = rows.get(0);
+        var event = new TradeLifecycleEvent(TradeLifecycleEvent.Type.valueOf(row.eventType()), row.tenantId(),
+                row.orderId(), row.orderNo(), row.afterSaleId(), row.memberId(), row.incidentId());
+        Task task = new Task(id, event, row.recipientId(), row.channel(), row.templateCode());
         return TenantUtils.execute(task.event().tenantId(), () -> {
             if ("ROUTE".equals(task.channel())) {
                 status(task, route(task.event()) ? "EXPANDED" : "BLOCKED", null);
@@ -94,7 +82,7 @@ public class TradeLifecycleOutbox {
                     status(task, "BLOCKED", null);
                     return null;
                 }
-                // Commit the no-retry claim before submitting to an independent queue/provider.
+                // 先提交不再自动重试的状态，再向第三方发送，避免超时后重复通知。
                 status(task, "UNKNOWN", null);
                 return task;
             }
@@ -186,33 +174,23 @@ public class TradeLifecycleOutbox {
     }
 
     public boolean retryBlockedIncident(long tenantId, long incidentId) {
-        return jdbc.update("""
-                UPDATE trade_lifecycle_outbox SET status='PENDING', attempts=0, available_at=CURRENT_TIMESTAMP
-                WHERE tenant_id=? AND event_type='AUTO_DELIVERY_FAILED' AND subject_id=?
-                  AND status IN ('BLOCKED','FAILED') AND send_id IS NULL
-                """, tenantId, incidentId) > 0;
+        return outboxMapper.retryUnsentIncident(tenantId, incidentId) > 0;
     }
 
     private void status(Task task, String status, Long sendId) {
-        jdbc.update("UPDATE " + TABLE + " SET status=?, send_id=? WHERE id=?", status, sendId, task.id());
+        outboxMapper.updateStatus(task.id(), status, sendId);
         if (task.event().incidentId() != null) {
             refreshIncident(task.event().tenantId(), task.event().incidentId());
         }
     }
 
     public void refreshIncident(long tenant, long incidentId) {
-        List<String> states = jdbc.queryForList("""
-                SELECT status FROM trade_lifecycle_outbox
-                WHERE tenant_id=? AND event_type='AUTO_DELIVERY_FAILED' AND subject_id=?
-                """, String.class, tenant, incidentId);
+        List<String> states = outboxMapper.selectIncidentStates(tenant, incidentId);
         String status = states.contains("UNKNOWN") ? "UNKNOWN"
                 : states.contains("BLOCKED") || states.contains("FAILED") ? "BLOCKED"
                 : states.contains("PENDING") ? "QUEUED"
                 : states.contains("SUBMITTED") ? "SUBMITTED" : "SENT";
-        jdbc.update("""
-                UPDATE trade_delivery_auto_log SET notification_status=?
-                WHERE tenant_id=? AND id=? AND deleted=0
-                """, status, tenant, incidentId);
+        outboxMapper.updateIncidentStatus(tenant, incidentId, status);
     }
 
     record Task(long id, TradeLifecycleEvent event, long recipient, String channel, String template) {}

@@ -46,11 +46,21 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     private ChannelTicketApi channelTickets;
 
     private ChannelTicketApi.Audience audienceOf(String path, String method) {
-        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.websocket.path", "/ws"))) return ChannelTicketApi.Audience.WS;
-        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.sse.path", "/infra/sse") + "/connect")) return ChannelTicketApi.Audience.SSE;
-        if (path.startsWith("/jmreport/")) return ChannelTicketApi.Audience.JIMU;
-        if (path.startsWith("/drag/") || path.startsWith("/jimubi/")) return ChannelTicketApi.Audience.BI;
-        if (path.startsWith("/ureport/")) return ChannelTicketApi.Audience.UREPORT;
+        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.websocket.path", "/ws"))) {
+            return ChannelTicketApi.Audience.WS;
+        }
+        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.sse.path", "/infra/sse") + "/connect")) {
+            return ChannelTicketApi.Audience.SSE;
+        }
+        if (path.startsWith("/jmreport/")) {
+            return ChannelTicketApi.Audience.JIMU;
+        }
+        if (path.startsWith("/drag/") || path.startsWith("/jimubi/")) {
+            return ChannelTicketApi.Audience.BI;
+        }
+        if (path.startsWith("/ureport/")) {
+            return ChannelTicketApi.Audience.UREPORT;
+        }
         return null;
     }
 
@@ -68,14 +78,23 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             if (audience != null) {
                 String grant = audience.report() ? ReportChannelCookies.read(request, audience) : request.getParameter("ticket");
                 if (grant != null) {
-                    if (audience.report() && !ReportChannelCookies.sameOrigin(request)) { response.sendError(403); return; }
+                    if (audience.report() && !ReportChannelCookies.sameOrigin(request)) {
+                        response.sendError(403);
+                        return;
+                    }
                     var session = channelTickets.redeem(audience, grant);
-                    if (session == null) { response.sendError(401); return; }
+                    if (session == null) {
+                        response.sendError(401);
+                        return;
+                    }
                     if (audience.report()) {
                         String marker = request.getHeader("X-Access-Token");
-                        if (marker == null) marker = request.getParameter("token");
+                        if (marker == null) {
+                            marker = request.getParameter("token");
+                        }
                         if (marker != null && !marker.equals("session." + session.getSessionId())) {
-                            response.sendError(403); return;
+                            response.sendError(403);
+                            return;
                         }
                     }
                     loginUser = principal(session);
@@ -86,15 +105,23 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             if (loginUser == null && StrUtil.isNotEmpty(token)) {
                 Integer userType = WebFrameworkUtils.getLoginUserType(request);
                 loginUser = buildLoginUserByToken(token, userType);
-                if (loginUser == null && audience == null) loginUser = mockLoginUser(request, token, userType);
+                if (loginUser == null && audience == null) {
+                    loginUser = mockLoginUser(request, token, userType);
+                }
             }
             if (audience != null && audience.report() && (loginUser == null
                     || !cn.iocoder.yudao.framework.common.enums.UserTypeEnum.ADMIN.getValue().equals(loginUser.getUserType()))) {
-                response.sendError(403); return;
+                response.sendError(403);
+                return;
             }
-            if (loginUser != null) SecurityFrameworkUtils.setLoginUser(loginUser, request);
+            if (loginUser != null) {
+                SecurityFrameworkUtils.setLoginUser(loginUser, request);
+            }
         } catch (Throwable ex) {
-            if (audience != null) { response.sendError(401); return; }
+            if (audience != null) {
+                response.sendError(401);
+                return;
+            }
             CommonResult<?> result = globalExceptionHandler.allExceptionHandler(request, ex);
             ServletUtils.writeJSON(response, result);
             return;

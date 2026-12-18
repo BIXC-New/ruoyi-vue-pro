@@ -23,11 +23,15 @@ public final class PayChannelCredentials {
 
     public static String describe(PayClientConfig config) {
         ObjectNode dto = JsonUtils.getObjectMapper().createObjectNode();
-        if (config == null) return dto.toString();
+        if (config == null) {
+            return dto.toString();
+        }
         ObjectNode source = JsonUtils.getObjectMapper().valueToTree(config);
         List<String> metadata = config instanceof WxPayClientConfig ? WX_PUBLIC
                 : config instanceof AlipayPayClientConfig ? ALI_PUBLIC : List.of();
-        for (String field : metadata) if (source.hasNonNull(field)) dto.set(field, source.get(field));
+        for (String field : metadata) if (source.hasNonNull(field)) {
+            dto.set(field, source.get(field));
+        }
         ObjectNode flags = dto.putObject("configured");
         for (String field : material(config)) flags.put(field, !source.path(field).asText("").isBlank());
         return dto.toString();
@@ -43,24 +47,38 @@ public final class PayChannelCredentials {
     public static Edit merge(PayClientConfig stored, String change) {
         try {
             JsonNode parsed = JsonUtils.getObjectMapper().readTree(change);
-            if (!(parsed instanceof ObjectNode next)) throw exception(CHANNEL_CONFIG_INVALID);
+            if (!(parsed instanceof ObjectNode next)) {
+                throw exception(CHANNEL_CONFIG_INVALID);
+            }
             next.remove(List.of("configured", "@class"));
-            if (stored == null) return new Edit(next.toString(), false);
+            if (stored == null) {
+                return new Edit(next.toString(), false);
+            }
             ObjectNode old = JsonUtils.getObjectMapper().valueToTree(stored);
             boolean replaced = false;
             for (String field : material(stored)) {
                 JsonNode value = next.get(field);
                 if (value == null || value.isNull() || (value.isTextual() && value.asText().isBlank())) {
-                    if (old.hasNonNull(field)) next.set(field, old.get(field));
-                    else next.remove(field);
+                    if (old.hasNonNull(field)) {
+                        next.set(field, old.get(field));
+                    }
+                    else {
+                        next.remove(field);
+                    }
                 } else {
-                    if (!value.isTextual()) throw exception(CHANNEL_CONFIG_INVALID);
-                    if (!value.equals(old.get(field))) replaced = true;
+                    if (!value.isTextual()) {
+                        throw exception(CHANNEL_CONFIG_INVALID);
+                    }
+                    if (!value.equals(old.get(field))) {
+                        replaced = true;
+                    }
                 }
             }
             // Merchant identity or gateway changes deserve the same permission as rotating a credential.
             for (String field : stored instanceof WxPayClientConfig ? WX_PUBLIC : stored instanceof AlipayPayClientConfig ? ALI_PUBLIC : List.<String>of())
-                if (!next.path(field).asText("").equals(old.path(field).asText(""))) replaced = true;
+                if (!next.path(field).asText("").equals(old.path(field).asText(""))) {
+                    replaced = true;
+                }
             return new Edit(next.toString(), replaced);
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             // Never log raw configuration or parser exception text.

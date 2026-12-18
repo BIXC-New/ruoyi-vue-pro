@@ -30,7 +30,8 @@ public class PayWalletRechargeController {
     private PayWalletRechargeService walletRechargeService;
 
     @PostMapping("/update-paid")
-    @Operation(summary = "更新钱包充值为已充值", description = "支付服务的结果通知入口，不供用户端用于确认充值；入账以服务端核验支付单为准。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新钱包充值为已充值", description = "支付服务的结果通知入口，不供用户端用于确认充值；入账以服务端核验支付单为准。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录， 内部校验实现
     public CommonResult<Boolean> updateWalletRechargerPaid(@Valid @RequestBody PayOrderNotifyReqDTO notifyReqDTO) {
         walletRechargeService.updateWalletRechargerPaid(Long.valueOf(notifyReqDTO.getMerchantOrderId()),
@@ -48,7 +49,8 @@ public class PayWalletRechargeController {
     }
 
     @PostMapping("/update-refunded")
-    @Operation(summary = "更新钱包充值为已退款", description = "支付服务的退款结果通知入口，不供用户端修改状态；最终结果以服务端核验为准。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新钱包充值为已退款", description = "支付服务的退款结果通知入口，不供用户端修改状态；最终结果以服务端核验为准。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录， 内部校验实现
     public CommonResult<Boolean> updateWalletRechargeRefunded(@RequestBody PayRefundNotifyReqDTO notifyReqDTO) {
         walletRechargeService.updateWalletRechargeRefunded(

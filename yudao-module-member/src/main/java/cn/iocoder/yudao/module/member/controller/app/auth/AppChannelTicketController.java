@@ -23,8 +23,9 @@ public class AppChannelTicketController {
     public org.springframework.http.ResponseEntity<CommonResult<String>> issue(@RequestParam ChannelTicketApi.Audience audience) {
         var user = SecurityFrameworkUtils.getLoginUser();
         if (audience == null || audience.report() || user == null || !UserTypeEnum.MEMBER.getValue().equals(user.getUserType())
-                || (user.getVisitTenantId() != null && !java.util.Objects.equals(user.getTenantId(),user.getVisitTenantId())))
+                || (user.getVisitTenantId() != null && !java.util.Objects.equals(user.getTenantId(),user.getVisitTenantId()))) {
             return org.springframework.http.ResponseEntity.status(403).cacheControl(org.springframework.http.CacheControl.noStore()).body(CommonResult.error(FORBIDDEN));
+        }
         return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(CommonResult.success(tickets.issue(audience,user.getSessionId(),user.getTenantId(),user.getId(),user.getUserType())));
     }
 }

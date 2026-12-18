@@ -52,11 +52,17 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         // 实现 session 支持并发，可参考 https://blog.csdn.net/abu935009066/article/details/131218149
-        if (!valid(session)) { closeInvalid(session); return; }
+        if (!valid(session)) {
+            closeInvalid(session);
+            return;
+        }
         session = new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT, BUFFER_SIZE_LIMIT) {
             @Override
             public void sendMessage(org.springframework.web.socket.WebSocketMessage<?> message) throws IOException {
-                if (!valid(this)) { closeInvalid(this); return; }
+                if (!valid(this)) {
+                    closeInvalid(this);
+                    return;
+                }
                 super.sendMessage(message);
             }
         };
@@ -68,19 +74,29 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
 
     @Override
     public void handleMessage(WebSocketSession session, org.springframework.web.socket.WebSocketMessage<?> message) throws Exception {
-        if (!valid(session)) { closeInvalid(session); return; }
+        if (!valid(session)) {
+            closeInvalid(session);
+            return;
+        }
         super.handleMessage(session, message);
     }
 
     private boolean valid(WebSocketSession session) {
         LoginUser u = WebSocketFrameworkUtils.getLoginUser(session);
-        try { return u != null && tickets.active(u.getSessionId(), u.getTenantId(), u.getId(), u.getUserType()); }
-        catch (RuntimeException ignored) { return false; }
+        try {
+            return u != null && tickets.active(u.getSessionId(), u.getTenantId(), u.getId(), u.getUserType());
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     private void closeInvalid(WebSocketSession session) {
         sessionManager.removeSession(session);
-        try { session.close(CloseStatus.POLICY_VIOLATION); } catch (IOException ignored) {}
+        try {
+            session.close(CloseStatus.POLICY_VIOLATION);
+        } catch (IOException ignored) {
+            // 会话已从注册表移除，关闭失败不影响后续的权限校验。
+        }
     }
 
     @Override

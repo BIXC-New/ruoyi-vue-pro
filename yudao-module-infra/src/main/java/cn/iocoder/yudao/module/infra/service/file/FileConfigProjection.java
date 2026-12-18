@@ -22,23 +22,30 @@ public final class FileConfigProjection {
     private FileConfigProjection() {}
 
     public static FileConfigRespVO view(FileConfigDO row) {
-        if (row == null) return null;
+        if (row == null) {
+            return null;
+        }
         Map<String, Object> meta = new LinkedHashMap<>();
         FileClientConfig config = row.getConfig();
         boolean configured = false;
         if (config instanceof DBFileClientConfig c) {
             meta.put("domain", publicAddress(c.getDomain()));
         } else if (config instanceof LocalFileClientConfig c) {
-            meta.put("basePath", c.getBasePath()); meta.put("domain", publicAddress(c.getDomain()));
+            meta.put("basePath", c.getBasePath());
+            meta.put("domain", publicAddress(c.getDomain()));
         } else if (config instanceof FtpFileClientConfig c) {
             putRemoteMeta(meta, c.getHost(), c.getPort(), c.getDomain(), c.getBasePath());
-            meta.put("mode", c.getMode()); configured = complete(c.getUsername(), c.getPassword());
+            meta.put("mode", c.getMode());
+            configured = complete(c.getUsername(), c.getPassword());
         } else if (config instanceof SftpFileClientConfig c) {
             putRemoteMeta(meta, c.getHost(), c.getPort(), c.getDomain(), c.getBasePath());
             configured = complete(c.getUsername(), c.getPassword());
         } else if (config instanceof S3FileClientConfig c) {
-            meta.put("endpoint", publicAddress(c.getEndpoint())); meta.put("bucket", c.getBucket()); meta.put("region", c.getRegion());
-            meta.put("domain", publicAddress(c.getDomain())); meta.put("enablePathStyleAccess", c.getEnablePathStyleAccess());
+            meta.put("endpoint", publicAddress(c.getEndpoint()));
+            meta.put("bucket", c.getBucket());
+            meta.put("region", c.getRegion());
+            meta.put("domain", publicAddress(c.getDomain()));
+            meta.put("enablePathStyleAccess", c.getEnablePathStyleAccess());
             meta.put("enablePublicAccess", c.getEnablePublicAccess());
             configured = complete(c.getAccessKey(), c.getAccessSecret());
         }
@@ -62,7 +69,10 @@ public final class FileConfigProjection {
     }
 
     private static void putRemoteMeta(Map<String, Object> meta, String host, Integer port, String domain, String basePath) {
-        meta.put("host", publicAddress(host)); meta.put("port", port); meta.put("domain", publicAddress(domain)); meta.put("basePath", basePath);
+        meta.put("host", publicAddress(host));
+        meta.put("port", port);
+        meta.put("domain", publicAddress(domain));
+        meta.put("basePath", basePath);
     }
 
     static Map<String, Object> merge(FileConfigDO old, Map<String, Object> submitted) {
@@ -87,15 +97,20 @@ public final class FileConfigProjection {
                 Objects.toString(requested.get(k), "")));
     }
 
-    private static boolean complete(String first, String second) { return StrUtil.isNotBlank(first) && StrUtil.isNotBlank(second); }
+    private static boolean complete(String first, String second) {
+        return StrUtil.isNotBlank(first) && StrUtil.isNotBlank(second);
+    }
 
     private static void mergePair(Map<String, Object> dest, String keyA, String oldA, String keyB, String oldB,
                                   boolean sameEndpoint) {
         String a = Objects.toString(dest.get(keyA), ""), b = Objects.toString(dest.get(keyB), "");
-        if (complete(a, b)) return;
+        if (complete(a, b)) {
+            return;
+        }
         if (!sameEndpoint || StrUtil.isNotBlank(a) || StrUtil.isNotBlank(b)) {
             throw exception0(BAD_REQUEST.getCode(), "请完整填写新的存储登录凭据");
         }
-        dest.put(keyA, oldA); dest.put(keyB, oldB);
+        dest.put(keyA, oldA);
+        dest.put(keyB, oldB);
     }
 }

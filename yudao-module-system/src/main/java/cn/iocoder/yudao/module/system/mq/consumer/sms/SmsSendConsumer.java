@@ -21,7 +21,8 @@ public class SmsSendConsumer {
     @Resource
     private SmsSendService smsSendService;
 
-    @TransactionalEventListener(fallbackExecution = true) // 事务提交后再认领；无事务时保留原异步发送。
+    @TransactionalEventListener(fallbackExecution = true)
+    // 事务提交后再认领；无事务时保留原异步发送。
     @Async // Spring Event 默认在 Producer 发送的线程，通过 @Async 实现异步
     public void onMessage(SmsSendMessage message) {
         log.info("[onMessage][短信日志编号({})]", message.getLogId());

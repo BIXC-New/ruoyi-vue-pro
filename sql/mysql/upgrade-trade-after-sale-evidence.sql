@@ -1,14 +1,14 @@
 -- 私有凭证：不接入通用文件表或公开下载路由。已有 URL 仅保留在原字段。
 CREATE TABLE IF NOT EXISTS trade_after_sale_evidence (
-  attachment_ref VARCHAR(41) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  tenant_id BIGINT NOT NULL,
-  user_id BIGINT NOT NULL,
-  order_item_id BIGINT NOT NULL,
-  after_sale_id BIGINT NULL,
-  media_type VARCHAR(16) NOT NULL,
-  content MEDIUMBLOB NOT NULL,
-  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  expires_at DATETIME NULL,
+  attachment_ref VARCHAR(41) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '售后私有凭证引用标识，不是公开访问地址',
+  tenant_id BIGINT NOT NULL COMMENT '凭证所属租户编号',
+  user_id BIGINT NOT NULL COMMENT '上传凭证的会员编号',
+  order_item_id BIGINT NOT NULL COMMENT '凭证对应的交易订单项编号',
+  after_sale_id BIGINT NULL COMMENT '已绑定的售后单编号；草稿为空',
+  media_type VARCHAR(16) NOT NULL COMMENT '图片重新编码后的 MIME 类型',
+  content MEDIUMBLOB NOT NULL COMMENT '校验并重新编码后的图片二进制内容',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '凭证上传时间',
+  expires_at DATETIME NULL COMMENT '未绑定草稿的到期时间；绑定售后单后为空',
   PRIMARY KEY (attachment_ref),
   KEY idx_evidence_owner (tenant_id, user_id, after_sale_id, expires_at),
   KEY idx_evidence_expiry (tenant_id, after_sale_id, expires_at)

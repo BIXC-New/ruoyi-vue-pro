@@ -15,6 +15,17 @@ import java.util.List;
 @Mapper
 public interface ProductSourcePlatformMapper extends BaseMapperX<ProductSourcePlatformDO> {
 
+    /**
+     * 按主键顺序锁定用于货源去重的平台配置。共享货源编号时按平台编码锁定，否则只锁当前配置。
+     */
+    default List<ProductSourcePlatformDO> selectSourceScopeForUpdate(Long platformId, String sharedPlatformCode) {
+        return selectList(new LambdaQueryWrapperX<ProductSourcePlatformDO>()
+                .eq(sharedPlatformCode == null, ProductSourcePlatformDO::getId, platformId)
+                .eq(sharedPlatformCode != null, ProductSourcePlatformDO::getPlatformCode, sharedPlatformCode)
+                .orderByAsc(ProductSourcePlatformDO::getId)
+                .last("FOR UPDATE"));
+    }
+
     default PageResult<ProductSourcePlatformDO> selectPage(ProductSourcePlatformPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ProductSourcePlatformDO>()
                 .likeIfPresent(ProductSourcePlatformDO::getName, reqVO.getName())

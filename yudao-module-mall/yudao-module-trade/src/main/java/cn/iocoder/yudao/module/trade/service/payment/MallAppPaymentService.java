@@ -1,36 +1,39 @@
 package cn.iocoder.yudao.module.trade.service.payment;
 
+import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.MallPaymentAppContext;
+import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
+import cn.iocoder.yudao.module.pay.service.channel.PayChannelService;
+import cn.iocoder.yudao.module.pay.service.order.MallWechatPayment;
+import cn.iocoder.yudao.module.trade.dal.mysql.payment.MallAppPaymentMapper;
 import cn.iocoder.yudao.module.trade.framework.order.config.TradeOrderProperties;
-import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 
 @Service
 public class MallAppPaymentService {
     public static final ErrorCode UNAVAILABLE = new ErrorCode(1_011_000_099, "当前商城应用没有可用的支付渠道");
-    @jakarta.annotation.Resource
-    private cn.iocoder.yudao.module.pay.service.order.MallWechatPayment wechat;
-    @jakarta.annotation.Resource
-    private cn.iocoder.yudao.module.pay.service.channel.PayChannelService payChannels;
+    @Resource
+    private MallWechatPayment wechat;
+    @Resource
+    private PayChannelService payChannels;
 
-    private boolean allowed(long storefront, long channelId, String code) {
-        if ("wallet".equals(code)) return true;
-        if (storefront <= 0 || !"wx_lite".equals(code)) return false;
-        var channel = payChannels.getChannel(channelId);
-        return channel != null && wechat.available(storefront, channelId, channel.getConfig());
-    }
-    private final JdbcTemplate jdbc;
+    private final MallAppPaymentMapper paymentMapper;
     private final TradeOrderProperties properties;
 
-    public MallAppPaymentService(JdbcTemplate jdbc, TradeOrderProperties properties) {
-        this.jdbc = jdbc;
+    public MallAppPaymentService(MallAppPaymentMapper paymentMapper, TradeOrderProperties properties) {
+        this.paymentMapper = paymentMapper;
         this.properties = properties;
     }
 
@@ -40,54 +43,53 @@ public class MallAppPaymentService {
     public record Option(long id, String name, List<String> channelCodes) {}
     public record Channels(List<String> channelCodes) {}
 
+    private boolean allowed(long storefront, long channelId, String code) {
+        if ("wallet".equals(code)) {
+            return true;
+        }
+        if (storefront <= 0 || !"wx_lite".equals(code)) {
+            return false;
+        }
+        var channel = payChannels.getChannel(channelId);
+        return channel != null && wechat.available(storefront, channelId, channel.getConfig());
+    }
+
     private long tenant() {
         Long id = TenantContextHolder.getTenantId();
-        if (id == null || TenantContextHolder.isIgnore()) throw exception(UNAVAILABLE);
+        if (id == null || TenantContextHolder.isIgnore()) {
+            throw exception(UNAVAILABLE);
+        }
         return id;
     }
 
     private void checkApp(long id) {
-        if (jdbc.queryForList("SELECT id FROM promotion_mall_app WHERE tenant_id=? AND id=?", Long.class,
-                tenant(), id).size() != 1) throw exception(UNAVAILABLE);
+        if (paymentMapper.selectMallAppIds(tenant(), id).size() != 1) {
+            throw exception(UNAVAILABLE);
+        }
     }
 
     public Binding get(long id) {
         checkApp(id);
-        var bindings = jdbc.query("""
-                SELECT b.pay_app_id, c.code FROM trade_mall_app_pay_binding b
-                LEFT JOIN pay_channel c ON c.id=b.channel_id AND c.app_id=b.pay_app_id AND c.tenant_id=b.tenant_id
-                WHERE b.tenant_id=? AND b.mall_app_id=?
-                """, (r,n) -> new Binding(id, r.getLong(1), r.getString(2)==null ? List.of() : List.of(r.getString(2))), tenant(), id);
-        return bindings.isEmpty() ? new Binding(id, null, List.of()) : bindings.get(0);
+        var bindings = paymentMapper.selectBinding(tenant(), id);
+        if (bindings.isEmpty()) {
+            return new Binding(id, null, List.of());
+        }
+        var binding = bindings.get(0);
+        var channels = binding.channelCode() == null ? List.<String>of() : List.of(binding.channelCode());
+        return new Binding(id, binding.payAppId(), channels);
     }
-
-    private static final String ELIGIBLE = """
-            FROM pay_app p JOIN pay_channel c ON c.app_id=p.id AND c.tenant_id=p.tenant_id
-                 AND c.code IN ('wallet','wx_lite') AND c.status=0 AND c.deleted=0
-            JOIN pay_app legacy ON legacy.tenant_id=p.tenant_id AND legacy.app_key=?
-                 AND legacy.deleted=0
-            WHERE p.tenant_id=? AND p.status=0 AND p.deleted=0
-                 AND (SELECT COUNT(*) FROM pay_app d WHERE d.tenant_id=legacy.tenant_id
-                      AND d.app_key=legacy.app_key AND d.deleted=0)=1
-                 AND p.order_notify_url <> '' AND p.refund_notify_url <> ''
-              AND (SELECT COUNT(*) FROM pay_channel one WHERE one.tenant_id=p.tenant_id AND one.app_id=p.id
-                   AND one.code=c.code AND one.status=0 AND one.deleted=0)=1
-            """;
 
     private record Candidate(Option option, Route route, boolean callbacksMatch) {}
 
     private List<Candidate> candidates(long storefrontId) {
-        return jdbc.query("""
-                SELECT p.id,p.name,p.app_key,p.order_notify_url,p.refund_notify_url,c.id AS channel_id,c.code,
-                       legacy.order_notify_url AS expected_order,legacy.refund_notify_url AS expected_refund
-                """ + ELIGIBLE + " ORDER BY p.id", (r,n) -> {
-            String order = r.getString("expected_order"), refund = r.getString("expected_refund");
-            return new Candidate(new Option(r.getLong("id"), r.getString("name"), List.of(r.getString("code"))),
-                    new Route(storefrontId,r.getLong("id"),r.getLong("channel_id"),r.getString("app_key"),order,refund),
-                    Objects.equals(order,r.getString("order_notify_url"))
-                            && Objects.equals(refund,r.getString("refund_notify_url")));
-        }, properties.getPayAppKey(),tenant()).stream()
-                .filter(c -> c.callbacksMatch() && allowed(storefrontId,c.route().channelId(),c.option().channelCodes().get(0)))
+        return paymentMapper.selectCandidates(tenant(), properties.getPayAppKey()).stream()
+                .map(row -> new Candidate(new Option(row.appId(), row.name(), List.of(row.code())),
+                        new Route(storefrontId, row.appId(), row.channelId(), row.appKey(),
+                                row.expectedOrderUrl(), row.expectedRefundUrl()),
+                        Objects.equals(row.expectedOrderUrl(), row.orderUrl())
+                                && Objects.equals(row.expectedRefundUrl(), row.refundUrl())))
+                .filter(c -> c.callbacksMatch()
+                        && allowed(storefrontId, c.route().channelId(), c.option().channelCodes().get(0)))
                 .toList();
     }
 
@@ -96,82 +98,89 @@ public class MallAppPaymentService {
     }
 
     public List<Option> options(Long appId) {
-        if (appId != null) checkApp(appId);
-        var options = new java.util.LinkedHashMap<Long,Option>();
+        if (appId != null) {
+            checkApp(appId);
+        }
+        var options = new LinkedHashMap<Long, Option>();
         for (Candidate c : candidates(appId == null ? 0 : appId)) {
-            options.merge(c.option().id(),c.option(),(a,b) -> new Option(a.id(),a.name(),
-                    java.util.stream.Stream.concat(a.channelCodes().stream(),b.channelCodes().stream()).sorted().toList()));
+            options.merge(c.option().id(), c.option(), (first, next) -> new Option(first.id(), first.name(),
+                    Stream.concat(first.channelCodes().stream(), next.channelCodes().stream()).sorted().toList()));
         }
         return List.copyOf(options.values());
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void update(Binding binding) {
-        if (binding == null || binding.appId() == null || binding.channelCodes() == null) throw exception(UNAVAILABLE);
+        if (binding == null || binding.appId() == null || binding.channelCodes() == null) {
+            throw exception(UNAVAILABLE);
+        }
         checkApp(binding.appId());
         long tenant = tenant();
         if (binding.payAppId() == null && binding.channelCodes().isEmpty()) {
-            jdbc.update("DELETE FROM trade_mall_app_pay_binding WHERE tenant_id=? AND mall_app_id=?",tenant,binding.appId());
+            paymentMapper.deleteBinding(tenant, binding.appId());
             return;
         }
-        if (binding.payAppId() == null || binding.channelCodes().size()!=1) throw exception(UNAVAILABLE);
-        var routes = candidates(binding.appId()).stream().filter(c -> c.option().channelCodes().equals(binding.channelCodes()))
-                .map(Candidate::route).filter(route -> route.payAppId() == binding.payAppId()).toList();
-        if (routes.size() != 1) throw exception(UNAVAILABLE);
+        if (binding.payAppId() == null || binding.channelCodes().size() != 1) {
+            throw exception(UNAVAILABLE);
+        }
+        var routes = candidates(binding.appId()).stream()
+                .filter(c -> c.option().channelCodes().equals(binding.channelCodes()))
+                .map(Candidate::route)
+                .filter(route -> route.payAppId() == binding.payAppId())
+                .toList();
+        if (routes.size() != 1) {
+            throw exception(UNAVAILABLE);
+        }
         var route = routes.get(0);
-        jdbc.update("""
-                INSERT INTO trade_mall_app_pay_binding(tenant_id,mall_app_id,pay_app_id,channel_id) VALUES(?,?,?,?)
-                ON DUPLICATE KEY UPDATE pay_app_id=VALUES(pay_app_id),channel_id=VALUES(channel_id)
-                """, tenant,binding.appId(),route.payAppId(),route.channelId());
+        paymentMapper.upsertBinding(tenant, binding.appId(), route.payAppId(), route.channelId());
     }
 
     public Route require(long appId) {
         var route = selected(appId);
-        // A terminal hint is a UX guard only; the provider still verifies the actual mini program code.
+        // 终端类型只决定展示；微信侧仍需验证真实的小程序登录码。
         if (route.option().channelCodes().contains("wx_lite")
-                && !cn.iocoder.yudao.framework.common.enums.TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal()
-                    .equals(cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal())) {
+                && !TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal()
+                    .equals(WebFrameworkUtils.getTerminal())) {
             throw exception(UNAVAILABLE);
         }
         return route.route();
     }
 
     private Candidate selected(long appId) {
-        var binding = jdbc.query("""
-                SELECT b.pay_app_id,b.channel_id FROM trade_mall_app_pay_binding b
-                JOIN promotion_mall_app a ON a.tenant_id=b.tenant_id AND a.id=b.mall_app_id AND a.enabled=TRUE
-                WHERE b.tenant_id=? AND b.mall_app_id=?
-                """, (r,n) -> new long[]{r.getLong(1),r.getLong(2)},tenant(),appId);
-        if (binding.size() != 1) throw exception(UNAVAILABLE);
-        var candidates = candidates(appId).stream().filter(c -> c.route().payAppId()==binding.get(0)[0]
-                && c.route().channelId()==binding.get(0)[1]).toList();
-        if (candidates.size() != 1) throw exception(UNAVAILABLE);
+        var binding = paymentMapper.selectEnabledBinding(tenant(), appId);
+        if (binding.size() != 1) {
+            throw exception(UNAVAILABLE);
+        }
+        var selected = binding.get(0);
+        var candidates = candidates(appId).stream()
+                .filter(c -> c.route().payAppId() == selected.appId() && c.route().channelId() == selected.channelId())
+                .toList();
+        if (candidates.size() != 1) {
+            throw exception(UNAVAILABLE);
+        }
         return candidates.get(0);
     }
 
     public Channels channels(Long payOrderId, Long memberId) {
         Long appId = MallPaymentAppContext.current();
-        if (appId == null) return new Channels(List.of());
+        if (appId == null) {
+            return new Channels(List.of());
+        }
         if (payOrderId == null) {
-            try { return new Channels(selected(appId).option().channelCodes()); }
-            catch (cn.iocoder.yudao.framework.common.exception.ServiceException ex) {
-                if (!Objects.equals(ex.getCode(), UNAVAILABLE.getCode())) throw ex;
+            try {
+                return new Channels(selected(appId).option().channelCodes());
+            } catch (ServiceException ex) {
+                if (!Objects.equals(ex.getCode(), UNAVAILABLE.getCode())) {
+                    throw ex;
+                }
                 return new Channels(List.of());
             }
         }
-        var channels = jdbc.query("""
-                SELECT c.code,c.id FROM pay_order o
-                JOIN pay_channel c ON c.tenant_id=o.tenant_id AND c.app_id=o.app_id AND c.id=o.mall_channel_id
-                     AND c.status=0 AND c.deleted=0 AND c.code IN ('wallet','wx_lite')
-                JOIN pay_app p ON p.id=o.app_id AND p.tenant_id=o.tenant_id AND p.status=0 AND p.deleted=0
-                JOIN trade_order t ON t.pay_order_id=o.id AND t.tenant_id=o.tenant_id
-                     AND t.deleted=0 AND t.user_id=o.user_id
-                     AND o.merchant_order_id=CONCAT('', t.id)
-                WHERE o.id=? AND o.tenant_id=? AND o.mall_app_id=? AND o.user_id=? AND o.user_type=1
-                     AND o.status=0 AND o.deleted=0 AND t.status=0
-                """,(r,n) -> java.util.Map.entry(r.getString(1),r.getLong(2)),payOrderId,tenant(),appId,memberId);
-        if (channels.size()!=1) return new Channels(List.of());
+        var channels = paymentMapper.selectCheckoutChannels(tenant(), payOrderId, appId, memberId);
+        if (channels.size() != 1) {
+            return new Channels(List.of());
+        }
         var channel = channels.get(0);
-        return new Channels(allowed(appId, channel.getValue(), channel.getKey()) ? List.of(channel.getKey()) : List.of());
+        return new Channels(allowed(appId, channel.id(), channel.code()) ? List.of(channel.code()) : List.of());
     }
 }

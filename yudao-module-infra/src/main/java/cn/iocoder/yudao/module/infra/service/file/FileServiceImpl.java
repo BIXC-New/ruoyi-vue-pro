@@ -93,7 +93,9 @@ public class FileServiceImpl implements FileService {
     private boolean multiTenant = true;
 
     private long owner() {
-        if (!multiTenant) return 0L;
+        if (!multiTenant) {
+            return 0L;
+        }
         Long id = TenantContextHolder.getTenantId();
         if (id == null || id <= 0 || TenantContextHolder.isIgnore()) {
             throw exception(cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN);
@@ -247,7 +249,9 @@ public class FileServiceImpl implements FileService {
         String path = "tenants/" + owner() + "/" + (StrUtil.isBlank(directory) ? "" : directory + "/")
                 + LocalDateTimeUtil.format(LocalDateTimeUtil.now(), PURE_DATE_PATTERN) + "/"
                 + UUID.randomUUID() + (StrUtil.isBlank(ext) ? "" : "." + ext);
-        if (path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 512) throw exception(FILE_PATH_INVALID);
+        if (path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 512) {
+            throw exception(FILE_PATH_INVALID);
+        }
         return path;
     }
 
@@ -376,11 +380,15 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public void deleteFileList(List<Long> ids) {
-        if (CollUtil.isEmpty(ids)) return;
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
         long tenant = owner();
         Set<Long> distinct = new java.util.HashSet<>(ids);
         List<FileDO> files = fileMapper.selectOwned(tenant, distinct);
-        if (files.size() != distinct.size()) throw exception(FILE_NOT_EXISTS);
+        if (files.size() != distinct.size()) {
+            throw exception(FILE_NOT_EXISTS);
+        }
         // 全部归属和路径校验先于任何存储操作，不部分删除混合归属的批次。
         files.forEach(file -> FilePathUtils.validatePath(file.getPath()));
         for (FileDO file : files) {

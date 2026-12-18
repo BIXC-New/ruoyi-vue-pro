@@ -452,7 +452,9 @@ public class PayRefundServiceImpl implements PayRefundService {
      */
     static boolean matchesOriginalOwner(PayRefundCreateReqDTO request, PayOrderDO original) {
         if (original == null || !java.util.Objects.equals(original.getMerchantOrderId(), request.getMerchantOrderId())
-                || (original.getMallAppId() == null) != (original.getMallChannelId() == null)) return false;
+                || (original.getMallAppId() == null) != (original.getMallChannelId() == null)) {
+            return false;
+        }
         boolean scoped = original.getMallAppId() != null;
         return (!scoped && original.getUserId() == null || original.getUserId() != null
                     && java.util.Objects.equals(original.getUserId(), request.getUserId()))

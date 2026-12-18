@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.trade.service.message;
 
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.system.api.notify.NotifyMessageSendApi;
+import cn.iocoder.yudao.module.trade.dal.mysql.message.TradeLifecycleOutboxMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -29,7 +30,7 @@ class TradeLifecycleOutboxTest {
         jdbc.execute("INSERT INTO trade_lifecycle_outbox VALUES(9,8,'AUTO_DELIVERY_FAILED','FAILED',NULL,5,NULL),"
                 + "(7,8,'AUTO_DELIVERY_FAILED','FAILED',23,5,NULL),(7,9,'AUTO_DELIVERY_FAILED','FAILED',NULL,5,NULL)");
         var outbox = new TradeLifecycleOutbox();
-        ReflectionTestUtils.setField(outbox, "jdbc", jdbc);
+        ReflectionTestUtils.setField(outbox, "outboxMapper", new TradeLifecycleOutboxMapper(jdbc));
         assertEquals(true, outbox.retryBlockedIncident(7, 8));
         assertEquals(false, outbox.retryBlockedIncident(7, 8));
         assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM trade_lifecycle_outbox WHERE status='PENDING' AND attempts=0", Integer.class));
@@ -58,16 +59,22 @@ class TradeLifecycleOutboxTest {
             return 33L;
         });
         var outbox = new TradeLifecycleOutbox();
-        ReflectionTestUtils.setField(outbox, "jdbc", jdbc);
+        ReflectionTestUtils.setField(outbox, "outboxMapper", new TradeLifecycleOutboxMapper(jdbc));
         ReflectionTestUtils.setField(outbox, "environment", new MockEnvironment());
         ReflectionTestUtils.setField(outbox, "transaction", tx);
         ReflectionTestUtils.setField(outbox, "sender", mockSender);
         ReflectionTestUtils.setField(outbox, "notify", mock(NotifyMessageSendApi.class));
         var event = new TradeLifecycleEvent(TradeLifecycleEvent.Type.ORDER_CREATED, 7L, 9L,
                 "synthetic-9", null, 42L, null);
-        tx.executeWithoutResult(status -> { outbox.append(event); status.setRollbackOnly(); });
+        tx.executeWithoutResult(status -> {
+            outbox.append(event);
+            status.setRollbackOnly();
+        });
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM trade_lifecycle_outbox", Integer.class));
-        tx.executeWithoutResult(status -> { outbox.append(event); outbox.append(event); });
+        tx.executeWithoutResult(status -> {
+            outbox.append(event);
+            outbox.append(event);
+        });
         verifyNoInteractions(mockSender);
         outbox.deliverBatch();
         outbox.deliverBatch();

@@ -23,33 +23,45 @@ class ChannelFilterEntryPointTest {
     private final TokenAuthenticationFilter filter = new TokenAuthenticationFilter(new SecurityProperties(), null, oauth,
             new MockEnvironment().withProperty("yudao.websocket.path","/infra/ws"));
 
-    @BeforeEach void setup() { ReflectionTestUtils.setField(filter, "channelTickets", tickets); }
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @BeforeEach
+    void setup() {
+        ReflectionTestUtils.setField(filter, "channelTickets", tickets);
+    }
+    @AfterEach
+    void clear() {
+        SecurityContextHolder.clearContext();
+    }
     private OAuth2AccessTokenCheckRespDTO admin() {
         return new OAuth2AccessTokenCheckRespDTO().setSessionId(205L).setUserId(46L).setTenantId(1L)
                 .setUserType(UserTypeEnum.ADMIN.getValue());
     }
 
-    @Test void wsTicketOnConfiguredRouteEstablishesScopedPrincipal() throws Exception {
+    @Test
+    void wsTicketOnConfiguredRouteEstablishesScopedPrincipal() throws Exception {
         when(tickets.redeem(WS,"ws-handshake")).thenReturn(admin());
         MockHttpServletRequest req = new MockHttpServletRequest("GET","/infra/ws");
         req.addParameter("ticket","ws-handshake");
         AtomicInteger called = new AtomicInteger();
         filter.doFilter(req,new MockHttpServletResponse(),(q,r) -> {
-            assertEquals(205L,SecurityFrameworkUtils.getLoginUser().getSessionId()); called.incrementAndGet();
+            assertEquals(205L,SecurityFrameworkUtils.getLoginUser().getSessionId());
+            called.incrementAndGet();
         });
         assertEquals(1,called.get());
-        verify(tickets).redeem(WS,"ws-handshake"); verifyNoInteractions(oauth);
+        verify(tickets).redeem(WS,"ws-handshake");
+        verifyNoInteractions(oauth);
     }
 
-    @Test void genericRouteDoesNotInterpretChannelParameters() throws Exception {
+    @Test
+    void genericRouteDoesNotInterpretChannelParameters() throws Exception {
         MockHttpServletRequest req = new MockHttpServletRequest("GET","/admin-api/profile");
-        req.addParameter("ticket","ws-handshake"); req.addParameter("token","public-id");
+        req.addParameter("ticket","ws-handshake");
+        req.addParameter("token","public-id");
         filter.doFilter(req,new MockHttpServletResponse(),(q,r) -> assertNull(SecurityFrameworkUtils.getLoginUser()));
         verifyNoInteractions(tickets,oauth);
     }
 
-    @Test void sdkNestedRequestUsesEngineCookieAndMissingCookieFailsClosed() throws Exception {
+    @Test
+    void sdkNestedRequestUsesEngineCookieAndMissingCookieFailsClosed() throws Exception {
         when(tickets.redeem(BI,"bi-cookie")).thenReturn(admin());
         MockHttpServletRequest nested = new MockHttpServletRequest("GET","/jimubi/ui/component.js");
         nested.addHeader("Sec-Fetch-Site","same-origin");
@@ -61,6 +73,7 @@ class ChannelFilterEntryPointTest {
         missing.addParameter("token","session.205");
         var denied = new MockHttpServletResponse();
         filter.doFilter(missing,denied,(q,r)->fail("report should require an active grant"));
-        assertEquals(403,denied.getStatus()); verifyNoInteractions(oauth);
+        assertEquals(403,denied.getStatus());
+        verifyNoInteractions(oauth);
     }
 }

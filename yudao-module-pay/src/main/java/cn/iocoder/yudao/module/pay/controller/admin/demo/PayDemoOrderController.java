@@ -50,7 +50,8 @@ public class PayDemoOrderController {
     }
 
     @PostMapping("/update-paid")
-    @Operation(summary = "更新示例订单为已支付", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新示例订单为已支付", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录，安全由 PayDemoOrderService 内部校验实现
     public CommonResult<Boolean> updateDemoOrderPaid(@RequestBody PayOrderNotifyReqDTO notifyReqDTO) {
         payDemoOrderService.updateDemoOrderPaid(Long.valueOf(notifyReqDTO.getMerchantOrderId()),
@@ -67,7 +68,8 @@ public class PayDemoOrderController {
     }
 
     @PostMapping("/update-refunded")
-    @Operation(summary = "更新示例订单为已退款", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "更新示例订单为已退款", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll // 无需登录，安全由 PayDemoOrderService 内部校验实现
     public CommonResult<Boolean> updateDemoOrderRefunded(@RequestBody PayRefundNotifyReqDTO notifyReqDTO) {
         payDemoOrderService.updateDemoOrderRefunded(

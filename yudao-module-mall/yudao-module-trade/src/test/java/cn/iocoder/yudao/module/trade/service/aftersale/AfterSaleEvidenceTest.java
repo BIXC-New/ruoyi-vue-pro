@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.trade.controller.admin.aftersale.AfterSaleController;
+import cn.iocoder.yudao.module.trade.dal.mysql.aftersale.AfterSaleEvidenceMapper;
 import org.junit.jupiter.api.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -15,10 +16,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
+import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,7 +34,7 @@ class AfterSaleEvidenceTest {
         var source = new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1");
         jdbc = new JdbcTemplate(source);
         tx = new TransactionTemplate(new DataSourceTransactionManager(source));
-        service = new AfterSaleEvidenceService(jdbc, tx);
+        service = new AfterSaleEvidenceService(new AfterSaleEvidenceMapper(jdbc), tx);
         jdbc.execute("CREATE TABLE member_user(id BIGINT,tenant_id BIGINT,status INT,deleted INT)");
         jdbc.execute("CREATE TABLE trade_order(id BIGINT,tenant_id BIGINT,user_id BIGINT,deleted INT)");
         jdbc.execute("CREATE TABLE trade_order_item(id BIGINT,tenant_id BIGINT,user_id BIGINT,order_id BIGINT,deleted INT)");

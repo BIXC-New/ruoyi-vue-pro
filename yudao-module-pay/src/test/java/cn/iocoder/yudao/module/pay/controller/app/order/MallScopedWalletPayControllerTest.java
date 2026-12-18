@@ -22,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class MallScopedWalletPayControllerTest {
-    @AfterEach void clear() {
+    @AfterEach
+    void clear() {
         RequestContextHolder.resetRequestAttributes();
         SecurityContextHolder.clearContext();
     }

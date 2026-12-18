@@ -18,8 +18,10 @@ import static cn.iocoder.yudao.module.trade.enums.ErrorCodeConstants.ORDER_PAYME
 /** 独立代理保证事务传播生效。不查、不锁支付表；只记录发起意图，不推断资金结果。 */
 @Service
 public class TradePaymentAttemptService {
-    @Resource private TradeOrderLogMapper logs;
-    @Resource private PayOrderApi payOrders;
+    @Resource
+    private TradeOrderLogMapper logs;
+    @Resource
+    private PayOrderApi payOrders;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public void audit(Long orderId, TradeOrderOperateTypeEnum operation) {

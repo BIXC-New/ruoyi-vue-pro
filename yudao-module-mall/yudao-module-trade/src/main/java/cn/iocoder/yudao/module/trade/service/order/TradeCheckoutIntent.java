@@ -42,7 +42,9 @@ final class TradeCheckoutIntent {
                 req.getDeliveryType(), req.getAddressId(),
                 req.getSeckillActivityId(), req.getCombinationActivityId(), req.getCombinationHeadId(),
                 req.getBargainRecordId(), req.getPointActivityId(), req.getRemark()));
-        if (appId != null) canonical = "mall:" + appId + ":" + canonical;
+        if (appId != null) {
+            canonical = "mall:" + appId + ":" + canonical;
+        }
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(canonical.getBytes(StandardCharsets.UTF_8)));

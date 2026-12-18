@@ -160,6 +160,18 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-mall-column-comments.sql
+        target: /docker-entrypoint-initdb.d/24-upgrade-mall-column-comments.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-mall-decoration-menu-labels.sql
+        target: /docker-entrypoint-initdb.d/25-upgrade-mall-decoration-menu-labels.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true

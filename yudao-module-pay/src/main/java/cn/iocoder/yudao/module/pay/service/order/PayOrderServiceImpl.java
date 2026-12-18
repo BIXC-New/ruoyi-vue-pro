@@ -137,7 +137,9 @@ public class PayOrderServiceImpl implements PayOrderService {
                 : appService.validPayApp(reqDTO.getMallPayAppId());
 
         if ((reqDTO.getMallAppId() != null) != (reqDTO.getMallPayAppId() != null)
-                || (reqDTO.getMallAppId() != null) != (reqDTO.getMallChannelId() != null)) throw exception(CHANNEL_NOT_FOUND);
+                || (reqDTO.getMallAppId() != null) != (reqDTO.getMallChannelId() != null)) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
         if (reqDTO.getMallAppId() != null) {
             var channel = resolvePinnedChannel(app.getId(), reqDTO.getMallChannelId(), null, reqDTO.getMallAppId());
             if (!java.util.Objects.equals(channel.getId(), reqDTO.getMallChannelId())
@@ -199,13 +201,17 @@ public class PayOrderServiceImpl implements PayOrderService {
         PayChannelDO channel = order.getMallAppId() == null
                 ? validateChannelCanSubmit(order.getAppId(), reqVO.getChannelCode())
                 : resolvePinnedChannel(order.getAppId(), order.getMallChannelId(), reqVO.getChannelCode(), requestApp);
-        if (requestApp != null && !Objects.equals(reqVO.getChannelCode(), channel.getCode())) throw exception(CHANNEL_NOT_FOUND);
+        if (requestApp != null && !Objects.equals(reqVO.getChannelCode(), channel.getCode())) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
         PayClient<?> client = channelService.getPayClient(channel.getId());
 
         if (requestApp != null && PayChannelEnum.WX_LITE.getCode().equals(channel.getCode())) {
             if (!(reqVO instanceof cn.iocoder.yudao.module.pay.controller.app.order.vo.AppPayOrderSubmitReqVO mini)
                     || (mini.getChannelExtras() != null && !mini.getChannelExtras().isEmpty())
-                    || !Objects.equals(client.getId(), channel.getId())) throw exception(CHANNEL_NOT_FOUND);
+                    || !Objects.equals(client.getId(), channel.getId())) {
+                throw exception(CHANNEL_NOT_FOUND);
+            }
             String code = mini.getWeixinCode();
             mini.setWeixinCode(null);
             mini.setChannelExtras(mallWechat.payer(requestApp, channel.getId(), client.getConfig(), code));
@@ -471,7 +477,9 @@ public class PayOrderServiceImpl implements PayOrderService {
     }
 
     private PayChannelDO resolvePinnedChannel(Long appId, Long channelId, String requestedCode, Long storefront) {
-        if (channelId == null || storefront == null) throw exception(CHANNEL_NOT_FOUND);
+        if (channelId == null || storefront == null) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
         appService.validPayApp(appId);
         var channel = channelService.validPayChannel(channelId);
         if (!Objects.equals(channel.getAppId(), appId) || !Objects.equals(channelId, channel.getId())

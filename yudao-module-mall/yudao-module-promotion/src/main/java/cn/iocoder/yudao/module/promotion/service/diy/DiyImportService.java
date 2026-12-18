@@ -3,23 +3,42 @@ package cn.iocoder.yudao.module.promotion.service.diy;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.DiyImportRespVO;
-import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.page.*;
-import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.template.*;
+import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.page.DiyPageCreateReqVO;
+import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.page.DiyPagePropertyUpdateRequestVO;
+import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.template.DiyTemplateCreateReqVO;
+import cn.iocoder.yudao.module.promotion.controller.admin.diy.vo.template.DiyTemplatePropertyUpdateRequestVO;
+import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyPageDO;
+import cn.iocoder.yudao.module.promotion.dal.dataobject.diy.DiyTemplateDO;
+import cn.iocoder.yudao.module.promotion.enums.diy.DiyPageEnum;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.*;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.StreamSupport;
+
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.promotion.enums.ErrorCodeConstants.DIY_IMPORT_INVALID;
 
 /** 复用文件归档与装修 Service，文件 IO 不占用装修数据事务。 */
 @Service
 public class DiyImportService {
+
+    private static final Pattern ASSET = Pattern.compile("asset://([^\\s\"'<>]+)");
+
     @Resource
     private FileApi fileApi;
     @Resource
@@ -28,16 +47,15 @@ public class DiyImportService {
     private DiyPageService pageService;
     @Resource
     private TransactionTemplate transactionTemplate;
-    private static final Pattern ASSET = Pattern.compile("asset://([^\\s\"'<>]+)");
 
     public DiyImportRespVO importPackage(MultipartFile file, String name, boolean template) throws IOException {
-        if (file.isEmpty() || file.getSize() > 10 * 1024 * 1024
+        if (file.isEmpty() || file.getSize() > DiyPackageReader.MAX_ZIP_BYTES
                 || file.getOriginalFilename() == null || !file.getOriginalFilename().toLowerCase(Locale.ROOT).endsWith(".zip")) {
             throw exception(DIY_IMPORT_INVALID, "请选择不超过 10MB 的 ZIP 文件");
         }
-        var pack = DiyPackageReader.read(file.getInputStream());
+        DiyPackageReader.Contents pack = DiyPackageReader.read(file.getInputStream());
         ObjectNode manifest = pack.manifest();
-        if (manifest.has("version") && manifest.path("version").asInt() != 1) {
+        if (manifest.has("version") && manifest.path("version").asInt() != DiyPackageReader.VERSION) {
             throw exception(DIY_IMPORT_INVALID, "不支持的主题包版本");
         }
         if (manifest.has("kind") && !manifest.path("kind").asText().equals(template ? "template" : "page")) {
@@ -52,7 +70,7 @@ public class DiyImportService {
             throw exception(DIY_IMPORT_INVALID, "模板 property 必须包含 tabBar；页面布局请放入 home/user");
         }
         if (manifest.hasNonNull("previewPicUrls") && (!manifest.path("previewPicUrls").isArray()
-                || java.util.stream.StreamSupport.stream(manifest.path("previewPicUrls").spliterator(), false)
+                || StreamSupport.stream(manifest.path("previewPicUrls").spliterator(), false)
                 .anyMatch(value -> !value.isTextual()))) {
             throw exception(DIY_IMPORT_INVALID, "previewPicUrls 必须为图片地址数组");
         }
@@ -63,38 +81,50 @@ public class DiyImportService {
         String directory = "diy/import/" + UUID.randomUUID();
         Map<String, String> urls = new LinkedHashMap<>();
         List<DiyImportRespVO.Asset> assets = new ArrayList<>();
-        for (var entry : pack.images().entrySet()) {
+        for (Map.Entry<String, byte[]> entry : pack.images().entrySet()) {
             String path = entry.getKey();
             String originalName = path.substring(path.lastIndexOf('/') + 1);
             // 每张图独立目录，避免不同 ZIP 子目录下的同名图片互相覆盖。
             String url = fileApi.createFile(entry.getValue(), originalName, directory + "/" + assets.size(), null);
             urls.put(path, url);
-            var asset = new DiyImportRespVO.Asset();
+            DiyImportRespVO.Asset asset = new DiyImportRespVO.Asset();
             asset.setPath(path);
             asset.setUrl(url);
             assets.add(asset);
         }
         ObjectNode resolved = (ObjectNode) rewrite(manifest, urls);
-        Long id = transactionTemplate.execute(status -> template
-                ? createTemplate(name, resolved, urls) : createPage(name, resolved.has("property") ? resolved.get("property") : imagePage(urls), urls));
-        var response = new DiyImportRespVO();
+        Long id = transactionTemplate.execute(status -> {
+            if (template) {
+                return createTemplate(name, resolved, urls);
+            }
+            JsonNode property = resolved.has("property") ? resolved.get("property") : imagePage(urls);
+            return createPage(name, property, urls);
+        });
+        DiyImportRespVO response = new DiyImportRespVO();
         response.setId(id);
         response.setAssets(assets);
         return response;
     }
 
     private Long createTemplate(String name, ObjectNode manifest, Map<String, String> images) {
-        var current = templateService.getUsedDiyTemplate();
+        DiyTemplateDO current = templateService.getUsedDiyTemplate();
         JsonNode basic = manifest.get("property");
-        if (basic == null) basic = current != null ? JsonUtils.parseTree(current.getProperty()) : defaultBasic();
-        if (basic == null || !basic.path("tabBar").isObject()) basic = defaultBasic();
+        if (basic == null && current != null) {
+            basic = JsonUtils.parseTree(current.getProperty());
+        }
+        if (basic == null || !basic.path("tabBar").isObject()) {
+            basic = defaultBasic();
+        }
         JsonNode user = manifest.get("user");
         if (user == null && current != null) {
-            user = pageService.getDiyPageByTemplateId(current.getId()).stream().filter(page -> page.getName().equals("我的"))
+            user = pageService.getDiyPageByTemplateId(current.getId()).stream()
+                    .filter(page -> DiyPageEnum.MY.getName().equals(page.getName()))
                     .findFirst().map(page -> JsonUtils.parseTree(page.getProperty())).orElse(null);
         }
-        if (user == null) user = emptyPage();
-        var request = new DiyTemplateCreateReqVO();
+        if (user == null) {
+            user = emptyPage();
+        }
+        DiyTemplateCreateReqVO request = new DiyTemplateCreateReqVO();
         request.setName(name);
         request.setRemark(manifest.path("remark").asText("ZIP 导入，素材已归档到系统文件存储"));
         List<String> previews = new ArrayList<>();
@@ -105,19 +135,19 @@ public class DiyImportService {
         }
         request.setPreviewPicUrls(previews);
         Long id = templateService.createDiyTemplate(request);
-        var property = new DiyTemplatePropertyUpdateRequestVO();
+        DiyTemplatePropertyUpdateRequestVO property = new DiyTemplatePropertyUpdateRequestVO();
         property.setId(id);
         property.setProperty(JsonUtils.toJsonString(basic));
         templateService.updateDiyTemplateProperty(property);
         JsonNode home = manifest.has("home") ? manifest.get("home") : imagePage(images);
-        for (var page : pageService.getDiyPageByTemplateId(id)) {
-            updatePage(page.getId(), page.getName().equals("首页") ? home : user);
+        for (DiyPageDO page : pageService.getDiyPageByTemplateId(id)) {
+            updatePage(page.getId(), DiyPageEnum.INDEX.getName().equals(page.getName()) ? home : user);
         }
         return id;
     }
 
     private Long createPage(String name, JsonNode property, Map<String, String> images) {
-        var request = new DiyPageCreateReqVO();
+        DiyPageCreateReqVO request = new DiyPageCreateReqVO();
         request.setName(name);
         request.setRemark("ZIP 导入，素材已归档到系统文件存储");
         request.setPreviewPicUrls(images.values().stream().limit(3).toList());
@@ -127,7 +157,7 @@ public class DiyImportService {
     }
 
     private void updatePage(Long id, JsonNode property) {
-        var request = new DiyPagePropertyUpdateRequestVO();
+        DiyPagePropertyUpdateRequestVO request = new DiyPagePropertyUpdateRequestVO();
         request.setId(id);
         request.setProperty(JsonUtils.toJsonString(property));
         pageService.updateDiyPageProperty(request);
@@ -159,7 +189,7 @@ public class DiyImportService {
         tabbar.put("theme", "orange");
         tabbar.putObject("style").put("bgType", "color").put("bgColor", "#ffffff").put("color", "#525252").put("activeColor", "#f37b1d");
         ArrayNode items = tabbar.putArray("items");
-        String[] labels = {"首页", "分类", "购物车", "我的"};
+        String[] labels = {DiyPageEnum.INDEX.getName(), "分类", "购物车", DiyPageEnum.MY.getName()};
         String[] paths = {"index", "category", "cart", "user"};
         for (int i = 0; i < labels.length; i++) {
             items.addObject().put("text", labels[i]).put("url", "/pages/index/" + paths[i]).put("iconUrl", "").put("activeIconUrl", "");
@@ -168,29 +198,28 @@ public class DiyImportService {
     }
 
     static JsonNode rewrite(JsonNode value, Map<String, String> urls) {
-        if (value.isObject()) {
-            ObjectNode result = value.deepCopy();
-            value.fields().forEachRemaining(field -> result.set(field.getKey(), rewrite(field.getValue(), urls)));
-            return result;
-        }
-        if (value.isArray()) {
-            ArrayNode result = JsonNodeFactory.instance.arrayNode();
-            value.forEach(child -> result.add(rewrite(child, urls)));
-            return result;
-        }
-        if (!value.isTextual()) return value;
-        String text = value.asText();
+        return DiyPackageTextRewriter.rewrite(value, text -> replaceAssetReference(text, urls));
+    }
+
+    private static String replaceAssetReference(String text, Map<String, String> urls) {
         String path = text.startsWith("./") ? text.substring(2) : text;
-        if (urls.containsKey(path)) return TextNode.valueOf(urls.get(path));
-        if (path.startsWith("assets/")) throw exception(DIY_IMPORT_INVALID, "图片引用不存在：" + path);
-        var matcher = ASSET.matcher(text);
+        if (urls.containsKey(path)) {
+            return urls.get(path);
+        }
+        if (path.startsWith("assets/")) {
+            throw exception(DIY_IMPORT_INVALID, "图片引用不存在：" + path);
+        }
+        Matcher matcher = ASSET.matcher(text);
         StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             String url = urls.get(matcher.group(1));
-            if (url == null) throw exception(DIY_IMPORT_INVALID, "图片引用不存在：" + matcher.group(1));
-            matcher.appendReplacement(result, java.util.regex.Matcher.quoteReplacement(url));
+            if (url == null) {
+                throw exception(DIY_IMPORT_INVALID, "图片引用不存在：" + matcher.group(1));
+            }
+            matcher.appendReplacement(result, Matcher.quoteReplacement(url));
         }
         matcher.appendTail(result);
-        return TextNode.valueOf(result.toString());
+        return result.toString();
     }
+
 }

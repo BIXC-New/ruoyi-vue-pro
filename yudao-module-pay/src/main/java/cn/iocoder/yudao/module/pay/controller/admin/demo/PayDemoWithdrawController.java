@@ -57,7 +57,8 @@ public class PayDemoWithdrawController {
     }
 
     @PostMapping("/update-transferred")
-    @Operation(summary = "更新示例提现单的转账状态", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。") // 由 pay-module 转账服务，进行回调
+    @Operation(summary = "更新示例提现单的转账状态", description = "演示流程中的支付服务结果通知，不供普通客户端确认状态。实际业务请使用对应正式接口。")
+    // 由 pay-module 转账服务，进行回调
     @PermitAll // 无需登录，安全由 PayDemoTransferService 内部校验实现
     public CommonResult<Boolean> updateDemoWithdrawTransferred(@RequestBody PayTransferNotifyReqDTO notifyReqDTO) {
         demoWithdrawService.updateDemoWithdrawTransferred(Long.valueOf(notifyReqDTO.getMerchantTransferId()),

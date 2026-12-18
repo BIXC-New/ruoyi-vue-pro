@@ -20,7 +20,8 @@ class FileConfigReadPolicyTest {
         return new FileConfigDO().setStorage(20).setId(4L).setName("fixture").setConfig(new S3FileClientConfig()
                 .setEndpoint("https://storage.invalid").setBucket("demo").setAccessKey("only-for-test-id").setAccessSecret("only-for-test-secret"));
     }
-    @Test void controllerReadAndListReturnOnlyApprovedMetadata() {
+    @Test
+    void controllerReadAndListReturnOnlyApprovedMetadata() {
         var api = new FileConfigController();
         var service = mock(FileConfigService.class);
         ReflectionTestUtils.setField(api, "fileConfigService", service);
@@ -32,26 +33,33 @@ class FileConfigReadPolicyTest {
             assertTrue(item.isCredentialsConfigured());
             assertEquals("demo", item.getConfig().get("bucket"));
             assertFalse(encoded.contains("only-for-test"));
-            assertFalse(encoded.contains("accessSecret")); assertFalse(encoded.contains("accessKey"));
+            assertFalse(encoded.contains("accessSecret"));
+            assertFalse(encoded.contains("accessKey"));
         }
         for (var method : FileConfigController.class.getDeclaredMethods()) {
-            if (!java.lang.reflect.Modifier.isPublic(method.getModifiers())) continue;
+            if (!java.lang.reflect.Modifier.isPublic(method.getModifiers())) {
+                continue;
+            }
             var annotation = method.getAnnotation(PreAuthorize.class);
-            assertNotNull(annotation); assertTrue(annotation.value().contains("@platformAdminGuard.isPlatformAdmin()"));
+            assertNotNull(annotation);
+            assertTrue(annotation.value().contains("@platformAdminGuard.isPlatformAdmin()"));
         }
     }
 
-    @Test void storedCredentialsAreNeverProjectedFromLegacyAddressFields() {
+    @Test
+    void storedCredentialsAreNeverProjectedFromLegacyAddressFields() {
         var row = config();
         ((S3FileClientConfig) row.getConfig()).setEndpoint("https://fixture-user@storage.invalid")
                 .setDomain("https://store.invalid?session=test-fixture");
         String result = JsonUtils.toJsonString(FileConfigProjection.view(row));
-        assertFalse(result.contains("fixture-user")); assertFalse(result.contains("test-fixture"));
+        assertFalse(result.contains("fixture-user"));
+        assertFalse(result.contains("test-fixture"));
         assertThrows(cn.iocoder.yudao.framework.common.exception.ServiceException.class,
                 () -> FileConfigProjection.validateAddresses(Map.of("domain", "https://store.invalid?session=test-fixture")));
     }
 
-    @Test void editRetainsCredentialsOnlyForUnchangedDestinationAndRotatesAtomically() {
+    @Test
+    void editRetainsCredentialsOnlyForUnchangedDestinationAndRotatesAtomically() {
         var row = config();
         var data = new HashMap<>(FileConfigProjection.view(row).getConfig());
         var saved = FileConfigProjection.merge(row, data);

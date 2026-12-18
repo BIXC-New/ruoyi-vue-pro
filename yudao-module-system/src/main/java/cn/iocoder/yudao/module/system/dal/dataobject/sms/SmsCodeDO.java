@@ -31,7 +31,9 @@ public class SmsCodeDO extends BaseDO {
      * 编号
      */
     private Long id;
-    /** 签发时绑定的租户，不接受客户端作为验证码参数传入。 */
+    /**
+     * 签发时绑定的租户，不接受客户端作为验证码参数传入。
+     */
     private Long tenantId;
     /**
      * 手机号

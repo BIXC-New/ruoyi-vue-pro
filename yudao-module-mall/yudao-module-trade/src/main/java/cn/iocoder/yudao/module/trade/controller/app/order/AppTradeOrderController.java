@@ -120,7 +120,8 @@ public class AppTradeOrderController {
     }
 
     @PostMapping("/update-paid")
-    @Operation(summary = "接收订单付款结果", description = "仅供支付服务回写，不作为买家付款或 AI 工具入口。请求关联商户订单编号和支付单编号；服务端核对成功状态、金额（分）及订单状态后才推进并排队发送系统消息。重复确认已入账的同一笔付款不重复处理；已关闭订单不会据此重新履约。") // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
+    @Operation(summary = "接收订单付款结果", description = "仅供支付服务回写，不作为买家付款或 AI 工具入口。请求关联商户订单编号和支付单编号；服务端核对成功状态、金额（分）及订单状态后才推进并排队发送系统消息。重复确认已入账的同一笔付款不重复处理；已关闭订单不会据此重新履约。")
+    // 由 pay-module 支付服务，进行回调，可见 PayNotifyJob
     @PermitAll
     public CommonResult<Boolean> updateOrderPaid(@RequestBody PayOrderNotifyReqDTO notifyReqDTO) {
         tradeOrderUpdateService.updateOrderPaid(Long.valueOf(notifyReqDTO.getMerchantOrderId()),

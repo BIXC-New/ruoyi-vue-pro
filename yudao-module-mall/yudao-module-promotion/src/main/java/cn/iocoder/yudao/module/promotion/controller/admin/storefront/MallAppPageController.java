@@ -12,8 +12,16 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 商城应用页面", description = "维护并发布当前商城应用的独立装修页面。")
@@ -21,7 +29,9 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RequestMapping("/promotion/mall-app-page")
 @Validated
 public class MallAppPageController {
-    @Resource private MallStorefrontService storefront;
+
+    @Resource
+    private MallStorefrontService storefront;
 
     @GetMapping("/list")
     @Operation(summary = "查询应用独立页面", description = "列出当前租户内指定应用的页面管理记录。")
@@ -33,7 +43,9 @@ public class MallAppPageController {
     @PostMapping("/create")
     @Operation(summary = "创建应用页面", description = "将当前租户的独立装修页配置为应用页面，尚不会发布。")
     @PreAuthorize("@ss.hasPermission('promotion:mall-app-page:create')")
-    public CommonResult<Long> create(@Valid @RequestBody Page input) { return success(storefront.createPage(input)); }
+    public CommonResult<Long> create(@Valid @RequestBody Page input) {
+        return success(storefront.createPage(input));
+    }
 
     @PutMapping("/update")
     @Operation(summary = "更新应用页面", description = "修改管理资料；已发布内容保持不变，停用立即生效。")
@@ -51,5 +63,7 @@ public class MallAppPageController {
         return success(true);
     }
 
-    public record Publish(@NotNull @Positive Long id) {}
+    public record Publish(@NotNull @Positive Long id) {
+    }
+
 }

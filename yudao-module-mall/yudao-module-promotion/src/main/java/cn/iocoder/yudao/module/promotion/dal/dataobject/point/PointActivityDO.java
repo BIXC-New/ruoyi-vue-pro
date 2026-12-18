@@ -45,6 +45,9 @@ public class PointActivityDO extends BaseDO {
      */
     private String remark;
 
+    /**
+     * 积分商城活动的展示译文，按语言代码、字段名依次索引
+     */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Map<String, String>> translations;
     /**

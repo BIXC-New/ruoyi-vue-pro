@@ -503,15 +503,21 @@ public class PayTransferServiceImpl implements PayTransferService {
 
     @Override
     public void syncMemberTransfer(Long id, Long tenantId, Long memberId) {
-        if (id == null || tenantId == null || memberId == null) throw exception(PAY_TRANSFER_NOT_FOUND);
+        if (id == null || tenantId == null || memberId == null) {
+            throw exception(PAY_TRANSFER_NOT_FOUND);
+        }
         PayTransferDO transfer = transferMapper.selectOwnedMemberTransfer(id, tenantId, memberId);
         if (transfer == null) {
             throw exception(PAY_TRANSFER_NOT_FOUND);
         }
-        if (!PayTransferStatusEnum.isWaitingOrProcessing(transfer.getStatus())) return;
+        if (!PayTransferStatusEnum.isWaitingOrProcessing(transfer.getStatus())) {
+            return;
+        }
         // Coalesce repeated client refreshes across all application instances. The internal job remains independent.
         if (!Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(
-                "pay:transfer:member-sync:" + tenantId + ":" + id, "1", java.time.Duration.ofSeconds(15)))) return;
+                "pay:transfer:member-sync:" + tenantId + ":" + id, "1", java.time.Duration.ofSeconds(15)))) {
+            return;
+        }
         syncTransfer(transfer);
     }
 

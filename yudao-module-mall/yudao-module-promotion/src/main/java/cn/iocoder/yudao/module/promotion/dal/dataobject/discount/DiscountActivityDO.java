@@ -37,6 +37,9 @@ public class DiscountActivityDO extends BaseDO {
      */
     private String name;
 
+    /**
+     * 限时折扣活动的展示译文，按语言代码、字段名依次索引
+     */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Map<String, String>> translations;
     /**

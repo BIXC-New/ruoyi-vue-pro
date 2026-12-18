@@ -49,6 +49,11 @@ public class TradeConfigDO extends BaseDO {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<String> afterSaleReturnReasons;
 
+    /**
+     * 售后原因译文，按语言代码、售后方式和原因原文依次索引
+     *
+     * 售后方式：refund 表示仅退款，return 表示退货退款
+     */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, Map<String, Map<String, String>>> afterSaleReasonTranslations;
 
