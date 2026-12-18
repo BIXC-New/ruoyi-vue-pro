@@ -17,7 +17,7 @@ import java.util.Map;
  * 登录用户的 {@link HandshakeInterceptor} 实现类
  *
  * 流程如下：
- * 1. 前端连接 websocket 时，会通过拼接 ?token={token} 到 ws:// 连接后，这样它可以被 {@link TokenAuthenticationFilter} 所认证通过
+ * 1. 浏览器先通过已认证 POST 取得 WS 一次性票据，握手只携带短期 ticket；通用访问和刷新凭据不进入 URL。
  * 2. {@link LoginUserHandshakeInterceptor} 负责把 {@link LoginUser} 添加到 {@link WebSocketSession} 中
  * 3. 可选拼接 &clientId={clientId}，同一客户端重连时替换旧连接
  *

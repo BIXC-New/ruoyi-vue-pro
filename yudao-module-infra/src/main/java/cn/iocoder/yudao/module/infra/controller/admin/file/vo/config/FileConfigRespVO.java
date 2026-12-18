@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.infra.controller.admin.file.vo.config;
 
-import cn.iocoder.yudao.module.infra.framework.file.core.client.FileClientConfig;
+import java.util.Map;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -23,7 +23,10 @@ public class FileConfigRespVO {
     private Boolean master;
 
     @Schema(description = "存储配置", requiredMode = Schema.RequiredMode.REQUIRED)
-    private FileClientConfig config;
+    private Map<String, Object> config;
+
+    @Schema(description = "当前存储连接所需凭据是否已经配置，不返回原值")
+    private boolean credentialsConfigured;
 
     @Schema(description = "备注", example = "我是备注")
     private String remark;

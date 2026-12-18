@@ -44,6 +44,11 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
             request.setAttribute(ATTRIBUTE_HANDLER_METHOD, handlerMethod);
         }
 
+        ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(handlerMethod);
+        if (accessLogAnnotation != null && (!accessLogAnnotation.enable() || !accessLogAnnotation.requestEnable())) {
+            CredentialRequests.omitPayload(request);
+        }
+
         // 打印 request 日志
         if (!SpringUtils.isProd()) {
             boolean sensitive = CredentialRequests.isSensitive(request);
@@ -53,7 +58,6 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
                 log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
             } else {
                 // 与访问日志入库使用相同的脱敏规则，避免密码、令牌、注解声明的凭据打印到日志文件
-                ApiAccessLog accessLogAnnotation = ApiAccessLogFilter.getApiAccessLogAnnotation(handlerMethod);
                 String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
                 log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(), StrUtil.isNotBlank(requestBody)
                         ? ApiAccessLogFilter.sanitizeJson(requestBody, sanitizeKeys)

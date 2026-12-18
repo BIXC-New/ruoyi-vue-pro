@@ -25,6 +25,14 @@ public interface AdminUserMapper extends BaseMapperX<AdminUserDO> {
             + "WHERE id = #{id} AND tenant_id = #{tenantId} AND deleted = FALSE AND status = 0")
     int updateTheme(@Param("id") Long id, @Param("tenantId") Long tenantId, @Param("theme") String theme);
 
+    default AdminUserDO lockById(Long id) {
+        return selectOne(new LambdaQueryWrapperX<AdminUserDO>().eq(AdminUserDO::getId, id).last("FOR UPDATE"));
+    }
+
+    default AdminUserDO lockByMobile(String mobile) {
+        return selectOne(new LambdaQueryWrapperX<AdminUserDO>().eq(AdminUserDO::getMobile, mobile).last("FOR UPDATE"));
+    }
+
     default AdminUserDO selectByUsername(String username) {
         return selectOne(AdminUserDO::getUsername, username);
     }

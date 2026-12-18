@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -187,73 +188,97 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void updateUserMobile(Long userId, AppMemberUserUpdateMobileReqVO reqVO) {
-        // 1.1 检测用户是否存在
-        MemberUserDO user = validateUserExists(userId);
-        // 1.2 校验新手机是否已经被绑定
-        validateMobileUnique(null, reqVO.getMobile());
-
-        // 2.1 校验旧手机和旧验证码
-        // 补充说明：从安全性来说，老手机也校验 oldCode 验证码会更安全。但是由于 uni-app 商城界面暂时没做，所以这里不强制校验
-        if (StrUtil.isNotEmpty(reqVO.getOldCode())) {
-            smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getOldCode())
-                    .setScene(SmsSceneEnum.MEMBER_UPDATE_MOBILE.getScene()).setUsedIp(getClientIP()));
+        MemberUserDO user = lockUser(userId);
+        boolean replacing = StrUtil.isNotBlank(user.getMobile());
+        if (replacing && StrUtil.isBlank(reqVO.getOldCode())) {
+            throw exception(USER_OLD_MOBILE_PROOF_REQUIRED);
         }
-        // 2.2 使用新验证码
-        smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(reqVO.getMobile()).setCode(reqVO.getCode())
-                .setScene(SmsSceneEnum.MEMBER_UPDATE_MOBILE.getScene()).setUsedIp(getClientIP()));
-
-        // 3. 更新用户手机
+        validateMobileUnique(null, reqVO.getMobile());
+        if (replacing) {
+            usePhoneProof(user.getMobile(), reqVO.getOldCode(), SmsSceneEnum.MEMBER_VERIFY_OLD_MOBILE);
+        }
+        usePhoneProof(reqVO.getMobile(), reqVO.getCode(), SmsSceneEnum.MEMBER_UPDATE_MOBILE);
         memberUserMapper.updateById(MemberUserDO.builder().id(userId).mobile(reqVO.getMobile()).build());
+        if (replacing) {
+            revokeSessions(userId);
+        }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void updateUserMobileByWeixin(Long userId, AppMemberUserUpdateMobileByWeixinReqVO reqVO) {
-        // 1.1 获得对应的手机号信息
-        SocialWxPhoneNumberInfoRespDTO phoneNumberInfo = socialClientApi.getWxMaPhoneNumberInfo(
+        // 微信授权证明新手机号，不证明账号原有的恢复因子。已有手机号时不调用渠道。
+        if (StrUtil.isNotBlank(lockUser(userId).getMobile())) {
+            throw exception(USER_OLD_MOBILE_PROOF_REQUIRED);
+        }
+        SocialWxPhoneNumberInfoRespDTO phone = socialClientApi.getWxMaPhoneNumberInfo(
                 UserTypeEnum.MEMBER.getValue(), reqVO.getCode());
-        Assert.notNull(phoneNumberInfo, "获得手机信息失败，结果为空");
-        // 1.2 校验新手机是否已经被绑定
-        validateMobileUnique(userId, phoneNumberInfo.getPhoneNumber());
-
-        // 2. 更新用户手机
-        memberUserMapper.updateById(MemberUserDO.builder().id(userId).mobile(phoneNumberInfo.getPhoneNumber()).build());
+        if (phone == null || StrUtil.isBlank(phone.getPhoneNumber())) {
+            throw exception(USER_MOBILE_NOT_EXISTS);
+        }
+        validateMobileUnique(null, phone.getPhoneNumber());
+        memberUserMapper.updateById(MemberUserDO.builder().id(userId).mobile(phone.getPhoneNumber()).build());
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void updateUserPassword(Long userId, AppMemberUserUpdatePasswordReqVO reqVO) {
-        // 检测用户是否存在
-        MemberUserDO user = validateUserExists(userId);
-        // 校验验证码
-        smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
-                .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene()).setUsedIp(getClientIP()));
-
-        // 更新用户密码
-        memberUserMapper.updateById(MemberUserDO.builder().id(userId)
-                .password(passwordEncoder.encode(reqVO.getPassword())).build());
+        MemberUserDO user = lockUser(userId);
+        if (StrUtil.isBlank(user.getMobile())) {
+            throw exception(USER_MOBILE_NOT_EXISTS);
+        }
+        usePhoneProof(user.getMobile(), reqVO.getCode(), SmsSceneEnum.MEMBER_UPDATE_PASSWORD);
+        replacePassword(userId, reqVO.getPassword());
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void resetUserPassword(AppMemberUserResetPasswordReqVO reqVO) {
-        // 检验用户是否存在
-        MemberUserDO user = validateUserExists(reqVO.getMobile());
-
-        // 使用验证码
-        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,
-                getClientIP()));
-
-        // 更新密码
-        memberUserMapper.updateById(MemberUserDO.builder().id(user.getId())
-                .password(passwordEncoder.encode(reqVO.getPassword())).build());
-    }
-
-    private MemberUserDO validateUserExists(String mobile) {
-        MemberUserDO user = memberUserMapper.selectByMobile(mobile);
+        MemberUserDO user = memberUserMapper.lockByMobile(reqVO.getMobile());
         if (user == null) {
             throw exception(USER_MOBILE_NOT_EXISTS);
         }
+        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,
+                getClientIP()));
+        replacePassword(user.getId(), reqVO.getPassword());
+    }
+
+    private MemberUserDO lockUser(Long id) {
+        MemberUserDO user = memberUserMapper.lockById(id);
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
         return user;
+    }
+
+    private void usePhoneProof(String mobile, String code, SmsSceneEnum purpose) {
+        smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(mobile).setCode(code)
+                .setScene(purpose.getScene()).setUsedIp(getClientIP()));
+    }
+
+    private void replacePassword(Long userId, String password) {
+        memberUserMapper.updateById(MemberUserDO.builder().id(userId)
+                .password(passwordEncoder.encode(password)).build());
+        revokeSessions(userId);
+    }
+
+    private void revokeSessions(Long userId) {
+        oauth2TokenApi.removeAccessToken(userId, UserTypeEnum.MEMBER.getValue());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public <T> T withVerifiedCredentials(MemberUserDO verified, java.util.function.Supplier<T> issue) {
+        // 昂贵的密码比较在加锁前已经完成。重置在先就拒绝；签发在先则重置时撤销。
+        MemberUserDO current = memberUserMapper.lockById(verified.getId());
+        if (current == null || !CommonStatusEnum.isEnable(current.getStatus())
+                || current.getPassword() == null || !current.getPassword().equals(verified.getPassword())
+                || !java.util.Objects.equals(current.getMobile(), verified.getMobile())) {
+            throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
+        }
+        return issue.get();
     }
 
     @Override
@@ -275,7 +300,7 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(MemberUserUpdateReqVO updateReqVO) {
         // 校验存在
-        validateUserExists(updateReqVO.getId());
+        MemberUserDO original = lockUser(updateReqVO.getId());
         // 校验手机唯一
         validateMobileUnique(updateReqVO.getId(), updateReqVO.getMobile());
         // 校验邮箱唯一
@@ -286,8 +311,9 @@ public class MemberUserServiceImpl implements MemberUserService {
         memberUserMapper.updateById(updateObj);
 
         // 如果是禁用用户，则删除其 Token 信息
-        if (CommonStatusEnum.isDisable(updateObj.getStatus())) {
-            oauth2TokenApi.removeAccessToken(updateObj.getId(), UserTypeEnum.MEMBER.getValue());
+        if (CommonStatusEnum.isDisable(updateObj.getStatus()) || (updateObj.getMobile() != null
+                && !java.util.Objects.equals(original.getMobile(), updateObj.getMobile()))) {
+            revokeSessions(updateObj.getId());
         }
     }
 

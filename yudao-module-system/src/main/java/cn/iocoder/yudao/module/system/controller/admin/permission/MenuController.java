@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSa
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSimpleRespVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO;
 import cn.iocoder.yudao.module.system.service.permission.MenuService;
+import cn.iocoder.yudao.module.system.service.permission.PlatformOnlyMenus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -78,12 +79,14 @@ public class MenuController {
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获取菜单精简信息列表",
             description = "查询当前租户启用的菜单精简信息，供选择父级或配置权限时使用。")
-    public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList() {
+    public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList(
+            @Parameter(description = "用于分配角色或租户套餐时为 true，排除不能授权的平台菜单")
+            @RequestParam(value = "assignable", defaultValue = "false") boolean assignable) {
         List<MenuDO> list = menuService.getMenuListByTenant(
                 new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));
         list = menuService.filterDisableMenus(list);
-        list.sort(Comparator.comparing(MenuDO::getSort));
-        return success(BeanUtils.toBean(list, MenuSimpleRespVO.class));
+        return success(BeanUtils.toBean(list.stream().filter(m -> !assignable || !PlatformOnlyMenus.contains(m))
+                .sorted(Comparator.comparing(MenuDO::getSort)).toList(), MenuSimpleRespVO.class));
     }
 
     @GetMapping("/get")

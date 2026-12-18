@@ -21,6 +21,8 @@ public interface ErrorCodeConstants {
     ErrorCode AGE_ALREADY_SET = new ErrorCode(1_004_001_007, "出生日期已确认，如需更正请联系管理员");
     ErrorCode AGE_INVALID = new ErrorCode(1_004_001_008, "出生日期无效");
 
+    ErrorCode USER_OLD_MOBILE_PROOF_REQUIRED = new ErrorCode(1_004_001_009, "更换已绑定手机号，请先验证原手机号");
+
     // ========== AUTH 模块 1-004-003-000 ==========
     ErrorCode AUTH_LOGIN_BAD_CREDENTIALS = new ErrorCode(1_004_003_000, "登录失败，请检查账号密码或稍后重试");
     ErrorCode AUTH_LOGIN_USER_DISABLED = new ErrorCode(1_004_003_001, "登录失败，账号被禁用");

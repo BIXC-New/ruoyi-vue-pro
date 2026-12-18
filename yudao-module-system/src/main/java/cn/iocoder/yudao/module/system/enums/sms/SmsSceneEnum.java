@@ -22,6 +22,8 @@ public enum SmsSceneEnum implements ArrayValuable<Integer> {
     MEMBER_RESET_PASSWORD(4, "user-reset-password", "会员用户 - 忘记密码"),
     MEMBER_REGISTER(5, "user-sms-register", "会员用户 - 手机号注册"),
 
+    MEMBER_VERIFY_OLD_MOBILE(6, "user-update-mobile", "会员用户 - 验证原绑定手机"),
+
     ADMIN_MEMBER_LOGIN(21, "admin-sms-login", "后台用户 - 手机号登录"),
     ADMIN_MEMBER_REGISTER(22, "admin-sms-register", "后台用户 - 手机号注册"),
     ADMIN_MEMBER_RESET_PASSWORD(23, "admin-reset-password", "后台用户 - 忘记密码");

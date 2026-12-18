@@ -28,7 +28,7 @@ public class AppMemberUserUpdateMobileReqVO {
     @Mobile
     private String mobile;
 
-    @Schema(description = "原手机验证码", example = "1024")
+    @Schema(description = "已绑定号码换绑时必填；首次绑定不传。用途为原号码验证", example = "1024")
     @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
     @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
     private String oldCode;

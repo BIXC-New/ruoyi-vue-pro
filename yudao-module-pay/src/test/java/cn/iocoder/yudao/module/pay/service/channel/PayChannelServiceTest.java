@@ -35,6 +35,11 @@ import static org.mockito.Mockito.when;
 @Import({PayChannelServiceImpl.class})
 public class PayChannelServiceTest extends BaseDbUnitTest {
 
+    @MockitoBean
+    private cn.iocoder.yudao.framework.security.core.service.SecurityFrameworkService access;
+    @MockitoBean
+    private cn.iocoder.yudao.module.pay.framework.pay.config.PayRuntimePolicy policy;
+
     @Resource
     private PayChannelServiceImpl channelService;
 
@@ -153,12 +158,14 @@ public class PayChannelServiceTest extends BaseDbUnitTest {
         // 准备参数
         AlipayPayClientConfig config = randomAlipayPayClientConfig();
         PayChannelUpdateReqVO reqVO = randomPojo(PayChannelUpdateReqVO.class, o -> {
+            o.setAppId(dbChannel.getAppId());
             o.setId(dbChannel.getId()); // 设置更新的 ID
             o.setStatus(randomCommonStatus());
             o.setConfig(JsonUtils.toJsonString(config));
         });
 
         // 调用
+        when(access.hasPermission("pay:channel:rotate-credential")).thenReturn(true);
         channelService.updateChannel(reqVO);
         // 校验是否更新正确
         PayChannelDO channel = channelMapper.selectById(reqVO.getId()); // 获取最新的
@@ -380,6 +387,31 @@ public class PayChannelServiceTest extends BaseDbUnitTest {
         assertSame(client, mockClient);
     }
 
+    @Test
+    void blankCredentialOnMetadataEditIsRetainedButChangingMaterialRequiresSeparatePermission() {
+        var old = new WxPayClientConfig().setAppId("APP").setMchId("MCH").setApiVersion("v2")
+                .setMchKey("TEST-ONLY").setKeyContent("TEST-CERT");
+        PayChannelDO stored = randomPojo(PayChannelDO.class, channel -> {
+            channel.setCode(PayChannelEnum.WX_PUB.getCode()); channel.setConfig(old);
+        });
+        channelMapper.insert(stored);
+        var req = new PayChannelUpdateReqVO();
+        req.setId(stored.getId()); req.setAppId(stored.getAppId()); req.setStatus(0); req.setFeeRate(0.1);
+        String description = cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.describe(old);
+        req.setConfig(description);
+        channelService.updateChannel(req);
+        assertEquals(old, channelMapper.selectById(stored.getId()).getConfig());
+        var config = cn.iocoder.yudao.framework.common.util.json.JsonUtils.getObjectMapper().createObjectNode();
+        config.put("appId", "APP").put("mchId", "MCH").put("apiVersion", "v2").put("mchKey", "TEST-ROTATED");
+        req.setConfig(config.toString());
+        assertThrows(cn.iocoder.yudao.framework.common.exception.ServiceException.class, () -> channelService.updateChannel(req));
+        assertEquals(old, channelMapper.selectById(stored.getId()).getConfig());
+        when(access.hasPermission("pay:channel:rotate-credential")).thenReturn(true);
+        channelService.updateChannel(req);
+        var current = (WxPayClientConfig) channelMapper.selectById(stored.getId()).getConfig();
+        assertEquals("TEST-ROTATED", current.getMchKey()); assertEquals(old.getKeyContent(), current.getKeyContent());
+    }
+
     public WxPayClientConfig randomWxPayClientConfig() {
         return new WxPayClientConfig()
                 .setAppId(randomString())
@@ -390,7 +422,7 @@ public class PayChannelServiceTest extends BaseDbUnitTest {
 
     public AlipayPayClientConfig randomAlipayPayClientConfig() {
         return new AlipayPayClientConfig()
-                .setServerUrl(randomURL())
+                .setServerUrl("https://openapi.alipay.com/gateway.do")
                 .setAppId(randomString())
                 .setSignType(AlipayPayClientConfig.SIGN_TYPE_DEFAULT)
                 .setMode(AlipayPayClientConfig.MODE_PUBLIC_KEY)

@@ -35,6 +35,18 @@ public class PayAppServiceImpl implements PayAppService {
 
     @Resource
     private PayAppMapper appMapper;
+    @Resource
+    private cn.iocoder.yudao.module.pay.framework.pay.config.PayRuntimePolicy callbackPolicy;
+
+    private void validateDestinations(cn.iocoder.yudao.module.pay.controller.admin.app.vo.PayAppBaseVO vo) {
+        Long tenant = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        // Tenant-less mode intentionally uses the reserved single-tenant identity.
+        if (tenant == null) tenant = 0L;
+        callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.ORDER, vo.getOrderNotifyUrl());
+        callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.REFUND, vo.getRefundNotifyUrl());
+        if (vo.getTransferNotifyUrl() != null && !vo.getTransferNotifyUrl().isBlank())
+            callbackPolicy.requireDestination(tenant, vo.getAppKey(), cn.iocoder.yudao.module.pay.enums.notify.PayNotifyTypeEnum.TRANSFER, vo.getTransferNotifyUrl());
+    }
 
     @Resource
     @Lazy // 延迟加载，避免循环依赖报错
@@ -47,6 +59,7 @@ public class PayAppServiceImpl implements PayAppService {
     public Long createApp(PayAppCreateReqVO createReqVO) {
         // 验证 appKey 是否重复
         validateAppKeyUnique(null, createReqVO.getAppKey());
+        validateDestinations(createReqVO);
 
         // 插入
         PayAppDO app = PayAppConvert.INSTANCE.convert(createReqVO);
@@ -61,6 +74,7 @@ public class PayAppServiceImpl implements PayAppService {
         validateAppExists(updateReqVO.getId());
         // 验证 appKey 是否重复
         validateAppKeyUnique(updateReqVO.getId(), updateReqVO.getAppKey());
+        validateDestinations(updateReqVO);
 
         // 更新
         PayAppDO updateObj = PayAppConvert.INSTANCE.convert(updateReqVO);

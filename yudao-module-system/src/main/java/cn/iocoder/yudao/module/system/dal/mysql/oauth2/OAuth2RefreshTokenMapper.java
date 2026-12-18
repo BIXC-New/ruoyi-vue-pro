@@ -25,11 +25,18 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
         return selectOne(OAuth2RefreshTokenDO::getRefreshToken, refreshToken);
     }
 
-    default List<OAuth2RefreshTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
+    @TenantIgnore
+    default OAuth2RefreshTokenDO selectByRefreshTokenForUpdate(String refreshToken) {
+        return selectOne(new LambdaQueryWrapperX<OAuth2RefreshTokenDO>()
+                .eq(OAuth2RefreshTokenDO::getRefreshToken, refreshToken).last("FOR UPDATE"));
+    }
+
+    default List<OAuth2RefreshTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType, long tenant) {
         return selectList(new LambdaQueryWrapperX<OAuth2RefreshTokenDO>()
                 .select(OAuth2RefreshTokenDO::getId, OAuth2RefreshTokenDO::getRefreshToken)
+                .eq(OAuth2RefreshTokenDO::getTenantId, tenant)
                 .in(OAuth2RefreshTokenDO::getUserId, userIds)
-                .eq(OAuth2RefreshTokenDO::getUserType, userType));
+                .eq(OAuth2RefreshTokenDO::getUserType, userType).orderByAsc(OAuth2RefreshTokenDO::getId).last("FOR UPDATE"));
     }
 
     /**

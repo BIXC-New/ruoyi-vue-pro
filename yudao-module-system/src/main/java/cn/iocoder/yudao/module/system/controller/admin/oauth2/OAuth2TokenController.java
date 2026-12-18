@@ -17,12 +17,20 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import java.util.List;
+import java.util.Objects;
+
+import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - OAuth2.0 令牌", description = "提供OAuth2.0 令牌相关接口，供相应业务页面查询、维护或执行操作。")
 @RestController
+@org.springframework.validation.annotation.Validated
 @RequestMapping("/system/oauth2-token")
 public class OAuth2TokenController {
 
@@ -35,27 +43,40 @@ public class OAuth2TokenController {
     @Operation(summary = "获得访问令牌分页", description = "只返回有效期内的")
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:page')")
     public CommonResult<PageResult<OAuth2AccessTokenRespVO>> getAccessTokenPage(@Valid OAuth2AccessTokenPageReqVO reqVO) {
-        PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO);
+        PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO, ownTenant());
         return success(BeanUtils.toBean(pageResult, OAuth2AccessTokenRespVO.class));
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除访问令牌", description = "按请求中的编号或清理条件删除OAuth2.0 令牌记录，请先确认所选范围。需要该操作对应的后台授权。")
-    @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
+    @Operation(summary = "按会话编号强制退出", description = "管理员撤销当前租户的指定会话及同族刷新凭据，不接收或返回凭据明文。")
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:delete')")
-    public CommonResult<Boolean> deleteAccessToken(@RequestParam("accessToken") String accessToken) {
-        authService.logout(accessToken, LoginLogTypeEnum.LOGOUT_DELETE.getType());
+    public CommonResult<Boolean> deleteAccessToken(@RequestParam("id") Long id) {
+        revoke(id, ownTenant());
         return success(true);
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除访问令牌", description = "按请求中的编号或清理条件删除OAuth2.0 令牌记录，请先确认所选范围。需要该操作对应的后台授权。")
-    @Parameter(name = "accessTokens", description = "访问令牌数组", required = true)
+    @Operation(summary = "按编号批量撤销本租户会话", description = "仅处理本租户的会话编号；不存在的编号不披露归属。")
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:delete')")
-    public CommonResult<Boolean> deleteAccessTokenList(@RequestParam("accessTokens") List<String> accessTokens) {
-        accessTokens.forEach(accessToken ->
-                authService.logout(accessToken, LoginLogTypeEnum.LOGOUT_DELETE.getType()));
+    public CommonResult<Boolean> deleteAccessTokenList(@RequestParam("ids") @jakarta.validation.constraints.Size(max = 100) List<Long> ids) {
+        Long tenant = ownTenant();
+        ids.forEach(id -> revoke(id, tenant));
         return success(true);
     }
 
+    private Long ownTenant() {
+        LoginUser actor = SecurityFrameworkUtils.getLoginUser();
+        if (actor == null || !UserTypeEnum.ADMIN.getValue().equals(actor.getUserType())
+                || (actor.getVisitTenantId() != null && !Objects.equals(actor.getTenantId(), actor.getVisitTenantId()))) {
+            throw exception(FORBIDDEN);
+        }
+        return actor.getTenantId();
+    }
+
+    private void revoke(Long id, Long tenant) {
+        String credential = oauth2TokenService.findRevocableSession(id, tenant);
+        if (credential != null) {
+            authService.logout(credential, LoginLogTypeEnum.LOGOUT_DELETE.getType());
+        }
+    }
 }

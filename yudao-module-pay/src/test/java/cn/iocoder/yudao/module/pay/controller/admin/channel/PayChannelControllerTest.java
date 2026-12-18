@@ -61,6 +61,30 @@ class PayChannelControllerTest {
         assertTrue(result.contains("keep-remark"));
     }
 
+    @Test
+    void detailAndListUseWriteOnlyCredentialProjection() {
+        var config = new WxPayClientConfig().setAppId("public-app").setApiVersion("v3")
+                .setMchKey("SYNTHETIC-secret").setKeyContent("SYNTHETIC-p12")
+                .setPrivateKeyContent("SYNTHETIC-pem").setApiV3Key("SYNTHETIC-v3");
+        var channel = new cn.iocoder.yudao.module.pay.dal.dataobject.channel.PayChannelDO().setConfig(config);
+        var service = org.mockito.Mockito.mock(cn.iocoder.yudao.module.pay.service.channel.PayChannelService.class);
+        org.mockito.Mockito.when(service.getChannel(1L)).thenReturn(channel);
+        org.mockito.Mockito.when(service.getChannelListByAppId(3L)).thenReturn(java.util.List.of(channel));
+        var controller = new PayChannelController();
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "channelService", service);
+        var detail = controller.getChannel(1L, null, null).getData().getConfig();
+        assertTrue(detail.contains("public-app"));
+        assertTrue(JsonUtils.parseTree(detail).path("configured").path("apiV3Key").asBoolean());
+        assertFalse(detail.contains("SYNTHETIC-"));
+        assertNull(controller.getChannelList(3L).getData().get(0).getConfig());
+
+        var edited = cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.merge(config, detail);
+        assertFalse(edited.replaced());
+        assertEquals("SYNTHETIC-v3", JsonUtils.parseTree(edited.json()).path("apiV3Key").asText());
+        assertTrue(cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.merge(config,
+                "{\"apiV3Key\":\"SYNTHETIC-new\"}").replaced());
+    }
+
     private static String sanitize(String methodName, Class<?> parameterType, String body)
             throws NoSuchMethodException {
         ApiAccessLog annotation = ApiAccessLogFilter.getApiAccessLogAnnotation(new HandlerMethod(

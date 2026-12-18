@@ -4,8 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.http.HttpResponse;
-import cn.hutool.http.HttpUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
@@ -83,6 +81,10 @@ public class PayNotifyServiceImpl implements PayNotifyService {
 
     @Resource
     private PayNotifyTaskMapper notifyTaskMapper;
+    @Resource
+    private cn.iocoder.yudao.module.pay.framework.pay.config.PayRuntimePolicy callbackPolicy;
+    @Resource
+    private cn.iocoder.yudao.module.pay.service.app.PayAppService appService;
     @Resource
     private PayNotifyLogMapper notifyLogMapper;
 
@@ -245,17 +247,19 @@ public class PayNotifyServiceImpl implements PayNotifyService {
         } else {
             throw new RuntimeException("未知的通知任务类型：" + JsonUtils.toJsonString(task));
         }
+        // Revalidate queued snapshots against today's deployment policy; never follow redirects carrying tenant data.
+        var app = appService.getApp(task.getAppId());
+        if (app == null) throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.APP_CALLBACK_NOT_APPROVED);
+        PayNotifyTypeEnum kind = java.util.Arrays.stream(PayNotifyTypeEnum.values())
+                .filter(it -> it.getType().equals(task.getType())).findFirst().orElse(null);
+        callbackPolicy.requireDestination(task.getTenantId() == null ? 0L : task.getTenantId(), app.getAppKey(), kind, task.getNotifyUrl());
         // 拼接 header 参数
         Map<String, String> headers = new HashMap<>();
         TenantUtils.addTenantHeader(headers, task.getTenantId());
 
         // 发起请求
-        try (HttpResponse response = HttpUtil.createPost(task.getNotifyUrl())
-                .body(JsonUtils.toJsonString(request)).addHeaders(headers)
-                .timeout((int) NOTIFY_TIMEOUT_MILLIS).execute()) {
-            // 解析结果
-            return JsonUtils.parseObject(response.body(), CommonResult.class);
-        }
+        return PayBusinessNotifyTransport.post(task.getNotifyUrl(), headers, JsonUtils.toJsonString(request));
     }
 
     /**

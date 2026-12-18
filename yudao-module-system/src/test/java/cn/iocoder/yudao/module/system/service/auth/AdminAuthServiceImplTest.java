@@ -167,6 +167,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testLogin_success() {
+        when(userService.withVerifiedCredentials(any(), any())).thenAnswer(inv -> inv.getArgument(1, java.util.function.Supplier.class).get());
         // 准备参数
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class, o ->
                 o.setUsername("test_username").setPassword("test_password")
@@ -243,6 +244,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSmsLogin_success() {
+        when(userService.withVerifiedCredentials(any(), any())).thenAnswer(inv -> inv.getArgument(1, java.util.function.Supplier.class).get());
         // 准备参数
         String mobile = randomString();
         String code = randomString();

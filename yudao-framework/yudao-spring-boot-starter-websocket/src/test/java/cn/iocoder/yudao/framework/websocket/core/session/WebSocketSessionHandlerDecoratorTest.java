@@ -23,11 +23,14 @@ public class WebSocketSessionHandlerDecoratorTest {
 
     private WebSocketSessionManagerImpl sessionManager;
     private WebSocketSessionHandlerDecorator decorator;
+    private cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi tickets;
 
     @BeforeEach
     public void setUp() {
         sessionManager = new WebSocketSessionManagerImpl();
-        decorator = new WebSocketSessionHandlerDecorator(mock(WebSocketHandler.class), sessionManager);
+        tickets = mock(cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi.class);
+        when(tickets.active(any(), any(), any(), any())).thenReturn(true);
+        decorator = new WebSocketSessionHandlerDecorator(mock(WebSocketHandler.class), sessionManager, tickets);
     }
 
     private static WebSocketSession mockSession(String id, Long userId, String clientId) {
@@ -37,7 +40,7 @@ public class WebSocketSessionHandlerDecoratorTest {
     private static WebSocketSession mockSession(String id, Long tenantId, Long userId, String clientId) {
         WebSocketSession session = mock(WebSocketSession.class);
         ConcurrentHashMap<String, Object> attributes = new ConcurrentHashMap<>();
-        WebSocketFrameworkUtils.setLoginUser(new LoginUser().setId(userId).setUserType(1).setTenantId(tenantId), attributes);
+        WebSocketFrameworkUtils.setLoginUser(new LoginUser().setSessionId(21L).setId(userId).setUserType(1).setTenantId(tenantId), attributes);
         WebSocketFrameworkUtils.setClientId(clientId, attributes);
         when(session.getId()).thenReturn(id);
         when(session.getAttributes()).thenReturn(attributes);
@@ -90,6 +93,19 @@ public class WebSocketSessionHandlerDecoratorTest {
         verify(tab1, never()).close(any());
         verify(tab2, never()).close(any());
         assertEquals(4, sessionManager.getSessionList(1, 100L).size());
+    }
+
+    @Test
+    public void revokedSessionDoesNotDeliverPendingFrame() throws Exception {
+        WebSocketSession raw = mockSession("revoked", 1L, 100L, "tab");
+        decorator.afterConnectionEstablished(raw);
+        var managed = sessionManager.getSession("revoked");
+        assertNotNull(managed);
+        when(tickets.active(21L, 1L, 100L, 1)).thenReturn(false);
+        managed.sendMessage(new org.springframework.web.socket.TextMessage("normal notification"));
+        verify(raw, never()).sendMessage(any());
+        verify(raw).close(CloseStatus.POLICY_VIOLATION);
+        assertNull(sessionManager.getSession("revoked"));
     }
 
     @Test

@@ -70,6 +70,8 @@ public class PayTransferServiceImpl implements PayTransferService {
     @Resource
     private PayNoRedisDAO noRedisDAO;
     @Resource
+    private org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate;
+    @Resource
     private PayTransferLockRedisDAO transferLockRedisDAO;
 
     @Override
@@ -104,7 +106,7 @@ public class PayTransferServiceImpl implements PayTransferService {
             // 注意：这里仅打印异常，不进行抛出。
             // 原因是：虽然调用支付渠道进行转账发生异常（网络请求超时），实际转账成功。
             //        所以下面会查询一次渠道转账单，查询不到明确结果时，后续通过转账回调、或者转账轮询补偿可以拿到
-            log.error("[createTransfer][转账编号({}) requestDTO({}) 发生异常]", transfer.getId(), reqDTO, e);
+            log.error("[createTransfer][transferId={} failureType={}]", transfer.getId(), e.getClass().getSimpleName());
         }
         // 3.2 发起转账没有返回结果、或者返回关闭时，查询一次渠道转账单，避免误判
         if (unifiedTransferResp == null || PayTransferStatusEnum.isClosed(unifiedTransferResp.getStatus())) {
@@ -351,7 +353,7 @@ public class PayTransferServiceImpl implements PayTransferService {
         // 2. 更新渠道转账单号：仍是待转账，补充渠道已受理的转账单号
         int updateCounts = transferMapper.updateByIdAndStatus(transfer.getId(), PayTransferStatusEnum.WAITING.getStatus(),
                 new PayTransferDO().setChannelTransferNo(notify.getChannelTransferNo())
-                        .setChannelNotifyData(JsonUtils.toJsonString(notify)));
+                        .setChannelNotifyData(JsonUtils.toJsonString(java.util.Map.of("status", notify.getStatus()))));
         if (updateCounts == 0) { // 已被并发更新，以最新状态为准
             log.info("[notifyTransferWaiting][transfer({}) 已被并发更新，无需更新渠道转账单号]", transfer.getId());
             return;
@@ -430,7 +432,7 @@ public class PayTransferServiceImpl implements PayTransferService {
                 new PayTransferDO().setStatus(PayTransferStatusEnum.SUCCESS.getStatus())
                         .setSuccessTime(notify.getSuccessTime())
                         .setChannelTransferNo(notify.getChannelTransferNo())
-                        .setChannelNotifyData(JsonUtils.toJsonString(notify)));
+                        .setChannelNotifyData(JsonUtils.toJsonString(java.util.Map.of("status", notify.getStatus()))));
         if (updateCounts == 0) {
             throw exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING);
         }
@@ -459,7 +461,7 @@ public class PayTransferServiceImpl implements PayTransferService {
                 CollUtil.newArrayList(PayTransferStatusEnum.WAITING.getStatus(), PayTransferStatusEnum.PROCESSING.getStatus()),
                 new PayTransferDO().setStatus(PayTransferStatusEnum.CLOSED.getStatus())
                         .setChannelTransferNo(notify.getChannelTransferNo())
-                        .setChannelNotifyData(JsonUtils.toJsonString(notify))
+                        .setChannelNotifyData(JsonUtils.toJsonString(java.util.Map.of("status", notify.getStatus())))
                         .setChannelErrorCode(notify.getChannelErrorCode()).setChannelErrorMsg(notify.getChannelErrorMsg()));
         if (updateCount == 0) {
             throw exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING);
@@ -500,11 +502,16 @@ public class PayTransferServiceImpl implements PayTransferService {
     }
 
     @Override
-    public void syncTransfer(Long id) {
-        PayTransferDO transfer = transferMapper.selectById(id);
+    public void syncMemberTransfer(Long id, Long tenantId, Long memberId) {
+        if (id == null || tenantId == null || memberId == null) throw exception(PAY_TRANSFER_NOT_FOUND);
+        PayTransferDO transfer = transferMapper.selectOwnedMemberTransfer(id, tenantId, memberId);
         if (transfer == null) {
             throw exception(PAY_TRANSFER_NOT_FOUND);
         }
+        if (!PayTransferStatusEnum.isWaitingOrProcessing(transfer.getStatus())) return;
+        // Coalesce repeated client refreshes across all application instances. The internal job remains independent.
+        if (!Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(
+                "pay:transfer:member-sync:" + tenantId + ":" + id, "1", java.time.Duration.ofSeconds(15)))) return;
         syncTransfer(transfer);
     }
 

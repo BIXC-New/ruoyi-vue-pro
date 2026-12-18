@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
  * SSE 连接的 Controller
  *
  * 1. 路径与 WebSocket 的 /infra/ws 一样不带 /admin-api、/app-api 前缀，管理端和用户端共用；需要登录，由 TokenAuthenticationFilter 认证，
- *    token 优先从 Authorization 请求头读取，兼容 ?token= 参数（原生 EventSource 无法设置请求头）
+ *    仅允许认证头或一次性、限 SSE 用途的握手票据。
  * 2. userType、tenantId 只取自 LoginUser，忽略请求参数和 tenant-id 请求头，防止跨租户订阅
  * 3. 只在 yudao.sse.enable=true 时注册
  *
@@ -57,6 +57,7 @@ public class SseController {
     private final SseEmitterSessionManager sessionManager;
 
     private final SseProperties sseProperties;
+    private final cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi tickets;
 
     /**
      * 建立 SSE 连接
@@ -81,7 +82,8 @@ public class SseController {
         // 2.1 创建连接
         SseEmitter emitter = new SseEmitter(sseProperties.getEmitterTimeout().toMillis());
         SseConnection connection = new SseConnection(emitter, loginUser.getTenantId(), loginUser.getUserType(),
-                loginUser.getId(), StrUtil.emptyToNull(clientId), loginUser.getExpiresTime());
+                loginUser.getId(), StrUtil.emptyToNull(clientId), loginUser.getExpiresTime(),
+                () -> tickets.active(loginUser.getSessionId(), loginUser.getTenantId(), loginUser.getId(), loginUser.getUserType()));
         // 2.2 生命周期回调：完成、超时、异常，统一标记关闭并幂等移除
         String connectionId = connection.getConnectionId();
         emitter.onCompletion(() -> {
@@ -169,7 +171,7 @@ public class SseController {
     }
 
     static String maskTokenQuery(String query) {
-        return query.replaceAll("(?i)(^|&)(token|access_token)=[^&]*", "$1$2=***");
+        return query.replaceAll("(?i)(^|&)(ticket|token|access_token)=[^&]*", "$1$2=***");
     }
 
 }

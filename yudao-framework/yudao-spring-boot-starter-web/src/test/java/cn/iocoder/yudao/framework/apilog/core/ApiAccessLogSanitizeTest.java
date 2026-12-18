@@ -268,6 +268,76 @@ class ApiAccessLogSanitizeTest {
         assertFalse(captor.getValue().getRequestParams().contains("FAKE_PASSWORD"));
     }
 
+    @Test
+    void nestedRecipientFieldsAndShortTicketsAreNeverCapturedOnOtherEndpoints() {
+        String redacted = ApiAccessLogFilter.sanitizeJson("""
+                {"ticket":"PRIVATE","nested":[{"channelTicket":"PRIVATE","receiverName":"PRIVATE",
+                "receiverMobile":"PRIVATE","detailAddress":"PRIVATE"}],"orderId":12}
+                """, null);
+        assertFalse(redacted.contains("PRIVATE"));
+        assertEquals(12, JsonUtils.parseTree(redacted).get("orderId").asInt());
+    }
+
+    @Test
+    void optedOutHandlerKeepsAuditButNoPayloadOnAnySink() throws Exception {
+        var req = jsonRequest("{\"field\":\"SYNTHETIC_CONTACT_ONLY\"}");
+        req.addParameter("filter", "SYNTHETIC_CONTACT_ONLY");
+        var audit = mock(cn.iocoder.yudao.framework.common.biz.infra.logger.ApiAccessLogCommonApi.class);
+        var errors = mock(ApiErrorLogCommonApi.class);
+        var filter = new ApiAccessLogFilter(new WebProperties(), "test", audit);
+        var handler = new HandlerMethod(new TestController(), TestController.class.getMethod("metadataOnly"));
+        var res = new MockHttpServletResponse();
+        filter.doFilter(req, res, (request, response) -> {
+            new ApiAccessLogInterceptor().preHandle(req, res, handler);
+            new GlobalExceptionHandler("test", errors).defaultExceptionHandler(req,
+                    new IllegalStateException("SYNTHETIC_CONTACT_ONLY"));
+            WebFrameworkUtils.setCommonResult(req, cn.iocoder.yudao.framework.common.pojo.CommonResult.error(
+                    500, "SYNTHETIC_CONTACT_ONLY"));
+        });
+        var logged = ArgumentCaptor.forClass(
+                cn.iocoder.yudao.framework.common.biz.infra.logger.dto.ApiAccessLogCreateReqDTO.class);
+        verify(audit).createApiAccessLogAsync(logged.capture());
+        assertEquals(500, logged.getValue().getResultCode());
+        assertNull(logged.getValue().getRequestParams());
+        assertTrue(logged.getValue().getResultMsg().isEmpty());
+        var error = ArgumentCaptor.forClass(ApiErrorLogCreateReqDTO.class);
+        verify(errors).createApiErrorLogAsync(error.capture());
+        assertEquals("", error.getValue().getRequestParams());
+        assertEquals("", error.getValue().getExceptionRootCauseMessage());
+        assertEquals("", error.getValue().getExceptionStackTrace());
+        assertFalse(joinMessages(appender).contains("SYNTHETIC_CONTACT_ONLY"));
+    }
+
+    @Test
+    void shippingCallbacksAndPhoneBindingOmitPayloadBeforeHandlerResolution() throws Exception {
+        for (String uri : java.util.List.of("/app-api/member/address/create", "/app-api/member/address/update",
+                "/app-api/member/address/suggestions", "/admin-api/trade/order/update-address",
+                "/app-api/trade/order/settlement", "/app-api/trade/order/create", "/app-api/trade/delivery/local/preview",
+                "/admin-api/pay/notify/order/123", "/admin-api/pay/notify/refund/123", "/admin-api/pay/notify/transfer/123",
+                "/app-api/member/user/update-mobile", "/app-api/member/user/update-mobile-by-weixin")) {
+            var req = new MockHttpServletRequest("POST", uri);
+            req.setContentType("application/json");
+            req.setContent("{\"name\":\"TEST_CONTACT_SENTINEL\"}".getBytes(StandardCharsets.UTF_8));
+            req.addParameter("keyword", "TEST_CONTACT_SENTINEL");
+            var api = mock(cn.iocoder.yudao.framework.common.biz.infra.logger.ApiAccessLogCommonApi.class);
+            var errors = mock(ApiErrorLogCommonApi.class);
+            var res = new MockHttpServletResponse();
+            new ApiAccessLogFilter(new WebProperties(), "test", api).doFilter(req, res, (request, response) -> {
+                new ApiAccessLogInterceptor().preHandle(req, res, null);
+                new GlobalExceptionHandler("test", errors).defaultExceptionHandler(req, new Exception("TEST_CONTACT_SENTINEL"));
+            });
+            var logged = ArgumentCaptor.forClass(
+                    cn.iocoder.yudao.framework.common.biz.infra.logger.dto.ApiAccessLogCreateReqDTO.class);
+            verify(api).createApiAccessLogAsync(logged.capture());
+            assertNull(logged.getValue().getRequestParams(), uri);
+            var error = ArgumentCaptor.forClass(ApiErrorLogCreateReqDTO.class);
+            verify(errors).createApiErrorLogAsync(error.capture());
+            assertEquals("", error.getValue().getRequestParams(), uri);
+            assertEquals("", error.getValue().getExceptionStackTrace(), uri);
+        }
+        assertFalse(joinMessages(appender).contains("TEST_CONTACT_SENTINEL"));
+    }
+
     private static MockHttpServletRequest jsonRequest(String body) {
         MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/admin-api/test/update");
         request.setContentType("application/json");
@@ -284,6 +354,9 @@ class ApiAccessLogSanitizeTest {
     }
 
     static class TestController {
+
+        @ApiAccessLog(requestEnable = false)
+        public void metadataOnly() {}
 
         @ApiAccessLog(sanitizeKeys = {"customKey"})
         public void update() {

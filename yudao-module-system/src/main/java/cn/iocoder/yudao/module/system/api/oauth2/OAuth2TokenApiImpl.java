@@ -32,7 +32,7 @@ public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {
     @Override
     public OAuth2AccessTokenCheckRespDTO checkAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(accessToken);
-        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenCheckRespDTO.class);
+        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenCheckRespDTO.class).setSessionId(accessTokenDO.getId());
     }
 
     @Override

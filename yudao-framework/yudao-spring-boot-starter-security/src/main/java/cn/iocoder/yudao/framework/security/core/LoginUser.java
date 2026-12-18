@@ -48,6 +48,10 @@ public class LoginUser {
      */
     private LocalDateTime expiresTime;
 
+    /** 非秘密会话行编号，用于长连接撤销检查。 */
+    @JsonIgnore
+    private Long sessionId;
+
     // ========== 上下文 ==========
     /**
      * 上下文字段，不进行持久化

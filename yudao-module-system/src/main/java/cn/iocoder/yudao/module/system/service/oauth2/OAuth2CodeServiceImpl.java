@@ -40,11 +40,14 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
                 .setClientId(clientId).setScopes(scopes)
                 .setExpiresTime(LocalDateTime.now().plusSeconds(TIMEOUT))
                 .setRedirectUri(redirectUri).setState(state);
+        Long tenant = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        codeDO.setTenantId(tenant == null ? 0L : tenant);
         oauth2CodeMapper.insert(codeDO);
         return codeDO;
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
     public OAuth2CodeDO consumeAuthorizationCode(String code) {
         OAuth2CodeDO codeDO = oauth2CodeMapper.selectByCode(code);
         if (codeDO == null) {

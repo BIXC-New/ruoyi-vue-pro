@@ -40,6 +40,9 @@ import static org.mockito.Mockito.when;
 @Import(PayAppServiceImpl.class)
 public class PayAppServiceTest extends BaseDbUnitTest {
 
+    @MockitoBean
+    private cn.iocoder.yudao.module.pay.framework.pay.config.PayRuntimePolicy callbackPolicy;
+
     @Resource
     private PayAppServiceImpl appService;
 

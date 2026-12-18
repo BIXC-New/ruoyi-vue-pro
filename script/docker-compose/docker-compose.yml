@@ -142,6 +142,24 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ../../sql/mysql/upgrade-infra-file-tenant-owner.sql
+        target: /docker-entrypoint-initdb.d/21-upgrade-infra-file-tenant-owner.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-notify-recipient-permission.sql
+        target: /docker-entrypoint-initdb.d/22-upgrade-notify-recipient-permission.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/upgrade-pay-channel-credential-permission.sql
+        target: /docker-entrypoint-initdb.d/23-upgrade-pay-channel-credential-permission.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./mysql-ready.sql
         target: /opt/mysql-ready.sql
         read_only: true
@@ -187,6 +205,8 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      MX_PAY_MOCK_ENABLED: ${MX_PAY_MOCK_ENABLED:-false}
+      MX_PAY_BUSINESS_NOTIFY_ALLOWLIST: ${MX_PAY_BUSINESS_NOTIFY_ALLOWLIST:-}
       JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx512m -Djava.security.egd=file:/dev/./urandom}
       # 数据库：主库、从库都要覆盖，否则会使用 application-${SPRING_PROFILES_ACTIVE}.yaml 中的 127.0.0.1
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-ruoyi-vue-pro}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true

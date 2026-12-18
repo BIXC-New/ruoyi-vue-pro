@@ -144,6 +144,9 @@ public interface MemberUserService {
      */
     boolean isPasswordMatch(String rawPassword, String encodedPassword);
 
+    /** 密码已验证后，将当前因子核对与签发会话置于同一个账号锁和事务。 */
+    <T> T withVerifiedCredentials(MemberUserDO verified, java.util.function.Supplier<T> issue);
+
     /**
      * 【管理员】更新会员用户
      *

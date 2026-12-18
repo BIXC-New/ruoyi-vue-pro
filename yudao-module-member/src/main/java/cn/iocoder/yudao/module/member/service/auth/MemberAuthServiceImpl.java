@@ -98,15 +98,17 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         // 使用手机 + 密码，进行登录。
         MemberUserDO user = login0(reqVO.getMobile(), reqVO.getPassword());
 
-        // 如果 socialType 非空，说明需要绑定社交用户
-        String openid = null;
-        if (reqVO.getSocialType() != null) {
-            openid = socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
-                    reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
-        }
+        return userService.withVerifiedCredentials(user, () -> {
+            // 如果 socialType 非空，说明需要绑定社交用户
+            String openid = null;
+            if (reqVO.getSocialType() != null) {
+                openid = socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
+                        reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
+            }
 
-        // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE, openid);
+            // 创建 Token 令牌，记录登录日志
+            return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE, openid);
+        });
     }
 
     @Override
@@ -123,15 +125,17 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         // 校验是否禁用
         validateUserStatus(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_SMS);
 
-        // 如果 socialType 非空，说明需要绑定社交用户
-        String openid = null;
-        if (reqVO.getSocialType() != null) {
-            openid = socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
-                    reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
-        }
+        return userService.withVerifiedCredentials(user, () -> {
+            // 如果 socialType 非空，说明需要绑定社交用户
+            String openid = null;
+            if (reqVO.getSocialType() != null) {
+                openid = socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
+                        reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
+            }
 
-        // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_SMS, openid);
+            // 创建 Token 令牌，记录登录日志
+            return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_SMS, openid);
+        });
     }
 
     @Override
@@ -263,6 +267,10 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Override
     public void sendSmsCode(Long userId, AppAuthSmsSendReqVO reqVO) {
+        // 原手机号只能由服务端从本人资料取值，同一短信模板使用独立用途、限额和一次性凭证。
+        if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_VERIFY_OLD_MOBILE.getScene())) {
+            reqVO.setMobile(registeredMobile(userId));
+        }
         // 情况 1：注册时，校验手机号未注册
         if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_REGISTER.getScene())) {
             MemberUserDO user = userService.getUserByMobile(reqVO.getMobile());
@@ -297,7 +305,18 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Override
     public void validateSmsCode(Long userId, AppAuthSmsValidateReqVO reqVO) {
+        if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_VERIFY_OLD_MOBILE.getScene())) {
+            reqVO.setMobile(registeredMobile(userId));
+        }
         smsCodeApi.validateSmsCode(AuthConvert.INSTANCE.convert(reqVO));
+    }
+
+    private String registeredMobile(Long userId) {
+        MemberUserDO user = userId == null ? null : userService.getUser(userId);
+        if (user == null || cn.hutool.core.util.StrUtil.isBlank(user.getMobile())) {
+            throw exception(USER_MOBILE_NOT_EXISTS);
+        }
+        return user.getMobile();
     }
 
     @Override

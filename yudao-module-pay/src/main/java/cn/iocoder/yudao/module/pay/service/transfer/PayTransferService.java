@@ -57,7 +57,7 @@ public interface PayTransferService {
      *
      * @param id 转账单编号
      */
-    void syncTransfer(Long id);
+    void syncMemberTransfer(Long id, Long tenantId, Long memberId);
 
     /**
      * 渠道的转账通知

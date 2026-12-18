@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.module.report.enums.PermissionConstants.UREPORT2_
  * 4. 通过 {@link UReport2SessionRequestWrapper} 为 UReport2 的 Session 缓存提供稳定编号
  * 5. 请求结束时，清理 {@link UReport2ReportDefinitionCache} 记录在当前线程的待写入版本号，避免线程池复用时累积
  *
- * 认证由 TokenAuthenticationFilter 基于 token 参数完成，本过滤器需要在 Spring Security 过滤器之后执行。
+ * 认证由 TokenAuthenticationFilter 基于本引擎专用的 HttpOnly Cookie 或授权头完成，本过滤器需要在 Spring Security 过滤器之后执行。
  * 静态资源 {@link #STATIC_RESOURCE_PREFIX} 免登录，不经过本过滤器的校验
  *
  * @author 芋道源码

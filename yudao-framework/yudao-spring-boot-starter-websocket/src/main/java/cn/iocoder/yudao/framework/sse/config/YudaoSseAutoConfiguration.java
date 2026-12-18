@@ -53,8 +53,8 @@ public class YudaoSseAutoConfiguration {
 
     @Bean
     public SseController yudaoSseController(SseEmitterSessionManager yudaoSseEmitterSessionManager,
-                                            SseProperties sseProperties) {
-        return new SseController(yudaoSseEmitterSessionManager, sseProperties);
+                                            SseProperties sseProperties, cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi tickets) {
+        return new SseController(yudaoSseEmitterSessionManager, sseProperties, tickets);
     }
 
     // ==================== Sender 相关 ====================

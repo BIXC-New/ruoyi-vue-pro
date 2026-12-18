@@ -51,6 +51,9 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
     private MemberAuthServiceImpl authService;
 
     @Mock
+    private cn.iocoder.yudao.module.system.framework.password.PasswordLoginGuard passwordLoginGuard;
+
+    @Mock
     private MemberUserService userService;
     @Mock
     private SmsCodeApi smsCodeApi;
@@ -123,6 +126,7 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
 
     @Test
     public void testLogin_success() {
+        when(userService.withVerifiedCredentials(any(), any())).thenAnswer(inv -> inv.getArgument(1, java.util.function.Supplier.class).get());
         // 准备参数
         AppAuthLoginReqVO reqVO = AppAuthLoginReqVO.builder().mobile(MOBILE).password(PASSWORD).build();
         // mock 方法：用户

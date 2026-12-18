@@ -43,7 +43,21 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
     private TenantPackageMapper tenantPackageMapper;
 
     @MockitoBean
+    private cn.iocoder.yudao.module.system.service.permission.MenuService menus;
+
+    @MockitoBean
     private TenantService tenantService;
+
+    @Test
+    void packageCannotExposeSharedStorageConfiguration() {
+        TenantPackageSaveReqVO req = randomPojo(TenantPackageSaveReqVO.class, o -> o.setStatus(randomCommonStatus()))
+                .setId(null).setMenuIds(java.util.Set.of(222L));
+        when(menus.getMenuList(req.getMenuIds())).thenReturn(java.util.List.of(
+                new cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO().setPermission("infra:file-config:query")));
+        org.junit.jupiter.api.Assertions.assertThrows(cn.iocoder.yudao.framework.common.exception.ServiceException.class,
+                () -> tenantPackageService.createTenantPackage(req));
+        org.junit.jupiter.api.Assertions.assertEquals(0L, tenantPackageMapper.selectCount());
+    }
 
     @Test
     public void testCreateTenantPackage_success() {

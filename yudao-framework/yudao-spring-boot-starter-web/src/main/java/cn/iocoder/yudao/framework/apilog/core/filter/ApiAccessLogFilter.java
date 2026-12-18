@@ -55,10 +55,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
      * 默认敏感字段：访问日志入库、非 prod 控制台打印、异常日志入库三个出口共用
      */
     private static final String[] SANITIZE_KEYS = new String[]{"password", "token", "accessToken", "refreshToken",
-            "refresh_token", // OAuth2 开放接口的刷新令牌表单参数
+            "ticket", "channelTicket", "refresh_token", // OAuth2 开放接口的刷新令牌表单参数
             "oldPassword", "newPassword", "sealedPassword", "captchaVerification", "smsCode", // 认证凭据
             "secret", "clientSecret", "client_secret", // OAuth2 客户端、社交客户端
             "apiKey", "apiSecret", // 短信渠道
+            "receiverName", "receiverMobile", "receiverPhone", "receiverAddress", "receiverDetailAddress",
+            "detailAddress", "mobile", // 通用接口若嵌套物流或收件资料，也不采集明细
             "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 文件存储
 
     private final String applicationName;

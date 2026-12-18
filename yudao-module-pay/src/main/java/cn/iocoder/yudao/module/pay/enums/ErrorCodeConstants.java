@@ -10,6 +10,9 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 public interface ErrorCodeConstants {
 
     // ========== APP 模块 1-007-000-000 ==========
+    ErrorCode APP_CALLBACK_NOT_APPROVED = new ErrorCode(1_007_000_006, "支付应用的业务回调地址未经部署端批准");
+    ErrorCode CHANNEL_NOTIFY_INVALID = new ErrorCode(1_007_010_091, "支付渠道通知验证或解析失败");
+    ErrorCode CHANNEL_CONFIG_INVALID = new ErrorCode(1_007_010_090, "支付渠道配置不合法");
     ErrorCode APP_NOT_FOUND = new ErrorCode(1_007_000_000, "App 不存在");
     ErrorCode APP_IS_DISABLE = new ErrorCode(1_007_000_002, "App 已经被禁用");
     ErrorCode APP_EXIST_ORDER_CANT_DELETE =  new ErrorCode(1_007_000_003, "支付应用存在支付订单，无法删除");

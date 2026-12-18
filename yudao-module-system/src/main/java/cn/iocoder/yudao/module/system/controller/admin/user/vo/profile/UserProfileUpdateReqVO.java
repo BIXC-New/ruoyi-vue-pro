@@ -22,7 +22,7 @@ public class UserProfileUpdateReqVO {
     @Size(max = 50, message = "邮箱长度不能超过 50 个字符")
     private String email;
 
-    @Schema(description = "手机号码", example = "15601691300")
+    @Schema(description = "兼容旧客户端回传登记号码；个人资料不可变更账号恢复手机号，请通过有权限的账号管理员维护", example = "15601691300")
     @Length(min = 11, max = 11, message = "手机号长度必须 11 位")
     private String mobile;
 

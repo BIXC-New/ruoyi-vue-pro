@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import cn.iocoder.yudao.module.system.service.permission.MenuService;
+import cn.iocoder.yudao.module.system.service.permission.PlatformOnlyMenus;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
@@ -32,6 +34,10 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Resource
+    @Lazy
+    private MenuService menus;
+
+    @Resource
     private TenantPackageMapper tenantPackageMapper;
 
     @Resource
@@ -40,6 +46,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
+        PlatformOnlyMenus.validateAssignable(menus, createReqVO.getMenuIds());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
         // 插入
@@ -56,6 +63,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        PlatformOnlyMenus.validateAssignable(menus, updateReqVO.getMenuIds());
         // 更新
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);

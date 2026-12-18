@@ -39,7 +39,7 @@ public final class LoginChallengePolicy {
         }
         switch (purpose) {
             case MEMBER_LOGIN -> requireGuest();
-            case MEMBER_UPDATE_MOBILE, MEMBER_UPDATE_PASSWORD -> {
+            case MEMBER_UPDATE_MOBILE, MEMBER_VERIFY_OLD_MOBILE, MEMBER_UPDATE_PASSWORD -> {
                 if (SecurityFrameworkUtils.getLoginUserId() == null) {
                     throw exception(FORBIDDEN);
                 }

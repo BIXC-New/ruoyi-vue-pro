@@ -19,7 +19,7 @@ public class PayChannelRespVO extends PayChannelBaseVO {
     @Schema(description = "渠道编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "alipay_pc")
     private String code;
 
-    @Schema(description = "配置", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "渠道非敏感元数据及凭据是否已设置；永不返回密钥、私钥或证书原文。列表中省略。")
     private String config;
 
 }

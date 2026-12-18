@@ -51,14 +51,14 @@ public class AppMemberUserController {
     }
 
     @PutMapping("/update-mobile")
-    @Operation(summary = "修改用户手机", description = "根据当前账号及手机验证码校验结果变更绑定手机号。")
+    @Operation(summary = "修改用户手机", description = "首次绑定验证新号码；换绑必须同时验证原号码与新号码，成功后撤销全部会话。")
     public CommonResult<Boolean> updateUserMobile(@RequestBody @Valid AppMemberUserUpdateMobileReqVO reqVO) {
         userService.updateUserMobile(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/update-mobile-by-weixin")
-    @Operation(summary = "基于微信小程序的授权码，修改用户手机", description = "根据微信小程序授权结果变更当前会员的绑定手机号。")
+    @Operation(summary = "基于微信小程序的授权码，修改用户手机", description = "仅用于未绑手机会员首次绑定；已有号码请走原手机和新手机验证码换绑。")
     public CommonResult<Boolean> updateUserMobileByWeixin(@RequestBody @Valid AppMemberUserUpdateMobileByWeixinReqVO reqVO) {
         requireLegacy(true);
         userService.updateUserMobileByWeixin(getLoginUserId(), reqVO);
@@ -68,7 +68,7 @@ public class AppMemberUserController {
     @PutMapping("/update-password")
     @PasswordBody(PasswordOperation.MEMBER_CHANGE)
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "修改用户密码", description = "验证原口令后更新当前登录会员密码；传输保护以服务端策略为准。")
+    @Operation(summary = "修改用户密码", description = "使用该会员已绑定手机的验证码更新密码，成功后全部设备须重新登录。")
     public CommonResult<Boolean> updateUserPassword(@RequestBody @Valid AppMemberUserUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(getLoginUserId(), reqVO);
         return success(true);

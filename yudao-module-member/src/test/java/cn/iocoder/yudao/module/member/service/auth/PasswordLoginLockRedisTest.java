@@ -113,6 +113,7 @@ class PasswordLoginLockRedisTest {
         var member = new AppAuthController();
         var memberAuth = new MemberAuthServiceImpl();
         var members = mock(MemberUserService.class);
+        when(members.withVerifiedCredentials(any(), any())).thenAnswer(inv -> inv.getArgument(1, java.util.function.Supplier.class).get());
         var memberTokens = mock(OAuth2TokenCommonApi.class);
         ReflectionTestUtils.setField(member, "authService", memberAuth);
         ReflectionTestUtils.setField(memberAuth, "passwordLoginCaptcha", captcha);

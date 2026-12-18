@@ -14,19 +14,33 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface FileMapper extends BaseMapperX<FileDO> {
-    default java.util.List<FileDO> selectListByUrls(java.util.Collection<String> urls) {
-        return selectList(new LambdaQueryWrapperX<FileDO>().in(FileDO::getUrl, urls).orderByDesc(FileDO::getId));
+    default java.util.List<FileDO> selectListByUrls(long tenantId, java.util.Collection<String> urls) {
+        return selectList(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getOwnerTenantId, tenantId).in(FileDO::getUrl, urls).orderByDesc(FileDO::getId));
     }
 
 
-    default PageResult<FileDO> selectPage(FilePageReqVO reqVO) {
+    default PageResult<FileDO> selectPage(long tenantId, FilePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<FileDO>()
+                .eq(FileDO::getOwnerTenantId, tenantId)
                 .likeIfPresent(FileDO::getPath, reqVO.getPath())
                 .likeIfPresent(FileDO::getType, reqVO.getType())
                 .betweenIfPresent(FileDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(FileDO::getId));
     }
 
+    default FileDO selectOwned(long tenantId, Long id) {
+        return selectOne(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getOwnerTenantId, tenantId).eq(FileDO::getId, id));
+    }
+
+    default java.util.List<FileDO> selectOwned(long tenantId, java.util.Set<Long> ids) {
+        return selectList(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getOwnerTenantId, tenantId).in(FileDO::getId, ids));
+    }
+
+    default int deleteOwned(long tenantId, Long id) {
+        return delete(new LambdaQueryWrapperX<FileDO>().eq(FileDO::getOwnerTenantId, tenantId).eq(FileDO::getId, id));
+    }
+
+    /** 仅用于已经通过公开存储下载检查后的输出文件名，不用于文件管理。 */
     default FileDO selectLatestByConfigIdAndPath(Long configId, String path) {
         return selectLastOne(new LambdaQueryWrapperX<FileDO>()
                 .eq(FileDO::getConfigId, configId)

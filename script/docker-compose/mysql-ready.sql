@@ -69,4 +69,18 @@ SELECT
                 AND table_name = 'pay_order' AND column_name IN ('mall_app_id','mall_channel_id','mall_refund_notify_url')) = 3
     AND (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()
                 AND table_name IN ('infra_paid_quota','infra_paid_quota_audit')) = 2
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = DATABASE() AND table_name = 'infra_file'
+                  AND column_name = 'owner_tenant_id' AND data_type = 'bigint')
+    AND (SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index)
+         FROM information_schema.statistics WHERE table_schema = DATABASE()
+           AND table_name = 'infra_file' AND index_name = 'idx_infra_file_owner_id') = 'owner_tenant_id,id'
+    AND (SELECT COUNT(*) FROM system_menu AS child WHERE child.deleted = b'0'
+           AND child.permission = 'system:notify-template:recipient-update'
+           AND EXISTS (SELECT 1 FROM system_menu AS query_button
+                       WHERE query_button.deleted = b'0'
+                           AND query_button.permission = 'system:notify-template:query'
+                           AND query_button.parent_id = child.parent_id)) = 1
+    AND (SELECT COUNT(*) FROM system_menu WHERE deleted = b'0'
+           AND permission = 'pay:channel:rotate-credential') = 1
     AS ready;

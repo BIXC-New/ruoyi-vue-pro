@@ -20,13 +20,16 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TenantIgnore
+@TenantIgnore // 公开素材 URL 不依赖租户；管理和导出必须通过 FileMapper 的带归属查询。
 public class FileDO extends BaseDO {
 
     /**
      * 编号，数据库自增
      */
     private Long id;
+
+    /** 创建时绑定；NULL = 尚未确认归属的历史文件，不进入任何租户的管理范围。 */
+    private Long ownerTenantId;
     /**
      * 配置编号
      *

@@ -14,6 +14,10 @@ import java.util.List;
 @Mapper
 public interface PayChannelMapper extends BaseMapperX<PayChannelDO> {
 
+    default PayChannelDO selectForCredentialUpdate(Long id) {
+        return selectOne(new LambdaQueryWrapperX<PayChannelDO>().eq(PayChannelDO::getId, id).last("FOR UPDATE"));
+    }
+
     default PayChannelDO selectByAppIdAndCode(Long appId, String code) {
         return selectOne(PayChannelDO::getAppId, appId, PayChannelDO::getCode, code);
     }

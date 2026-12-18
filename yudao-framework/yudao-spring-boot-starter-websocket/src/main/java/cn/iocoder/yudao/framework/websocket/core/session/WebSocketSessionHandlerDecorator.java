@@ -40,20 +40,47 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
 
     private final WebSocketSessionManager sessionManager;
 
+    private final cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi tickets;
+
     public WebSocketSessionHandlerDecorator(WebSocketHandler delegate,
-                                            WebSocketSessionManager sessionManager) {
+                                            WebSocketSessionManager sessionManager, cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi tickets) {
         super(delegate);
         this.sessionManager = sessionManager;
+        this.tickets = tickets;
     }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         // 实现 session 支持并发，可参考 https://blog.csdn.net/abu935009066/article/details/131218149
-        session = new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT, BUFFER_SIZE_LIMIT);
+        if (!valid(session)) { closeInvalid(session); return; }
+        session = new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT, BUFFER_SIZE_LIMIT) {
+            @Override
+            public void sendMessage(org.springframework.web.socket.WebSocketMessage<?> message) throws IOException {
+                if (!valid(this)) { closeInvalid(this); return; }
+                super.sendMessage(message);
+            }
+        };
         // 同一 clientId 的旧连接，关闭替换
         closeReplacedSessions(session);
         // 添加到 WebSocketSessionManager 中
         sessionManager.addSession(session);
+    }
+
+    @Override
+    public void handleMessage(WebSocketSession session, org.springframework.web.socket.WebSocketMessage<?> message) throws Exception {
+        if (!valid(session)) { closeInvalid(session); return; }
+        super.handleMessage(session, message);
+    }
+
+    private boolean valid(WebSocketSession session) {
+        LoginUser u = WebSocketFrameworkUtils.getLoginUser(session);
+        try { return u != null && tickets.active(u.getSessionId(), u.getTenantId(), u.getId(), u.getUserType()); }
+        catch (RuntimeException ignored) { return false; }
+    }
+
+    private void closeInvalid(WebSocketSession session) {
+        sessionManager.removeSession(session);
+        try { session.close(CloseStatus.POLICY_VIOLATION); } catch (IOException ignored) {}
     }
 
     @Override

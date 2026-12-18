@@ -223,7 +223,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         Long userId = dbUser.getId();
         UserProfileUpdateReqVO reqVO = randomPojo(UserProfileUpdateReqVO.class, o -> {
-            o.setMobile(randomString());
+            o.setMobile(dbUser.getMobile());
             o.setSex(RandomUtil.randomEle(SexEnum.values()).getSex());
             o.setAvatar(randomURL());
         });
@@ -233,6 +233,35 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 断言
         AdminUserDO user = userMapper.selectById(userId);
         assertPojoEquals(reqVO, user);
+    }
+
+    @Test
+    public void testProfileCannotReplaceRecoveryPhone() {
+        AdminUserDO user = randomAdminUserDO(o -> o.setMobile("13000000001"));
+        userMapper.insert(user);
+        UserProfileUpdateReqVO change = new UserProfileUpdateReqVO().setMobile("13000000002");
+        assertServiceException(() -> userService.updateUserProfile(user.getId(), change), USER_PROFILE_MOBILE_MANAGED);
+        assertEquals("13000000001", userMapper.selectById(user.getId()).getMobile());
+    }
+
+    @Test
+    public void testRevokeFailureRollsBackPasswordMutation() {
+        AdminUserDO user = randomAdminUserDO(o -> o.setPassword("prior"));
+        userMapper.insert(user);
+        when(passwordEncoder.encode("fixture")).thenReturn("replacement");
+        doThrow(new IllegalStateException("unavailable")).when(oauth2TokenService)
+                .removeAccessToken(user.getId(), cn.iocoder.yudao.framework.common.enums.UserTypeEnum.ADMIN.getValue());
+        assertThrows(IllegalStateException.class, () -> userService.updateUserPassword(user.getId(), "fixture"));
+        assertEquals("prior", userMapper.selectById(user.getId()).getPassword());
+    }
+
+    @Test
+    public void testResetInvalidatesInFlightPasswordCheck() {
+        AdminUserDO user = randomAdminUserDO(o -> o.setPassword("old").setStatus(0));
+        userMapper.insert(user);
+        userMapper.updateById(new AdminUserDO().setId(user.getId()).setPassword("new"));
+        assertServiceException(() -> userService.withVerifiedCredentials(user, () -> fail("not issued")), AUTH_LOGIN_BAD_CREDENTIALS);
+        assertEquals("issued", userService.withVerifiedCredentials(userMapper.selectById(user.getId()), () -> "issued"));
     }
 
     @Test
@@ -256,6 +285,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 断言
         AdminUserDO user = userMapper.selectById(userId);
         assertEquals("encode:yuanma", user.getPassword());
+        verify(oauth2TokenService).removeAccessToken(userId, cn.iocoder.yudao.framework.common.enums.UserTypeEnum.ADMIN.getValue());
     }
 
     @Test
@@ -275,6 +305,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 断言
         AdminUserDO user = userMapper.selectById(userId);
         assertEquals("encode:" + password, user.getPassword());
+        verify(oauth2TokenService).removeAccessToken(userId, cn.iocoder.yudao.framework.common.enums.UserTypeEnum.ADMIN.getValue());
     }
 
     @Test

@@ -106,12 +106,10 @@ public abstract class AbstractPayClient<Config extends PayClientConfig> implemen
     public final PayOrderRespDTO parseOrderNotify(Map<String, String> params, String body, Map<String, String> headers) {
         try {
             return doParseOrderNotify(params, body, headers);
-        } catch (ServiceException ex) { // 业务异常，都是实现类已经翻译，所以直接抛出即可
-            throw ex;
         } catch (Throwable ex) {
-            log.error("[parseOrderNotify][客户端({}) params({}) body({}) headers({}) 解析失败]",
-                    getId(), params, body, headers, ex);
-            throw buildPayException(ex);
+            log.warn("[parseOrderNotify][channelId={} invalid notification, failureType={}]", getId(), ex.getClass().getSimpleName());
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                    cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.CHANNEL_NOTIFY_INVALID);
         }
     }
 
@@ -177,12 +175,10 @@ public abstract class AbstractPayClient<Config extends PayClientConfig> implemen
     public final PayRefundRespDTO parseRefundNotify(Map<String, String> params, String body, Map<String, String> headers) {
         try {
             return doParseRefundNotify(params, body, headers);
-        } catch (ServiceException ex) { // 业务异常，都是实现类已经翻译，所以直接抛出即可
-            throw ex;
         } catch (Throwable ex) {
-            log.error("[parseRefundNotify][客户端({}) params({}) body({}) headers({}) 解析失败]",
-                    getId(), params, body, headers, ex);
-            throw buildPayException(ex);
+            log.warn("[parseRefundNotify][channelId={} invalid notification, failureType={}]", getId(), ex.getClass().getSimpleName());
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                    cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.CHANNEL_NOTIFY_INVALID);
         }
     }
 
@@ -214,8 +210,7 @@ public abstract class AbstractPayClient<Config extends PayClientConfig> implemen
             throw ex;
         } catch (Throwable ex) {
             // 系统异常，则包装成 PayException 异常抛出
-            log.error("[unifiedTransfer][客户端({}) request({}) 发起转账异常]",
-                    getId(), toJsonString(reqDTO), ex);
+            log.warn("[unifiedTransfer][channelId={} failureType={}]", getId(), ex.getClass().getSimpleName());
             throw buildPayException(ex);
         }
         return resp;
@@ -225,12 +220,10 @@ public abstract class AbstractPayClient<Config extends PayClientConfig> implemen
     public final PayTransferRespDTO parseTransferNotify(Map<String, String> params, String body, Map<String, String> headers) {
         try {
             return doParseTransferNotify(params, body, headers);
-        } catch (ServiceException ex) { // 业务异常，都是实现类已经翻译，所以直接抛出即可
-            throw ex;
         } catch (Throwable ex) {
-            log.error("[doParseTransferNotify][客户端({}) params({}) body({}) headers({}) 解析失败]",
-                    getId(), params, body, headers, ex);
-            throw buildPayException(ex);
+            log.warn("[parseTransferNotify][channelId={} invalid notification, failureType={}]", getId(), ex.getClass().getSimpleName());
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                    cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.CHANNEL_NOTIFY_INVALID);
         }
     }
 

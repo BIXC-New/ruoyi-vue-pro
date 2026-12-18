@@ -62,6 +62,7 @@ public class PayNotifyController {
 
     @PostMapping(value = "/order/{channelId}")
     @Operation(summary = "支付渠道的统一【支付】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
+    @cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @TenantIgnore
     public String notifyOrder(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
@@ -85,6 +86,7 @@ public class PayNotifyController {
 
     @PostMapping(value = "/refund/{channelId}")
     @Operation(summary = "支付渠道的统一【退款】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
+    @cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @TenantIgnore
     public String notifyRefund(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
@@ -108,13 +110,13 @@ public class PayNotifyController {
 
     @PostMapping(value = "/transfer/{channelId}")
     @Operation(summary = "支付渠道的统一【转账】回调", description = "供支付渠道提交异步结果通知；服务端校验通知真实性并按服务端处理结果更新记录。")
+    @cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog(requestEnable = false, responseEnable = false)
     @PermitAll
     @TenantIgnore
     public String notifyTransfer(@Parameter(description = "支付渠道编号") @PathVariable("channelId") Long channelId,
                                  @Parameter(description = "渠道通知的查询参数集合") @RequestParam(required = false) Map<String, String> params,
                                  @RequestBody(required = false) String body,
                                  @Parameter(description = "支付渠道回调携带的请求头集合") @RequestHeader Map<String, String> headers) {
-        log.info("[notifyTransfer][channelId({}) 回调数据({}/{})]", channelId, params, body);
         // 1. 校验支付渠道是否存在
         PayClient payClient = channelService.getPayClient(channelId);
         if (payClient == null) {
@@ -124,6 +126,7 @@ public class PayNotifyController {
 
         // 2. 解析通知数据
         PayTransferRespDTO notify = payClient.parseTransferNotify(params, body, headers);
+        log.info("[notifyTransfer][channelId({}) status({})]", channelId, notify.getStatus());
         payTransferService.notifyTransfer(channelId, notify);
         return "success";
     }

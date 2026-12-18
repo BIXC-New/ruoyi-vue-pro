@@ -25,11 +25,23 @@ public class AppPayTransferController {
     @Resource
     private PayTransferService transferService;
 
+    @org.springframework.beans.factory.annotation.Value("${yudao.tenant.enable:true}")
+    private boolean tenantEnabled;
+
     @GetMapping("/sync")
     @Operation(summary = "同步转账单", description = "同步指定转账单的渠道状态；接口处理成功不代表转账已到账。") // 目的：解决微信转账的异步回调可能有延迟的问题
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<Boolean> syncTransfer(@RequestParam("id") Long id) {
-        transferService.syncTransfer(id);
+        var member = cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser();
+        Long contextTenant = cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.getTenantId();
+        if (member == null || member.getId() == null
+                || !cn.iocoder.yudao.framework.common.enums.UserTypeEnum.MEMBER.getValue().equals(member.getUserType())
+                || (tenantEnabled && (contextTenant == null || !contextTenant.equals(member.getTenantId())
+                || cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder.isIgnore()))) {
+            throw cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception(
+                    cn.iocoder.yudao.module.pay.enums.ErrorCodeConstants.PAY_TRANSFER_NOT_FOUND);
+        }
+        transferService.syncMemberTransfer(id, tenantEnabled ? contextTenant : 0L, member.getId());
         return success(true);
     }
 

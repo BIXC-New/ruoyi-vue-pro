@@ -40,11 +40,8 @@ public class SecurityFrameworkUtils {
      */
     public static String obtainAuthorization(HttpServletRequest request,
                                              String headerName, String parameterName) {
-        // 1. 获得 Token。优先级：Header > Parameter
+        // 通用 OAuth 凭据仅允许认证头，不从 URL 或表单读取。
         String token = request.getHeader(headerName);
-        if (StrUtil.isEmpty(token)) {
-            token = request.getParameter(parameterName);
-        }
         if (!StringUtils.hasText(token)) {
             return null;
         }

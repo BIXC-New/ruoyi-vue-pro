@@ -119,6 +119,9 @@ public interface AdminUserService {
      */
     AdminUserDO getUserByMobile(String mobile);
 
+    /** 仅在事务内用于找回密码：防止核验期间已登记的号码被替换。 */
+    AdminUserDO lockUserByMobileForRecovery(String mobile);
+
     /**
      * 获得用户分页列表
      *
@@ -239,5 +242,8 @@ public interface AdminUserService {
      * @return 是否匹配
      */
     boolean isPasswordMatch(String rawPassword, String encodedPassword);
+
+    /** 密码已验证后，将当前因子核对与签发会话置于同一个账号锁和事务。 */
+    <T> T withVerifiedCredentials(AdminUserDO verified, java.util.function.Supplier<T> issue);
 
 }

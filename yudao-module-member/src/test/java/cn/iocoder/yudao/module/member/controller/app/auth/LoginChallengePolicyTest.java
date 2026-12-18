@@ -73,7 +73,7 @@ class LoginChallengePolicyTest {
             rejected(403, () -> member.sendSmsCode(new AppAuthSmsSendReqVO().setScene(1)));
             rejected(403, () -> member.validateSmsCode(new AppAuthSmsValidateReqVO().setScene(1)));
             verifyNoInteractions(captcha, memberService);
-            for (int scene : new int[]{2, 3, 4}) {
+            for (int scene : new int[]{2, 3, 4, 6}) {
                 AppAuthSmsSendReqVO send = new AppAuthSmsSendReqVO().setScene(scene);
                 AppAuthSmsValidateReqVO verifyCode = new AppAuthSmsValidateReqVO().setScene(scene);
                 member.sendSmsCode(send);
@@ -113,6 +113,7 @@ class LoginChallengePolicyTest {
             }
             rejected(403, () -> member.sendSmsCode(new AppAuthSmsSendReqVO().setScene(2)));
             rejected(403, () -> member.sendSmsCode(new AppAuthSmsSendReqVO().setScene(3)));
+            rejected(403, () -> member.sendSmsCode(new AppAuthSmsSendReqVO().setScene(6)));
             verifyNoMoreInteractions(memberService);
         });
     }

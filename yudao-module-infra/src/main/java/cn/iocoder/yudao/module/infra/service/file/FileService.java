@@ -52,15 +52,6 @@ public interface FileService {
     String createFile(InputStream content, long size, String name, String directory, String type);
 
     /**
-     * 生成文件预签名地址信息，用于上传
-     *
-     * @param name      文件名
-     * @param directory 目录
-     * @return 预签名地址信息
-     */
-    FilePresignedUrlRespVO presignPutUrl(@NotEmpty(message = "文件名不能为空") String name,
-                                         String directory);
-    /**
      * 生成文件预签名地址信息，用于读取
      *
      * @param url 完整的文件访问地址
@@ -77,14 +68,6 @@ public interface FileService {
      * @return 按输入顺序返回的文件预签名地址列表
      */
     List<String> presignGetUrlList(List<String> urls, Integer expirationSeconds);
-
-    /**
-     * 创建文件
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    Long createFile(FileCreateReqVO createReqVO);
 
     FilePresignedUrlRespVO presignAdminPutUrl(String name, String directory);
 

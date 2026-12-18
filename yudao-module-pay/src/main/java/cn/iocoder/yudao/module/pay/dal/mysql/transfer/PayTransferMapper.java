@@ -85,6 +85,13 @@ public interface PayTransferMapper extends BaseMapperX<PayTransferDO> {
                 PayTransferDO::getNo, no);
     }
 
+    /** All identifiers are session-derived except the transfer id. Enforce ownership in the SQL itself. */
+    default PayTransferDO selectOwnedMemberTransfer(Long id, Long tenant, Long memberId) {
+        return selectOne(new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PayTransferDO>()
+                .eq("id", id).eq("tenant_id", tenant).eq("user_id", memberId)
+                .eq("user_type", cn.iocoder.yudao.framework.common.enums.UserTypeEnum.MEMBER.getValue()));
+    }
+
     default PayTransferDO selectByNo(String no) {
         return selectOne(PayTransferDO::getNo, no);
     }

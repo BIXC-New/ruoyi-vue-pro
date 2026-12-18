@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -166,7 +167,10 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         // 2.1 更新用户
         AdminUserDO updateObj = BeanUtils.toBean(updateReqVO, AdminUserDO.class);
-        userMapper.updateById(updateObj);
+        int updated = userMapper.updateById(updateObj);
+        if (updated > 0 && updateObj.getMobile() != null && !Objects.equals(oldUser.getMobile(), updateObj.getMobile())) {
+            revokeSessions(updateObj.getId());
+        }
         // 2.2 更新岗位
         updateUserPost(updateReqVO, updateObj);
         // 2.3 昵称 / 头像变化时，发送消息供下游订阅（如 IM 模块推 FRIEND_INFO_UPDATED）
@@ -204,10 +208,12 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 1. 校验正确性
         AdminUserDO oldUser = validateUserExists(id);
         validateEmailUnique(id, reqVO.getEmail());
-        validateMobileUnique(id, reqVO.getMobile());
+        if (reqVO.getMobile() != null && !Objects.equals(oldUser.getMobile(), reqVO.getMobile())) {
+            throw exception(USER_PROFILE_MOBILE_MANAGED);
+        }
 
-        // 2. 执行更新
-        userMapper.updateById(BeanUtils.toBean(reqVO, AdminUserDO.class).setId(id));
+        // 手机号作为账号恢复因子，仅由有用户管理权限的管理员维护；兼容旧客户端回传未改的值。
+        userMapper.updateById(BeanUtils.toBean(reqVO, AdminUserDO.class).setId(id).setMobile(null));
 
         // 3. 昵称 / 头像变化时，发送消息供下游订阅（如 IM 模块推 FRIEND_INFO_UPDATED）
         publishUserProfileUpdatedIfChanged(oldUser, reqVO.getNickname(), reqVO.getAvatar());
@@ -228,6 +234,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void updateUserPassword(Long id, UserProfileUpdatePasswordReqVO reqVO) {
         // 校验旧密码密码
         validateOldPassword(id, reqVO.getOldPassword());
@@ -235,9 +242,15 @@ public class AdminUserServiceImpl implements AdminUserService {
         AdminUserDO updateObj = new AdminUserDO().setId(id);
         updateObj.setPassword(encodePassword(reqVO.getNewPassword())); // 加密密码
         userMapper.updateById(updateObj);
+        revokeSessions(id);
+    }
+
+    private void revokeSessions(Long id) {
+        oauth2TokenService.removeAccessToken(id, UserTypeEnum.ADMIN.getValue());
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_USER_UPDATE_PASSWORD_SUCCESS)
     public void updateUserPassword(Long id, String password) {
@@ -249,6 +262,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         updateObj.setId(id);
         updateObj.setPassword(encodePassword(password)); // 加密密码
         userMapper.updateById(updateObj);
+        revokeSessions(id);
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("nickname", user.getNickname());
@@ -343,6 +357,12 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public AdminUserDO getUserByUsername(String username) {
         return userMapper.selectByUsername(username);
+    }
+
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public AdminUserDO lockUserByMobileForRecovery(String mobile) {
+        return userMapper.lockByMobile(mobile);
     }
 
     @Override
@@ -548,7 +568,7 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     @VisibleForTesting
     void validateOldPassword(Long id, String oldPassword) {
-        AdminUserDO user = userMapper.selectById(id);
+        AdminUserDO user = userMapper.lockById(id);
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
@@ -622,7 +642,8 @@ public class AdminUserServiceImpl implements AdminUserService {
             AdminUserDO updateUser = BeanUtils.toBean(importUser, AdminUserDO.class);
             updateUser.setId(existUser.getId());
             int updated = userMapper.updateById(updateUser);
-            if (updated > 0 && CommonStatusEnum.isDisable(importUser.getStatus())) {
+            if (updated > 0 && (CommonStatusEnum.isDisable(importUser.getStatus()) || (updateUser.getMobile() != null
+                    && !Objects.equals(existUser.getMobile(), updateUser.getMobile())))) {
                 disabledUserIds.add(existUser.getId());
             }
             respVO.getUpdateUsernames().add(importUser.getUsername());
@@ -639,6 +660,20 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public List<AdminUserDO> getUserListByStatus(Integer status, Long deptId) {
         return userMapper.selectListByStatusAndDeptId(status, deptId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public <T> T withVerifiedCredentials(AdminUserDO verified, java.util.function.Supplier<T> issue) {
+        // 昂贵的密码比较在加锁前已经完成。重置在先就拒绝；签发在先则重置时撤销。
+        AdminUserDO current = userMapper.lockById(verified.getId());
+        if (current == null || !CommonStatusEnum.isEnable(current.getStatus())
+                || current.getPassword() == null || !current.getPassword().equals(verified.getPassword())
+                || !Objects.equals(current.getMobile(), verified.getMobile())
+                || !Objects.equals(current.getUsername(), verified.getUsername())) {
+            throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
+        }
+        return issue.get();
     }
 
     @Override

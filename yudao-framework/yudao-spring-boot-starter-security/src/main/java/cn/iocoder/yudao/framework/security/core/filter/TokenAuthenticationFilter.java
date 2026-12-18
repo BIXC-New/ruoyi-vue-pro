@@ -8,8 +8,10 @@ import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
+import cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi;
 import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.security.core.util.ReportChannelCookies;
 import cn.iocoder.yudao.framework.web.core.handler.GlobalExceptionHandler;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import jakarta.servlet.FilterChain;
@@ -40,31 +42,62 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final Environment environment;
 
+    @jakarta.annotation.Resource
+    private ChannelTicketApi channelTickets;
+
+    private ChannelTicketApi.Audience audienceOf(String path, String method) {
+        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.websocket.path", "/ws"))) return ChannelTicketApi.Audience.WS;
+        if ("GET".equals(method) && path.equals(environment.getProperty("yudao.sse.path", "/infra/sse") + "/connect")) return ChannelTicketApi.Audience.SSE;
+        if (path.startsWith("/jmreport/")) return ChannelTicketApi.Audience.JIMU;
+        if (path.startsWith("/drag/") || path.startsWith("/jimubi/")) return ChannelTicketApi.Audience.BI;
+        if (path.startsWith("/ureport/")) return ChannelTicketApi.Audience.UREPORT;
+        return null;
+    }
+
+
     @Override
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        ChannelTicketApi.Audience audience = audienceOf(path, request.getMethod());
         String token = SecurityFrameworkUtils.obtainAuthorization(request,
                 securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
-        if (StrUtil.isNotEmpty(token)) {
-            Integer userType = WebFrameworkUtils.getLoginUserType(request);
-            try {
-                // 1.1 基于 token 构建登录用户
-                LoginUser loginUser = buildLoginUserByToken(token, userType);
-                // 1.2 模拟 Login 功能，方便日常开发调试
-                if (loginUser == null) {
-                    loginUser = mockLoginUser(request, token, userType);
+        try {
+            LoginUser loginUser = null;
+            if (audience != null) {
+                String grant = audience.report() ? ReportChannelCookies.read(request, audience) : request.getParameter("ticket");
+                if (grant != null) {
+                    if (audience.report() && !ReportChannelCookies.sameOrigin(request)) { response.sendError(403); return; }
+                    var session = channelTickets.redeem(audience, grant);
+                    if (session == null) { response.sendError(401); return; }
+                    if (audience.report()) {
+                        String marker = request.getHeader("X-Access-Token");
+                        if (marker == null) marker = request.getParameter("token");
+                        if (marker != null && !marker.equals("session." + session.getSessionId())) {
+                            response.sendError(403); return;
+                        }
+                    }
+                    loginUser = principal(session);
                 }
-
-                // 2. 设置当前用户
-                if (loginUser != null) {
-                    SecurityFrameworkUtils.setLoginUser(loginUser, request);
-                }
-            } catch (Throwable ex) {
-                CommonResult<?> result = globalExceptionHandler.allExceptionHandler(request, ex);
-                ServletUtils.writeJSON(response, result);
-                return;
+                response.setHeader("Referrer-Policy", "no-referrer");
+                response.setHeader("Cache-Control", "no-store");
             }
+            if (loginUser == null && StrUtil.isNotEmpty(token)) {
+                Integer userType = WebFrameworkUtils.getLoginUserType(request);
+                loginUser = buildLoginUserByToken(token, userType);
+                if (loginUser == null && audience == null) loginUser = mockLoginUser(request, token, userType);
+            }
+            if (audience != null && audience.report() && (loginUser == null
+                    || !cn.iocoder.yudao.framework.common.enums.UserTypeEnum.ADMIN.getValue().equals(loginUser.getUserType()))) {
+                response.sendError(403); return;
+            }
+            if (loginUser != null) SecurityFrameworkUtils.setLoginUser(loginUser, request);
+        } catch (Throwable ex) {
+            if (audience != null) { response.sendError(401); return; }
+            CommonResult<?> result = globalExceptionHandler.allExceptionHandler(request, ex);
+            ServletUtils.writeJSON(response, result);
+            return;
         }
 
         // 继续过滤链
@@ -85,14 +118,18 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                 throw new AccessDeniedException("错误的用户类型");
             }
             // 构建登录用户
-            return new LoginUser().setId(accessToken.getUserId()).setUserType(accessToken.getUserType())
-                    .setInfo(accessToken.getUserInfo()) // 额外的用户信息
-                    .setTenantId(accessToken.getTenantId()).setScopes(accessToken.getScopes())
-                    .setExpiresTime(accessToken.getExpiresTime());
+            return principal(accessToken);
         } catch (ServiceException serviceException) {
             // 校验 Token 不通过时，考虑到一些接口是无需登录的，所以直接返回 null 即可
             return null;
         }
+    }
+
+    private static LoginUser principal(OAuth2AccessTokenCheckRespDTO accessToken) {
+            return new LoginUser().setSessionId(accessToken.getSessionId()).setId(accessToken.getUserId()).setUserType(accessToken.getUserType())
+                    .setInfo(accessToken.getUserInfo()) // 额外的用户信息
+                    .setTenantId(accessToken.getTenantId()).setScopes(accessToken.getScopes())
+                    .setExpiresTime(accessToken.getExpiresTime());
     }
 
     /**

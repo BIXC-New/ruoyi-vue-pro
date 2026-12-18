@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 public class PayConfiguration {
 
     @Bean
-    public PayClientFactory payClientFactory() {
-        return new PayClientFactoryImpl();
+    public PayClientFactory payClientFactory(PayRuntimePolicy policy) {
+        return new PayClientFactoryImpl(policy.mockAllowed());
     }
 
 }

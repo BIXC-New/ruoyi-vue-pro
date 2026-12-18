@@ -65,15 +65,17 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
     @BeforeEach
     public void setUp() {
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = true;
+        TenantContextHolder.setTenantId(42L);
     }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearTenant() { TenantContextHolder.clear(); }
 
     @Test
     public void testGetFilePage() {
         // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> { // 等会查询到
+            o.setOwnerTenantId(42L);
             o.setPath("yunai");
             o.setType("image/jpg");
             o.setCreateTime(buildTime(2021, 1, 15));
@@ -119,7 +121,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         String url = randomString();
         AtomicReference<String> pathRef = new AtomicReference<>();
         when(client.upload(same(content), argThat(path -> {
-            assertTrue(path.matches(directory + "/\\d{8}/\\d+/" + name + ".jpg"));
+            assertTrue(path.matches("tenants/42/" + directory + "/\\d{8}/[0-9a-f-]{36}\\.jpg"));
             pathRef.set(path);
             return true;
         }), eq(type))).thenReturn(url);
@@ -151,7 +153,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         String url = randomString();
         AtomicReference<String> pathRef = new AtomicReference<>();
         when(client.upload(same(content), argThat(path -> {
-            assertTrue(path.matches("\\d{8}/\\d+/6318848e882d8a7e7e82789d87608f684ee52d41966bfc8cad3ce15aad2b970e\\.jpg"));
+            assertTrue(path.matches("tenants/42/\\d{8}/[0-9a-f-]{36}\\.jpg"));
             pathRef.set(path);
             return true;
         }), eq(type))).thenReturn(url);
@@ -421,37 +423,12 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void testPresignPutUrl_success() {
-        for (String extension : new String[]{"jpg", "JPEG", "jfif", "png", "gif", "webp", "bmp", "ico", "tiff",
-                "avif", "heic", "heif", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md",
-                "zip", "rar", "mp3", "mp4", "svg", "html", "htm", "xml", "markdown", "eml", "msg", "epub",
-                "json", "opus", "ogg", "m4a", "webm", "amr", "wma", "wmv", "flv", "mkv", "bin", "BIN"}) {
-            // 准备参数
-            String name = "测试文件." + extension;
-            // mock 方法
-            FileClient client = mock(FileClient.class);
-            when(fileConfigService.getMasterFileClient()).thenReturn(client);
-            when(client.getId()).thenReturn(10L);
-            when(client.presignPutUrl(anyString())).thenReturn("upload-url");
-            when(client.presignGetUrl(anyString(), isNull())).thenReturn("visit-url");
-
-            // 调用
-            FilePresignedUrlRespVO result = fileService.presignPutUrl(name, "avatar");
-            // 断言
-            assertEquals(10L, result.getConfigId());
-            assertTrue(result.getPath().endsWith("/" + name));
-            assertEquals("upload-url", result.getUploadUrl());
-            assertEquals("visit-url", result.getUrl());
-        }
-    }
-
-    @Test
     public void testPresignPutUrl_typeNotAllowed() {
         // 准备参数
         for (String name : new String[]{"test.php", "test.jsp", "test.js", "test.exe", "test.unknown", "test",
                 "test.so", "test.dump", "test.sh", "test.bin.exe"}) {
             // 调用，并断言异常
-            assertServiceException(() -> fileService.presignPutUrl(name, null), FILE_TYPE_NOT_ALLOWED);
+            assertServiceException(() -> fileService.presignAdminPutUrl(name, null), FILE_TYPE_NOT_ALLOWED);
             // 校验调用
             verifyNoInteractions(fileConfigService);
         }
@@ -479,7 +456,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testDeleteFile_success() throws Exception {
         // mock 数据
-        FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("tudou.jpg"));
+        FileDO dbFile = randomPojo(FileDO.class, o -> o.setOwnerTenantId(42L).setConfigId(10L).setPath("tudou.jpg"));
         fileMapper.insert(dbFile);// @Sql: 先插入出一条存在的数据
         // mock Master 文件客户端
         FileClient client = mock(FileClient.class);
@@ -507,7 +484,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testDeleteFile_pathInvalid() {
         // mock 数据
-        FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("../tudou.jpg"));
+        FileDO dbFile = randomPojo(FileDO.class, o -> o.setOwnerTenantId(42L).setConfigId(10L).setPath("../tudou.jpg"));
         fileMapper.insert(dbFile);
 
         // 调用，并断言异常
@@ -544,7 +521,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testGetFileByConfigIdAndPath() {
         // mock 数据
-        FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("avatar/中文 100%+文件.jpg"));
+        FileDO dbFile = randomPojo(FileDO.class, o -> o.setOwnerTenantId(42L).setConfigId(10L).setPath("avatar/中文 100%+文件.jpg"));
         fileMapper.insert(dbFile);
         FileDO latestFile = ObjectUtils.cloneIgnoreId(dbFile, o -> o.setName("最新文件名.jpg"));
         fileMapper.insert(latestFile);
@@ -559,261 +536,47 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void testCreateFileByPresignedPath_success() {
-        // 准备参数
-        FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-            o.setPath("avatar/test.jpg");
-            o.setName("test.jpg");
-            o.setUrl("https://www.iocoder.cn/test.jpg?token=123");
-        });
-
-        // 调用
-        Long fileId = fileService.createFile(reqVO);
-
-        // 断言
-        FileDO file = fileMapper.selectById(fileId);
-        assertEquals("avatar/test.jpg", file.getPath());
-        assertEquals("test.jpg", file.getName());
-        assertEquals("https://www.iocoder.cn/test.jpg", file.getUrl());
-        assertEquals("image/jpeg", file.getType());
+    void storageKeyIsScopedAndImmutableEvenForIdenticalFilenames() {
+        String a = fileService.generateUploadPath("receipt.png", "assets");
+        String b = fileService.generateUploadPath("receipt.png", "assets");
+        assertNotEquals(a, b);
+        assertTrue(a.startsWith("tenants/42/assets/"));
+        assertFalse(a.contains("receipt"));
+        assertTrue(a.endsWith(".png"));
+        TenantContextHolder.setTenantId(43L);
+        assertTrue(fileService.generateUploadPath("receipt.png", "").startsWith("tenants/43/"));
+        TenantContextHolder.clear();
+        assertServiceException(() -> fileService.generateUploadPath("receipt.png", null),
+                cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN);
     }
 
     @Test
-    public void testCreateFileByPresignedPath_typeNotAllowed() {
-        for (String[] file : new String[][]{{"test.js", "avatar/test.js"}, {"test.jpg", "avatar/test.html"},
-                {"test.html", "avatar/test.jpg"}, {"test.jpg", "avatar/test.png"}}) {
-            // 准备参数
-            String name = file[0];
-            String path = file[1];
-            FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-                o.setName(name);
-                o.setPath(path);
-                o.setType("image/jpeg");
-            });
-
-            // 调用，并断言异常
-            assertServiceException(() -> fileService.createFile(reqVO), FILE_TYPE_NOT_ALLOWED);
-            // 断言未保存记录
-            assertEquals(0L, fileMapper.selectCount());
+    void explicitlySingleTenantUsesCanonicalZeroRegardlessOfHeaders() {
+        org.springframework.test.util.ReflectionTestUtils.setField(fileService, "multiTenant", false);
+        try {
+            TenantContextHolder.clear();
+            assertTrue(fileService.generateUploadPath("public.png", null).startsWith("tenants/0/"));
+            TenantContextHolder.setTenantId(56L);
+            assertTrue(fileService.generateUploadPath("public.png", null).startsWith("tenants/0/"));
+        } finally {
+            org.springframework.test.util.ReflectionTestUtils.setField(fileService, "multiTenant", true);
         }
     }
 
     @Test
-    public void testCreateFileByPresignedPath_success_bin() {
-        // 准备参数：IoT OTA 固件，后缀大小写不敏感
-        FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-            o.setPath("iot/ota/firmware.bin");
-            o.setName("FIRMWARE.BIN");
-            o.setUrl("https://www.iocoder.cn/iot/ota/firmware.bin");
-            o.setType("text/html"); // 不信任客户端传入的 type
-        });
-
-        // 调用
-        Long fileId = fileService.createFile(reqVO);
-
-        // 断言
-        FileDO file = fileMapper.selectById(fileId);
-        assertEquals("iot/ota/firmware.bin", file.getPath());
-        assertEquals("FIRMWARE.BIN", file.getName());
-        assertEquals("application/octet-stream", file.getType());
-    }
-
-    @Test
-    public void testCreateFileByPresignedPath_typeNotAllowed_bin() {
-        for (String[] file : new String[][]{{"firmware.bin", "iot/firmware.exe"}, {"firmware.bin", "iot/firmware.so"},
-                {"firmware.so", "iot/firmware.so"}, {"firmware.exe", "iot/firmware.bin"},
-                {"firmware.bin", "iot/firmware.html"}, {"firmware", "iot/firmware.bin"}}) {
-            // 准备参数
-            String name = file[0];
-            String path = file[1];
-            FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-                o.setName(name);
-                o.setPath(path);
-                o.setType("application/octet-stream");
-            });
-
-            // 调用，并断言异常
-            assertServiceException(() -> fileService.createFile(reqVO), FILE_TYPE_NOT_ALLOWED);
-            // 断言未保存记录
-            assertEquals(0L, fileMapper.selectCount());
-        }
-    }
-
-    @Test
-    public void testCreateFileByPresignedPath_nameInvalid() {
-        // 准备参数
-        FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-            o.setPath("avatar/test.jpg");
-            o.setName("../test.jpg");
-        });
-
-        // 调用，并断言异常
-        assertServiceException(() -> fileService.createFile(reqVO), FILE_PATH_INVALID);
-    }
-
-    @Test
-    public void testCreateFileByPresignedPath_pathInvalid() {
-        // 准备参数
-        FileCreateReqVO reqVO = randomPojo(FileCreateReqVO.class, o -> {
-            o.setPath("../test.jpg");
-            o.setName("test.jpg");
-        });
-
-        // 调用，并断言异常
-        assertServiceException(() -> fileService.createFile(reqVO), FILE_PATH_INVALID);
-    }
-
-    @Test
-    public void testGenerateUploadPath_AllEnabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test.jpg
-        assertTrue(path.startsWith(directory + "/"));
-        // 包含日期格式：8 位数字，如 20240517
-        assertTrue(path.matches(directory + "/\\d{8}/\\d+/test\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_PrefixEnabled_SuffixDisabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/yyyyMMdd/test.jpg
-        assertTrue(path.startsWith(directory + "/"));
-        // 包含日期格式：8 位数字，如 20240517
-        assertTrue(path.matches(directory + "/\\d{8}/test\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_PrefixDisabled_SuffixEnabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/{时间戳+随机数}/test.jpg
-        assertTrue(path.startsWith(directory + "/"));
-        assertTrue(path.matches(directory + "/\\d+/test\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_AllDisabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/test.jpg
-        assertEquals(directory + "/" + name, path);
-    }
-
-    @Test
-    public void testGenerateUploadPath_NoExtension() {
-        // 准备参数
-        String name = "test";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/yyyyMMdd/{时间戳+随机数}/test
-        assertTrue(path.startsWith(directory + "/"));
-        assertTrue(path.matches(directory + "/\\d{8}/\\d+/test"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_DirectoryNull() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = null;
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
-        assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_SuffixAsName_AllEnabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}.jpg
-        assertTrue(path.matches(directory + "/\\d{8}/test_\\d+\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_SuffixAsName_PrefixDisabled() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/test_{时间戳+随机数}.jpg
-        assertTrue(path.matches(directory + "/test_\\d+\\.jpg"));
-    }
-
-    @Test
-    public void testGenerateUploadPath_SuffixAsName_NoExtension() {
-        // 准备参数
-        String name = "test";
-        String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_AS_DIRECTORY = false;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：avatar/yyyyMMdd/test_{时间戳+随机数}
-        assertTrue(path.matches(directory + "/\\d{8}/test_\\d+"));
+    void managedFilesAreScopedAndLegacyPublicNamesRemainReadable() {
+        FileDO own = randomPojo(FileDO.class, o -> o.setOwnerTenantId(42L).setConfigId(10L).setUrl("a").setPath("a.png"));
+        FileDO other = randomPojo(FileDO.class, o -> o.setOwnerTenantId(43L).setConfigId(10L).setUrl("b").setPath("b.png"));
+        FileDO legacy = randomPojo(FileDO.class, o -> o.setOwnerTenantId(null).setConfigId(10L).setUrl("c").setPath("c.png"));
+        fileMapper.insert(own); fileMapper.insert(other); fileMapper.insert(legacy);
+        assertEquals(own.getId(), fileService.getFile(own.getId()).getId());
+        assertEquals(1L, fileService.getFilePage(new FilePageReqVO()).getTotal());
+        assertEquals(List.of(own.getId()), fileService.getFileListByUrls(List.of("a", "b", "c")).stream().map(FileDO::getId).toList());
+        assertServiceException(() -> fileService.getFile(legacy.getId()), FILE_NOT_EXISTS);
+        assertServiceException(() -> fileService.deleteFileList(List.of(own.getId(), other.getId())), FILE_NOT_EXISTS);
+        assertEquals(3L, fileMapper.selectCount());
+        verifyNoInteractions(fileConfigService);
+        assertEquals(legacy.getId(), fileService.getFileByConfigIdAndPath(10L, "c.png").getId());
     }
 
     @Test
@@ -821,8 +584,6 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         String name = "../test.jpg";
         String directory = "avatar";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = false;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = false;
 
         // 调用，并断言异常
         assertServiceException(() -> fileService.generateUploadPath(name, directory), FILE_PATH_INVALID);
@@ -836,22 +597,6 @@ public class FileServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> fileService.generateUploadPath(name, directory), FILE_PATH_INVALID);
-    }
-
-    @Test
-    public void testGenerateUploadPath_DirectoryEmpty() {
-        // 准备参数
-        String name = "test.jpg";
-        String directory = "";
-        FileServiceImpl.PATH_PREFIX_DATE_ENABLE = true;
-        FileServiceImpl.PATH_SUFFIX_TIMESTAMP_ENABLE = true;
-
-        // 调用
-        String path = fileService.generateUploadPath(name, directory);
-
-        // 断言
-        // 格式为：yyyyMMdd/{时间戳+随机数}/test.jpg
-        assertTrue(path.matches("\\d{8}/\\d+/test\\.jpg"));
     }
 
     @Test
@@ -884,7 +629,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         AtomicLong readBeforeUpload = new AtomicLong();
         AtomicReference<byte[]> uploaded = new AtomicReference<>();
         when(client.upload(any(InputStream.class), eq((long) content.length),
-                argThat(path -> path.matches("\\d{8}/\\d+/大文件\\.jpg")), eq("image/jpeg"))).thenAnswer(invocation -> {
+                argThat(path -> path.matches("tenants/42/\\d{8}/[0-9a-f-]{36}\\.jpg")), eq("image/jpeg"))).thenAnswer(invocation -> {
             readBeforeUpload.set(readCount.get());
             uploaded.set(invocation.<InputStream>getArgument(0).readAllBytes());
             return "https://www.iocoder.cn/大文件.jpg";
@@ -915,7 +660,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         when(client.getId()).thenReturn(10L);
         AtomicReference<byte[]> uploaded = new AtomicReference<>();
         when(client.upload(any(InputStream.class), eq((long) content.length), argThat(path -> path.matches(
-                "\\d{8}/\\d+/6318848e882d8a7e7e82789d87608f684ee52d41966bfc8cad3ce15aad2b970e\\.jpg")),
+                "tenants/42/\\d{8}/[0-9a-f-]{36}\\.jpg")),
                 eq("image/jpeg"))).thenAnswer(invocation -> {
             uploaded.set(invocation.<InputStream>getArgument(0).readAllBytes());
             return "https://www.iocoder.cn/sha256.jpg";
@@ -1036,7 +781,6 @@ public class FileServiceImplTest extends BaseDbUnitTest {
             TenantContextHolder.setTenantId(43L);
             assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
             TenantContextHolder.setTenantId(42L);
-            assertServiceException(() -> fileService.createFile(req), FILE_PATH_INVALID);
             assertServiceException(() -> fileService.registerAdminUpload(req), FILE_ADMIN_UPLOAD_CLAIM_INVALID);
             FileDO file = fileMapper.selectById(fileService.registerAdminUpload(req));
             assertEquals("receipt.png", file.getName());

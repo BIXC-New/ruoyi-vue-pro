@@ -23,11 +23,11 @@ public interface PayChannelConvert {
     @Mapping(target = "config",ignore = true)
     PayChannelDO convert(PayChannelUpdateReqVO bean);
 
-    @Mapping(target = "config",expression = "java(cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString(bean.getConfig()))")
+    @Mapping(target = "config",expression = "java(cn.iocoder.yudao.module.pay.convert.channel.PayChannelCredentials.describe(bean.getConfig()))")
     PayChannelRespVO convert(PayChannelDO bean);
 
     default List<PayChannelRespVO> convertList(List<PayChannelDO> list) {
-        // 列表不下发 config（密钥/证书），详情接口再返回完整配置
+        // 列表不下发 config（密钥/证书），详情仅返回非敏感元数据和配置状态
         return CollectionUtils.convertList(list, channel -> {
             PayChannelRespVO vo = convert(channel);
             vo.setConfig(null);

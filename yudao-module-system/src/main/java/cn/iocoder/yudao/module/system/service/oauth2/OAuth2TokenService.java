@@ -59,6 +59,9 @@ public interface OAuth2TokenService {
      */
     OAuth2AccessTokenDO checkAccessToken(String accessToken);
 
+    /** 按后台显示的非秘密编号解析本租户会话，仅供内部撤销流程。 */
+    String findRevocableSession(Long id, Long tenantId);
+
     /**
      * 移除访问令牌
      * 注意：该流程中，会移除相关的刷新令牌
@@ -94,7 +97,7 @@ public interface OAuth2TokenService {
      * @param reqVO 请求
      * @return 访问令牌分页
      */
-    PageResult<OAuth2AccessTokenDO> getAccessTokenPage(OAuth2AccessTokenPageReqVO reqVO);
+    PageResult<OAuth2AccessTokenDO> getAccessTokenPage(OAuth2AccessTokenPageReqVO reqVO, Long tenantId);
 
     /**
      * 清理过期 exceedDay 天的刷新令牌

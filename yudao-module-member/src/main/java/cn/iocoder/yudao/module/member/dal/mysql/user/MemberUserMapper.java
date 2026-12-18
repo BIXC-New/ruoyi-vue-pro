@@ -27,6 +27,15 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
         return selectOne(MemberUserDO::getMobile, mobile);
     }
 
+    /** 在事务内验证当前绑定因子；并发首次绑定不能变成未验证的换绑。 */
+    default MemberUserDO lockById(Long id) {
+        return selectOne(new LambdaQueryWrapperX<MemberUserDO>().eq(MemberUserDO::getId, id).last("FOR UPDATE"));
+    }
+
+    default MemberUserDO lockByMobile(String mobile) {
+        return selectOne(new LambdaQueryWrapperX<MemberUserDO>().eq(MemberUserDO::getMobile, mobile).last("FOR UPDATE"));
+    }
+
     default MemberUserDO selectByEmail(String email) {
         return selectOne(MemberUserDO::getEmail, email);
     }

@@ -15,6 +15,9 @@ import java.util.Map;
 @Data
 public class OAuth2AccessTokenCheckRespDTO implements Serializable {
 
+    /** 非秘密会话行编号，仅限服务端使用。 */
+    private Long sessionId;
+
     /**
      * 用户编号
      */

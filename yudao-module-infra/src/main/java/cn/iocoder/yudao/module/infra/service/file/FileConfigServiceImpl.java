@@ -90,7 +90,8 @@ public class FileConfigServiceImpl implements FileConfigService {
         FileConfigDO config = validateFileConfigExists(updateReqVO.getId());
         // 更新
         FileConfigDO updateObj = FileConfigConvert.INSTANCE.convert(updateReqVO)
-                .setConfig(parseClientConfig(config.getStorage(), updateReqVO.getConfig()));
+                .setConfig(parseClientConfig(config.getStorage(), FileConfigProjection.merge(config, updateReqVO.getConfig())));
+        updateObj.setStorage(config.getStorage()); // 存储类型建立后不可改变
         fileConfigMapper.updateById(updateObj);
 
         // 清空缓存
@@ -112,6 +113,7 @@ public class FileConfigServiceImpl implements FileConfigService {
     }
 
     private FileClientConfig parseClientConfig(Integer storage, Map<String, Object> config) {
+        FileConfigProjection.validateAddresses(config);
         // 获取配置类
         Class<? extends FileClientConfig> configClass = FileStorageEnum.getByStorage(storage)
                 .getConfigClass();

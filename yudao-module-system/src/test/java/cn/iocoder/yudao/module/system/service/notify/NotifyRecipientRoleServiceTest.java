@@ -109,10 +109,10 @@ class NotifyRecipientRoleServiceTest {
 
     @Test
     void protectsMutationAndSendingAndRejectsUnknownManualRecipientType() throws Exception {
-        assertEquals("@ss.hasPermission('system:notify-template:update')", NotifyTemplateController.class
+        assertEquals("@notifyRecipientScope.isOwnTenant() and @ss.hasPermission('system:notify-template:recipient-update')", NotifyTemplateController.class
                 .getMethod("updateRecipientRoles", NotifyTemplateController.RecipientRoleUpdate.class)
                 .getAnnotation(PreAuthorize.class).value());
-        assertEquals("@ss.hasPermission('system:notify-template:send-notify')", NotifyTemplateController.class
+        assertEquals("@notifyRecipientScope.isOwnTenant() and @ss.hasPermission('system:notify-template:send-notify')", NotifyTemplateController.class
                 .getMethod("sendToRoles", NotifyTemplateController.SendToRoles.class)
                 .getAnnotation(PreAuthorize.class).value());
         NotifyTemplateSendReqVO req = new NotifyTemplateSendReqVO();

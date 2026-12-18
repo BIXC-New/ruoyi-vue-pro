@@ -60,6 +60,8 @@ public class SseConnection {
      */
     private final LocalDateTime expiresTime;
     private final long createTime;
+    @Getter(lombok.AccessLevel.NONE)
+    private final java.util.function.BooleanSupplier activeSession;
 
     /**
      * 最近一次发送成功的时间，单位：毫秒
@@ -90,6 +92,12 @@ public class SseConnection {
 
     public SseConnection(SseEmitter emitter, Long tenantId, Integer userType, Long userId,
                          String clientId, LocalDateTime expiresTime) {
+        this(emitter, tenantId, userType, userId, clientId, expiresTime, () -> true);
+    }
+
+    public SseConnection(SseEmitter emitter, Long tenantId, Integer userType, Long userId,
+                         String clientId, LocalDateTime expiresTime, java.util.function.BooleanSupplier activeSession) {
+        this.activeSession = activeSession;
         this.connectionId = CONNECTION_ID_PREFIX + IdUtil.fastSimpleUUID();
         this.emitter = emitter;
         this.tenantId = tenantId;
@@ -134,7 +142,7 @@ public class SseConnection {
         }
         try {
             // 获得锁后再次检查：等待锁期间连接可能已关闭，保证 close 事件之后不会再发送其他事件
-            if (closed.get()) {
+            if (closed.get() || !activeSession.getAsBoolean()) {
                 return SendResult.FAILED;
             }
             emitter.send(event);

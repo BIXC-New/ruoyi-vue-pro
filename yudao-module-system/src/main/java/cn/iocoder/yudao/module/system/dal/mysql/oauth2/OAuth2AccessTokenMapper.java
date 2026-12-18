@@ -22,17 +22,35 @@ public interface OAuth2AccessTokenMapper extends BaseMapperX<OAuth2AccessTokenDO
         return selectOne(OAuth2AccessTokenDO::getAccessToken, accessToken);
     }
 
-    default List<OAuth2AccessTokenDO> selectListByRefreshToken(String refreshToken) {
-        return selectList(OAuth2AccessTokenDO::getRefreshToken, refreshToken);
+    @TenantIgnore
+    default OAuth2AccessTokenDO selectLiveSession(Long id, Long tenant, Long user, Integer type) {
+        var q = new LambdaQueryWrapperX<OAuth2AccessTokenDO>();
+        q.select(OAuth2AccessTokenDO::getId, OAuth2AccessTokenDO::getTenantId, OAuth2AccessTokenDO::getUserId,
+                        OAuth2AccessTokenDO::getUserType, OAuth2AccessTokenDO::getScopes,
+                        OAuth2AccessTokenDO::getUserInfo, OAuth2AccessTokenDO::getExpiresTime)
+                .eq(OAuth2AccessTokenDO::getId, id).eq(OAuth2AccessTokenDO::getUserId, user)
+                .eq(OAuth2AccessTokenDO::getUserType, type).gt(OAuth2AccessTokenDO::getExpiresTime, LocalDateTime.now());
+        q.eq(OAuth2AccessTokenDO::getTenantId, tenant == null ? 0L : tenant);
+        return selectOne(q);
     }
 
-    default PageResult<OAuth2AccessTokenDO> selectPage(OAuth2AccessTokenPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<OAuth2AccessTokenDO>()
+    default List<OAuth2AccessTokenDO> selectListByRefreshToken(String refreshToken) {
+        return selectList(new LambdaQueryWrapperX<OAuth2AccessTokenDO>()
+                .eq(OAuth2AccessTokenDO::getRefreshToken, refreshToken)
+                .orderByAsc(OAuth2AccessTokenDO::getId).last("FOR UPDATE"));
+    }
+
+    default PageResult<OAuth2AccessTokenDO> selectPage(OAuth2AccessTokenPageReqVO reqVO, Long tenantId) {
+        var scope = new LambdaQueryWrapperX<OAuth2AccessTokenDO>();
+        scope.eq(OAuth2AccessTokenDO::getTenantId, tenantId == null ? 0L : tenantId);
+        return selectPage(reqVO, scope
                 .eqIfPresent(OAuth2AccessTokenDO::getUserId, reqVO.getUserId())
                 .eqIfPresent(OAuth2AccessTokenDO::getUserType, reqVO.getUserType())
                 .likeIfPresent(OAuth2AccessTokenDO::getClientId, reqVO.getClientId())
                 .gt(OAuth2AccessTokenDO::getExpiresTime, LocalDateTime.now())
-                .orderByDesc(OAuth2AccessTokenDO::getId));
+                .orderByDesc(OAuth2AccessTokenDO::getId)
+                .select(OAuth2AccessTokenDO::getId, OAuth2AccessTokenDO::getUserId, OAuth2AccessTokenDO::getUserType,
+                        OAuth2AccessTokenDO::getClientId, OAuth2AccessTokenDO::getCreateTime, OAuth2AccessTokenDO::getExpiresTime));
     }
 
     default List<OAuth2AccessTokenDO> selectListByUserIdAndUserType(Long userId, Integer userType) {
@@ -40,11 +58,12 @@ public interface OAuth2AccessTokenMapper extends BaseMapperX<OAuth2AccessTokenDO
                 OAuth2AccessTokenDO::getUserType, userType);
     }
 
-    default List<OAuth2AccessTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
+    default List<OAuth2AccessTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType, long tenant) {
         return selectList(new LambdaQueryWrapperX<OAuth2AccessTokenDO>()
                 .select(OAuth2AccessTokenDO::getId, OAuth2AccessTokenDO::getAccessToken, OAuth2AccessTokenDO::getRefreshToken)
+                .eq(OAuth2AccessTokenDO::getTenantId, tenant)
                 .in(OAuth2AccessTokenDO::getUserId, userIds)
-                .eq(OAuth2AccessTokenDO::getUserType, userType));
+                .eq(OAuth2AccessTokenDO::getUserType, userType).orderByAsc(OAuth2AccessTokenDO::getId).last("FOR UPDATE"));
     }
 
     /**

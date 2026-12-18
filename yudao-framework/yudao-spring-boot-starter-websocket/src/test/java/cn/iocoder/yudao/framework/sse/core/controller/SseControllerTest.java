@@ -35,7 +35,9 @@ public class SseControllerTest {
     @BeforeEach
     public void setUp() {
         sessionManager = new SseEmitterSessionManager(1000L);
-        mockMvc = MockMvcBuilders.standaloneSetup(new SseController(sessionManager, new SseProperties()))
+        var tickets = org.mockito.Mockito.mock(cn.iocoder.yudao.framework.common.biz.system.oauth2.ChannelTicketApi.class);
+        org.mockito.Mockito.when(tickets.active(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        mockMvc = MockMvcBuilders.standaloneSetup(new SseController(sessionManager, new SseProperties(), tickets))
                 .addPlaceholderValue("yudao.sse.path", "/infra/sse").build();
     }
 

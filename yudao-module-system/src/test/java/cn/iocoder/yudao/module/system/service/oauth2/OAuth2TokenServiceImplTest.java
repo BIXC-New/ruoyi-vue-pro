@@ -112,8 +112,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertEquals(now.plusSeconds(30), accessTokenDO.getExpiresTime());
         assertFalse(DateUtils.isExpired(accessTokenDO.getExpiresTime()));
         // 断言访问令牌的缓存
-        OAuth2AccessTokenDO redisAccessTokenDO = oauth2AccessTokenRedisDAO.get(accessTokenDO.getAccessToken());
-        assertPojoEquals(accessTokenDO, redisAccessTokenDO, "createTime", "updateTime", "deleted");
+        assertNull(oauth2AccessTokenRedisDAO.get(accessTokenDO.getAccessToken()));
         // 断言刷新令牌
         OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectList().get(0);
         assertPojoEquals(accessTokenDO, refreshTokenDO, "id", "expiresTime", "createTime", "updateTime", "deleted");
@@ -224,8 +223,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertEquals(now.plusSeconds(30), newAccessTokenDO.getExpiresTime());
         assertFalse(DateUtils.isExpired(newAccessTokenDO.getExpiresTime()));
         // 断言，新的访问令牌的缓存
-        OAuth2AccessTokenDO redisAccessTokenDO = oauth2AccessTokenRedisDAO.get(newAccessTokenDO.getAccessToken());
-        assertPojoEquals(newAccessTokenDO, redisAccessTokenDO, "createTime", "updateTime", "deleted");
+        assertNull(oauth2AccessTokenRedisDAO.get(newAccessTokenDO.getAccessToken()));
     }
 
     @Test
@@ -242,8 +240,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // 断言
         assertPojoEquals(accessTokenDO, result, "createTime", "updateTime", "deleted",
                 "creator", "updater");
-        assertPojoEquals(accessTokenDO, oauth2AccessTokenRedisDAO.get(accessToken), "createTime", "updateTime", "deleted",
-                "creator", "updater");
+        assertNull(oauth2AccessTokenRedisDAO.get(accessToken));
     }
 
     @Test
@@ -277,11 +274,10 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // 准备参数
         String accessToken = refreshTokenDO.getRefreshToken();
 
-        // 调研，并断言
-        OAuth2AccessTokenDO result = oauth2TokenService.getAccessToken(accessToken);
-        // 断言
-        assertPojoEquals(refreshTokenDO, result, "expiresTime", "createTime", "updateTime", "deleted",
-                "creator", "updater");
+        // 即使旧版转换缓存尚未过期，普通 API 也不承认刷新凭据。
+        oauth2AccessTokenRedisDAO.set(new OAuth2AccessTokenDO().setAccessToken(accessToken)
+                .setRefreshToken(accessToken).setExpiresTime(LocalDateTime.now().plusMinutes(5)));
+        assertNull(oauth2TokenService.getAccessToken(accessToken));
     }
 
     @Test
@@ -352,20 +348,26 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         LocalDateTime expiresTime = LocalDateTime.now().plusMinutes(5).withNano(0);
         OAuth2AccessTokenDO accessToken = randomPojo(OAuth2AccessTokenDO.class)
                 .setUserId(userId).setUserType(userType).setExpiresTime(expiresTime);
+        accessToken.setTenantId(0L);
         oauth2AccessTokenMapper.insert(accessToken);
         oauth2AccessTokenRedisDAO.set(accessToken);
         OAuth2RefreshTokenDO refreshToken = randomPojo(OAuth2RefreshTokenDO.class)
                 .setUserId(userId).setUserType(userType).setExpiresTime(expiresTime);
+        refreshToken.setTenantId(0L);
         oauth2RefreshTokenMapper.insert(refreshToken);
         oauth2AccessTokenRedisDAO.set(cloneIgnoreId(accessToken,
                 o -> o.setAccessToken(refreshToken.getRefreshToken())));
         OAuth2CodeDO code = randomPojo(OAuth2CodeDO.class).setUserId(userId).setUserType(userType);
+        code.setTenantId(0L);
         oauth2CodeMapper.insert(code);
         // mock 数据（编号相同的会员令牌）
         OAuth2AccessTokenDO memberToken = cloneIgnoreId(accessToken, o -> o.setAccessToken(randomString())
                 .setUserType(UserTypeEnum.MEMBER.getValue()));
         oauth2AccessTokenMapper.insert(memberToken);
         oauth2AccessTokenRedisDAO.set(memberToken);
+        OAuth2AccessTokenDO otherTenant = cloneIgnoreId(accessToken, o -> o.setAccessToken(randomString()));
+        otherTenant.setTenantId(19L);
+        oauth2AccessTokenMapper.insert(otherTenant);
         doThrow(new IllegalStateException()).doCallRealMethod().when(oauth2AccessTokenRedisDAO).deleteList(anyCollection());
 
         // 调用，并断言事务提交前仅删除数据库记录
@@ -382,6 +384,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         assertNull(oauth2AccessTokenRedisDAO.get(accessToken.getAccessToken()));
         assertNull(oauth2AccessTokenRedisDAO.get(refreshToken.getRefreshToken()));
         assertNotNull(oauth2AccessTokenMapper.selectById(memberToken.getId()));
+        assertNotNull(oauth2AccessTokenMapper.selectById(otherTenant.getId()));
         assertNotNull(oauth2AccessTokenRedisDAO.get(memberToken.getAccessToken()));
         oauth2AccessTokenRedisDAO.delete(memberToken.getAccessToken());
     }
@@ -391,6 +394,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // mock 数据（没有关联访问令牌的刷新令牌）
         OAuth2RefreshTokenDO refreshToken = randomPojo(OAuth2RefreshTokenDO.class)
                 .setUserType(UserTypeEnum.ADMIN.getValue()).setExpiresTime(LocalDateTime.now().plusMinutes(5));
+        refreshToken.setTenantId(0L);
         oauth2RefreshTokenMapper.insert(refreshToken);
         oauth2AccessTokenRedisDAO.set(randomPojo(OAuth2AccessTokenDO.class)
                 .setAccessToken(refreshToken.getRefreshToken()).setExpiresTime(refreshToken.getExpiresTime()));
@@ -412,6 +416,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // mock 数据（没有关联访问令牌的刷新令牌）
         OAuth2RefreshTokenDO refreshToken = randomPojo(OAuth2RefreshTokenDO.class)
                 .setUserType(UserTypeEnum.ADMIN.getValue());
+        refreshToken.setTenantId(0L);
         oauth2RefreshTokenMapper.insert(refreshToken);
         doThrow(new IllegalStateException()).when(oauth2AccessTokenRedisDAO).deleteList(anyCollection());
 
@@ -437,6 +442,7 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         // mock 数据（缓存中的刷新令牌）
         OAuth2RefreshTokenDO refreshToken = randomPojo(OAuth2RefreshTokenDO.class)
                 .setUserType(UserTypeEnum.ADMIN.getValue()).setExpiresTime(LocalDateTime.now().plusMinutes(5));
+        refreshToken.setTenantId(0L);
         oauth2RefreshTokenMapper.insert(refreshToken);
         oauth2AccessTokenRedisDAO.set(randomPojo(OAuth2AccessTokenDO.class)
                 .setAccessToken(refreshToken.getRefreshToken()).setExpiresTime(refreshToken.getExpiresTime()));
@@ -457,6 +463,21 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
     }
 
     @Test
+    public void testSingleTenantNeverWidensSessionScope() {
+        OAuth2AccessTokenDO local = randomPojo(OAuth2AccessTokenDO.class).setExpiresTime(LocalDateTime.now().plusDays(1));
+        local.setTenantId(0L);
+        oauth2AccessTokenMapper.insert(local);
+        OAuth2AccessTokenDO other = cloneIgnoreId(local, o -> o.setAccessToken(randomString()));
+        other.setTenantId(12L);
+        oauth2AccessTokenMapper.insert(other);
+        assertNotNull(oauth2AccessTokenMapper.selectLiveSession(local.getId(), null, local.getUserId(), local.getUserType()));
+        assertNull(oauth2AccessTokenMapper.selectLiveSession(other.getId(), null, other.getUserId(), other.getUserType()));
+        assertEquals(1, oauth2TokenService.getAccessTokenPage(new OAuth2AccessTokenPageReqVO(), null).getTotal());
+        assertEquals(local.getAccessToken(), oauth2TokenService.findRevocableSession(local.getId(), null));
+        assertNull(oauth2TokenService.findRevocableSession(other.getId(), null));
+    }
+
+    @Test
     public void testGetAccessTokenPage() {
         // mock 数据
         OAuth2AccessTokenDO dbAccessToken = randomPojo(OAuth2AccessTokenDO.class, o -> { // 等会查询到
@@ -465,7 +486,11 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
             o.setClientId("test_client");
             o.setExpiresTime(LocalDateTime.now().plusDays(1).withNano(0));
         });
+        dbAccessToken.setTenantId(11L);
         oauth2AccessTokenMapper.insert(dbAccessToken);
+        oauth2AccessTokenMapper.insert(cloneIgnoreId(dbAccessToken, o -> o.setTenantId(12L)));
+        assertNull(oauth2TokenService.findRevocableSession(dbAccessToken.getId(), 12L));
+        assertEquals(dbAccessToken.getAccessToken(), oauth2TokenService.findRevocableSession(dbAccessToken.getId(), 11L));
         // 测试 userId 不匹配
         oauth2AccessTokenMapper.insert(cloneIgnoreId(dbAccessToken, o -> o.setUserId(20L)));
         // 测试 userType 不匹配
@@ -481,11 +506,15 @@ public class OAuth2TokenServiceImplTest extends BaseDbAndRedisUnitTest {
         reqVO.setClientId("test");
 
         // 调用
-        PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO);
+        PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO, 11L);
         // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
-        assertPojoEquals(dbAccessToken, pageResult.getList().get(0));
+        OAuth2AccessTokenDO visible = pageResult.getList().get(0);
+        assertEquals(dbAccessToken.getId(), visible.getId());
+        assertEquals(dbAccessToken.getClientId(), visible.getClientId());
+        assertNull(visible.getAccessToken());
+        assertNull(visible.getRefreshToken());
     }
 
 }
